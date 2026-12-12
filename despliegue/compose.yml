@@ -1,0 +1,55 @@
+# Producción. Se copia a la VM junto a su .env; ahí no hace falta el código. Ver README.md.
+name: hack
+
+services:
+  web:
+    image: ${IMAGENES:?falta en .env}/web:${VERSION:?falta en .env}
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:?falta en .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - caddy-data:/data # certificados: si se pierden, Let's Encrypt limita volver a pedirlos
+      - caddy-config:/config
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    image: ${IMAGENES}/api:${VERSION}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      CORS_ORIGINS: https://${DOMINIO}
+      SERVER_ERROR_INCLUDE_STACKTRACE: never
+    mem_limit: 1g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: ${IMAGENES}/db:${VERSION}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta en .env}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ${PGDATA_DIR:?falta en .env}:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  caddy-data:
+  caddy-config:
