@@ -17,6 +17,7 @@
     "@angular/forms": "^22.3.3",
     "@angular/platform-browser": "^22.3.3",
     "@angular/router": "^22.3.3",
+    "@elevenlabs/client": "^1.42.0",
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/cinzel": "^5.3.1",

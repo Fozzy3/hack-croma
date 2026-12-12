@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 
 import { apiError, rol } from '../../core/api';
 import { campos, haceDias, hoy } from '../../core/formulario';
@@ -21,7 +21,7 @@ const ICONOS = { rojo: 'm9 9 6 6m0-6-6 6', amarillo: 'M12 7v5l3 2', verde: 'm8 1
   templateUrl: './facturas-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FacturasPage implements OnInit {
+export class FacturasPage implements OnInit, OnDestroy {
   private readonly gasto = inject(Gasto);
   private readonly cupo = inject(Cupo);
   private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
@@ -53,13 +53,25 @@ export class FacturasPage implements OnInit {
     return `${frenadas} con el pago frenado y ${listas} ${listas === 1 ? 'lista' : 'listas'} para pagar.`;
   });
 
+  private reloj = 0;
+
   ngOnInit(): void {
     void this.cargar();
+    // Mientras una llamada espera respuesta, la pantalla se actualiza sola.
+    this.reloj = window.setInterval(() => {
+      if (this.gasto.llamadas().some((l) => l.respuesta === null)) {
+        void this.cargar();
+      }
+    }, 2000);
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.reloj);
   }
 
   async cargar(): Promise<void> {
     try {
-      await Promise.all([this.gasto.cargarFacturas(), this.cupo.cargar()]);
+      await Promise.all([this.gasto.cargarFacturas(), this.gasto.cargarLlamadas(), this.cupo.cargar()]);
       this.cargado.set(true);
       this.errorCarga.set('');
     } catch (err) {
@@ -72,7 +84,32 @@ export class FacturasPage implements OnInit {
       case 'pagada': return 'Pagada';
       case 'rechazada': return 'Rechazada por el revisor';
       case 'bloqueada': return `Bloqueada. ${BLOQUEOS[f.regla ?? '']}${f.faltante ? `, por ${pesos(f.faltante)}` : ''}.`;
-      default: return f.nivel === 'verde' ? 'Lista para pagar' : f.nivel === 'rojo' ? 'Pago frenado por una alerta' : 'Falta el recibido';
+      default: return f.nivel === 'verde' ? 'Lista para pagar' : f.nivel === 'rojo' ? 'Pago frenado por una alerta'
+        : f.recibida < f.cantidad ? 'Falta el recibido' : 'Llamando a los beneficiarios';
+    }
+  }
+
+  /** Vacío si todavía no se ha llamado. */
+  beneficiarios(f: Factura): string {
+    const ronda = this.gasto.llamadas().filter((l) => l.facturaId === f.id);
+    const cuenta = (r: string) => ronda.filter((l) => l.respuesta === r).length;
+    const partes = [[cuenta('si'), 'sí'], [cuenta('no'), 'no'], [cuenta('incompleto'), 'menos de lo acordado'],
+      [cuenta('no_sabe'), 'sin saber'], [ronda.filter((l) => l.respuesta === null).length, 'sin contestar']] as const;
+    return ronda.length ? `${ronda.length} beneficiarios (${ronda.filter((l) => l.simulada).length} simulados). ¿Recibieron? `
+      + partes.filter(([n]) => n).map(([n, texto]) => `${n} ${texto}`).join(', ') + '.' : '';
+  }
+
+  async llamar(factura: Factura): Promise<void> {
+    this.enviando.set(true);
+    this.error.set('');
+    this.aviso.set('');
+    try {
+      await this.gasto.enviar(`/facturas/${factura.id}/llamadas`);
+    } catch (err) {
+      this.error.set(`No se llamó: ${apiError(err)}.`);
+    } finally {
+      await this.cargar();
+      this.enviando.set(false);
     }
   }
 

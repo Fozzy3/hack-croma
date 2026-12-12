@@ -48,6 +48,14 @@ export interface Factura {
   pendientes: { motivo: string; responsable: string; dias: number }[];
 }
 
+/** `respuesta` es null mientras no contesten. */
+export interface Llamada {
+  id: number;
+  facturaId: number;
+  simulada: boolean;
+  respuesta: 'si' | 'no' | 'incompleto' | 'no_sabe' | null;
+}
+
 /** Proveedores, alertas y facturas: lo que comparten las pantallas de control previo. */
 @Injectable({ providedIn: 'root' })
 export class Gasto {
@@ -57,6 +65,7 @@ export class Gasto {
   readonly politica = signal<Politica | null>(null);
   readonly alertas = signal<Alerta[]>([]);
   readonly facturas = signal<Factura[]>([]);
+  readonly llamadas = signal<Llamada[]>([]);
 
   async cargarProveedores(): Promise<void> {
     this.proveedores.set(await this.api.get<Proveedor[]>('/proveedores'));
@@ -72,6 +81,10 @@ export class Gasto {
 
   async cargarFacturas(): Promise<void> {
     this.facturas.set(await this.api.get<Factura[]>('/facturas'));
+  }
+
+  async cargarLlamadas(): Promise<void> {
+    this.llamadas.set(await this.api.get<Llamada[]>('/llamadas'));
   }
 
   enviar<T>(ruta: string, cuerpo: unknown = {}): Promise<T> {

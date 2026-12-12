@@ -17,6 +17,7 @@ const TIPOS: Record<string, string | undefined> = {
   actividad_distinta: 'Actividad distinta al rubro',
   posible_duplicada: 'Posible duplicada',
   cantidad_imposible: 'Cantidad imposible',
+  beneficiario_no_recibio: 'Un beneficiario dice que no recibió lo acordado',
 };
 
 @Component({

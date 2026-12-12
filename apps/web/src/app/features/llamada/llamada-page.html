@@ -1,0 +1,52 @@
+<section class="telefono" aria-labelledby="t-llamada">
+  <p class="muted small">Simulación para la demo</p>
+
+  @switch (fase()) {
+    @case ('inicio') {
+      <h1 id="t-llamada">Teléfono del beneficiario</h1>
+      <form class="campos" (submit)="esperar($event)">
+        <label>Nombre ficticio de quien contesta
+          <input name="nombre" value="Marta" required maxlength="40" autocomplete="off"></label>
+        <button>Esperar llamada</button>
+      </form>
+    }
+    @case ('esperando') {
+      <h1 id="t-llamada">Esperando llamada</h1>
+      <p class="muted">Deja esta pantalla abierta. Va a sonar.</p>
+    }
+    @case ('sonando') {
+      <h1 id="t-llamada" role="alert">Llamada entrante</h1>
+      <p>Verificación de ayudas</p>
+      <div class="row botones">
+        <button type="button" class="ghost" (click)="colgar()">Rechazar</button>
+        <button type="button" (click)="contestar()">Contestar</button>
+      </div>
+    }
+    @case ('hablando') {
+      <h1 id="t-llamada">Verificación de ayudas</h1>
+      <p role="status">
+        @switch (voz()) {
+          @case ('conectando') { Conectando… }
+          @case ('habla') { El asistente virtual está hablando }
+          @case ('escucha') { Te escucha }
+          @default { ¿Recibiste {{ llamada()?.item }} en {{ llamada()?.municipio }}? }
+        }
+      </p>
+      <details [open]="voz() === 'no'">
+        <summary>Contestar con botones</summary>
+        <div class="opciones">
+          @for (r of respuestas; track r[0]) {
+            <button type="button" class="ghost" [disabled]="guardando()" (click)="responder(r[0])">{{ r[1] }}</button>
+          }
+        </div>
+      </details>
+      <button type="button" (click)="colgar()">Colgar</button>
+    }
+  }
+
+  <div role="status">
+    @if (aviso(); as mensaje) {
+      <p class="notice">{{ mensaje }}</p>
+    }
+  </div>
+</section>

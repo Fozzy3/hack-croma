@@ -1,0 +1,12 @@
+/* Tapa la navegación: en la demo el celular muestra solo la llamada. */
+.telefono {
+  position: fixed; inset: 0; z-index: 20; overflow-y: auto;
+  display: flex; flex-direction: column; justify-content: center; gap: 1.25rem;
+  padding: 2rem max(1.5rem, calc(50vw - 12rem)); text-align: center; background: var(--bg);
+}
+.telefono p, .telefono h1 { margin: 0; }
+.telefono button { min-height: 3.25rem; }
+.campos { text-align: left; }
+.botones > button { flex: 1; }
+.opciones { display: grid; gap: .6rem; margin-top: .75rem; }
+summary { cursor: pointer; padding: .5rem; }
