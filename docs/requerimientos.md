@@ -109,6 +109,18 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 
 Las dos últimas salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
 
+**Colusión entre cotizaciones.** `POST /analisis/colusion` compara de a pares las cotizaciones de una misma compra. Umbrales **(propuestos)**:
+
+| Señal | Se activa cuando |
+|---|---|
+| Misma dirección | Dos empresas registran la misma, aunque esté escrita distinto |
+| Texto copiado | Las propuestas comparten el 70 % o más de sus frases de tres palabras |
+| Precios calcados | En tres ítems o más, una cobra siempre el mismo porcentaje de más, o lo mismo |
+
+- **Verde:** sin señales. **Amarillo:** alguna. **Rojo:** un mismo par de empresas junta dos o más.
+- No guarda las cotizaciones y todavía no retiene la asignación.
+- Puede haber razones válidas: un formato de la entidad, un precio regulado o un edificio de oficinas. Decide una persona.
+
 ### R7. Tablero de cuadre
 Ya está la pantalla del cupo (`/cupo`): tope, asignado, disponible, excedente y el efecto del contrato antes de enviarlo. También muestra facturado, pagado y alertas por resolver.
 
