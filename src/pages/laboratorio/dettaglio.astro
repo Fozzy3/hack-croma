@@ -1,0 +1,78 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obra } from '../../data/obras';
+const a = obra('adamo');
+const note = [
+  { t: 'Capilla Sixtina, 1512', d: 'Miguel Ángel pinta la bóveda tumbado de espaldas durante cuatro años.' },
+  { t: 'Il gesto', d: 'Un dedo activo y uno lánguido. Toda la tensión vive en un vacío de pocos centímetros.' },
+  { t: 'Lo spazio', d: 'En una interfaz, el detalle importa tanto como la vista general: el zoom lleva la mirada hasta él.' },
+];
+---
+<Esperimento slug="dettaglio">
+  <section class="volta">
+    <div class="volta__finestra">
+      <img
+        class="volta__opera"
+        src={a.src}
+        alt={`${a.titulo}, ${a.autor}`}
+        width={a.ancho}
+        height={a.alto}
+        style={`transform-origin: ${a.foco.x}% ${a.foco.y}%`}
+      />
+    </div>
+    <ol class="volta__note">
+      {note.map((n, i) => (
+        <li class="nota" data-i={i}>
+          <span class="numero-romano">{['I', 'II', 'III'][i]}</span>
+          <strong class="t-display">{n.t}</strong>
+          <p class="t-tenue">{n.d}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h2 data-dividi>Un <em>punto focal</em> por obra</h2>
+    <p class="t-tenue t-misura" data-rivela>
+      Cada obra del catálogo declara su <code>foco</code> en porcentajes (aquí 38.5 %, 46 %). El zoom usa ese punto como
+      <code>transform-origin</code> y ScrollTrigger fija la sección mientras el scroll controla la escala. El mismo dato sirve
+      para recortes responsivos con <code>object-position</code>.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+  .volta { position: relative; height: 100svh; overflow: hidden; }
+  .volta__finestra { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+  .volta__opera { width: min(100vw, 220svh); height: auto; will-change: transform; }
+  .volta__note { list-style: none; padding: 0; position: absolute; left: var(--griglia-margine); bottom: var(--spazio-6); width: min(26rem, 80vw); display: grid; }
+  .nota {
+    grid-area: 1 / 1;
+    display: grid; gap: var(--spazio-1);
+    padding: var(--spazio-4);
+    background: var(--colore-velo);
+    backdrop-filter: blur(14px);
+    border-left: var(--bordo-oro);
+    opacity: 0;
+  }
+  .nota strong { font-size: var(--testo-xl); font-weight: 400; }
+  @media (prefers-reduced-motion: reduce) { .nota { position: static; opacity: 1; } .volta { height: auto; } .volta__finestra { position: static; } .volta__note { position: static; } }
+</style>
+
+<script>
+  import { gsap, motoRidotto } from '../../scripts/moto';
+
+  if (!motoRidotto) {
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: '.volta', start: 'top top', end: '+=300%', pin: true, scrub: 1 },
+    });
+    tl.to('.volta__opera', { scale: 7, duration: 3, ease: 'power2.in' }, 0);
+    document.querySelectorAll<HTMLElement>('.nota').forEach((n, i) => {
+      tl.fromTo(n, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.3 }, i * 1)
+        .to(n, { autoAlpha: 0, x: 24, duration: 0.3 }, i * 1 + 0.7);
+    });
+    tl.set({}, {}, 3.3);
+  }
+</script>
