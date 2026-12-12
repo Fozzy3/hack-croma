@@ -1,12 +1,13 @@
 /**
- * CROMA · Affresco: shader de «restauración» con OGL.
- * - La obra aparece envejecida: barniz amarillento y craquelado procedural (Voronoi).
- * - El cursor actúa como el hisopo del restaurador: limpia el barniz y deja la zona
- *   restaurada en una máscara persistente (ping-pong de render targets) que vuelve
- *   a envejecer poco a poco.
- * - Al pasar el cursor, el pigmento se ondula levemente, como si estuviera húmedo.
+ * CROMA · Affresco: velo de sfumato sobre la obra (OGL).
+ * - El velo es ruido fractal con dominio deformado (domain warping, Inigo Quilez):
+ *   f(p + 4·fbm(p + 4·fbm(p))). Deriva muy despacio, como humo.
+ * - El cursor disipa el velo. Lo disipado vive en una máscara persistente
+ *   (ping-pong de render targets) cuyo borde también sigue el ruido, y se cierra
+ *   de nuevo poco a poco.
+ * - Los colores del velo salen de los pigmentos del tema activo (Notte / Carta).
  */
-import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget, Vec2 } from 'ogl';
+import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget, Vec2, Vec3 } from 'ogl';
 
 const vertex = /* glsl */ `
   attribute vec2 uv;
@@ -15,7 +16,22 @@ const vertex = /* glsl */ `
   void main() { vUv = uv; gl_Position = vec4(position, 0.0, 1.0); }
 `;
 
-/** Máscara persistente: lo limpiado se acumula y se desvanece lentamente */
+const rumore = /* glsl */ `
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+  }
+  const mat2 R = mat2(0.8, 0.6, -0.6, 0.8);
+  float fbm(vec2 p) {
+    float v = 0.0, a = 0.5;
+    for (int i = 0; i < 5; i++) { v += a * noise(p); p = R * p * 2.02; a *= 0.5; }
+    return v;
+  }
+`;
+
+/** Máscara: lo disipado se acumula y el velo vuelve muy despacio */
 const maskFragment = /* glsl */ `
   precision highp float;
   uniform sampler2D tPrev;
@@ -23,22 +39,22 @@ const maskFragment = /* glsl */ `
   uniform vec2 uPrevMouse;
   uniform float uAspect;
   uniform float uActive;
-  uniform float uRadius;
-  uniform float uDecay;
+  uniform float uTime;
   varying vec2 vUv;
-
+  ${rumore}
   float segmento(vec2 p, vec2 a, vec2 b) {
     vec2 pa = p - a, ba = b - a;
     float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
     return length(pa - ba * h);
   }
-
   void main() {
     vec2 k = vec2(uAspect, 1.0);
     float d = segmento(vUv * k, uPrevMouse * k, uMouse * k);
-    float pennello = smoothstep(uRadius, uRadius * 0.15, d) * uActive;
-    float prev = texture2D(tPrev, vUv).r - uDecay;
-    gl_FragColor = vec4(vec3(max(prev, pennello)), 1.0);
+    // borde irregular, como humo que se aparta
+    d += (fbm(vUv * k * 5.0 + uTime * 0.05) - 0.5) * 0.09;
+    float soffio = smoothstep(0.17, 0.02, d) * uActive * 0.22;
+    float prev = texture2D(tPrev, vUv).r;
+    gl_FragColor = vec4(vec3(clamp(prev + soffio - 0.0018, 0.0, 1.0)), 1.0);
   }
 `;
 
@@ -48,34 +64,13 @@ const fragment = /* glsl */ `
   uniform sampler2D tMask;
   uniform vec2 uRes;
   uniform vec2 uImg;
-  uniform vec2 uMouse;
-  uniform float uHover;
   uniform float uTime;
-  uniform float uAge;
-  uniform float uOnde;
+  uniform float uVelo;
+  uniform vec3 uOmbra;
+  uniform vec3 uLuce;
   varying vec2 vUv;
+  ${rumore}
 
-  vec2 hash2(vec2 p) {
-    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
-    return fract(sin(p) * 43758.5453);
-  }
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-
-  // Bordes de Voronoi (F2 - F1): la red de grietas de una pintura vieja
-  float craquelure(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    float f1 = 8.0, f2 = 8.0;
-    for (int y = -1; y <= 1; y++)
-    for (int x = -1; x <= 1; x++) {
-      vec2 g = vec2(float(x), float(y));
-      vec2 o = hash2(i + g);
-      float d = length(g + o - f);
-      if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) { f2 = d; }
-    }
-    return 1.0 - smoothstep(0.0, 0.03, f2 - f1);
-  }
-
-  // object-fit: cover en UV
   vec2 cover(vec2 uv) {
     float rs = uRes.x / uRes.y, ri = uImg.x / uImg.y;
     vec2 s = rs > ri ? vec2(1.0, ri / rs) : vec2(rs / ri, 1.0);
@@ -83,57 +78,40 @@ const fragment = /* glsl */ `
   }
 
   void main() {
-    vec2 uv = vUv;
-    vec2 k = vec2(uRes.x / uRes.y, 1.0);
+    vec3 opera = texture2D(tMap, cover(vUv)).rgb;
 
-    // Ondulación de pigmento húmedo alrededor del cursor
-    vec2 dir = (uv - uMouse) * k;
-    float dist = length(dir);
-    float onda = sin(dist * 38.0 - uTime * 3.2) * exp(-dist * 7.0) * uHover * uOnde;
-    uv += normalize(dir + 1e-5) * onda * 0.012;
+    // Domain warping: el velo
+    vec2 p = vUv * vec2(uRes.x / uRes.y, 1.0) * 2.2;
+    float t = uTime * 0.035;
+    vec2 q = vec2(fbm(p + t), fbm(p + vec2(5.2, 1.3) - t));
+    vec2 r = vec2(fbm(p + 4.0 * q + vec2(1.7, 9.2) + t), fbm(p + 4.0 * q + vec2(8.3, 2.8)));
+    float f = fbm(p + 4.0 * r);
 
-    vec2 iuv = cover(uv);
-    vec3 fresco = texture2D(tMap, iuv).rgb;
+    vec3 velo = mix(uOmbra, uLuce, smoothstep(0.25, 0.95, f));
+    velo = mix(velo, uLuce, 0.25 * length(q));
 
-    // Envejecimiento: barniz oxidado + craquelado + manchas
-    float lum = dot(fresco, vec3(0.299, 0.587, 0.114));
-    vec3 barniz = mix(fresco, vec3(lum) * vec3(1.08, 0.88, 0.58), 0.62) * 0.78;
-    vec2 pc = iuv * vec2(uImg.x / uImg.y, 1.0) * 34.0;
-    pc += vec2(hash(floor(pc * 0.5)), hash(floor(pc * 0.5) + 7.0)) * 0.3;
-    float crepa = max(craquelure(pc) * 0.8, craquelure(pc * 2.7 + 4.0) * 0.45);
-    float macchia = smoothstep(0.55, 1.0, hash(floor(iuv * 9.0)) * 0.6 + hash(floor(iuv * 31.0)) * 0.4);
-    vec3 vecchio = barniz * (1.0 - crepa * 0.3) * (1.0 - macchia * 0.12);
-
-    float pulito = texture2D(tMask, vUv).r;
-    pulito = smoothstep(0.0, 1.0, pulito);
-    float pulizia = max(pulito, 1.0 - uAge);
-    vec3 col = mix(vecchio, fresco, pulizia);
-
-    // Borde dorado tenue en el frente de limpieza
-    float fronte = smoothstep(0.08, 0.35, pulito) * (1.0 - smoothstep(0.35, 0.7, pulito)) * uAge;
-    col += vec3(0.72, 0.58, 0.35) * fronte * 0.18;
-
-    // Viñeta y grano
-    float v = smoothstep(1.15, 0.35, length((vUv - 0.5) * vec2(1.25, 1.0)));
-    col *= mix(0.55, 1.0, v);
-    col += (hash(vUv * uRes + uTime) - 0.5) * 0.035;
-
-    gl_FragColor = vec4(col, 1.0);
+    // densidad del velo: casi opaco, pero deja intuir la obra donde el humo es fino
+    float densita = mix(0.7, 0.97, smoothstep(0.3, 0.8, f)) * uVelo;
+    float aperto = smoothstep(0.0, 1.0, texture2D(tMask, vUv).r);
+    gl_FragColor = vec4(mix(opera, velo, densita * (1.0 - aperto)), 1.0);
   }
 `;
 
 export interface Affresco {
-  setAge(v: number): void;
-  setOnde(v: boolean): void;
-  get age(): number;
+  setVelo(v: number): void;
+  get velo(): number;
   distruggi(): void;
 }
 
-export function creaAffresco(contenitore: HTMLElement, src: string, imgSize: [number, number]): Affresco | null {
-  const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio, 2), antialias: false });
+const hexARgb = (hex: string) => {
+  const h = hex.trim().replace('#', '');
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
+};
+
+export function creaAffresco(contenitore: HTMLElement, src: string, imgSize: [number, number], fermo = false): Affresco | null {
+  const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio, 1.5), antialias: false });
   const gl = renderer.gl;
   if (!gl) return null;
-  gl.clearColor(0.055, 0.047, 0.04, 1);
   gl.canvas.classList.add('affresco__tela');
   contenitore.append(gl.canvas);
 
@@ -160,12 +138,13 @@ export function creaAffresco(contenitore: HTMLElement, src: string, imgSize: [nu
       uPrevMouse: { value: mousePrec },
       uAspect: { value: 1 },
       uActive: { value: 0 },
-      uRadius: { value: 0.09 },
-      uDecay: { value: 0.0016 },
+      uTime: { value: 0 },
     },
   });
   const maskMesh = new Mesh(gl, { geometry: geometria, program: maskProg });
 
+  const ombra = new Vec3();
+  const luce = new Vec3();
   const prog = new Program(gl, {
     vertex, fragment,
     uniforms: {
@@ -173,14 +152,24 @@ export function creaAffresco(contenitore: HTMLElement, src: string, imgSize: [nu
       tMask: { value: rtA.texture },
       uRes: { value: new Vec2(1, 1) },
       uImg: { value: new Vec2(imgSize[0], imgSize[1]) },
-      uMouse: { value: mouseLiscio },
-      uHover: { value: 0 },
       uTime: { value: 0 },
-      uAge: { value: 1 },
-      uOnde: { value: 1 },
+      uVelo: { value: 1 },
+      uOmbra: { value: ombra },
+      uLuce: { value: luce },
     },
   });
   const mesh = new Mesh(gl, { geometry: geometria, program: prog });
+
+  // Colores del velo desde los pigmentos del tema activo
+  const leggiTema = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const carta = document.documentElement.dataset.tema === 'carta';
+    ombra.set(...hexARgb(cs.getPropertyValue(carta ? '--pigmento-pergamena' : '--pigmento-nero-avorio')));
+    luce.set(...hexARgb(cs.getPropertyValue(carta ? '--pigmento-carta' : '--pigmento-bistro')));
+  };
+  leggiTema();
+  const mo = new MutationObserver(leggiTema);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 
   const ridimensiona = () => {
     const { width, height } = contenitore.getBoundingClientRect();
@@ -193,7 +182,6 @@ export function creaAffresco(contenitore: HTMLElement, src: string, imgSize: [nu
   ridimensiona();
 
   let dentro = false;
-  let hover = 0;
   const muovi = (e: PointerEvent) => {
     const r = contenitore.getBoundingClientRect();
     mouse.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
@@ -205,38 +193,38 @@ export function creaAffresco(contenitore: HTMLElement, src: string, imgSize: [nu
   contenitore.addEventListener('pointerleave', esci);
 
   let visibile = true;
-  const io = new IntersectionObserver(([e]) => { visibile = e.isIntersecting; if (visibile) raf = requestAnimationFrame(ciclo); });
+  let raf = 0;
+  const io = new IntersectionObserver(([e]) => {
+    visibile = e.isIntersecting;
+    cancelAnimationFrame(raf);
+    if (visibile) raf = requestAnimationFrame(ciclo);
+  });
   io.observe(contenitore);
 
-  let raf = 0;
   const t0 = performance.now();
   function ciclo(t: number) {
     if (!visibile) return;
     raf = requestAnimationFrame(ciclo);
+    const tempo = fermo ? 0 : (t - t0) / 1000;
     mousePrec.copy(mouseLiscio);
-    mouseLiscio.lerp(mouse, 0.18);
-    hover += ((dentro ? 1 : 0) - hover) * 0.06;
+    mouseLiscio.lerp(mouse, 0.12);
 
-    // 1) máscara: lee A, escribe B, intercambia
     maskProg.uniforms.tPrev.value = rtA.texture;
     maskProg.uniforms.uActive.value = dentro ? 1 : 0;
+    maskProg.uniforms.uTime.value = tempo;
     renderer.render({ scene: maskMesh, target: rtB });
     [rtA, rtB] = [rtB, rtA];
 
-    // 2) obra
     prog.uniforms.tMask.value = rtA.texture;
-    prog.uniforms.uHover.value = hover;
-    prog.uniforms.uTime.value = (t - t0) / 1000;
+    prog.uniforms.uTime.value = tempo;
     renderer.render({ scene: mesh });
   }
-  raf = requestAnimationFrame(ciclo);
 
   return {
-    setAge: (v) => { prog.uniforms.uAge.value = v; },
-    setOnde: (v) => { prog.uniforms.uOnde.value = v ? 1 : 0; },
-    get age() { return prog.uniforms.uAge.value as number; },
+    setVelo: (v) => { prog.uniforms.uVelo.value = v; },
+    get velo() { return prog.uniforms.uVelo.value as number; },
     distruggi: () => {
-      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); mo.disconnect();
       contenitore.removeEventListener('pointermove', muovi);
       contenitore.removeEventListener('pointerleave', esci);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
