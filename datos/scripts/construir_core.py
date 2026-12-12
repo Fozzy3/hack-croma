@@ -4,7 +4,7 @@ import sys, os, time
 sys.path.insert(0, os.path.dirname(__file__)); from pg import connect
 P = os.environ.get('PARQUET_DIR') or os.path.expanduser('~/govtech/data/parquet')
 c = connect()
-c.execute("SET memory_limit='12GB'; SET preserve_insertion_order=false")
+c.execute("SET memory_limit='20GB'; SET preserve_insertion_order=false; SET threads=2; SET temp_directory='/var/tmp/govtech_csv/duck_tmp'")
 for s in ['core', 'mart', 'app']:
     c.execute(f"CALL postgres_execute('pg', 'CREATE SCHEMA IF NOT EXISTS {s}')")
 
@@ -53,8 +53,8 @@ WITH s2 AS (
          coalesce(regexp_extract(urlproceso, '(https?://[^"'' ]+)', 1), urlproceso) AS url
   FROM {src('secop2_contratos')}
 ), s1raw AS (
-  SELECT * FROM {src('secop1_procesos')}
-  {"UNION ALL BY NAME SELECT * FROM " + src('secop1_procesos_hist') if have('secop1_procesos_hist') else ''}
+  SELECT id_adjudicacion, ultima_actualizacion, nit_de_la_entidad, nombre_entidad, orden_entidad, departamento_entidad, municipio_entidad, identificacion_del_contratista, nom_razon_social_contratista, tipo_identifi_del_contratista, modalidad_de_contratacion, causal_de_otras_formas_de_contratacion_directa, tipo_de_contrato, estado_del_proceso, objeto_del_contrato_a_la_firma, detalle_del_objeto_a_contratar, id_clase, fecha_de_firma_del_contrato, fecha_ini_ejec_contrato, fecha_fin_ejec_contrato, cuantia_contrato, valor_total_de_adiciones, tiempo_adiciones_en_dias, ruta_proceso_en_secop_i FROM {src('secop1_procesos')}
+  {"UNION ALL SELECT id_adjudicacion, ultima_actualizacion, nit_de_la_entidad, nombre_entidad, orden_entidad, departamento_entidad, municipio_entidad, identificacion_del_contratista, nom_razon_social_contratista, tipo_identifi_del_contratista, modalidad_de_contratacion, causal_de_otras_formas_de_contratacion_directa, tipo_de_contrato, estado_del_proceso, objeto_del_contrato_a_la_firma, detalle_del_objeto_a_contratar, id_clase, fecha_de_firma_del_contrato, fecha_ini_ejec_contrato, fecha_fin_ejec_contrato, cuantia_contrato, valor_total_de_adiciones, tiempo_adiciones_en_dias, ruta_proceso_en_secop_i FROM " + src('secop1_procesos_hist') if have('secop1_procesos_hist') else ''}
 ), s1 AS (
   SELECT 'S1-' || id_adjudicacion AS id_contrato, 'SECOP I' AS sistema, doc(nit_de_la_entidad), txt(nombre_entidad),
          txt(orden_entidad), NULL, up(departamento_entidad), up(txt(municipio_entidad)),
