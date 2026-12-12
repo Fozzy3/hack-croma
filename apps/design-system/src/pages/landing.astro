@@ -34,13 +34,7 @@ const funzioni = [
 ];
 const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cumple', 'las', 'reglas.'] };
-const pigmentiCifre = [
-  { v: 'var(--p-ultramar)', n: 'Lapislázuli' },
-  { v: 'var(--p-cinabro)', n: 'Bermellón' },
-  { v: 'var(--p-ocra)', n: 'Ocre' },
-  { v: 'var(--p-verde)', n: 'Cardenillo' },
-];
-const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)', 'var(--p-ocra)', 'var(--p-terra)', 'var(--p-ultramar)'];
+
 ---
 <!doctype html>
 <html lang="es">
@@ -103,9 +97,9 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
           <h2 id="cifre-t" class="h2">El gasto existe. <em class="s">Falta cruzarlo.</em></h2>
         </div>
         <dl class="celdas cifre">
-          {cifre.map((c, k) => (
-            <div class="cifra" data-entra style={`--pig: ${pigmentiCifre[k].v}`}>
-              <dt class="eyebrow">{c.e} <span class="cifra__pig">· {pigmentiCifre[k].n}</span></dt>
+          {cifre.map((c) => (
+            <div class="cifra" data-entra>
+              <dt class="eyebrow">{c.e}</dt>
               <dd class="cifra__v">{c.v}</dd>
               <dd class="cifra__d">{c.d}</dd>
             </div>
@@ -195,7 +189,7 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
         </div>
         <ul class="celdas funzioni">
           {funzioni.map((f, i) => (
-            <li class="funzione" data-entra style={`--pig: ${pigmentiFunz[i]}`}>
+            <li class="funzione" data-entra>
               <span class="funzione__n">{romano[i]}</span>
               <h3>{f.titolo}</h3>
               <p class="muted">{f.testo}</p>
@@ -205,7 +199,7 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
       </section>
 
       <!-- VI · Partida doble -->
-      <section class="partida su-colore" id="partida">
+      <section class="partida su-nero" id="partida">
         <div class="wrap partida__in">
           <figure class="partida__quadro">
             <div class="arco arco--nero">
@@ -273,7 +267,7 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
   .eroe__fondo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--m-ink) 8%, rgb(14 14 14 / 0.55) 45%, rgb(14 14 14 / 0) 75%); }
   .eroe__in { display: grid; gap: 24px; padding-block: 160px 96px; }
   .eroe__titolo { font-size: clamp(44px, 6.4vw, 84px); letter-spacing: -0.04em; max-width: 14ch; }
-  .eroe__titolo em { color: var(--p-ocra-chiaro); }
+  .eroe__titolo em { color: var(--p-lapis-chiaro); }
   .parola { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
   .parola > span { display: inline-block; }
   @media (prefers-reduced-motion: no-preference) {
@@ -290,8 +284,7 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
 
   /* Cifras */
   .cifre { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .cifra { display: grid; gap: 6px; padding: 24px; box-shadow: inset 0 6px 0 var(--pig); }
-  .cifra__pig { color: var(--m-outline); }
+  .cifra { display: grid; gap: 6px; padding: 24px; }
   .cifra__v { font: 600 clamp(28px, 3.2vw, 44px)/1.05 var(--m-sans); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .cifra__d { color: var(--m-muted); font-size: 14px; }
   .cifre + .fonte { margin-top: 16px; }
@@ -305,9 +298,9 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
 
   /* Ejemplo */
   .come { background: var(--p-ultramar); }
-  .come .h2 em { color: var(--p-ocra-chiaro); }
+  .come .h2 em { color: var(--p-lapis-chiaro); }
   .come__nota { color: rgb(255 255 255 / 0.8); }
-  .come .scheda { color: var(--m-text); box-shadow: 10px 10px 0 var(--p-ocra); border-color: var(--m-ink); }
+  .come .scheda { color: var(--m-text); box-shadow: none; border: 0; }
   .come .scheda .btn { background: var(--m-ink); color: var(--m-on-ink); border-color: var(--m-ink); }
   .come .scheda .btn.out { background: transparent; color: var(--m-ink); border-color: var(--m-ink); }
   .come .scheda .eyebrow { color: var(--m-muted); }
@@ -319,8 +312,9 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
     font: 400 15px/1.4 var(--m-sans); color: rgb(255 255 255 / 0.78); text-align: left; cursor: pointer;
   }
   .passo:hover { color: var(--m-on-ink); background: rgb(255 255 255 / 0.06); }
-  .passo[aria-pressed='true'] { color: var(--m-on-ink); background: rgb(255 255 255 / 0.1); box-shadow: inset 3px 0 0 var(--p-ocra-chiaro); font-weight: 500; }
-  .passo__n { font: 500 12px/1 var(--m-mono); color: var(--p-ocra-chiaro); }
+  .passo[aria-pressed='true'] { color: var(--m-ink); background: var(--m-on-ink); font-weight: 500; }
+  .passo[aria-pressed='true'] .passo__n { color: var(--m-muted); }
+  .passo__n { font: 500 12px/1 var(--m-mono); color: rgb(255 255 255 / 0.6); }
 
   .scheda { position: sticky; top: calc(var(--m-bar) + 24px); display: grid; gap: 20px; padding: 28px; background: var(--m-surface); border: 1px solid var(--m-ink); box-shadow: var(--m-shadow); }
   .scheda__testa { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -339,7 +333,7 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
   .barra-cupo > .b-limite { inset-block: 0; width: 2px; margin-left: -1px; background: var(--m-ink); }
 
   .esito { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid currentColor; font-weight: 500; }
-  .esito[data-stato='ok'] { color: var(--m-success); }
+  .esito[data-stato='ok'] { color: var(--p-ultramar); }
   .esito[data-stato='bloccata'] { color: var(--m-error); }
   @media (max-width: 960px) { .esempio { grid-template-columns: 1fr; } .scheda { position: static; } }
   @media (prefers-reduced-motion: reduce) { .barra-cupo > span { transition: none; } }
@@ -347,10 +341,9 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
   /* Funciones */
   .funzioni { list-style: none; padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .funzione { display: grid; gap: 10px; align-content: start; padding: 28px; position: relative; transition: background 200ms ease, color 200ms ease; }
-  .funzione__n { display: grid; place-items: center; width: 36px; height: 36px; background: var(--pig); color: var(--m-on-ink); font: 500 12px/1 var(--m-mono); }
-  .funzione:hover { background: var(--pig); color: var(--m-on-ink); }
-  .funzione:hover .muted { color: rgb(255 255 255 / 0.85); }
-  .funzione:hover .funzione__n { background: var(--m-on-ink); color: var(--pig); }
+  .funzione__n { font: 500 12px/1 var(--m-mono); color: var(--m-muted); }
+  .funzione:hover { background: var(--m-ink); color: var(--m-on-ink); }
+  .funzione:hover .muted, .funzione:hover .funzione__n { color: var(--m-ink-text); }
   .funzione h3 { font-size: 22px; letter-spacing: -0.02em; }
   @media (max-width: 960px) { .funzioni { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .funzioni { grid-template-columns: 1fr; } }
@@ -358,20 +351,19 @@ const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)',
   @media (max-width: 600px) { .testa__arco { display: none; } }
 
   /* Partida doble */
-  .partida { padding-block: clamp(72px, 10vw, 128px); background: var(--p-verde); }
-  .partida .h2 em { color: var(--p-ocra-chiaro); }
+  .partida { padding-block: clamp(72px, 10vw, 128px); }
+  .partida .h2 em { color: var(--p-lapis-chiaro); }
   .partida__in { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 64px; align-items: center; }
   .partida__quadro { display: grid; gap: 12px; }
-  .arco--nero { border: 0; aspect-ratio: 4 / 5; background: #1a1f24; box-shadow: 10px 10px 0 var(--m-ink); }
+  .arco--nero { border: 0; aspect-ratio: 4 / 5; background: #1a1f24; }
   .partida__t { display: grid; gap: 20px; }
-  .partida__t p:not(.eyebrow) { color: rgb(255 255 255 / 0.88); }
-  .partida__quadro figcaption { color: rgb(255 255 255 / 0.72); }
+  .partida__t p:not(.eyebrow) { color: var(--m-ink-text); }
   @media (max-width: 860px) { .partida__in { grid-template-columns: 1fr; } }
 
   /* Cierre */
   .chiusura { background: var(--p-cinabro); }
   .chiusura__in { display: grid; justify-items: center; text-align: center; gap: 28px; }
-  .chiusura .arco { border: 0; box-shadow: 10px 10px 0 var(--m-ink); }
+  .chiusura .arco { border: 0; }
   .chiusura__arco { width: min(320px, 70vw); aspect-ratio: 1 / 1.1; }
   .chiusura .h2 { max-width: 16ch; }
 

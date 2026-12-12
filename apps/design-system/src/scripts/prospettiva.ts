@@ -46,7 +46,7 @@ const fragment = /* glsl */ `#version 300 es
     float apertura = smoothstep(uIntro * 1.4, uIntro * 1.4 - 0.25, length(d));
 
     float nebbia = smoothstep(0.0, 0.32, h) * (1.0 - smoothstep(0.35, 0.75, abs(p.x - 0.5)) * 0.5);
-    vec3 cSuolo = vec3(0.88, 0.70, 0.35);   // ocre
+    vec3 cSuolo = vec3(0.78, 0.82, 0.86);   // grafito claro
     vec3 cVolta = vec3(0.55, 0.71, 0.85);   // lapislázuli claro
     vec3 tinta = lato < 0.0 ? cSuolo : cVolta;
     float i = max(fuga, trasversale) * nebbia * (lato < 0.0 ? 0.42 : 0.26) * apertura;
@@ -58,7 +58,7 @@ const fragment = /* glsl */ `#version 300 es
     vec3 c = vec3(0.055);
     c = mix(c, tinta, i);
     c = mix(c, vec3(0.80, 0.26, 0.16), orizzonte * 0.7);
-    c += vec3(0.70, 0.33, 0.15) * alone;
+    c += vec3(0.12, 0.23, 0.42) * alone;    // halo ultramar
     colore = vec4(c, 1.0);
   }
 `;
