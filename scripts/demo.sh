@@ -46,9 +46,9 @@ asignar() { # actor rubro proveedor municipio ítem cantidad precio acto
     --argjson c "$6" --argjson u "$7" --arg o "$8" \
     '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:$m,item:$i,unidad:"unidad",cantidad:$c,precioUnitario:$u,acto:$o}')"
 }
-asignar "${ids[0]}" "${rubros[0]}" "${proveedores[0]}" Pereira 'Tanques de agua de 2.000 litros' 200 1100000 'Resolución 210 de 2026'
-asignar "${ids[2]}" "${rubros[0]}" "${proveedores[1]}" Dosquebradas 'Filtros de agua familiares' 500 120000 'Resolución 214 de 2026'
-asignar "${ids[0]}" "${rubros[1]}" "${proveedores[2]}" Pereira 'Kits de techo para vivienda' 150 1200000 'Resolución 221 de 2026'
-asignar "${ids[1]}" "${rubros[2]}" "${proveedores[3]}" Armenia 'Botiquines comunitarios' 80 450000 'Resolución 225 de 2026'
+asignar "${ids[0]}" "${rubros[0]}" "${proveedores[0]}" 'Pereira, Risaralda' 'Tanques de agua de 2.000 litros' 200 1100000 'Resolución 210 de 2026'
+asignar "${ids[2]}" "${rubros[0]}" "${proveedores[1]}" 'Dosquebradas, Risaralda' 'Filtros de agua familiares' 500 120000 'Resolución 214 de 2026'
+asignar "${ids[0]}" "${rubros[1]}" "${proveedores[2]}" 'Pereira, Risaralda' 'Kits de techo para vivienda' 150 1200000 'Resolución 221 de 2026'
+asignar "${ids[1]}" "${rubros[2]}" "${proveedores[3]}" 'Armenia, Quindío' 'Botiquines comunitarios' 80 450000 'Resolución 225 de 2026'
 echo 'Listo: $1.000 M comprometidos, cuatro rubros, cinco proveedores y cuatro contratos.'
 echo 'Las facturas de ejemplo para cargar en la página están en docs/demo/.'
