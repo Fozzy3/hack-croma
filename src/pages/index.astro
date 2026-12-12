@@ -1,3 +1,166 @@
 ---
+import Base from '../layouts/Base.astro';
+import { obra, obras } from '../data/obras';
+
+const gioconda = obra('gioconda');
+const galleria = obras.filter((o) => ['venere', 'atene', 'dama', 'primavera', 'vitruviano', 'cena'].includes(o.id));
+const principi = [
+  { n: 'I', titolo: 'Proporción', testo: 'Todo espacio y tamaño deriva de φ = 1.618. La armonía no se decora: se calcula.' },
+  { n: 'II', titolo: 'Claroscuro', testo: 'La luz es jerarquía. Un fondo profundo y un solo acento dorado guían la mirada.' },
+  { n: 'III', titolo: 'Sfumato', testo: 'Nada aparece de golpe. Los elementos emergen de la niebla, lentos y deliberados.' },
+  { n: 'IV', titolo: 'Prospettiva', testo: 'La profundidad es narrativa. El scroll es un camino hacia el punto de fuga.' },
+];
 ---
-<html lang="es"><head><meta charset="utf-8" /><title>Croma</title></head><body><h1>Croma</h1></body></html>
+<Base titolo="Inicio">
+  <!-- I · Hero -->
+  <section class="eroe vignetta">
+    <div class="eroe__quadro" data-cursore="Leonardo">
+      <img src={gioconda.src} alt={`${gioconda.titulo}, ${gioconda.autor}`} width={gioconda.ancho} height={gioconda.alto} data-parallasse="0.25" fetchpriority="high" />
+    </div>
+    <div class="contenitore eroe__testo">
+      <p class="t-capitali t-oro" data-rivela>Sistema de diseño · MMXXVI</p>
+      <h1 class="t-monumentale" data-dividi>La luce<br /><em>e la misura</em></h1>
+      <p class="t-lead t-tenue t-misura" data-rivela data-ritardo="0.4">
+        Un lenguaje visual sobrio, construido con los pigmentos, la proporción y la luz del Renacimiento italiano.
+      </p>
+      <div class="fila" data-rivela data-ritardo="0.6">
+        <a class="bottone" href="/sistema">Ver el sistema <span class="freccia">→</span></a>
+        <a class="bottone bottone--chiaro" href="/laboratorio">Laboratorio</a>
+      </div>
+    </div>
+    <span class="eroe__scorri t-capitali t-muto">Desplázate</span>
+  </section>
+
+  <!-- II · Principios -->
+  <section class="sezione contenitore">
+    <div class="griglia principi">
+      <header class="principi__intro pila">
+        <span class="numero-romano" data-rivela>II</span>
+        <h2 data-dividi>Cuatro <em>principios</em></h2>
+      </header>
+      <ol class="principi__lista">
+        {principi.map((p, i) => (
+          <li class="principio" data-rivela data-ritardo={String(i * 0.08)}>
+            <span class="numero-romano">{p.n}</span>
+            <h3>{p.titolo}</h3>
+            <p class="t-tenue">{p.testo}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- III · Galería horizontal fijada -->
+  <section class="galleria" aria-label="Obras">
+    <div class="galleria__binario">
+      <div class="galleria__titolo">
+        <span class="numero-romano">III</span>
+        <h2>La <em>galleria</em></h2>
+        <p class="t-tenue t-misura">Desplázate: el scroll vertical se convierte en un recorrido horizontal por la sala.</p>
+      </div>
+      {galleria.map((o, i) => (
+        <figure class="galleria__opera" data-cursore="Ver">
+          <a class="cornice cornice--sfumata" href={o.fuente} rel="noopener" style={`aspect-ratio:${o.ancho}/${o.alto}`}>
+            <img src={o.src} alt={`${o.titulo}, ${o.autor}`} width={o.ancho} height={o.alto} loading="lazy" />
+          </a>
+          <figcaption class="cartellino">
+            <span class="cartellino__numero">N.º {String(i + 1).padStart(2, '0')}</span>
+            <span class="cartellino__titolo">{o.titulo}</span>
+            <span class="cartellino__autore">{o.autor}, {o.anio}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · Cierre -->
+  <section class="sezione contenitore chiusura">
+    <div class="ornamento"><span class="ornamento__rombo"></span></div>
+    <blockquote class="pila">
+      <p class="t-display chiusura__citazione" data-dividi>«La semplicità è la suprema sofisticazione.»</p>
+      <cite class="t-capitali t-muto" data-rivela>Atribuida a Leonardo da Vinci</cite>
+    </blockquote>
+    <a class="sigillo" href="/laboratorio" data-rivela>Entrar</a>
+  </section>
+</Base>
+
+<style>
+  .eroe {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    padding-block: var(--spazio-8) var(--spazio-6);
+  }
+  .eroe__quadro {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(56vw, 900px);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(0deg, transparent 0%, #000 30%);
+    mask-composite: intersect;
+  }
+  .eroe__quadro img { width: 100%; height: 125%; object-fit: cover; object-position: 50% 20%; filter: brightness(0.78) contrast(1.05); }
+  .eroe__testo { position: relative; z-index: 2; display: grid; gap: var(--spazio-4); }
+  .eroe__testo h1 { max-width: 12ch; }
+  .eroe__scorri { position: absolute; z-index: 2; bottom: var(--spazio-4); right: var(--griglia-margine); writing-mode: vertical-rl; }
+  @media (max-width: 760px) {
+    .eroe__quadro { width: 100%; opacity: 0.55; }
+  }
+
+  .principi { align-items: start; row-gap: var(--spazio-6); }
+  .principi__intro { grid-column: 1 / span 5; position: sticky; top: var(--spazio-7); }
+  .principi__lista { grid-column: 7 / -1; list-style: none; padding: 0; display: grid; }
+  .principio { display: grid; grid-template-columns: 3rem 1fr; column-gap: var(--spazio-4); padding-block: var(--spazio-5); border-top: var(--bordo-sottile); }
+  .principio h3 { font-size: var(--testo-2xl); grid-column: 2; }
+  .principio p { grid-column: 2; max-width: 44ch; }
+  .principio .numero-romano { grid-row: 1; padding-top: 0.8em; }
+  @media (max-width: 900px) {
+    .principi__intro, .principi__lista { grid-column: 1 / -1; position: static; }
+  }
+
+  .galleria { overflow: hidden; }
+  .galleria__binario {
+    display: flex;
+    align-items: center;
+    gap: var(--spazio-7);
+    height: 100svh;
+    padding-inline: var(--griglia-margine);
+    width: max-content;
+  }
+  .galleria__titolo { width: min(32rem, 80vw); display: grid; gap: var(--spazio-3); flex-shrink: 0; }
+  .galleria__opera { height: 62svh; display: grid; grid-template-rows: 1fr auto; gap: var(--spazio-3); flex-shrink: 0; }
+  .galleria__opera .cornice { height: 100%; width: auto; }
+  .galleria__opera:nth-child(even) { align-self: start; margin-top: 12svh; }
+  .galleria__opera:nth-child(odd):not(:first-child) { align-self: end; margin-bottom: 8svh; }
+
+  .chiusura { display: grid; justify-items: center; gap: var(--spazio-6); text-align: center; }
+  .chiusura .ornamento { width: min(100%, 28rem); }
+  .chiusura blockquote { display: grid; justify-items: center; }
+  .chiusura__citazione { font-size: var(--testo-3xl); max-width: 18ch; font-style: italic; }
+</style>
+
+<script>
+  import { gsap, motoRidotto } from '../scripts/moto';
+
+  // Galería horizontal: el scroll vertical desplaza el carril
+  const binario = document.querySelector<HTMLElement>('.galleria__binario');
+  if (binario && !motoRidotto) {
+    const distanza = () => binario.scrollWidth - window.innerWidth;
+    gsap.to(binario, {
+      x: () => -distanza(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.galleria',
+        start: 'top top',
+        end: () => `+=${distanza()}`,
+        pin: true,
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+  } else if (binario) {
+    binario.parentElement!.style.overflowX = 'auto';
+  }
+</script>
