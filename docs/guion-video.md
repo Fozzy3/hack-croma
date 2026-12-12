@@ -6,7 +6,7 @@ Sigue el orden de la rúbrica. Grabar con la base recién cargada: `make reset`,
 |---|---|---|
 | 0–12 s | Cifra grande sobre fondo liso | «Después del sismo, el Estado firmó 1.215 contratos por casi trescientos mil millones de pesos. El 89 % del valor, sin concurso. Los problemas se descubren cuando la plata ya salió.» |
 | 12–20 s | Proveedores: Obras Nuevas Ejemplo, en revisión | «hack-croma revisa antes. Esta empresa no cumple tres meses y tiene la misma dirección de otra: queda en revisión.» |
-| 20–38 s | Cupo: 50 tanques a $1.100.000 para Agua → bloqueado. Entra un compromiso de $150 millones, se verifica y el contrato pasa | «El rubro de agua no tiene cupo: el contrato se bloquea. Llega una donación, sube el tope y ahora sí pasa.» |
+| 20–38 s | Cupo: 50 tanques a $1.100.000 para Agua → bloqueado. Entra un compromiso de $150 millones, se verifica y el contrato pasa. Sin el warehouse de precios queda en revisión: el revisor libera la alerta «Sin precio de referencia» | «El rubro de agua no tiene cupo: el contrato se bloquea. Llega una donación, sube el tope y ahora sí pasa.» |
 | 38–50 s | Facturas: cargar `docs/demo/factura-tanques.xml` dos veces → la segunda queda bloqueada | «La misma factura, dos veces. La segunda no entra.» |
 | 50–75 s | Recibido completo → **Llamar a beneficiarios**. Suena el celular, en la misma toma que la pantalla. «No, no me ha llegado nada» → el pago pasa a rojo | «Los papeles dicen que todo llegó. Pero antes de pagar, le preguntamos a la gente.» *(se oye la llamada)* «El pago se frena solo.» |
 | 75–90 s | Auditoría: cadena íntegra. Cierre con el logo | «Todo queda encadenado y una persona decide, no la IA. No reemplaza a SECOP: lo completa. hack-croma: valida antes, no después.» |
