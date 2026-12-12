@@ -26,6 +26,7 @@ docker build -t hack/api:0.1.0 apps/api
 docker build -t hack/web:0.1.0 -f apps/web/Dockerfile apps
 docker build -t hack/db:0.1.0 docker/postgres
 docker build -t hack/demo:0.1.0 -f docker/demo/Dockerfile .
+docker build -t hack/telegram:0.1.0 apps/telegram
 ```
 
 La imagen `web` incluye la landing del design system en `/` y el front en el resto de rutas.
@@ -76,6 +77,17 @@ La página `/ingresar` ofrece dos entradas:
 Sin sesión, la API responde 401 con `codigo: sin_sesion` y el front manda a `/ingresar`. La landing, `/ingresar`, los archivos del front y `/health` son públicos. Caddy borra cualquier `Remote-User` que mande el navegador y la API no publica puertos, así que solo cree lo que escribe Caddy.
 
 Para el cliente de Google: en Google Cloud, una credencial OAuth de tipo aplicación web con `https://DOMINIO/oauth2/callback` como URI de redirección, y el dominio entre los autorizados de la pantalla de consentimiento. Con los scopes `openid email profile` no hace falta verificación.
+
+## Bot de Telegram
+
+El servicio `telegram` es otro canal del asistente ([detalle](../apps/telegram/README.md)). Sin token queda dormido, así que se puede desplegar sin él.
+
+1. En Telegram, hablarle a [@BotFather](https://t.me/BotFather), mandar `/newbot` y elegir nombre y usuario (termina en `bot`).
+2. Copiar el token que entrega a `TELEGRAM_BOT_TOKEN` en el `.env`. Es un secreto: quien lo tenga controla el bot. Si se filtra, `/revoke` en @BotFather.
+3. Por defecto todos ven la demo. Para que alguien vea los datos reales, le escribe `/start` al bot, que le contesta su ID, y ese ID se agrega a `TELEGRAM_IDS_REALES` (separados por coma).
+4. `docker compose up -d telegram` y `docker compose logs telegram` para ver que diga `bot listo`.
+
+El bot solo responde en chats privados y no publica puertos: usa long polling hacia Telegram y llama a `api` y `api-demo` por la red interna.
 
 ## Detrás de otro proxy
 
