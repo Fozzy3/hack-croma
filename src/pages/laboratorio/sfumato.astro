@@ -1,0 +1,73 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obra } from '../../data/obras';
+const g = obra('gioconda');
+const versi = [
+  'Leonardo superponía veladuras tan finas que los contornos desaparecen.',
+  'Sin líneas ni bordes, a la manera del humo.',
+  'Así deben aparecer las cosas en Croma: sin cortes, desde la niebla.',
+];
+---
+<Esperimento slug="sfumato">
+  <section class="scena">
+    <div class="scena__quadro">
+      <img src={g.src} alt={`${g.titulo}, ${g.autor}`} width={g.ancho} height={g.alto} />
+    </div>
+    <div class="scena__versi">
+      {versi.map((v, i) => <p class="verso t-display" data-i={i}>{v}</p>)}
+    </div>
+    <div class="scena__progresso" aria-hidden="true"><span></span></div>
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h2 data-dividi>Cada línea <em>emerge</em> de su propia máscara</h2>
+    <p class="t-lead t-tenue t-misura" data-dividi>
+      SplitText divide el párrafo en líneas reales según el ancho disponible y las vuelve a calcular al redimensionar.
+      Cada línea sube desde detrás de una máscara invisible, con un retraso mínimo respecto a la anterior.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  .scena { position: relative; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .scena__quadro { position: absolute; inset: 0; display: grid; place-items: center; }
+  .scena__quadro img {
+    height: 88svh; width: auto; object-fit: contain;
+    filter: blur(36px) grayscale(1) brightness(0.55);
+    transform: scale(1.18);
+    will-change: filter, transform;
+  }
+  .scena__versi { position: relative; z-index: 2; width: min(90vw, 40rem); text-align: center; display: grid; }
+  .verso {
+    grid-area: 1 / 1;
+    font-size: var(--testo-2xl);
+    font-style: italic;
+    color: var(--pigmento-biacca);
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.8);
+    opacity: 0;
+  }
+  .scena__progresso { position: absolute; left: var(--griglia-margine); right: var(--griglia-margine); bottom: var(--spazio-4); height: 1px; background: var(--colore-linea); }
+  .scena__progresso span { display: block; height: 100%; background: var(--colore-accento); transform-origin: left; transform: scaleX(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scena__quadro img { filter: none; transform: none; }
+    .verso { position: static; opacity: 1; }
+  }
+</style>
+
+<script>
+  import { gsap, motoRidotto } from '../../scripts/moto';
+
+  if (!motoRidotto) {
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: '.scena', start: 'top top', end: '+=250%', pin: true, scrub: 1.2 },
+    });
+    tl.to('.scena__quadro img', { filter: 'blur(0px) grayscale(0) brightness(1)', scale: 1, duration: 3 }, 0)
+      .to('.scena__progresso span', { scaleX: 1, duration: 3 }, 0);
+    document.querySelectorAll<HTMLElement>('.verso').forEach((v, i) => {
+      tl.fromTo(v, { autoAlpha: 0, y: 30, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.4 }, i * 0.95)
+        .to(v, { autoAlpha: 0, y: -30, filter: 'blur(10px)', duration: 0.4 }, i * 0.95 + 0.6);
+    });
+  }
+</script>
