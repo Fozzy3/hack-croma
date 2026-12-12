@@ -1,0 +1,46 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/componenti.css';
+import '../styles/moto.css';
+import Intestazione from '../components/Intestazione.astro';
+import Piede from '../components/Piede.astro';
+
+interface Props {
+  titolo: string;
+  descrizione?: string;
+  /** Desactiva la capa de movimiento compartida (para experimentos aislados) */
+  senzaMoto?: boolean;
+}
+const { titolo, descrizione = 'Croma · sistema de diseño renacentista', senzaMoto = false } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descrizione} />
+    <meta name="theme-color" content="#0e0c0a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{titolo} · Croma</title>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      const t = localStorage.getItem('croma-tema');
+      if (t) document.documentElement.dataset.tema = t;
+    </script>
+  </head>
+  <body data-senza-moto={senzaMoto ? '' : undefined}>
+    <a class="solo-lettori" href="#contenuto">Saltar al contenido</a>
+    <Intestazione />
+    <main id="contenuto">
+      <slot />
+    </main>
+    <Piede />
+    <div class="grano" aria-hidden="true"></div>
+    <script>
+      import { avviaMoto } from '../scripts/moto';
+      if (!document.body.hasAttribute('data-senza-moto')) avviaMoto();
+    </script>
+  </body>
+</html>
