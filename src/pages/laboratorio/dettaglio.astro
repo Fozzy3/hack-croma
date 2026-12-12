@@ -70,8 +70,9 @@ const note = [
     });
     tl.to('.volta__opera', { scale: 7, duration: 3, ease: 'power2.in' }, 0);
     document.querySelectorAll<HTMLElement>('.nota').forEach((n, i) => {
-      tl.fromTo(n, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.3 }, i * 1)
-        .to(n, { autoAlpha: 0, x: 24, duration: 0.3 }, i * 1 + 0.7);
+      tl.fromTo(n, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.3 }, i * 1);
+      // la última nota se queda en pantalla al llegar al detalle
+      if (i < 2) tl.to(n, { autoAlpha: 0, x: 24, duration: 0.3 }, i * 1 + 0.7);
     });
     tl.set({}, {}, 3.3);
   }
