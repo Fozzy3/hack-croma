@@ -195,6 +195,21 @@ public class AnalisisService {
         return out;
     }
 
+    /** Pagos de SECOP II que ya usaron un CUFE: la misma factura no se cobra dos veces, ni a dos entidades. */
+    public Map<String, Object> cufe(String cufeCrudo) {
+        String cufe = cufeCrudo == null ? "" : cufeCrudo.trim().toLowerCase();
+        if (!cufe.matches("[0-9a-f]{96}")) {
+            throw new IllegalArgumentException("el CUFE tiene 96 caracteres, entre números y letras de la a a la f");
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("cufe", cufe);
+        out.put("pagos", db.list("""
+                SELECT id_contrato, entidad, numero_factura, fecha_emision, fecha_pago, valor_total, estado
+                FROM core.fact_pago WHERE cufe = :cufe ORDER BY fecha_emision LIMIT 20""", Map.of("cufe", cufe)));
+        out.put("corte", corte("fact_pago"));
+        return out;
+    }
+
     /** Precio de referencia de la Tienda Virtual: base de la alerta de sobreprecio (mediana + 30 %). */
     public List<Map<String, Object>> precios(String item, String unidad) {
         if (item == null || item.trim().length() < 3) {

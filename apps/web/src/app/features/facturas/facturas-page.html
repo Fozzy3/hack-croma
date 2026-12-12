@@ -26,6 +26,9 @@
               @if (contrato(f.asignacionId); as a) {
                 <p class="muted">{{ a.item }}, {{ a.proveedor }}</p>
               }
+              @if (f.dian && f.secop) {
+                <p class="muted">DIAN (simulada): {{ dian[f.dian] }}. SECOP: {{ secop[f.secop] }}.</p>
+              }
               <p class="nivel {{ f.nivel }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import com.hackcroma.BaseDePrueba;
 import com.hackcroma.alertas.application.AlertaService;
 import com.hackcroma.alertas.domain.Alerta;
+import com.hackcroma.analisis.infrastructure.persistence.CobrosWarehouse;
 import com.hackcroma.blockchain.application.LedgerService;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
 import com.hackcroma.cupo.domain.Rubro;
@@ -87,6 +88,36 @@ class FacturaTest extends BaseDePrueba {
         assertThat(repetida.regla()).isEqualTo("F1");
         assertThat(ledger.chain().getLast().content()).contains("bloqueada", "F1");
         assertThat(cupo.cuadre().rubros().getFirst().facturado()).isEqualTo(40 * M);
+    }
+
+    @Test
+    void laDianSimuladaFrenaLoQueNoExisteOEstaAnulado() {
+        for (String[] caso : new String[][] {{"0".repeat(96), "F6", "no_existe"}, {"f".repeat(96), "F7", "anulada"}}) {
+            Factura f = registrar("F-1", caso[0]);
+            assertThat(f.regla()).isEqualTo(caso[1]);
+            assertThat(f.dian()).isEqualTo(caso[2]);
+        }
+        Factura buena = registrar("F-1", 1, DIA, 1);
+        assertThat(buena.dian()).isEqualTo("valida");
+        assertThat(buena.secop()).as("sin warehouse lo dice").isEqualTo("sin_consultar");
+        assertThat(ledger.verify().valid()).isTrue();
+    }
+
+    @Test
+    void unCufeYaCobradoEnSecopRetieneElPagoYMuestraElContrato() {
+        Factura f = registrar("F-1", CobrosWarehouse.CUFE_DE_PRUEBA);
+        assertThat(f.estado()).isEqualTo("registrada");
+        assertThat(f.secop()).isEqualTo("cobrada");
+        assertThat(abiertas()).singleElement().satisfies(a -> {
+            assertThat(a.tipo()).isEqualTo("cobrada_en_secop");
+            assertThat(a.evidencia()).contains("CO1.PCCNTR.0000001", "simulado");
+        });
+        facturas.recibir(f.id(), recibido(1), "actor");
+        assertThatThrownBy(() -> facturas.pagar(f.id(), ROL)).isInstanceOf(ReglaIncumplida.class);
+    }
+
+    private Factura registrar(String numero, String cufe) {
+        return facturas.registrar(new SolicitudFactura(contrato, "999000001", numero, cufe, DIA, 1, M, null, null), ROL);
     }
 
     @Test

@@ -59,6 +59,11 @@ public class AnalisisController {
         return analisis.sismo(departamento, limit, offset);
     }
 
+    @GetMapping("/cufe/{cufe}")
+    public Map<String, Object> cufe(@PathVariable String cufe) {
+        return analisis.cufe(cufe);
+    }
+
     @GetMapping("/precios")
     public List<Map<String, Object>> precios(@RequestParam String item, @RequestParam(required = false) String unidad) {
         return analisis.precios(item, unidad);

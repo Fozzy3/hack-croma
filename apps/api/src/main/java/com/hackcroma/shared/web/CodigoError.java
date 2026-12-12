@@ -39,6 +39,8 @@ public enum CodigoError {
     NIT_NO_COINCIDE(409, "F3: el NIT de la factura no es el del proveedor del contrato"),
     RECIBIDO_SIN_SEPARACION(409, "F4: quien pidió el gasto no confirma el recibido"),
     PAGO_CON_PENDIENTES(409, "F5: la factura tiene pendientes"),
+    FACTURA_NO_EXISTE(409, "F6: la DIAN no tiene una factura con ese CUFE (simulado)"),
+    FACTURA_ANULADA(409, "F7: la factura está anulada en la DIAN (simulado)"),
     REGLA_INCUMPLIDA(409, "Otra regla impide la operación");
 
     public final int http;

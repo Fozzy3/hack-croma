@@ -17,6 +17,14 @@ const TIPOS: Record<string, string | undefined> = {
   actividad_distinta: 'Actividad distinta al rubro',
   posible_duplicada: 'Posible duplicada',
   cantidad_imposible: 'Cantidad imposible',
+  sin_verificar: 'Proveedor sin verificar',
+  contratos_no_coinciden: 'Contratos previos que no coinciden',
+  matricula_no_coincide: 'Fecha de creación que no coincide',
+  multas_secop: 'Multas en SECOP',
+  direccion_en_secop: 'Dirección compartida en SECOP',
+  posible_duplicidad_entre_actores: 'Otro actor ya compró lo mismo',
+  cobrada_en_secop: 'Ya cobrada en SECOP',
+  cobro_sin_verificar: 'Cobro en SECOP sin verificar',
   beneficiario_no_recibio: 'Un beneficiario dice que no recibió lo acordado',
 };
 

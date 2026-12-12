@@ -11,7 +11,12 @@ const BLOQUEOS: Record<string, string> = {
   F1: 'CUFE repetido',
   F2: 'Supera lo que quedaba del contrato',
   F3: 'El NIT no es el del proveedor',
+  F6: 'La DIAN (simulada) no tiene ese CUFE',
+  F7: 'Está anulada en la DIAN (simulada)',
 };
+
+const DIAN = { valida: 'válida', no_existe: 'no existe', anulada: 'anulada' };
+const SECOP = { sin_cobros: 'sin cobros anteriores', cobrada: 'ya se cobró en otro contrato', sin_consultar: 'sin consultar' };
 
 /** Cada nivel tiene su dibujo, para no depender del color. */
 const ICONOS = { rojo: 'm9 9 6 6m0-6-6 6', amarillo: 'M12 7v5l3 2', verde: 'm8 12 3 3 5-6' };
@@ -30,6 +35,8 @@ export class FacturasPage implements OnInit, OnDestroy {
   readonly haceDias = haceDias;
   readonly hoy = hoy();
   readonly rol = rol;
+  readonly dian = DIAN;
+  readonly secop = SECOP;
   readonly iconos = ICONOS;
   readonly facturas = this.gasto.facturas;
   readonly contratos = computed(() => this.cupo.asignaciones().filter((a) => a.estado === 'aceptada'));

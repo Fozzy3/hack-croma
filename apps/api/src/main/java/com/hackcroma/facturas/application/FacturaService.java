@@ -5,10 +5,12 @@ import static com.hackcroma.shared.Movimientos.texto;
 
 import com.hackcroma.cupo.application.CupoService;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
+import com.hackcroma.facturas.domain.CobrosSecop;
 import com.hackcroma.facturas.domain.Factura;
 import com.hackcroma.facturas.domain.Factura.Pendiente;
 import com.hackcroma.facturas.domain.SolicitudFactura;
 import com.hackcroma.facturas.domain.SolicitudRecibido;
+import com.hackcroma.facturas.domain.VerificadorDian;
 import com.hackcroma.proveedores.domain.Nit;
 import com.hackcroma.shared.Movimientos;
 import java.time.LocalDate;
@@ -16,6 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,23 +30,30 @@ public class FacturaService {
 
     private final JdbcTemplate jdbc;
     private final Movimientos movimientos;
+    private final VerificadorDian dian;
+    private final ObjectProvider<CobrosSecop> cobros;
 
-    public FacturaService(JdbcTemplate jdbc, Movimientos movimientos) {
+    public FacturaService(JdbcTemplate jdbc, Movimientos movimientos, VerificadorDian dian, ObjectProvider<CobrosSecop> cobros) {
         this.jdbc = jdbc;
         this.movimientos = movimientos;
+        this.dian = dian;
+        this.cobros = cobros;
     }
 
     /** No lanza excepción si se bloquea: el intento se guarda y se sella como evidencia. */
     @Transactional
     public Factura registrar(SolicitudFactura s, String rol) {
-        movimientos.bloquear();
-        Contrato c = contrato(s.asignacionId());
         String nit = Nit.normalizar(s.nit());
         String numero = texto(s.numero(), "el número de la factura");
         String cufe = texto(s.cufe(), "el CUFE").toLowerCase(java.util.Locale.ROOT);
         if (!cufe.matches("[0-9a-f]{96}")) {
             throw new IllegalArgumentException("el CUFE tiene 96 caracteres, entre números y letras de la a a la f");
         }
+        // Antes del bloqueo: son otros sistemas, y si tardan no pueden frenar los demás movimientos.
+        VerificadorDian.Estado enDian = dian.consultar(cufe);
+        Cobro cobro = cobroEnSecop(cufe);
+        movimientos.bloquear();
+        Contrato c = contrato(s.asignacionId());
         LocalDate fecha = Movimientos.pasada(s.fecha(), "la fecha de la factura");
         long total = Movimientos.multiplicar(s.cantidad(), s.precioUnitario());
         if ((s.maquinas() == null) != (s.dias() == null) || s.maquinas() != null && (s.maquinas() <= 0 || s.dias() <= 0)) {
@@ -54,6 +65,8 @@ public class FacturaService {
         long excede = facturado(c.id()) + total - c.valor();
         if (jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM factura WHERE cufe = ? AND regla IS NULL)", Boolean.class, cufe)) {
             regla = "F1";
+        } else if (enDian != VerificadorDian.Estado.VALIDA) {
+            regla = enDian == VerificadorDian.Estado.ANULADA ? "F7" : "F6";
         } else if (!nit.equals(c.nit())) {
             regla = "F3";
         } else if (excede > 0) {
@@ -61,7 +74,10 @@ public class FacturaService {
             faltante = excede;
         }
         // Se buscan antes de insertar, para que la factura no se compare consigo misma.
-        List<String[]> alertas = regla == null ? alertas(s, c, numero, fecha, total) : List.of();
+        List<String[]> alertas = regla == null ? alertas(s, c, numero, fecha, total) : new ArrayList<>();
+        if (regla == null && cobro.alerta() != null) {
+            alertas.add(cobro.alerta());
+        }
 
         long id = movimientos.insertar(null, """
                 INSERT INTO factura (asignacion_id, numero, cufe, fecha, cantidad, precio_unitario, total, maquinas, dias,
@@ -69,6 +85,7 @@ public class FacturaService {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
                 """, c.id(), numero, cufe, fecha, s.cantidad(), s.precioUnitario(), total, s.maquinas(), s.dias(),
                 regla == null ? "registrada" : "bloqueada", regla, faltante);
+        jdbc.update("INSERT INTO verificacion_factura (factura_id, dian, secop) VALUES (?, ?, ?)", id, enDian.name().toLowerCase(), cobro.estado());
         movimientos.sellar(rol, "factura #%d %s | asignación #%d | total %d | CUFE %s…%s".formatted(id,
                 regla == null ? "registrada" : "bloqueada", c.id(), total, cufe.substring(0, 12),
                 regla == null ? "" : " | regla " + regla));
@@ -117,8 +134,29 @@ public class FacturaService {
         return switch (regla) {
             case "F1" -> "Ese CUFE ya está registrado: la factura es duplicada";
             case "F3" -> "El NIT de la factura no es el del proveedor del contrato";
+            case "F6" -> "La DIAN (simulada) no tiene una factura con ese CUFE";
+            case "F7" -> "La factura está anulada en la DIAN (simulada)";
             default -> "La factura supera lo que queda del contrato";
         };
+    }
+
+    /** `alerta` es null si no hay nada que revisar. */
+    private record Cobro(String estado, String[] alerta) {
+    }
+
+    private Cobro cobroEnSecop(String cufe) {
+        CobrosSecop fuente = cobros.getIfAvailable();
+        if (fuente == null || !fuente.disponible(cufe)) {
+            return new Cobro("sin_consultar", null);
+        }
+        try {
+            return fuente.buscar(cufe).map(donde -> new Cobro("cobrada",
+                            new String[] {"cobrada_en_secop", "Esta factura ya se cobró en SECOP: está en %s.".formatted(donde)}))
+                    .orElse(new Cobro("sin_cobros", null));
+        } catch (RuntimeException e) {
+            LoggerFactory.getLogger(getClass()).warn("no se pudo consultar un CUFE en SECOP: {}", e.getMessage());
+            return new Cobro("sin_consultar", new String[] {"cobro_sin_verificar", "No se pudo consultar si esta factura ya se cobró en SECOP."});
+        }
     }
 
     private List<String[]> alertas(SolicitudFactura s, Contrato c, String numero, LocalDate fecha, long total) {
@@ -189,10 +227,11 @@ public class FacturaService {
                 """).stream().collect(Collectors.groupingBy(a -> (Long) a.get("factura_id"), Collectors.mapping(
                         a -> new Pendiente("Alerta: " + a.get("evidencia"), "revisor", (Integer) a.get("dias")), Collectors.toList())));
         return jdbc.query("""
-                SELECT f.*, a.rol AS pidio, (now()::date - f.creada_en::date) AS espera,
+                SELECT f.*, v.dian, v.secop, a.rol AS pidio, (now()::date - f.creada_en::date) AS espera,
                        COALESCE((SELECT sum(r.cantidad) FROM recibido r WHERE r.factura_id = f.id), 0)::bigint AS recibida,
                        (SELECT count(*) FROM llamada l WHERE l.factura_id = f.id AND l.respuesta IS NULL) AS sin_contestar
                 FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
+                LEFT JOIN verificacion_factura v ON v.factura_id = f.id
                 """ + filtro, (rs, n) -> {
                     long id = rs.getLong("id");
                     long falta = rs.getLong("cantidad") - rs.getLong("recibida");
@@ -211,7 +250,7 @@ public class FacturaService {
                     return new Factura(id, rs.getLong("asignacion_id"), rs.getString("numero"), rs.getString("cufe"),
                             rs.getObject("fecha", LocalDate.class), rs.getLong("cantidad"), rs.getLong("precio_unitario"),
                             rs.getLong("total"), rs.getString("estado"), rs.getString("regla"), rs.getLong("faltante"),
-                            rs.getLong("recibida"), pendientes);
+                            rs.getLong("recibida"), pendientes, rs.getString("dian"), rs.getString("secop"));
                 }, args);
     }
 }
