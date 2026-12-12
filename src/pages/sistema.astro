@@ -1,0 +1,320 @@
+---
+import Base from '../layouts/Base.astro';
+import { obra } from '../data/obras';
+
+const pigmenti = [
+  { nome: 'Nero d’avorio', varName: 'nero-avorio', hex: '#0E0C0A', uso: 'Fondo' },
+  { nome: 'Nero fumo', varName: 'nero-fumo', hex: '#171410', uso: 'Fondo alzado' },
+  { nome: 'Terra d’ombra', varName: 'terra-ombra', hex: '#2A221B', uso: 'Superficie' },
+  { nome: 'Terra bruciata', varName: 'terra-bruciata', hex: '#3B2F25', uso: 'Superficie alta' },
+  { nome: 'Bistro', varName: 'bistro', hex: '#5A4A3B', uso: 'Tinta, líneas en Carta' },
+  { nome: 'Ocra', varName: 'ocra', hex: '#9A7B4F', uso: 'Acento en Carta' },
+  { nome: 'Oro', varName: 'oro', hex: '#B8955A', uso: 'Acento único' },
+  { nome: 'Oro chiaro', varName: 'oro-chiaro', hex: '#D9BF8C', uso: 'Énfasis, focus' },
+  { nome: 'Biacca', varName: 'biacca', hex: '#EDE6D6', uso: 'Texto' },
+  { nome: 'Carta', varName: 'carta', hex: '#E4DAC4', uso: 'Fondo en Carta' },
+  { nome: 'Pergamena', varName: 'pergamena', hex: '#D6C8A8', uso: 'Superficie en Carta' },
+  { nome: 'Lapislazzuli', varName: 'lapislazzuli', hex: '#1F3A6B', uso: 'Interacción en Carta' },
+  { nome: 'Azzurrite', varName: 'azzurrite', hex: '#3D5F94', uso: 'Interacción' },
+  { nome: 'Verderame', varName: 'verderame', hex: '#4F7A6A', uso: 'Éxito' },
+  { nome: 'Cinabro', varName: 'cinabro', hex: '#A23B2A', uso: 'Error' },
+  { nome: 'Lacca', varName: 'lacca', hex: '#6E2A2A', uso: 'Error profundo' },
+];
+
+const scala = [
+  { token: 'monumentale', esempio: 'Rinascita', classe: 'display' },
+  { token: '4xl', esempio: 'La luce e la misura', classe: 'display' },
+  { token: '3xl', esempio: 'Proporzione divina', classe: 'display' },
+  { token: '2xl', esempio: 'Il punto di fuga', classe: 'display' },
+  { token: 'xl', esempio: 'Sfumato, come il fumo', classe: 'display' },
+  { token: 'l', esempio: 'Texto de entrada para párrafos destacados.', classe: 'testo' },
+  { token: 'm', esempio: 'Texto base de interfaz y lectura. Inter con interlineado áureo de 1.618.', classe: 'testo' },
+  { token: 's', esempio: 'Texto secundario, metadatos, ayudas.', classe: 'testo' },
+  { token: 'xs', esempio: 'Notas y créditos', classe: 'testo' },
+];
+
+const spazi = [1, 2, 3, 4, 5, 6, 7, 8];
+const curve = [
+  { nome: 'sfumato', valore: 'cubic-bezier(0.22, 1, 0.36, 1)', uso: 'Entradas, revelados' },
+  { nome: 'pennello', valore: 'cubic-bezier(0.65, 0, 0.35, 1)', uso: 'Hover, rellenos' },
+  { nome: 'sipario', valore: 'cubic-bezier(0.76, 0, 0.24, 1)', uso: 'Telones, transiciones de página' },
+];
+const durate = [
+  { nome: 'istante', ms: 120 }, { nome: 'breve', ms: 240 }, { nome: 'medio', ms: 480 },
+  { nome: 'lento', ms: 900 }, { nome: 'solenne', ms: 1400 },
+];
+const dama = obra('dama');
+const venere = obra('venere');
+---
+<Base titolo="Sistema" descrizione="Tokens, tipografía y componentes de Croma">
+  <header class="contenitore testata">
+    <p class="t-capitali t-oro" data-rivela>Sistema de diseño</p>
+    <h1 data-dividi>Il <em>sistema</em></h1>
+    <p class="t-lead t-tenue t-misura capolettera" data-rivela data-ritardo="0.3">
+      Croma traduce la práctica del taller renacentista a una interfaz: una paleta de pigmentos reales, una
+      escala basada en la proporción áurea, tipografías de tradición humanista y un movimiento lento que imita el sfumato.
+    </p>
+    <nav class="indice fila" aria-label="Secciones" data-rivela data-ritardo="0.5">
+      <a class="filo" href="#pigmenti">I · Pigmentos</a>
+      <a class="filo" href="#tipografia">II · Tipografía</a>
+      <a class="filo" href="#proporzione">III · Proporción</a>
+      <a class="filo" href="#moto">IV · Movimiento</a>
+      <a class="filo" href="#componenti">V · Componentes</a>
+    </nav>
+  </header>
+
+  <!-- I · Pigmentos -->
+  <section id="pigmenti" class="sezione contenitore pila">
+    <div class="titolo-sezione">
+      <span class="numero-romano">I</span>
+      <h2 data-dividi>Pigmenti</h2>
+      <p class="t-tenue t-misura">Cada color proviene de un pigmento usado en los talleres de Florencia y Venecia. Los componentes nunca usan el pigmento directo: usan alias semánticos (<code>--colore-*</code>) que cambian entre los temas <em>Notte</em> y <em>Carta</em>.</p>
+    </div>
+    <ul class="pigmenti">
+      {pigmenti.map((p) => (
+        <li class="pigmento" data-rivela>
+          <span class="pigmento__campione" style={`background: var(--pigmento-${p.varName})`}></span>
+          <span class="pigmento__nome">{p.nome}</span>
+          <code class="t-muto">{p.hex}</code>
+          <span class="pigmento__uso t-muto">{p.uso}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="proporzione-colore" data-rivela>
+      <span style="flex: 60; background: var(--pigmento-nero-avorio)">60 · Fondo</span>
+      <span style="flex: 30; background: var(--pigmento-biacca); color: var(--pigmento-nero-avorio)">30 · Texto</span>
+      <span style="flex: 7; background: var(--pigmento-terra-bruciata)">7</span>
+      <span style="flex: 3; background: var(--pigmento-oro)"></span>
+    </div>
+    <p class="t-s t-muto">Regla de uso: 60 % fondo, 30 % texto, 7 % superficies, 3 % oro. El oro es la luz de la composición: si todo brilla, nada brilla.</p>
+  </section>
+
+  <!-- II · Tipografía -->
+  <section id="tipografia" class="sezione contenitore pila">
+    <div class="titolo-sezione">
+      <span class="numero-romano">II</span>
+      <h2 data-dividi>Tipografia</h2>
+    </div>
+    <div class="famiglie">
+      <article class="famiglia pannello" data-rivela>
+        <span class="t-capitali t-muto">Display · Cormorant Garamond</span>
+        <p class="famiglia__glifo" style="font-family: var(--font-display); font-weight: 300">Aa<em>g</em></p>
+        <p class="t-tenue">Revival de Claude Garamond (s. XVI). Para títulos, citas y lectura editorial. Pesos 300–700 con cursiva.</p>
+      </article>
+      <article class="famiglia pannello" data-rivela data-ritardo="0.1">
+        <span class="t-capitali t-muto">Capitales · Cinzel</span>
+        <p class="famiglia__glifo" style="font-family: var(--font-capitali)">SPQR</p>
+        <p class="t-tenue">Capitales romanas de la Columna Trajana. Solo en mayúsculas espaciadas: etiquetas, botones, numerales.</p>
+      </article>
+      <article class="famiglia pannello" data-rivela data-ritardo="0.2">
+        <span class="t-capitali t-muto">Texto · Inter</span>
+        <p class="famiglia__glifo" style="font-family: var(--font-testo); font-weight: 300">Aa1</p>
+        <p class="t-tenue">Sans contemporánea y neutra para interfaz, datos y formularios. El contrapunto moderno.</p>
+      </article>
+    </div>
+
+    <ol class="scala">
+      {scala.map((s) => (
+        <li class="scala__riga">
+          <code class="t-muto">--testo-{s.token}</code>
+          <span
+            class:list={[s.classe === 'display' ? 't-display' : '']}
+            style={`font-size: var(--testo-${s.token}); line-height: 1.1`}
+          >{s.esempio}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- III · Proporción -->
+  <section id="proporzione" class="sezione contenitore pila">
+    <div class="titolo-sezione">
+      <span class="numero-romano">III</span>
+      <h2 data-dividi>Proporzione</h2>
+      <p class="t-tenue t-misura">El espacio crece por φ = 1.618, la «divina proporción» de Luca Pacioli, que ilustró Leonardo. Cada paso es el anterior multiplicado por φ.</p>
+    </div>
+    <div class="proporzione">
+      <ul class="spazi">
+        {spazi.map((n) => (
+          <li class="spazio">
+            <code class="t-muto">--spazio-{n}</code>
+            <span class="spazio__barra" style={`width: var(--spazio-${n})`}></span>
+          </li>
+        ))}
+      </ul>
+      <figure class="aurea" data-rivela aria-label="Rectángulo áureo">
+        <svg viewBox="0 0 1618 1000" role="img">
+          <title>Espiral áurea sobre rectángulos de proporción φ</title>
+          <g fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="1" width="1616" height="998" />
+            <line x1="1000" y1="0" x2="1000" y2="1000" />
+            <line x1="1000" y1="618" x2="1618" y2="618" />
+            <line x1="1236" y1="618" x2="1236" y2="1000" />
+            <line x1="1000" y1="764" x2="1236" y2="764" />
+            <line x1="1146" y1="618" x2="1146" y2="764" />
+          </g>
+          <path class="aurea__spirale" fill="none" stroke="var(--colore-accento)" stroke-width="3" pathLength="1"
+            d="M0 1000 A1000 1000 0 0 1 1000 0 A618 618 0 0 1 1618 618 A382 382 0 0 1 1236 1000 A236 236 0 0 1 1000 764 A146 146 0 0 1 1146 618" />
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <!-- IV · Movimiento -->
+  <section id="moto" class="sezione contenitore pila">
+    <div class="titolo-sezione">
+      <span class="numero-romano">IV</span>
+      <h2 data-dividi>Moto</h2>
+      <p class="t-tenue t-misura">Nada rebota, nada parpadea. El movimiento es lento y deliberado. Pasa el cursor sobre cada curva para verla.</p>
+    </div>
+    <div class="curve">
+      {curve.map((c) => (
+        <div class="curva pannello" style={`--c: ${c.valore}`} data-rivela>
+          <div class="curva__pista"><span class="curva__punto"></span></div>
+          <strong class="t-display" style="font-size: var(--testo-xl)">--curva-{c.nome}</strong>
+          <code class="t-muto">{c.valore}</code>
+          <span class="t-tenue">{c.uso}</span>
+        </div>
+      ))}
+    </div>
+    <div class="fila durate">
+      {durate.map((d) => <span class="etichetta">--moto-{d.nome} · {d.ms}ms</span>)}
+    </div>
+  </section>
+
+  <!-- V · Componentes -->
+  <section id="componenti" class="sezione contenitore pila">
+    <div class="titolo-sezione">
+      <span class="numero-romano">V</span>
+      <h2 data-dividi>Componenti</h2>
+    </div>
+
+    <div class="vetrina">
+      <div class="campione pannello">
+        <span class="t-capitali t-muto">Bottone</span>
+        <div class="fila">
+          <button class="bottone">Primario <span class="freccia">→</span></button>
+          <button class="bottone bottone--pieno">Lleno</button>
+          <button class="bottone bottone--chiaro">Claro</button>
+          <button class="bottone" disabled>Inactivo</button>
+        </div>
+        <code class="t-muto">.bottone · --pieno · --chiaro</code>
+      </div>
+
+      <div class="campione pannello">
+        <span class="t-capitali t-muto">Sigillo y filo</span>
+        <div class="fila" style="--fila-spazio: var(--spazio-5)">
+          <a class="sigillo" href="#componenti">Entrar</a>
+          <p>Un enlace <a class="filo t-oro" href="#componenti">con trazo de pluma</a> dentro del texto.</p>
+        </div>
+        <code class="t-muto">.sigillo · .filo</code>
+      </div>
+
+      <div class="campione pannello">
+        <span class="t-capitali t-muto">Etichetta</span>
+        <div class="fila">
+          <span class="etichetta">Fresco</span>
+          <span class="etichetta etichetta--lapis">Temple</span>
+          <span class="etichetta etichetta--verde">Restaurado</span>
+          <span class="etichetta etichetta--cinabro">Perdido</span>
+        </div>
+        <code class="t-muto">.etichetta · --lapis · --verde · --cinabro</code>
+      </div>
+
+      <div class="campione pannello">
+        <span class="t-capitali t-muto">Campo</span>
+        <div class="pila" style="--pila-spazio: var(--spazio-4)">
+          <label class="campo">
+            <span class="campo__etichetta">Nombre del taller</span>
+            <input class="campo__input" placeholder="Bottega del Verrocchio" />
+            <span class="campo__aiuto">Como aparecerá en el cartellino.</span>
+          </label>
+          <label class="campo campo--errore">
+            <span class="campo__etichetta">Año</span>
+            <input class="campo__input" value="MCDXCV" aria-invalid="true" />
+            <span class="campo__aiuto">Usa números arábigos.</span>
+          </label>
+          <label class="interruttore"><input type="checkbox" checked /> Mostrar craquelado</label>
+        </div>
+        <code class="t-muto">.campo · .campo--errore · .interruttore</code>
+      </div>
+
+      <figure class="campione campione--opera pannello pannello--angoli">
+        <span class="t-capitali t-muto">Cornice + Cartellino</span>
+        <div class="fila" style="align-items: start; --fila-spazio: var(--spazio-5)">
+          <a class="cornice cornice--arco cornice--viva" href={dama.fuente} rel="noopener" style="width: 12rem; aspect-ratio: 3/4" data-cursore="Ver">
+            <img src={dama.src} alt={dama.titulo} loading="lazy" style={`object-position: ${dama.foco.x}% ${dama.foco.y}%`} />
+          </a>
+          <a class="cornice cornice--dorata cornice--viva" href={venere.fuente} rel="noopener" style="width: 16rem; aspect-ratio: 4/3">
+            <img src={venere.src} alt={venere.titulo} loading="lazy" />
+          </a>
+          <figcaption class="cartellino" style="min-width: 14rem">
+            <span class="cartellino__numero">N.º 07</span>
+            <span class="cartellino__titolo">{dama.titulo}</span>
+            <span class="cartellino__autore">{dama.autor}, {dama.anio}</span>
+            <span class="cartellino__dati">{dama.tecnica} · {dama.ubicacion}</span>
+          </figcaption>
+        </div>
+        <code class="t-muto">.cornice · --arco · --dorata · --sfumata · .cartellino · .pannello--angoli</code>
+      </figure>
+
+      <div class="campione pannello">
+        <span class="t-capitali t-muto">Ornamento</span>
+        <div class="ornamento"><span class="ornamento__rombo"></span></div>
+        <p class="capolettera t-tenue">La capitular abre un texto largo como en un códice iluminado. Úsala una vez por página, en el primer párrafo editorial, nunca en la interfaz.</p>
+        <code class="t-muto">.ornamento · .capolettera · .numero-romano</code>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Dibuja la espiral cuando entra en pantalla
+  const aurea = document.querySelector('.aurea');
+  if (aurea) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { aurea.classList.add('is-visibile'); o.disconnect(); } }, { threshold: 0.4 }).observe(aurea);
+</script>
+
+<style>
+  .testata { padding-top: var(--spazio-8); display: grid; gap: var(--spazio-4); }
+  .indice { --fila-spazio: var(--spazio-4); font-size: var(--testo-s); color: var(--colore-testo-tenue); margin-top: var(--spazio-4); }
+  code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.8em; }
+  .titolo-sezione { display: grid; gap: var(--spazio-3); margin-bottom: var(--spazio-5); }
+  .t-s { font-size: var(--testo-s); }
+
+  .pigmenti { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--spazio-5) var(--spazio-4); }
+  .pigmento { display: grid; gap: 0.15rem; font-size: var(--testo-s); }
+  .pigmento__campione { aspect-ratio: 1 / 1.272; border: var(--bordo-sottile); margin-bottom: var(--spazio-2); border-radius: var(--raggio-arco); }
+  .pigmento__nome { font-family: var(--font-display); font-size: var(--testo-l); font-style: italic; }
+  .pigmento__uso { font-size: var(--testo-xs); }
+  .proporzione-colore { display: flex; height: 3.5rem; border: var(--bordo-sottile); margin-top: var(--spazio-6); font-size: var(--testo-xs); }
+  .proporzione-colore span { display: flex; align-items: end; padding: var(--spazio-2); font-family: var(--font-capitali); letter-spacing: 0.1em; }
+
+  .famiglie { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--spazio-4); }
+  .famiglia { display: grid; gap: var(--spazio-3); align-content: start; }
+  .famiglia__glifo { font-size: clamp(4rem, 8vw, 7rem); line-height: 1; color: var(--colore-accento-chiaro); }
+  .scala { list-style: none; padding: 0; margin-top: var(--spazio-6); }
+  .scala__riga { display: grid; grid-template-columns: 10rem 1fr; align-items: baseline; gap: var(--spazio-4); padding-block: var(--spazio-3); border-top: var(--bordo-sottile); overflow: hidden; white-space: nowrap; }
+  .scala__riga span { overflow: hidden; text-overflow: ellipsis; }
+
+  .proporzione { display: grid; grid-template-columns: 1fr 1.618fr; gap: var(--spazio-6); align-items: center; }
+  .spazi { list-style: none; padding: 0; display: grid; gap: var(--spazio-2); }
+  .spazio { display: grid; grid-template-columns: 7rem 1fr; align-items: center; gap: var(--spazio-3); }
+  .spazio__barra { height: 0.618rem; background: var(--colore-accento); display: block; }
+  .aurea { color: var(--colore-linea-forte); }
+  .aurea__spirale { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .aurea.is-visibile .aurea__spirale { animation: traccia 4s var(--curva-pennello) 0.3s forwards; }
+  @keyframes traccia { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .aurea__spirale { stroke-dashoffset: 0; } }
+  @media (max-width: 900px) { .proporzione { grid-template-columns: 1fr; } }
+
+  .curve { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--spazio-4); }
+  .curva { display: grid; gap: var(--spazio-2); }
+  .curva__pista { height: 3rem; border-bottom: var(--bordo-sottile); position: relative; margin-bottom: var(--spazio-3); }
+  .curva__punto { position: absolute; left: 0; bottom: -6px; width: 11px; aspect-ratio: 1; border-radius: 50%; background: var(--colore-accento); transition: left var(--moto-solenne) var(--c); }
+  .curva:hover .curva__punto { left: calc(100% - 11px); }
+  .durate { margin-top: var(--spazio-4); }
+
+  .vetrina { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--spazio-4); }
+  .campione { display: grid; gap: var(--spazio-4); align-content: start; }
+  .campione--opera { grid-column: 1 / -1; }
+</style>
