@@ -13,7 +13,7 @@ export const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
 
 export const ROLES = ['coordinador', 'actor', 'revisor'] as const;
 
-/** Rol elegido en la demo. Queda en la auditoría de cada movimiento, pero no autentica. */
+/** Rol elegido en la página. Queda en la auditoría junto al correo de la sesión; el login no lo fija. */
 export const rol = signal<string>('coordinador');
 
 /**
@@ -33,15 +33,17 @@ export class Api {
   private readonly http = inject(HttpClient);
 
   get<T>(path: string, params: Record<string, string | number | boolean> = {}): Promise<T> {
-    return firstValueFrom(this.http.get<T>(API_BASE + path, { params, headers: authHeaders() }));
+    return firstValueFrom(this.http.get<T>(API_BASE + path, { params, headers: authHeaders(), withCredentials: true }));
   }
 
   post<T>(path: string, body: unknown): Promise<T> {
-    return firstValueFrom(this.http.post<T>(API_BASE + path, body, { headers: { ...authHeaders(), 'X-Rol': rol() } }));
+    return firstValueFrom(
+      this.http.post<T>(API_BASE + path, body, { headers: { ...authHeaders(), 'X-Rol': rol() }, withCredentials: true }),
+    );
   }
 
   delete<T>(path: string): Promise<T> {
-    return firstValueFrom(this.http.delete<T>(API_BASE + path, { headers: authHeaders() }));
+    return firstValueFrom(this.http.delete<T>(API_BASE + path, { headers: authHeaders(), withCredentials: true }));
   }
 }
 

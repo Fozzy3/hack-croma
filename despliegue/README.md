@@ -25,6 +25,7 @@ Sin el workflow, las imágenes se construyen a mano desde la raíz del repo:
 docker build -t hack/api:0.1.0 apps/api
 docker build -t hack/web:0.1.0 -f apps/web/Dockerfile apps
 docker build -t hack/db:0.1.0 docker/postgres
+docker build -t hack/demo:0.1.0 -f docker/demo/Dockerfile .
 ```
 
 La imagen `web` incluye la landing del design system en `/` y el front en el resto de rutas.
@@ -64,6 +65,17 @@ curl https://api.tudominio.com/health
 ```
 
 Debe responder `"status":"UP"`. Si algo falla: `docker compose logs api` o `docker compose logs web`.
+
+## Inicio de sesión
+
+La página `/ingresar` ofrece dos entradas:
+
+- **Google.** oauth2-proxy guarda la sesión en una cookie cifrada para `DOMINIO` y sus subdominios. Caddy le pregunta por cada petición a `api.DOMINIO` y, si vale, le pasa a la API el correo en `Remote-User`. La API lo agrega a cada bloque de la auditoría y lo muestra en `/yo`. El rol se sigue eligiendo en la página.
+- **Demo.** `/demo` deja la cookie `hack_demo` y Caddy manda esas peticiones a `api-demo`, la misma imagen sobre la base `DEMO_DB`. El contenedor `demo` la llena con `scripts/demo.sh`, guarda una plantilla y la restaura cada `DEMO_REINICIO_HORAS`. Lo que se haga en la demo no toca la base principal.
+
+Sin sesión, la API responde 401 con `codigo: sin_sesion` y el front manda a `/ingresar`. La landing, `/ingresar`, los archivos del front y `/health` son públicos. Caddy borra cualquier `Remote-User` que mande el navegador y la API no publica puertos, así que solo cree lo que escribe Caddy.
+
+Para el cliente de Google: en Google Cloud, una credencial OAuth de tipo aplicación web con `https://DOMINIO/oauth2/callback` como URI de redirección, y el dominio entre los autorizados de la pantalla de consentimiento. Con los scopes `openid email profile` no hace falta verificación.
 
 ## Detrás de otro proxy
 

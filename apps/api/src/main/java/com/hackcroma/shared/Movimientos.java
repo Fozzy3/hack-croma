@@ -43,7 +43,8 @@ public class Movimientos implements EstadoActual {
         if (!ROLES.contains(rol)) {
             throw new IllegalArgumentException("el rol debe ser coordinador, actor o revisor");
         }
-        ledger.append(detalle + " | rol " + rol + " | estado " + huella());
+        String quien = Identidad.actual().map(correo -> " | quien " + correo).orElse("");
+        ledger.append(detalle + " | rol " + rol + quien + " | estado " + huella());
     }
 
     /**
