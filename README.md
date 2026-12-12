@@ -12,9 +12,9 @@ npm run build
 
 | Ruta | Contenido |
 | --- | --- |
-| `/` | Muestra: hero en claroscuro, principios y galería horizontal fijada |
+| `/` | Muestra: hero en claroscuro, principios y galería Flip |
 | `/sistema` | Guía viva: pigmentos, tipografía, proporción, movimiento y componentes |
-| `/laboratorio` | Ocho experimentos de interacción para decidir qué técnicas adoptar |
+| `/laboratorio` | Seis experimentos de interacción para decidir qué técnicas adoptar |
 
 ## Principios
 
@@ -31,11 +31,14 @@ src/styles/
   fonts.css       Cormorant Garamond · Cinzel · Inter (fontsource, OFL)
   base.css        reset, tipografía, composición, grano, viñeta
   componenti.css  bottone, sigillo, filo, etichetta, cornice, cartellino, pannello, campo…
+src/components/
+  Galleria.astro  retícula de obras con detalle por GSAP Flip y parallax interno opcional
+  Mecenati.astro  patrocinadores por niveles, logos monocromos y revelado sfumato rápido
   moto.css        estados iniciales y View Transitions entre páginas
 src/scripts/
   moto.ts         Lenis + GSAP con atributos declarativos (se carga bajo demanda)
   tema.ts         cambio Notte / Carta
-  affresco.ts     shader WebGL de restauración (OGL)
+  affresco.ts     shader WebGL: velo de humo con domain warping (OGL)
 src/data/
   obras.ts        catálogo de obras con punto focal y fuente
   esperimenti.ts  catálogo del laboratorio
@@ -49,23 +52,28 @@ Los tokens se nombran en italiano: `--colore-*`, `--spazio-*`, `--testo-*`, `--m
 <h2 data-dividi>Entra línea a línea</h2>
 <p data-rivela data-ritardo="0.2">Emerge del sfumato</p>
 <img data-parallasse="0.3" />
-<a data-cursore="Ver">El cursor crece y muestra el texto</a>
 ```
 
 Todo respeta `prefers-reduced-motion`. Una página con `senzaMoto` no descarga Lenis ni GSAP.
+
+**Regla:** el puntero del sistema no se reemplaza ni se captura nunca; no hay cursores personalizados.
 
 ## Laboratorio
 
 | N.º | Experimento | Técnica | Costo |
 | --- | --- | --- | --- |
-| I | Parallasse | GSAP ScrollTrigger frente a `animation-timeline: view()` | ligero |
-| II | Sfumato | Scrub de blur y grisalla + SplitText | ligero |
-| III | Chiaroscuro | Máscara radial que sigue al cursor, `@property` | ligero |
-| IV | Dettaglio | Zoom fijado hacia el punto focal de la obra | ligero |
-| V | Prospettiva | Pasillo 3D con CSS `perspective` | medio |
-| VI | Affresco | Shader OGL: barniz, craquelado y restauración con el cursor | pesado |
-| VII | Galleria Flip | GSAP Flip de la retícula al detalle | ligero |
-| VIII | Senza librerie | Scroll-driven + sticky + View Transitions, solo CSS | ligero |
+| I | Parallasse | Panorama por capas + galería con parallax interno | ligero |
+| II | Sfumato | Sección de mecenas que emerge del sfumato en 0.7 s | ligero |
+| III | Dettaglio | Zoom a las manos de la Sixtina con pirámide de resolución (≤ 1 px nativo por px CSS) | medio |
+| IV | Affresco | Shader OGL: velo de humo con domain warping que el cursor disipa | pesado |
+| V | Galleria | GSAP Flip de la retícula al detalle (componente `Galleria`) | ligero |
+| VI | Senza librerie | Scroll-driven + sticky + View Transitions, solo CSS | ligero |
+
+Descartados: *Chiaroscuro* (luz que sigue al cursor), *Prospettiva* (pasillo 3D) y el cursor personalizado.
+
+### Zoom sin pérdida
+
+Las obras pueden declarar `nativo` (resolución real) y `ritaglio` (recorte a resolución nativa) en `src/data/obras.ts`. El recorte se coloca con porcentajes dentro del mismo escenario que la imagen base, aparece cuando la base se queda corta y se descarga bajo demanda. La escala máxima es `ancho nativo ÷ ancho en pantalla`. Las fuentes reescaladas con IA se rechazan: inventan detalle.
 
 ## Licencias
 
