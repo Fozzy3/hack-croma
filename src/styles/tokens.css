@@ -1,0 +1,183 @@
+/* ==========================================================================
+   CROMA · Tokens del sistema de diseño
+   Inspiración: pigmentos, proporción y luz del Renacimiento italiano.
+   Nomenclatura en italiano: colore, spazio, testo, luce, moto.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. Pigmentos (paleta cruda). No usar directamente en componentes:
+        usar los alias semánticos de la sección 2.
+     ------------------------------------------------------------------------ */
+  --pigmento-nero-avorio: #0e0c0a;   /* negro de hueso calcinado */
+  --pigmento-nero-fumo: #171410;     /* negro de humo */
+  --pigmento-terra-ombra: #2a221b;   /* tierra de sombra natural */
+  --pigmento-terra-bruciata: #3b2f25;/* tierra de sombra tostada */
+  --pigmento-bistro: #5a4a3b;        /* bistre, tinta de los dibujos */
+  --pigmento-ocra: #9a7b4f;          /* ocre amarillo */
+  --pigmento-oro: #b8955a;           /* pan de oro envejecido */
+  --pigmento-oro-chiaro: #d9bf8c;    /* oro bruñido */
+  --pigmento-biacca: #ede6d6;        /* blanco de plomo */
+  --pigmento-carta: #e4dac4;         /* papel verjurado */
+  --pigmento-pergamena: #d6c8a8;     /* pergamino */
+  --pigmento-lapislazzuli: #1f3a6b;  /* ultramar natural */
+  --pigmento-azzurrite: #3d5f94;     /* azurita */
+  --pigmento-verderame: #4f7a6a;     /* cardenillo */
+  --pigmento-cinabro: #a23b2a;       /* bermellón */
+  --pigmento-lacca: #6e2a2a;         /* laca de granza */
+
+  /* ------------------------------------------------------------------------
+     2. Colores semánticos · tema por defecto «Notte» (claroscuro)
+     ------------------------------------------------------------------------ */
+  --colore-fondo: var(--pigmento-nero-avorio);
+  --colore-fondo-alzato: var(--pigmento-nero-fumo);
+  --colore-superficie: var(--pigmento-terra-ombra);
+  --colore-superficie-alta: var(--pigmento-terra-bruciata);
+  --colore-testo: var(--pigmento-biacca);
+  --colore-testo-tenue: color-mix(in oklab, var(--pigmento-biacca) 68%, var(--pigmento-nero-avorio));
+  --colore-testo-muto: color-mix(in oklab, var(--pigmento-biacca) 42%, var(--pigmento-nero-avorio));
+  --colore-linea: color-mix(in oklab, var(--pigmento-biacca) 14%, transparent);
+  --colore-linea-forte: color-mix(in oklab, var(--pigmento-biacca) 28%, transparent);
+  --colore-accento: var(--pigmento-oro);
+  --colore-accento-chiaro: var(--pigmento-oro-chiaro);
+  --colore-interazione: var(--pigmento-azzurrite);
+  --colore-focus: var(--pigmento-oro-chiaro);
+  --colore-successo: var(--pigmento-verderame);
+  --colore-errore: var(--pigmento-cinabro);
+  --colore-velo: color-mix(in oklab, var(--pigmento-nero-avorio) 72%, transparent);
+
+  /* ------------------------------------------------------------------------
+     3. Proporción áurea · φ = 1.618
+        Escala modular para espacio y tipografía.
+     ------------------------------------------------------------------------ */
+  --phi: 1.618;
+  --unita: 1rem;
+
+  --spazio-0: 0;
+  --spazio-1: calc(var(--unita) / var(--phi) / var(--phi)); /* ≈ 0.382rem */
+  --spazio-2: calc(var(--unita) / var(--phi));              /* ≈ 0.618rem */
+  --spazio-3: var(--unita);                                 /* 1rem */
+  --spazio-4: calc(var(--unita) * var(--phi));              /* ≈ 1.618rem */
+  --spazio-5: calc(var(--unita) * var(--phi) * var(--phi)); /* ≈ 2.618rem */
+  --spazio-6: calc(var(--spazio-5) * var(--phi));           /* ≈ 4.236rem */
+  --spazio-7: calc(var(--spazio-6) * var(--phi));           /* ≈ 6.854rem */
+  --spazio-8: calc(var(--spazio-7) * var(--phi));           /* ≈ 11.09rem */
+
+  /* Espacio fluido para secciones (respira como un fresco) */
+  --spazio-sezione: clamp(var(--spazio-6), 12vw, var(--spazio-8));
+
+  /* ------------------------------------------------------------------------
+     4. Tipografía
+     ------------------------------------------------------------------------ */
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --font-capitali: 'Cinzel', 'Trajan Pro', 'Cormorant Garamond Variable', serif;
+  --font-testo: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Escala áurea fluida: cada paso ≈ ×1.272 (√φ) entre mínimo y máximo */
+  --testo-xs: clamp(0.72rem, 0.70rem + 0.10vw, 0.79rem);
+  --testo-s: clamp(0.84rem, 0.82rem + 0.12vw, 0.92rem);
+  --testo-m: clamp(1rem, 0.97rem + 0.15vw, 1.09rem);
+  --testo-l: clamp(1.27rem, 1.20rem + 0.35vw, 1.47rem);
+  --testo-xl: clamp(1.62rem, 1.45rem + 0.85vw, 2.18rem);
+  --testo-2xl: clamp(2.06rem, 1.70rem + 1.80vw, 3.24rem);
+  --testo-3xl: clamp(2.62rem, 1.90rem + 3.60vw, 5.24rem);
+  --testo-4xl: clamp(3.33rem, 1.90rem + 7.00vw, 8.47rem);
+  --testo-monumentale: clamp(4.24rem, 1.50rem + 13.5vw, 13.7rem);
+
+  --peso-leggero: 300;
+  --peso-normale: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+
+  --interlinea-stretta: 0.95;
+  --interlinea-titolo: 1.08;
+  --interlinea-testo: 1.618;
+
+  --spaziatura-capitali: 0.22em;
+  --spaziatura-titolo: -0.015em;
+
+  --misura: 62ch; /* largo ideal de línea */
+
+  /* ------------------------------------------------------------------------
+     5. Retícula vitruviana
+     ------------------------------------------------------------------------ */
+  --griglia-colonne: 12;
+  --griglia-gap: clamp(var(--spazio-3), 2vw, var(--spazio-4));
+  --griglia-margine: clamp(var(--spazio-4), 5vw, var(--spazio-7));
+  --griglia-max: 1600px;
+
+  /* ------------------------------------------------------------------------
+     6. Forma
+     ------------------------------------------------------------------------ */
+  --raggio-0: 0;
+  --raggio-1: 2px;
+  --raggio-arco: 999px 999px 0 0; /* arco de medio punto, ventanas renacentistas */
+  --raggio-pieno: 999px;
+  --bordo-sottile: 1px solid var(--colore-linea);
+  --bordo-forte: 1px solid var(--colore-linea-forte);
+  --bordo-oro: 1px solid var(--colore-accento);
+
+  /* ------------------------------------------------------------------------
+     7. Luz y sombra (claroscuro)
+     ------------------------------------------------------------------------ */
+  --luce-bassa: 0 1px 2px rgb(0 0 0 / 0.4);
+  --luce-media: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --luce-alta: 0 40px 80px -24px rgb(0 0 0 / 0.75);
+  --luce-oro: 0 0 0 1px var(--colore-accento), 0 0 32px -6px color-mix(in oklab, var(--pigmento-oro) 45%, transparent);
+  --vignetta: radial-gradient(ellipse at center, transparent 40%, rgb(0 0 0 / 0.65) 100%);
+
+  /* ------------------------------------------------------------------------
+     8. Movimiento · lento, deliberado, sin rebotes
+     ------------------------------------------------------------------------ */
+  --moto-istante: 120ms;
+  --moto-breve: 240ms;
+  --moto-medio: 480ms;
+  --moto-lento: 900ms;
+  --moto-solenne: 1400ms;
+
+  --curva-sfumato: cubic-bezier(0.22, 1, 0.36, 1);  /* salida suave, como velo */
+  --curva-pennello: cubic-bezier(0.65, 0, 0.35, 1);  /* trazo de pincel, entra y sale */
+  --curva-sipario: cubic-bezier(0.76, 0, 0.24, 1);   /* telón */
+
+  /* ------------------------------------------------------------------------
+     9. Capas
+     ------------------------------------------------------------------------ */
+  --livello-base: 0;
+  --livello-alzato: 10;
+  --livello-nav: 100;
+  --livello-velo: 500;
+  --livello-cursore: 1000;
+
+  color-scheme: dark;
+}
+
+/* Tema claro «Carta»: el boceto sobre papel, como un cuaderno de Leonardo */
+[data-tema='carta'] {
+  --colore-fondo: var(--pigmento-carta);
+  --colore-fondo-alzato: color-mix(in oklab, var(--pigmento-carta) 70%, var(--pigmento-biacca));
+  --colore-superficie: var(--pigmento-pergamena);
+  --colore-superficie-alta: color-mix(in oklab, var(--pigmento-pergamena) 80%, var(--pigmento-ocra));
+  --colore-testo: var(--pigmento-terra-ombra);
+  --colore-testo-tenue: color-mix(in oklab, var(--pigmento-terra-ombra) 72%, var(--pigmento-carta));
+  --colore-testo-muto: color-mix(in oklab, var(--pigmento-terra-ombra) 50%, var(--pigmento-carta));
+  --colore-linea: color-mix(in oklab, var(--pigmento-bistro) 22%, transparent);
+  --colore-linea-forte: color-mix(in oklab, var(--pigmento-bistro) 45%, transparent);
+  --colore-accento: color-mix(in oklab, var(--pigmento-oro) 70%, var(--pigmento-bistro));
+  --colore-accento-chiaro: var(--pigmento-ocra);
+  --colore-interazione: var(--pigmento-lapislazzuli);
+  --colore-focus: var(--pigmento-lapislazzuli);
+  --colore-velo: color-mix(in oklab, var(--pigmento-carta) 80%, transparent);
+  --luce-media: 0 12px 32px -16px rgb(59 47 37 / 0.35);
+  --luce-alta: 0 40px 80px -32px rgb(59 47 37 / 0.45);
+  --vignetta: radial-gradient(ellipse at center, transparent 50%, rgb(90 74 59 / 0.25) 100%);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --moto-breve: 1ms;
+    --moto-medio: 1ms;
+    --moto-lento: 1ms;
+    --moto-solenne: 1ms;
+  }
+}
