@@ -7,10 +7,13 @@ import java.time.Duration;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -40,17 +43,24 @@ class WhisperDeepInfra implements Transcriptor {
         if (!props.configured()) {
             throw new IllegalStateException("falta DEEPINFRA_API_KEY: sin ella no hay transcripción");
         }
-        MultipartBodyBuilder partes = new MultipartBodyBuilder();
-        partes.part("file", new ByteArrayResource(audio))
-                .filename("audio." + EXTENSION.getOrDefault(tipo, "webm"))
-                .contentType(MediaType.parseMediaType(tipo));
-        partes.part("model", modelo);
-        partes.part("language", "es");
+        String nombre = "audio." + EXTENSION.getOrDefault(tipo, "webm");
+        HttpHeaders cabeceraArchivo = new HttpHeaders();
+        cabeceraArchivo.setContentType(MediaType.parseMediaType(tipo));
+        cabeceraArchivo.setContentDispositionFormData("file", nombre);
+        MultiValueMap<String, Object> partes = new LinkedMultiValueMap<>();
+        partes.add("file", new HttpEntity<>(new ByteArrayResource(audio) {
+            @Override
+            public String getFilename() {
+                return nombre;
+            }
+        }, cabeceraArchivo));
+        partes.add("model", modelo);
+        partes.add("language", "es");
         Transcripcion r;
         try {
             r = cliente.post().uri("/audio/transcriptions")
                     .contentType(MediaType.MULTIPART_FORM_DATA)
-                    .body(partes.build())
+                    .body(partes)
                     .retrieve()
                     .body(Transcripcion.class);
         } catch (RestClientException e) {

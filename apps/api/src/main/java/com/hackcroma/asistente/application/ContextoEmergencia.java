@@ -88,7 +88,7 @@ public class ContextoEmergencia implements Contexto {
     }
 
     private static void alertas(StringBuilder s, List<Alerta> abiertas) {
-        s.append("ALERTAS ABIERTAS (las decide el revisor): ").append(abiertas.size()).append('\n');
+        s.append("ALERTAS ABIERTAS, todavía sin resolver (cada una la resuelve el revisor con una justificación): ").append(abiertas.size()).append('\n');
         lista(s, abiertas, a -> "#%d %s sobre %s: %s".formatted(a.id(), a.tipo(), a.sobre(), corto(a.evidencia())));
     }
 
