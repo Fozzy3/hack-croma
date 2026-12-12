@@ -2,7 +2,8 @@
 import '../styles/monolito.css';
 import { obra } from '../data/obras';
 
-const APP = 'http://localhost:4200/cupo';
+const APP = import.meta.env.DEV ? 'http://localhost:4200/cupo' : '/cupo';
+const prova = import.meta.env.DEV;
 const pacioli = obra('pacioli');
 const citta = obra('citta-ideale');
 const atene = obra('atene');
@@ -51,7 +52,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
 
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-banner="sfumato">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -59,13 +60,6 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
     <meta name="description" content="Ningún peso de la emergencia avanza si no cumple las reglas: proveedores, topes y facturas se validan antes de asignar y antes de pagar." />
     <meta name="theme-color" content="#0e0e0e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
-      const validi = ['prospettiva', 'arco', 'flusso', 'chiostro', 'sfumato', 'geometria'];
-      const b = validi.includes(scelto) ? scelto : 'sfumato';
-      document.documentElement.dataset.banner = b;
-    </script>
   </head>
   <body>
     <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -273,10 +267,12 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
         <p class="eyebrow">Hecho en el Claustro de la Universidad del Rosario, Bogotá · Datos de datos.gov.co y registros oficiales vía Croma · Obras de dominio público</p>
       </div>
     </footer>
-    <nav class="scelta-banner" aria-label="Banner de prueba">
-      <span class="eyebrow">Banner</span>
-      {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
-    </nav>
+    {prova && (
+      <nav class="scelta-banner" aria-label="Banner de prueba">
+        <span class="eyebrow">Banner</span>
+        {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
+      </nav>
+    )}
   </body>
 </html>
 
@@ -512,6 +508,9 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
 
   // Banners: cada uno arranca su animación solo mientras se ve
   const html = document.documentElement;
+  html.classList.add('js');
+  const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
+  if (scelto && ['prospettiva', 'arco', 'flusso', 'chiostro', 'sfumato', 'geometria'].includes(scelto)) html.dataset.banner = scelto;
   const fondo = document.querySelector<HTMLElement>('[data-prospettiva]');
   const contGL = document.querySelector<HTMLElement>('[data-gl]')!;
   let fermaShader: (() => void) | null = null;

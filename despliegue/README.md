@@ -19,6 +19,16 @@ git tag v0.1.0 && git push origin v0.1.0
 
 El workflow `release` construye las imágenes `api`, `web` y `db`, las publica en GHCR con su SBOM y las firma. La primera vez GitHub las crea privadas: hay que hacerlas públicas en *Packages* o iniciar sesión en la VM con `docker login ghcr.io`.
 
+Sin el workflow, las imágenes se construyen a mano desde la raíz del repo:
+
+```bash
+docker build -t hack/api:0.1.0 apps/api
+docker build -t hack/web:0.1.0 -f apps/web/Dockerfile apps
+docker build -t hack/db:0.1.0 docker/postgres
+```
+
+La imagen `web` incluye la landing del design system en `/` y el front en el resto de rutas.
+
 ## 2. Preparar la VM
 
 ```bash
@@ -54,6 +64,10 @@ curl https://api.tudominio.com/health
 ```
 
 Debe responder `"status":"UP"`. Si algo falla: `docker compose logs api` o `docker compose logs web`.
+
+## Detrás de otro proxy
+
+Si la VM ya tiene un proxy en 80 y 443, el contenedor `web` no publica puertos y se une a la red de ese proxy. Con `ESQUEMA=http` en su entorno, Caddy sirve los dos dominios sin TLS y el proxy de afuera termina el TLS y le reenvía `DOMINIO` y `api.DOMINIO` conservando el `Host`.
 
 ## Actualizar
 
