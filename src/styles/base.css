@@ -106,6 +106,7 @@ h1 em, h2 em, h3 em, .t-display em { font-family: var(--font-display); font-styl
   gap: var(--griglia-gap);
 }
 .sezione { padding-block: var(--spazio-sezione); }
+.sezione + .sezione { padding-top: calc(var(--spazio-sezione) / var(--phi)); }
 .pila > * + * { margin-block-start: var(--pila-spazio, var(--spazio-4)); }
 .fila { display: flex; flex-wrap: wrap; gap: var(--fila-spazio, var(--spazio-3)); align-items: center; }
 .separatore { border: 0; border-top: var(--bordo-sottile); }
