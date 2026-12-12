@@ -53,9 +53,10 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
     <header class="barra su-nero" data-barra>
       <div class="wrap barra__in">
         <a href="#inicio" class="marca" aria-label="Cupo, inicio">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M4 21V11a8 8 0 0 1 16 0v10" />
-            <path d="M8 21v-6M12 21v-9M16 21v-4" />
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+            <circle cx="32" cy="32" r="22" />
+            <rect x="21" y="21" width="22" height="22" transform="rotate(45 32 32)" />
+            <text x="32" y="38" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="currentColor" stroke="none">F</text>
           </svg>
           <span>Cupo</span>
         </a>
@@ -96,7 +97,7 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
           <p class="eyebrow">II · La emergencia en datos abiertos</p>
           <h2 id="cifre-t" class="h2">El gasto existe. <em class="s">Falta cruzarlo.</em></h2>
         </div>
-        <dl class="celdas cifre">
+        <dl class="celdas cifre segno">
           {cifre.map((c) => (
             <div class="cifra" data-entra>
               <dt class="eyebrow">{c.e}</dt>
@@ -127,7 +128,7 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
       </section>
 
       <!-- IV · Cómo funciona -->
-      <section class="blocco come su-colore" id="como" aria-labelledby="come-t">
+      <section class="blocco come su-nero" id="como" aria-labelledby="come-t">
         <div class="wrap">
           <div class="testa">
             <p class="eyebrow">IV · Cómo funciona</p>
@@ -147,7 +148,7 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
               ))}
             </ol>
 
-            <div class="scheda">
+            <div class="scheda angolo">
               <div class="scheda__testa">
                 <span class="eyebrow">Rubro · Agua · 30 %</span>
                 <span class="eyebrow">Presupuesto <b data-totale>$1.000 M</b></span>
@@ -187,7 +188,7 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
             <img src={atene.src} alt="" loading="lazy" style="object-position: 50% 40%" />
           </figure>
         </div>
-        <ul class="celdas funzioni">
+        <ul class="celdas funzioni segno">
           {funzioni.map((f, i) => (
             <li class="funzione" data-entra>
               <span class="funzione__n">{romano[i]}</span>
@@ -220,7 +221,7 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
       </section>
 
       <!-- VII · Cierre -->
-      <section class="chiusura su-colore"><div class="wrap blocco chiusura__in">
+      <section class="chiusura"><div class="wrap blocco chiusura__in">
         <figure class="arco chiusura__arco" aria-hidden="true">
           <img src={citta.src} alt="" loading="lazy" style="object-position: 50% 60%" />
         </figure>
@@ -297,9 +298,9 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
   @media (max-width: 860px) { .caso { grid-template-columns: 1fr; } }
 
   /* Ejemplo */
-  .come { background: var(--p-ultramar); }
+  .come { background: var(--m-ink); }
   .come .h2 em { color: var(--p-lapis-chiaro); }
-  .come__nota { color: rgb(255 255 255 / 0.8); }
+  .come__nota { color: var(--m-ink-text); }
   .come .scheda { color: var(--m-text); box-shadow: none; border: 0; }
   .come .scheda .btn { background: var(--m-ink); color: var(--m-on-ink); border-color: var(--m-ink); }
   .come .scheda .btn.out { background: transparent; color: var(--m-ink); border-color: var(--m-ink); }
@@ -361,7 +362,7 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
   @media (max-width: 860px) { .partida__in { grid-template-columns: 1fr; } }
 
   /* Cierre */
-  .chiusura { background: var(--p-cinabro); }
+  .chiusura { border-top: 1px solid var(--m-ink); }
   .chiusura__in { display: grid; justify-items: center; text-align: center; gap: 28px; }
   .chiusura .arco { border: 0; }
   .chiusura__arco { width: min(320px, 70vw); aspect-ratio: 1 / 1.1; }
