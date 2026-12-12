@@ -14,6 +14,8 @@ services:
     security_opt: ["no-new-privileges:true"]
     depends_on:
       api: { condition: service_healthy }
+      api-demo: { condition: service_healthy }
+      oauth2-proxy: { condition: service_started }
 
   api:
     image: ${IMAGENES}/api:${VERSION}
@@ -34,6 +36,71 @@ services:
       start_period: 30s
     depends_on:
       db: { condition: service_healthy }
+
+  # La misma API sobre otra base: la que usa quien entra con «Probar la demo».
+  api-demo:
+    image: ${IMAGENES}/api:${VERSION}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${DEMO_DB:-hack_demo}
+      CORS_ORIGINS: https://${DOMINIO}
+      SERVER_ERROR_INCLUDE_STACKTRACE: never
+    mem_limit: 768m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      demo: { condition: service_healthy }
+
+  # Crea la base de la demo, la llena con scripts/demo.sh y la restaura cada DEMO_REINICIO_HORAS.
+  demo:
+    image: ${IMAGENES}/demo:${VERSION}
+    restart: unless-stopped
+    environment:
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DEMO_DB: ${DEMO_DB:-hack_demo}
+      DEMO_REINICIO_HORAS: ${DEMO_REINICIO_HORAS:-6}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/lista"]
+      interval: 3s
+      retries: 40
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Inicio de sesión con Google. No reenvía tráfico: solo le responde a Caddy si la cookie vale.
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    restart: unless-stopped
+    environment:
+      OAUTH2_PROXY_PROVIDER: google
+      OAUTH2_PROXY_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:?falta en .env}
+      OAUTH2_PROXY_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:?falta en .env}
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_PROXY_COOKIE_SECRET:?falta en .env}
+      OAUTH2_PROXY_COOKIE_NAME: _hack_sesion
+      OAUTH2_PROXY_COOKIE_DOMAINS: ${DOMINIO}
+      OAUTH2_PROXY_COOKIE_SECURE: "true"
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_EXPIRE: 8h
+      OAUTH2_PROXY_REDIRECT_URL: https://${DOMINIO}/oauth2/callback
+      OAUTH2_PROXY_WHITELIST_DOMAINS: ${DOMINIO}
+      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
+      OAUTH2_PROXY_SCOPE: openid email profile
+      OAUTH2_PROXY_UPSTREAMS: static://202
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   db:
     image: ${IMAGENES}/db:${VERSION}

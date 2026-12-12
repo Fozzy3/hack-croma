@@ -70,6 +70,10 @@
       </select>
     </label>
 
+    @if (yo()?.correo; as correo) {
+      <p class="quien">{{ yo()?.demo ? 'Sesión de demo' : 'Sesión' }}<span>{{ yo()?.demo ? 'Datos ficticios que se reinician' : correo }}</span></p>
+    }
+
     <button type="button" class="salir" (click)="salir()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

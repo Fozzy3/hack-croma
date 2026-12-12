@@ -14,7 +14,8 @@ import org.springframework.web.filter.CorsFilter;
  * El front vive en otro dominio que el back (api.*), así que sin esto el browser
  * bloquea cada fetch. Los orígenes vienen del .env para no recompilar al cambiar de
  * dominio. Va como filtro, antes que los demás: si no, sus errores (401, 413, 429)
- * salen sin CORS y la página solo ve «no se pudo contactar la API».
+ * salen sin CORS y la página solo ve «no se pudo contactar la API». Con credenciales,
+ * porque la cookie de sesión del proxy tiene que viajar también a api.*.
  */
 @Configuration
 public class CorsConfig {
@@ -25,6 +26,7 @@ public class CorsConfig {
         reglas.setAllowedOrigins(List.of(csv.split("\\s*,\\s*")));
         reglas.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         reglas.addAllowedHeader("*");
+        reglas.setAllowCredentials(true);
         reglas.setExposedHeaders(List.of("Retry-After", "Idempotent-Replayed"));
         reglas.setMaxAge(1800L);
         UrlBasedCorsConfigurationSource rutas = new UrlBasedCorsConfigurationSource();

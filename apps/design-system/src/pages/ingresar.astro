@@ -1,0 +1,90 @@
+---
+import '../styles/monolito.css';
+import { obra } from '../data/obras';
+
+const gioconda = obra('gioconda');
+const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto };
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ingresar · Cupo</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="su-nero">
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <div class="fondo" aria-hidden="true" data-gl data-quadro={JSON.stringify(quadro)}></div>
+
+    <header class="wrap barra">
+      <a href="/" class="marca" aria-label="Cupo, inicio">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M4 21V11a8 8 0 0 1 16 0v10" />
+          <path d="M8 21v-6M12 21v-9M16 21v-4" />
+        </svg>
+        <span>Cupo</span>
+      </a>
+    </header>
+
+    <main id="contenido" class="wrap ingresar">
+      <p class="eyebrow">Control previo del gasto</p>
+      <h1>Entra <em class="s">al tablero.</em></h1>
+      <p class="lead">Con Google, cada movimiento queda en la auditoría con tu correo. La demo usa datos ficticios que se reinician solos.</p>
+
+      <div class="azioni">
+        <a class="btn" href="/oauth2/start?rd=%2Fcupo" data-google>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M21.35 11.1H12v2.98h5.35c-.23 1.4-1.66 4.1-5.35 4.1a5.9 5.9 0 0 1 0-11.8c1.84 0 3.07.78 3.78 1.45l2.57-2.48C16.7 3.83 14.56 2.8 12 2.8a9.2 9.2 0 1 0 0 18.4c5.31 0 8.83-3.73 8.83-8.99 0-.6-.07-1.06-.15-1.51Z" />
+          </svg>
+          Continuar con Google
+        </a>
+        <a class="btn out" href="/demo?rd=%2Fcupo" data-demo>Probar la demo</a>
+      </div>
+
+      <p class="nota">La demo no pide cuenta y no ve lo que registran las personas que entran con Google.</p>
+    </main>
+
+    <p class="wrap credito eyebrow">{gioconda.titulo} · {gioconda.autor}</p>
+  </body>
+</html>
+
+<style>
+  body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; overflow-x: hidden; }
+  .salto { position: absolute; left: -999px; }
+  .salto:focus { left: 12px; top: 12px; z-index: 5; padding: 8px 12px; background: var(--m-on-ink); color: var(--m-ink); }
+  .fondo { position: fixed; inset: 0; z-index: -1; background: var(--m-ink); }
+  .fondo :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+  .barra { display: flex; align-items: center; min-height: var(--m-bar); }
+  .marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
+  .ingresar { align-self: center; display: grid; gap: 24px; padding-block: 48px; }
+  .ingresar h1 { font-size: clamp(44px, 6vw, 80px); letter-spacing: -0.04em; max-width: 12ch; }
+  .ingresar h1 em { color: var(--p-lapis-chiaro); }
+  .lead { max-width: 44ch; font-size: 18px; line-height: 1.5; color: var(--m-ink-text); }
+  .azioni { display: flex; flex-wrap: wrap; gap: 12px; }
+  .azioni .btn { gap: 10px; }
+  .nota { max-width: 44ch; font-size: 14px; color: var(--m-ink-muted); }
+  .credito { padding-block: 24px; text-align: right; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ingresar > * { opacity: 0; transform: translateY(12px); filter: blur(4px); animation: entra 900ms cubic-bezier(0.2, 0.85, 0.15, 1) forwards; }
+    .ingresar > :nth-child(2) { animation-delay: 120ms; }
+    .ingresar > :nth-child(3) { animation-delay: 240ms; }
+    .ingresar > :nth-child(4) { animation-delay: 360ms; }
+    .ingresar > :nth-child(5) { animation-delay: 480ms; }
+  }
+  @keyframes entra { to { opacity: 1; transform: none; filter: none; } }
+</style>
+
+<script>
+  import { avviaBannerGL } from '../scripts/banner-gl';
+
+  const rd = new URLSearchParams(location.search).get('rd') ?? '';
+  const destino = rd.startsWith('/') && !rd.startsWith('//') && !rd.includes('\\') && !rd.startsWith('/oauth2') ? rd : '/cupo';
+  document.querySelector<HTMLAnchorElement>('[data-google]')!.href = '/oauth2/start?rd=' + encodeURIComponent(destino);
+  document.querySelector<HTMLAnchorElement>('[data-demo]')!.href = '/demo?rd=' + encodeURIComponent(destino);
+
+  const fondo = document.querySelector<HTMLElement>('[data-gl]')!;
+  avviaBannerGL(fondo, 'sfumato', JSON.parse(fondo.dataset.quadro!));
+</script>

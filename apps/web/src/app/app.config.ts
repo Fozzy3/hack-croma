@@ -1,8 +1,9 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 
 import { routes } from './app.routes';
+import { sesionInterceptor } from './core/sesion';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -10,6 +11,6 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     // Transición sobria entre pantallas; el CSS la apaga con movimiento reducido.
     provideRouter(routes, withComponentInputBinding(), withViewTransitions({ skipInitialTransition: true })),
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptors([sesionInterceptor])),
   ],
 };

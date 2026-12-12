@@ -1,5 +1,17 @@
 # El front busca la API en api.<dominio> (ver src/app/core/api.ts).
 # Con ESQUEMA=http sirve sin TLS, para correr detrás de otro proxy que ya lo termina.
+# Sesión: oauth2-proxy (Google) o la cookie hack_demo, que manda todo a la API de demo.
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(cookie_demo) {
+	header Set-Cookie "hack_demo=1; Domain={$DOMINIO}; Path=/; Max-Age=28800; Secure; HttpOnly; SameSite=Lax"
+	header Cache-Control no-store
+}
+
 (cabeceras) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -23,10 +35,31 @@
 	@sin_hash not path_regexp -[A-Z0-9]{8}\.(js|css|woff2?)$
 	header @sin_hash Cache-Control no-cache
 
-	@inicio path /
-	rewrite @inicio /inicio.html
-	try_files {path} /index.html
-	file_server
+	handle /oauth2/* {
+		reverse_proxy oauth2-proxy:4180
+	}
+
+	handle /demo {
+		import cookie_demo
+		@destino expression `{query.rd}.startsWith('/') && !{query.rd}.startsWith('//') && !{query.rd}.contains('\\')`
+		redir @destino {query.rd} 302
+		redir * /cupo 302
+	}
+
+	handle /demo/salir {
+		header Set-Cookie "hack_demo=; Domain={$DOMINIO}; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"
+		header Cache-Control no-store
+		redir * / 302
+	}
+
+	handle {
+		@inicio path /
+		rewrite @inicio /inicio.html
+		@ingresar path /ingresar
+		rewrite @ingresar /ingresar.html
+		try_files {path} /index.html
+		file_server
+	}
 }
 
 {$ESQUEMA:https}://api.{$DOMINIO} {
@@ -35,5 +68,41 @@
 	request_body {
 		max_size 5MB
 	}
-	reverse_proxy api:8080
+	request_header -Remote-User
+	request_header -X-Auth-Request-Email
+	request_header -X-Auth-Request-User
+
+	@salud path /health /health/*
+	handle @salud {
+		reverse_proxy api:8080
+	}
+
+	@preflight method OPTIONS
+	handle @preflight {
+		reverse_proxy api:8080
+	}
+
+	@demo header Cookie *hack_demo=1*
+	handle @demo {
+		request_header Remote-User demo
+		reverse_proxy api-demo:8080
+	}
+
+	handle {
+		forward_auth oauth2-proxy:4180 {
+			uri /oauth2/auth
+			copy_headers X-Auth-Request-Email>Remote-User
+
+			@sin_sesion status 401
+			handle_response @sin_sesion {
+				header Access-Control-Allow-Origin "https://{$DOMINIO}"
+				header Access-Control-Allow-Credentials true
+				header Vary Origin
+				header Content-Type application/json
+				header Cache-Control no-store
+				respond `{"error":"inicia sesión para usar la API","codigo":"sin_sesion"}` 401
+			}
+		}
+		reverse_proxy api:8080
+	}
 }
