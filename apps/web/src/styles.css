@@ -230,6 +230,8 @@ td .link { min-height: 2.5rem; margin: -.6rem 0; }
 /* Elementos con detalle a la izquierda y acciones a la derecha. */
 .fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.5rem; }
 .fila > .grow { flex-basis: 18rem; }
+.fila > .row { flex-wrap: wrap; }
+.fila > .row:empty { display: none; }
 .fila h3 { margin: 0; font-size: .9375rem; font-weight: 500; overflow-wrap: anywhere; }
 .fila p { margin: 0; overflow-wrap: anywhere; }
 .filtros { margin-bottom: 1rem; }
