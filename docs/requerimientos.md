@@ -84,8 +84,9 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 ### R5. Factura y recibido
 - Al cargar la factura, la IA extrae NIT, número, CUFE, fecha, ítem, cantidad, precio unitario y total. Una persona confirma los datos.
 - Si la IA falla, los campos se llenan a mano.
-- El recibido lleva quién recibe, fecha, cantidad y soporte.
+- El recibido lleva quién recibe, fecha, cantidad y soporte. Lo confirma alguien distinto de quien pidió el gasto. **(propuesto)**
 - Se habilita para pago solo si hay recibido, lo facturado acumulado no supera lo asignado, la cantidad facturada no supera la recibida y no hay alertas abiertas.
+- Un pago frenado dice el motivo, quién debe resolverlo y hace cuántos días. **(propuesto)**
 
 ### R6. Alertas
 
@@ -95,10 +96,14 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 | Posible duplicada | Mismo NIT y número de factura, o mismo proveedor y valor con 7 días o menos de diferencia | Retiene el pago |
 | Sobreprecio | Precio más de 30 % por encima de la mediana de la Tienda Virtual para el mismo ítem y unidad | Asignación a revisión; si aparece en la factura, retiene el pago |
 | Proveedor atípico | Empresa con menos de 6 meses según RUES, CIIU que no corresponde al rubro o sin contratos previos | Proveedor a revisión, antes de asignar |
+| Cantidad imposible | Más de 24 horas por máquina al día, o más días que los del contrato | Retiene el pago |
+| Dirección repetida | Dos proveedores inscritos con la misma dirección | Proveedores a revisión |
 
-Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
+Las dos últimas salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
 
 ### R7. Tablero de cuadre
+Ya está la pantalla del cupo (`/cupo`): tope, asignado, disponible, excedente y el efecto del contrato antes de enviarlo. Faltan facturado, pagado y alertas, que llegan con R5 y R6.
+
 - Por rubro: porcentaje, tope, asignado, facturado, pagado, disponible y estado.
 - Se actualiza con cada registro y muestra las alertas abiertas.
 - Debe cumplirse `pagado ≤ facturado ≤ asignado`. Un rubro por encima de su tope aparece como excedente.

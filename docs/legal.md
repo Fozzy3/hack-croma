@@ -29,11 +29,12 @@ La Sentencia C-394 es del 26 de noviembre. La leímos en las notas de la compila
 | L2 | Un contrato por urgencia manifiesta necesita un acto administrativo que justifique por qué es necesario para esta crisis. | C-394, sobre el art. 2 |
 | L3 | La contratación directa del Decreto 1420 vale hasta 12 meses después de la declaratoria de desastre: agosto de 2027. | C-394, sobre el art. 2 |
 | L4 | Una adición mayor al 50 % exige acto motivado con soporte técnico y financiero. En interventoría no se permite. | C-394, sobre el art. 3; Ley 80, art. 40 |
-| L5 | Al firmar por urgencia manifiesta, el sistema arma el expediente para el control fiscal, que tiene dos meses para pronunciarse. | Ley 80, art. 43 |
-| L6 | No se habilita el pago sin recibido o prueba de que la obligación es exigible. | Considerandos y art. 9, num. 6 del Decreto 1379, para el Fondo Milagro. Lo aplicamos a todos **(propuesto)** |
+| L5 | Al firmar por urgencia manifiesta, el sistema arma el expediente para el control fiscal, que tiene dos meses para pronunciarse sobre los hechos que la motivaron. No aprueba precios ni pagos. | Ley 80, art. 43 |
+| L6 | No se habilita el pago sin recibido o prueba de que la obligación es exigible. | Decreto 1068 de 2015, art. 2.8.1.7.6, para entidades nacionales; considerandos y art. 9, num. 6 del Decreto 1379, para el Fondo Milagro. Lo aplicamos a todos **(propuesto)**. Los anticipos son la excepción y quedan por fuera del mínimo. |
 | L7 | Las alertas señalan riesgos y una persona decide, con justificación registrada. | **(lectura nuestra)** |
+| L8 | Un compromiso necesita respaldo presupuestal. La urgencia no elimina el CDP ni el registro. | Decreto 111 de 1996, art. 71; concepto C-691 de 2024 de Colombia Compra, no vinculante |
 
-Para el mínimo bastan **L2, L4 y L6**: son campos obligatorios y una comparación. Las demás van después.
+Para el mínimo bastan **L2, L4 y L6**: son campos obligatorios y una comparación. L8 ya se cumple: todo compromiso pide su documento de respaldo. Las demás van después.
 
 Duda para el abogado: la Corte tumbó el inciso que extendía las adiciones sin tope a los contratos nuevos. Parece que el beneficio solo cubre contratos anteriores al decreto **(lectura nuestra)**.
 
@@ -53,4 +54,6 @@ Duda para el abogado: la Corte tumbó el inciso que extendía las adiciones sin 
 
 ## Para el pitch
 
-El Decreto 1379 le asigna al gerente del Fondo Milagro tres tareas que este sistema apoya: **garantizar la trazabilidad** (art. 9, num. 10), **pedir el pago cuando se acrediten los requisitos** (num. 6) y **proponer medidas para corregir sobrecostos** (num. 9).
+Cómo funciona en la práctica y qué frases evitar: [como-se-paga.md](como-se-paga.md).
+
+El Decreto 1379 le asigna al gerente del Fondo Milagro tres tareas que este sistema apoya: **garantizar la trazabilidad** (art. 9, num. 10), **solicitar la orden de pago cuando se acrediten los requisitos** (num. 6; el gerente no gira) y **proponer medidas para corregir sobrecostos** (num. 9).
