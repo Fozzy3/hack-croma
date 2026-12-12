@@ -32,6 +32,16 @@
   --m-dato: #1f3a6b;          /* ultramar: el dinero asignado */
   --m-dato-on-ink: #8db4d9;
 
+  /* Pigmentos: color con intención. Texto blanco sobre los oscuros,
+     tinta sobre los claros (todos ≥ 4.5:1 en su combinación). */
+  --p-ultramar: #1f3a6b;      /* lapislázuli · el dinero */
+  --p-cinabro: #b3321f;       /* bermellón */
+  --p-verde: #2f6b4f;         /* cardenillo */
+  --p-terra: #7a3b1d;         /* tierra tostada */
+  --p-ocra: #c8912f;          /* ocre: solo con tinta encima */
+  --p-ocra-chiaro: #e0b35a;   /* ocre claro: acentos sobre negro */
+  --p-lapis-chiaro: #8db4d9;  /* lapislázuli claro: acentos sobre negro */
+
   --m-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --m-serif: 'IBM Plex Serif', Georgia, serif;
   --m-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -111,7 +121,15 @@ em.s { font-family: var(--m-serif); font-style: italic; font-weight: 400; letter
 
 /* Arco de medio punto con obra en grisalla */
 .arco { border-radius: var(--m-arco); overflow: hidden; border: 1px solid var(--m-ink); background: var(--m-track); }
-.arco img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
+.arco img { width: 100%; height: 100%; object-fit: cover; }
+.arco.grisalla img { filter: grayscale(1) contrast(1.08); }
+
+/* Bloques de color: texto blanco sobre pigmento oscuro */
+.su-colore { color: var(--m-on-ink); }
+.su-colore .eyebrow { color: rgb(255 255 255 / 0.72); }
+.su-colore :focus-visible { outline-color: var(--m-on-ink); }
+.su-colore .btn { background: var(--m-on-ink); color: var(--m-ink); border-color: var(--m-on-ink); }
+.su-colore .btn.out { background: transparent; color: var(--m-on-ink); border-color: rgb(255 255 255 / 0.6); }
 
 /* Aparición sobria: 12 px y opacidad, una sola vez */
 @media (prefers-reduced-motion: no-preference) {
