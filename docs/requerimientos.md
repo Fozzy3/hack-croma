@@ -71,7 +71,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 
 ### R3. Proveedores
 - Inscribir con NIT, razón social, fecha de creación, actividad económica (CIIU), beneficiarios finales, experiencia y antecedentes.
-- Consultar RUES y DIAN **simulados**, y decirlo en pantalla.
+- Consultar RUES y antecedentes de la Procuraduría por NIT con **Croma**. Si Croma no responde o el proveedor es ficticio, usar datos simulados y decirlo en pantalla.
 - Resultado: aprobado, en revisión o rechazado, siempre con motivos.
 - Quien se inscribe después de la fecha de corte tiene un monto máximo acumulado menor.
 
@@ -152,6 +152,13 @@ Meta: WCAG 2.1 nivel AA, el estándar que adopta la [Resolución 1519 de 2020 de
 - El mapa tiene una tabla equivalente con los mismos contratos y filtros.
 - Lenguaje claro: cada bloqueo explica qué pasó y qué se puede hacer.
 
+### R13. Reglas legales
+Del [marco legal](legal.md), entran al mínimo tres:
+
+- Un contrato por urgencia manifiesta no avanza sin el acto que lo justifica (L2).
+- Una adición mayor al 50 % pide acto motivado y soportes; en interventoría se bloquea (L4).
+- Sin recibido o prueba de que la obligación es exigible no se habilita el pago (L6).
+
 ## 5. Arquitectura
 
 | Pieza | Para qué |
@@ -214,7 +221,7 @@ Consultados el 12 de diciembre de 2026 en datos.gov.co. Con el filtro por texto 
 | RUES | `c82u-588k` | Fecha de matrícula y CIIU |
 | Tienda Virtual (ítems) | `3hdv-smhz` | Precio unitario de referencia |
 
-**Sintético:** topes, compromisos, recibidos y líneas de factura. La validación ante DIAN y RUES se simula, aunque los datos de RUES sean reales.
+**Sintético:** topes, compromisos, recibidos y líneas de factura. Las facturas de prueba no existen en la DIAN, así que su validación se simula; Croma puede validar una factura real por CUFE y NIT.
 
 <details><summary>Filtro de contratos del sismo (SoQL)</summary>
 
@@ -241,7 +248,24 @@ AND nombre_entidad not like '%GEOLOGICO COLOMBIANO%'
 
 **En la demo, las alertas se muestran sobre proveedores ficticios.** Los contratos reales van en el mapa, sin marcarlos como sospechosos.
 
+### Croma
+
+API y MCP sobre registros oficiales. El evento da el plan Hobby: 20.000 créditos al mes. Una consulta en vivo cuesta 10 y una a un dataset, 1.
+
+| Uso | Consulta |
+|---|---|
+| Extensión: proceso a partir del `noticeUID` | `POST /co/secop/process/v1` |
+| Contrato con adiciones y garantías | `POST /co/secop/contract/v1` |
+| Empresa por NIT | `POST /co/rues/entity-by-nit/v1` |
+| Antecedentes por NIT | `POST /co/procuraduria/disciplinary-records/v1` |
+| Validar una factura real | `POST /co/dian/electronic-document/v1` |
+
+- La clave va solo en el `.env` del back. Ni la página ni la extensión la llevan.
+- Croma responde sobre **un caso a la vez**; ClickHouse guarda los contratos para **comparar muchos**.
+
 ## 7. Trabajo en conjunto
+
+**Cierre de entregas: domingo 13 de diciembre, 9:50 a. m.** Se entregan video, publicación y repositorio.
 
 | Frente | Entrega | Depende de |
 |---|---|---|
@@ -274,12 +298,13 @@ Se construye en este orden, solo cuando la demo funcione completa:
 4. Extracción con IA de los documentos de inscripción del proveedor.
 5. Consulta en lenguaje natural sobre los datos del gasto.
 
-No se hará: integración real con DIAN o RUES, giros reales ni reemplazo de SECOP.
+No se hará: integración directa con DIAN o RUES (se consultan por medio de Croma), giros reales ni reemplazo de SECOP.
 
 ## 10. Por confirmar
 
 - [ ] **Con el PNUD:** ¿"compromiso" es el dinero que aporta cada actor? Todo el cupo depende de esto.
 - [ ] **Con el PNUD:** ¿está de acuerdo con respetar lo ya asignado cuando baja el total (C5)?
-- [ ] **Con la organización:** ¿hay un premio o requisito específico de ClickHouse?
+- [ ] **Con la organización:** ClickHouse patrocina este reto. ¿Usarlo es obligatorio o da puntos?
 - [x] **Con los datos:** SECOP solo trae el valor total del contrato. Los precios unitarios salen de la Tienda Virtual.
-- [ ] **Equipo:** personas, responsable de cada frente y hora de entrega.
+- [ ] **Equipo:** personas (máximo 4) y responsable de cada frente.
+- [ ] **Legal:** las dudas marcadas en [legal.md](legal.md).
