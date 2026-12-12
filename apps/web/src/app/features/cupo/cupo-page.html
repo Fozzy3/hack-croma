@@ -106,10 +106,15 @@
                         @case ('aceptada') { Aceptado }
                         @case ('revision') { En revisión }
                         @case ('rechazada') { <span class="bad">Rechazado</span> }
+                        @case ('anulada') { Anulado }
                         @default { <span class="bad">Bloqueado</span> }
                       }
                       @if (motivo(a); as texto) {
                         <small>{{ texto }}</small>
+                      }
+                      @if (a.estado === 'aceptada') {
+                        <button type="button" class="link" [attr.aria-label]="'Anular ' + a.item + ', ' + a.proveedor"
+                                (click)="abrir({ tipo: 'anular', contrato: a })">Anular</button>
                       }
                     </td>
                     <td>{{ nombreRubro(a.rubroId) }}<small>{{ nombreActor(a.actorId) }}</small></td>
@@ -290,7 +295,16 @@
               <tbody>
                 @for (k of compromisos(); track k.id) {
                   <tr>
-                    <td>{{ k.respaldo }}<small>{{ nombreActor(k.actorId) }}</small></td>
+                    <td>{{ k.respaldo }}<small>{{ nombreActor(k.actorId) }}</small>
+                      @if (!k.verificado) {
+                        <small class="bad">Por verificar: no mueve los topes</small>
+                        @if (rol() === 'coordinador') {
+                          <button type="button" class="link" [disabled]="enviando()" [attr.aria-label]="'Verificar ' + k.respaldo"
+                                  (click)="verificar(k)">Verificar</button>
+                        } @else {
+                          <small>Lo verifica quien coordina</small>
+                        }
+                      }</td>
                     <td class="num">{{ pesos(k.valor) }}</td>
                     <td class="num"><button type="button" class="link" [attr.aria-label]="'Retirar ' + k.respaldo"
                           (click)="abrir({ tipo: 'retirar', compromiso: k })">Retirar</button></td>
@@ -302,6 +316,11 @@
         } @else {
           <p class="empty">No hay presupuesto comprometido, así que todos los topes están en cero.</p>
         }
+        <div role="alert">
+          @if (errorVerificar(); as mensaje) {
+            <p class="notice bad">{{ mensaje }}</p>
+          }
+        </div>
       </section>
     </div>
   </div>
@@ -351,7 +370,8 @@
           </label>
           <label>Valor en pesos <input name="valor" required inputmode="numeric" autocomplete="off"></label>
           <label>Documento de respaldo
-            <input name="respaldo" required maxlength="200" autocomplete="off" placeholder="Convenio 45 de 2026"></label>
+            <input name="respaldo" required maxlength="200" autocomplete="off" placeholder="Convenio 45 de 2026" aria-describedby="a-respaldo"></label>
+          <p id="a-respaldo" class="ayuda">Los topes suben cuando quien coordina verifique este documento.</p>
         }
         @case ('puntos') {
           <h2 id="t-dialogo">Mover puntos</h2>
@@ -378,8 +398,16 @@
         }
         @case ('retirar') {
           <h2 id="t-dialogo">Retirar compromiso</h2>
-          <p>{{ nombreActor(d.compromiso.actorId) }} retira {{ pesos(d.compromiso.valor) }}. Los topes de todos los
-            rubros bajan y los contratos ya asignados se respetan.</p>
+          <p>{{ nombreActor(d.compromiso.actorId) }} comprometió {{ pesos(d.compromiso.valor) }}. Solo se retira lo que no
+            ha contratado. Los topes de todos los rubros bajan.</p>
+          <label>Valor en pesos
+            <input name="valor" required inputmode="numeric" autocomplete="off" [value]="d.compromiso.valor"></label>
+          <label>Motivo <input name="motivo" required maxlength="300" autocomplete="off"></label>
+        }
+        @case ('anular') {
+          <h2 id="t-dialogo">Anular contrato</h2>
+          <p>{{ d.contrato.item }}, {{ d.contrato.proveedor }}. Sus {{ pesos(d.contrato.valor) }} vuelven al cupo de
+            {{ nombreRubro(d.contrato.rubroId) }}. No se puede si ya tiene facturas.</p>
           <label>Motivo <input name="motivo" required maxlength="300" autocomplete="off"></label>
         }
       }
@@ -390,7 +418,7 @@
       </div>
       <div class="row acciones">
         <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
-        <button [disabled]="enviando()">{{ d.tipo === 'retirar' ? 'Retirar' : d.tipo === 'puntos' ? 'Mover' : 'Guardar' }}</button>
+        <button [disabled]="enviando()">{{ d.tipo === 'retirar' ? 'Retirar' : d.tipo === 'anular' ? 'Anular' : d.tipo === 'puntos' ? 'Mover' : 'Guardar' }}</button>
       </div>
     </form>
   }

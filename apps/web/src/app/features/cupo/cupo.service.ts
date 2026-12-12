@@ -35,6 +35,8 @@ export interface Compromiso {
   valor: number;
   respaldo: string;
   vigente: boolean;
+  /** Hasta verificarse no mueve los topes. */
+  verificado: boolean;
 }
 
 /** Si está bloqueada, `regla` dice por qué: C1 (rubro), C2 (actor), P1 o P2 (proveedor). */
@@ -49,7 +51,7 @@ export interface Asignacion {
   valor: number;
   precioReferencia: number | null;
   rol: string;
-  estado: 'aceptada' | 'bloqueada' | 'revision' | 'rechazada';
+  estado: 'aceptada' | 'bloqueada' | 'revision' | 'rechazada' | 'anulada';
   regla: string | null;
   faltante: number;
 }

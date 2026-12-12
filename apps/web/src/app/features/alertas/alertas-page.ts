@@ -13,10 +13,13 @@ const TIPOS: Record<string, string | undefined> = {
   sin_beneficiarios: 'Sin beneficiarios finales',
   direccion_repetida: 'Dirección repetida',
   sobreprecio: 'Posible sobreprecio',
+  sin_referencia: 'Sin precio de referencia',
   precio_sin_verificar: 'Precio sin verificar',
   actividad_distinta: 'Actividad distinta al rubro',
   posible_duplicada: 'Posible duplicada',
+  fecha_anterior: 'Factura anterior a la emergencia',
   cantidad_imposible: 'Cantidad imposible',
+  sin_respuesta: 'Los beneficiarios no contestaron',
   beneficiario_no_recibio: 'Un beneficiario dice que no recibió lo acordado',
 };
 

@@ -34,7 +34,7 @@ interface Punto {
 
 const PAGINA = 200;
 const FILAS = 50;
-const ESTADOS = { aceptada: 'Aceptado', revision: 'En revisión', bloqueada: 'Bloqueado', rechazada: 'Rechazado' };
+const ESTADOS = { aceptada: 'Aceptado', revision: 'En revisión', bloqueada: 'Bloqueado', rechazada: 'Rechazado', anulada: 'Anulada' };
 
 @Component({
   selector: 'app-geo-page',
