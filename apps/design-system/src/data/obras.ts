@@ -90,6 +90,12 @@ export const obras: Obra[] = [
     ritaglio: { src: '/obras/sistina-dettaglio.jpg', x: 1143, y: 857, ancho: 4032, alto: 2520 },
     fuente: commons('Sistine_Chapel_ceiling,_Creation_of_Adam.jpg'),
   },
+  {
+    id: 'pacioli', titulo: 'Retrato de fra Luca Pacioli', tituloOriginal: 'Ritratto di Luca Pacioli',
+    autor: "Atribuido a Jacopo de' Barbari", anio: '1495', tecnica: 'Óleo sobre tabla',
+    ubicacion: 'Museo di Capodimonte, Nápoles', src: '/obras/pacioli.jpg', ancho: 1500, alto: 1250,
+    foco: { x: 48, y: 25 }, fuente: commons('Pacioli.jpg'),
+  },
 ];
 
 export const obra = (id: string): Obra => {
