@@ -5,7 +5,7 @@ import { campos, haceDias, hoy } from '../../core/formulario';
 import { Factura, Gasto } from '../../core/gasto';
 import { aPesos, pesos } from '../../core/pesos';
 import { Asignacion, Cupo } from '../cupo/cupo.service';
-import { leerFactura } from './factura-xml';
+import { FacturaLeida, leerFactura } from './factura-xml';
 
 const BLOQUEOS: Record<string, string> = {
   F1: 'CUFE repetido',
@@ -47,6 +47,7 @@ export class FacturasPage implements OnInit, OnDestroy {
   readonly error = signal('');
   readonly aviso = signal('');
   readonly leida = signal('');
+  readonly leyendo = signal(false);
   readonly contratoId = signal(0);
   readonly recibiendo = signal<Factura | null>(null);
   readonly errorRecibido = signal('');
@@ -153,16 +154,29 @@ export class FacturasPage implements OnInit, OnDestroy {
     }
     this.leida.set('');
     this.error.set('');
-    const datos = leerFactura(await archivo.text());
-    entrada.value = '';
+    const esPdf = archivo.type === 'application/pdf';
+    let datos: (FacturaLeida & { item?: string }) | null;
+    this.leyendo.set(esPdf);
+    try {
+      datos = esPdf ? await this.gasto.enviar<FacturaLeida & { item: string }>('/ai/facturas', archivo) : leerFactura(await archivo.text());
+    } catch (err) {
+      this.error.set(`No se leyó el PDF: ${apiError(err)}. Puedes llenar los campos a mano.`);
+      return;
+    } finally {
+      this.leyendo.set(false);
+      entrada.value = '';
+    }
     if (!datos) {
       this.error.set('Ese archivo no es una factura electrónica en XML. Puedes llenar los campos a mano.');
       return;
     }
-    for (const [nombre, valor] of Object.entries(datos)) {
+    const { item, ...campos } = datos;
+    for (const [nombre, valor] of Object.entries(campos)) {
       (formulario.elements.namedItem(nombre) as HTMLInputElement).value = valor;
     }
-    this.leida.set(`Datos leídos de ${archivo.name}. Revísalos antes de registrar.`);
+    this.leida.set(esPdf
+      ? `La IA leyó ${archivo.name}${item ? ` (${item})` : ''} y puede equivocarse. Compara cada dato con la factura y completa lo vacío.`
+      : `Datos leídos de ${archivo.name}. Revísalos antes de registrar.`);
   }
 
   async registrar(evento: Event): Promise<void> {

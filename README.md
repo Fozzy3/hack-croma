@@ -1,8 +1,37 @@
 # hack-croma
 
-Gasto de la emergencia con control previo: valida proveedores, topes por rubro y facturas **antes** de asignar y de pagar.
+Control previo del gasto de una emergencia: revisa proveedores, topes y facturas **antes** de asignar y de pagar.
 
-Reto del PNUD · SIGOB en el GovTech Hackathon 2026. Qué construimos y con qué reglas: [docs/requerimientos.md](docs/requerimientos.md). Por qué hace falta: [docs/como-se-paga.md](docs/como-se-paga.md).
+En una emergencia se contrata rápido y sin concurso, y los problemas aparecen cuando la plata ya salió. Del sismo de agosto de 2026 hay **1.215 contratos en SECOP II por $297.663 millones, y el 89 % del valor fue por contratación directa** ([consulta del 12 de diciembre de 2026](docs/requerimientos.md#6-datos-reales)). Un tablero lo muestra después; hack-croma lo frena antes.
+
+![Cupo por rubro: un contrato de $55 millones quedó bloqueado porque a Agua le faltaban $35 millones](docs/img/cupo.png)
+
+## Qué hace
+
+1. **Proveedor.** Revisa su historial y abre una alerta si algo es atípico.
+2. **Cupo.** Cada rubro tiene un tope que sale del dinero comprometido. Si no alcanza, el contrato se bloquea; si entra más dinero, el tope sube.
+3. **Factura.** Bloquea la repetida, la que supera el contrato y la que trae otro NIT.
+4. **Recibido y llamada.** Antes de pagar, un asistente de voz le pregunta al beneficiario si recibió. Si dice que no, el pago se frena.
+5. **Auditoría.** Cada movimiento queda encadenado: si alguien altera un registro, se nota.
+
+No reemplaza a SECOP: lo complementa con lo que pasa entre la firma y el pago, y reúne a entidades públicas, ONG y cooperantes.
+
+## Dónde hay IA
+
+- Lee la factura en PDF y llena el formulario; una persona confirma cada dato.
+- Explica cada alerta en lenguaje claro.
+- Conversa con el beneficiario en la llamada, si se activa ElevenLabs.
+
+**La IA nunca decide un pago.** Bloquean las reglas y las alertas las resuelve una persona, con su justificación.
+
+## Qué es simulado
+
+- Los actores, proveedores, contratos y facturas de la demo son ficticios.
+- La verificación ante la DIAN es simulada, y también la de las empresas ficticias (NIT 999…).
+- En cada ronda de llamadas hay cuatro respuestas simuladas y una en vivo.
+- El rol se elige en pantalla y no autentica. En producción saldría del inicio de sesión de la entidad; qué puede hacer cada rol ya lo controla la API.
+
+Más detalle: [reglas y alcance](docs/requerimientos.md) · [cómo se paga hoy](docs/como-se-paga.md) · [la llamada](docs/llamada.md) · [marco legal](docs/legal.md) · [datos](docs/datos.md).
 
 ## Correr en local
 
@@ -16,3 +45,5 @@ make test   # pruebas del back
 ```
 
 Swagger: http://localhost:8080/swagger-ui.html
+
+Para la lectura de PDF y las explicaciones hace falta `DEEPINFRA_API_KEY` en el `.env` (ver `env.example`). Lo demás funciona sin ella.

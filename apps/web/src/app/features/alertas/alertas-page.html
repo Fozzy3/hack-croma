@@ -23,8 +23,16 @@
               <h3>{{ tipos[a.tipo] ?? a.tipo }}</h3>
               <p>{{ a.sobre }}</p>
               <p class="muted">{{ a.evidencia }} Abierta el {{ a.creadaEn | date: 'dd/MM/yyyy' }}.</p>
+              <div role="status">
+                @if (explicaciones()[a.id]; as texto) {
+                  <p class="notice">{{ texto === '…' ? 'Explicando con IA…' : 'Explicación de la IA: ' + texto }}</p>
+                }
+              </div>
             </div>
             <div class="row">
+              @if (!explicaciones()[a.id]) {
+                <button type="button" class="ghost" [attr.aria-label]="'Explicar alerta de ' + a.sobre" (click)="explicar(a)">Explicar</button>
+              }
               <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Rechazar ' + a.sobre"
                       (click)="abrir(a, false)">Rechazar</button>
               <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Liberar alerta de ' + a.sobre"

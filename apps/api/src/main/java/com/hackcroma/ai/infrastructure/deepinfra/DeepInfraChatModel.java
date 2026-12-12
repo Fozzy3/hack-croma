@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 /** Adaptador de salida al chat de DeepInfra (API compatible con OpenAI). */
 @Component
@@ -33,11 +34,16 @@ class DeepInfraChatModel implements ChatModel {
     @Override
     public String complete(List<ChatMessage> messages) {
         props.requireKey();
-        Completion respuesta = client.post()
-                .uri("/chat/completions")
-                .body(new Request(props.chatModel(), messages, false, props.maxTokens(), props.temperature()))
-                .retrieve()
-                .body(Completion.class);
+        Completion respuesta;
+        try {
+            respuesta = client.post()
+                    .uri("/chat/completions")
+                    .body(new Request(props.chatModel(), messages, false, props.maxTokens(), props.temperature()))
+                    .retrieve()
+                    .body(Completion.class);
+        } catch (RestClientException e) {
+            throw new IllegalStateException("la IA no respondió; intenta de nuevo", e);
+        }
 
         if (respuesta == null || respuesta.choices().isEmpty()) {
             throw new IllegalStateException("DeepInfra devolvió una respuesta vacía");
