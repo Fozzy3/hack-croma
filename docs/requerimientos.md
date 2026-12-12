@@ -81,7 +81,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Solo acepta proveedores aprobados, dentro de su monto máximo y de las reglas C1 y C2.
 - Compara el precio **antes de asignar**. Si hay sobreprecio, queda en revisión y no descuenta cupo hasta que se apruebe. **(propuesto)**
 - Si se bloquea, dice qué regla falló y cuánto falta: P1 (proveedor no aprobado), P2 (supera su máximo), C1 o C2.
-- **Hecho**, menos el dato del precio: el back espera una clase que implemente `PreciosReferencia.mediana(item, unidad)`. Mientras no exista, el contrato dice "sin precio de referencia"; si la consulta falla, queda en revisión.
+- **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Sin datos, el contrato dice "sin precio de referencia"; si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
 
 ### R5. Factura y recibido
 - Cada factura tiene un nivel, con color, ícono y texto: **rojo** si está bloqueada, rechazada o con una alerta abierta; **amarillo** si falta el recibido; **verde** si está lista para pagar o pagada. Lo calcula el back (`nivel`).
@@ -128,7 +128,7 @@ Reusa el ledger de la plantilla: cada bloque lleva el hash SHA-256 del anterior,
 **Cómo explicarlo al jurado:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones, pero no impide que quien controla la base rehaga la cadena completa ni detecta que borren los últimos bloques. Para cubrir eso, el último hash se publica fuera del sistema (sección 9).
 
 ### R9. Geovisor de contratos
-Reusa el mapa de la plantilla (Leaflet + PostGIS).
+Reusa el mapa de la plantilla (Leaflet). **Hecho** en `/geo`: los contratos de SECOP salen de `GET /analisis/sismo` y las coordenadas, de DIVIPOLA (`gdxc-w37w`), guardadas en `apps/web/public/municipios.json`. Falta probarlo con el warehouse conectado.
 
 - Dos capas que se prenden y apagan: **asignaciones de la plataforma** y **contratos de SECOP**.
 - Cada punto muestra entidad o actor, proveedor, objeto, valor, rubro y estado; los de SECOP enlazan al contrato original.
@@ -205,7 +205,7 @@ Del [marco legal](legal.md), entran al mínimo tres:
 
 Además, `ledger_entries` (la cadena) y `municipio` (código DIVIPOLA, nombre y punto).
 
-En ClickHouse: `contratos_secop` y `precios_referencia`. Salen de los datos abiertos de la sección 6.
+Los contratos de SECOP y los precios de referencia están en el data warehouse de ClickHouse Cloud, en solo lectura: ver [datos.md](datos.md).
 
 ### API
 
