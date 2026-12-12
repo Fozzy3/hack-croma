@@ -84,7 +84,7 @@ class OperacionTest extends BaseDePrueba {
     void cadaErrorTraeSuCodigo() throws Exception {
         assertThat(post("/asignaciones", contrato(400)).body()).contains("\"codigo\":\"tope_excedido\"", "\"regla\":\"C1\"", "\"details\":{");
         assertThat(post("/asignaciones", "{").body()).contains("\"codigo\":\"datos_invalidos\"");
-        assertThat(post("/facturas/abc/pagar", "{}").statusCode()).isEqualTo(400);
+        assertThat(post("/compromisos/abc/retirar", "{}").statusCode()).isEqualTo(400);
         HttpResponse<String> ruta = get("/no-existe");
         assertThat(ruta.statusCode()).isEqualTo(404);
         assertThat(ruta.body()).contains("\"codigo\":\"no_encontrado\"").doesNotContain("trace");
@@ -159,7 +159,7 @@ class OperacionTest extends BaseDePrueba {
 
     private HttpRequest peticion(String ruta, String cuerpo, String... encabezados) {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + puerto + ruta))
-                .header("Content-Type", "application/json").header("X-Rol", "coordinador")
+                .header("Content-Type", "application/json").header("X-Rol", "actor")
                 .POST(HttpRequest.BodyPublishers.ofString(cuerpo));
         if (encabezados.length > 0) {
             b.headers(encabezados);
