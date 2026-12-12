@@ -15,7 +15,7 @@ Sigue el orden de la rúbrica. Grabar con la base recién cargada: `make reset`,
 
 - [ ] Ensayar el recorrido completo dos veces, sin pasos manuales por fuera de la pantalla.
 - [ ] Probar la voz en el celular real y con el micrófono permitido.
-- [ ] Rol correcto en «Actúas como»: pide el gasto uno y confirma el recibido otro.
+- [ ] Cambiar «Actúas como» en cada paso. **Actor:** compromete, asigna y factura. **Coordinador:** verifica el compromiso, confirma el recibido, llama y paga. **Revisor:** resuelve alertas.
 - [ ] Ventana a 1280 × 720, sin marcadores ni notificaciones.
 - [ ] Que se lea en pantalla que los datos de la demo son ficticios.
 
