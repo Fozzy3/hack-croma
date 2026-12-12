@@ -34,6 +34,27 @@ const funzioni = [
 ];
 const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cumple', 'las', 'reglas.'] };
+const vitruviano = obra('vitruviano');
+
+// Banners candidatos (se elige con ?banner= o con el selector)
+const banners = [
+  { id: 'prospettiva', nome: 'A · Prospettiva', nota: 'Perspectiva · Brunelleschi, c. 1415' },
+  { id: 'arco', nome: 'B · Arcada', nota: `${citta.titulo} · ${citta.autor}` },
+  { id: 'registro', nome: 'C · Registro', nota: 'Datos ficticios de la demo' },
+  { id: 'vitruvio', nome: 'D · Vitruvio', nota: `${vitruviano.titulo} · ${vitruviano.autor}, ${vitruviano.anio}` },
+];
+
+// Movimientos de ejemplo para el banner Registro (ficticios)
+const movimenti = [
+  { rubro: 'Agua', actor: 'Alcaldía Ejemplo', valor: '$220 M', stato: 'ok', testo: 'Aceptada' },
+  { rubro: 'Vivienda', actor: 'Alcaldía Ejemplo', valor: '$180 M', stato: 'ok', testo: 'Aceptada' },
+  { rubro: 'Agua', actor: 'Alcaldía Ejemplo', valor: '$50 M', stato: 'no', testo: 'Bloqueada · C1' },
+  { rubro: 'Salud', actor: 'Fundación Ejemplo', valor: '$36 M', stato: 'rev', testo: 'En revisión' },
+  { rubro: 'Agua', actor: 'Cooperante Ejemplo', valor: '$60 M', stato: 'ok', testo: 'Aceptada' },
+  { rubro: 'Vías', actor: 'Alcaldía Ejemplo', valor: '$12 M', stato: 'no', testo: 'Retenida · CUFE repetido' },
+  { rubro: 'Vivienda', actor: 'Cooperante Ejemplo', valor: '$95 M', stato: 'ok', testo: 'Aceptada' },
+  { rubro: 'Salud', actor: 'Alcaldía Ejemplo', valor: '$140 M', stato: 'no', testo: 'Bloqueada · C1' },
+];
 
 ---
 <!doctype html>
@@ -45,7 +66,11 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
     <meta name="description" content="Ningún peso de la emergencia avanza si no cumple las reglas: proveedores, topes y facturas se validan antes de asignar y antes de pagar." />
     <meta name="theme-color" content="#0e0e0e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      const b = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner') || 'prospettiva';
+      document.documentElement.dataset.banner = b;
+    </script>
   </head>
   <body>
     <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -71,7 +96,23 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
     <main id="contenido">
       <!-- I · Hero -->
       <section class="eroe su-nero" id="inicio">
-        <div class="eroe__fondo" data-prospettiva></div>
+        <div class="eroe__fondo b b-prospettiva" data-prospettiva></div>
+
+        <div class="b b-arco" aria-hidden="true">
+          <span class="b-arco__eco b-arco__eco--2"></span>
+          <span class="b-arco__eco b-arco__eco--1"></span>
+          <figure class="b-arco__finestra"><img src={citta.src} alt="" /></figure>
+        </div>
+
+        <div class="b b-registro" aria-hidden="true">
+          <div class="b-registro__testa"><span class="punto"></span> Registro · en vivo</div>
+          <ol class="b-registro__righe" data-registro data-movimenti={JSON.stringify(movimenti)}></ol>
+          <div class="b-registro__piede">Cadena íntegra · bloque <b data-blocco>1.284</b> · <span data-hash>9f3a…c27e</span></div>
+        </div>
+
+        <figure class="b b-vitruvio" aria-hidden="true">
+          <img src={vitruviano.src} alt="" />
+        </figure>
         <div class="wrap eroe__in">
           <p class="eyebrow intro" style="--d: 0.2s">Reto PNUD · SIGOB / GovTech Hackathon 2026</p>
           <h1 class="eroe__titolo" aria-label="Ningún peso avanza si no cumple las reglas.">
@@ -87,7 +128,7 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
             <a class="btn out" href="#como">Cómo funciona</a>
           </div>
         </div>
-        <p class="eroe__nota eyebrow wrap">Perspectiva · Brunelleschi, c. 1415</p>
+        <p class="eroe__nota eyebrow">{banners.map((b) => <span data-nota={b.id}>{b.nota}</span>)}</p>
       </section>
 
       <!-- II · Cifras -->
@@ -235,6 +276,10 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
         <p class="eyebrow">Hecho en el Claustro de la Universidad del Rosario, Bogotá · Datos de datos.gov.co y registros oficiales vía Croma · Obras de dominio público</p>
       </div>
     </footer>
+    <nav class="scelta-banner" aria-label="Banner de prueba">
+      <span class="eyebrow">Banner</span>
+      {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
+    </nav>
   </body>
 </html>
 
@@ -281,6 +326,99 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
   .eroe__lead { max-width: 56ch; font-size: 18px; color: var(--m-ink-text); }
   .eroe__azioni { display: flex; flex-wrap: wrap; gap: 12px; }
   .eroe__nota { position: absolute; bottom: 24px; left: 0; right: 0; text-align: right; }
+  .eroe__nota span { display: none; }
+  :global(html[data-banner='arco']) .eroe__nota { padding-right: calc(var(--borde) + min(34vw, 520px) + 24px); }
+  .eroe__nota { padding-right: var(--borde); padding-left: 0; }
+
+  /* --- Banners: solo se ve el elegido --- */
+  .eroe { --borde: calc(max(0px, (100vw - var(--m-max)) / 2) + var(--m-gutter)); }
+  .b { display: none; }
+  :global(html[data-banner='prospettiva']) .b-prospettiva,
+  :global(html[data-banner='arco']) .b-arco,
+  :global(html[data-banner='registro']) .b-registro,
+  :global(html[data-banner='vitruvio']) .b-vitruvio { display: block; }
+  :global(html[data-banner='prospettiva']) .eroe__nota [data-nota='prospettiva'],
+  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'],
+  :global(html[data-banner='registro']) .eroe__nota [data-nota='registro'],
+  :global(html[data-banner='vitruvio']) .eroe__nota [data-nota='vitruvio'] { display: inline; }
+
+  /* B · Arcada: tres arcos que fugan; el de adelante abre la obra */
+  .b-arco { position: absolute; inset: 0; z-index: -1; }
+  .b-arco__finestra, .b-arco__eco {
+    position: absolute; bottom: 0; border-radius: 999px 999px 0 0;
+    border: 1px solid rgb(255 255 255 / 0.35); border-bottom: 0;
+  }
+  .b-arco__finestra { right: var(--borde); width: min(34vw, 520px); height: min(78svh, 760px); margin: 0; overflow: hidden; background: #1a1f24; }
+  .b-arco__finestra img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+  .b-arco__eco--1 { right: calc(var(--borde) + min(34vw, 520px) * 0.42); width: min(22vw, 330px); height: min(56svh, 540px); border-color: rgb(255 255 255 / 0.22); }
+  .b-arco__eco--2 { right: calc(var(--borde) + min(34vw, 520px) * 0.72); width: min(15vw, 230px); height: min(40svh, 390px); border-color: rgb(255 255 255 / 0.12); }
+  @media (prefers-reduced-motion: no-preference) {
+    .b-arco__finestra { animation: apre 1.4s cubic-bezier(0.2, 0.85, 0.15, 1) 0.2s both; }
+    .b-arco__finestra img { animation: avvicina 6s cubic-bezier(0.2, 0.85, 0.15, 1) both; }
+    .b-arco__eco--1 { animation: entra-arco 1s cubic-bezier(0.2, 0.85, 0.15, 1) 0.5s both; }
+    .b-arco__eco--2 { animation: entra-arco 1s cubic-bezier(0.2, 0.85, 0.15, 1) 0.7s both; }
+  }
+  @keyframes apre { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes avvicina { from { transform: scale(1.18); } }
+  @keyframes entra-arco { from { opacity: 0; transform: translateY(24px); } }
+  @media (max-width: 860px) { .b-arco__eco { display: none; } .b-arco__finestra { opacity: 0.35; } }
+
+  /* C · Registro: movimientos que entran; los bloqueados en bermellón */
+  .b-registro {
+    position: absolute; right: var(--borde); top: 50%; translate: 0 -46%; z-index: 0;
+    width: min(40vw, 560px); padding: 20px 22px;
+    border: 1px solid var(--m-ink-line); background: rgb(20 23 26 / 0.9);
+    font: 400 13px/1.5 var(--m-mono); color: var(--m-ink-text);
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  }
+  .b-registro__testa, .b-registro__piede { display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; color: var(--m-ink-muted); }
+  .b-registro__piede { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--m-ink-line); }
+  .b-registro__piede b { color: var(--m-on-ink); font-weight: 500; }
+  .punto { width: 7px; height: 7px; border-radius: 50%; background: var(--p-cinabro); animation: batte 1.6s ease-in-out infinite; }
+  @keyframes batte { 50% { opacity: 0.3; } }
+  .b-registro__righe { list-style: none; padding: 0; margin: 12px 0 0; display: grid; }
+  .b-registro__righe :global(li) {
+    display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: baseline;
+    padding: 10px 0; border-top: 1px solid var(--m-ink-line);
+  }
+  .b-registro__righe :global(li:first-child) { animation: riga 600ms cubic-bezier(0.2, 0.85, 0.15, 1) both; }
+  .b-registro__righe :global(.ora) { color: var(--m-ink-muted); }
+  .b-registro__righe :global(.chi) { color: var(--m-on-ink); font-family: var(--m-sans); font-size: 14px; }
+  .b-registro__righe :global(.chi small) { display: block; color: var(--m-ink-muted); font: 400 12px var(--m-mono); }
+  .b-registro__righe :global(.val) { text-align: right; color: var(--m-on-ink); }
+  .b-registro__righe :global(.stato) { grid-column: 2 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .b-registro__righe :global(.stato.ok) { color: var(--m-ink-text); }
+  .b-registro__righe :global(.stato.rev) { color: var(--p-lapis-chiaro); }
+  .b-registro__righe :global(.stato.no) { color: #f08a7a; }
+  .b-registro__righe :global(li.no) { box-shadow: inset 2px 0 0 var(--p-cinabro); padding-left: 10px; }
+  @keyframes riga { from { opacity: 0; transform: translateY(-12px); background: rgb(255 255 255 / 0.06); } }
+  @media (max-width: 960px) { .b-registro { display: none !important; } }
+
+  /* D · Vitruvio: banner claro; un círculo abre el dibujo */
+  :global(html[data-banner='vitruvio']) .eroe { background: var(--m-paper); color: var(--m-text); }
+  :global(html[data-banner='vitruvio']) .eroe .eyebrow { color: var(--m-muted); }
+  :global(html[data-banner='vitruvio']) .eroe__lead { color: var(--m-muted); }
+  :global(html[data-banner='vitruvio']) .eroe__titolo em { color: var(--p-ultramar); }
+  :global(html[data-banner='vitruvio']) .eroe .btn { background: var(--m-ink); color: var(--m-on-ink); border-color: var(--m-ink); }
+  :global(html[data-banner='vitruvio']) .eroe .btn.out { background: transparent; color: var(--m-ink); border-color: var(--m-ink); }
+  :global(html[data-banner='vitruvio']) .barra { background: var(--m-ink); }
+  .b-vitruvio { position: absolute; z-index: -1; right: var(--borde); overflow: hidden; top: 50%; translate: 0 -46%; margin: 0; width: min(36vw, 560px); aspect-ratio: 1471 / 2000; }
+  .b-vitruvio img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); filter: grayscale(1) contrast(1.05) brightness(1.06); mix-blend-mode: multiply; }
+  @media (prefers-reduced-motion: no-preference) {
+    .b-vitruvio img { animation: cerchio 1.8s cubic-bezier(0.2, 0.85, 0.15, 1) 0.2s both; }
+  }
+  @keyframes cerchio { from { clip-path: circle(0% at 50% 46%); } to { clip-path: circle(75% at 50% 46%); } }
+  @media (max-width: 860px) { .b-vitruvio { opacity: 0.25; } }
+
+  /* Selector temporal de banner */
+  .scelta-banner {
+    position: fixed; left: 12px; bottom: 12px; z-index: 60;
+    display: flex; align-items: center; gap: 4px; padding: 6px;
+    background: var(--m-surface); border: 1px solid var(--m-ink);
+  }
+  .scelta-banner .eyebrow { padding: 0 6px; color: var(--m-muted); }
+  .scelta-banner button { font: 500 12px/1 var(--m-mono); padding: 8px 10px; border: 0; background: none; color: var(--m-text); cursor: pointer; }
+  .scelta-banner button[aria-pressed='true'] { background: var(--m-ink); color: var(--m-on-ink); }
 
   /* Cifras */
   .cifre { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -375,9 +513,53 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
 <script>
   import { avviaProspettiva } from '../scripts/prospettiva';
 
-  // Fondo de perspectiva en el hero
+  // Banner: shader solo si se ve la perspectiva
+  const html = document.documentElement;
   const fondo = document.querySelector<HTMLElement>('[data-prospettiva]');
-  if (fondo) avviaProspettiva(fondo);
+  let fermaShader: (() => void) | null = null;
+  const aggiornaBanner = () => {
+    if (html.dataset.banner === 'prospettiva' && fondo && !fermaShader) fermaShader = avviaProspettiva(fondo);
+    if (html.dataset.banner !== 'prospettiva' && fermaShader) { fermaShader(); fermaShader = null; }
+    document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scegli === html.dataset.banner)));
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.addEventListener('click', () => {
+    html.dataset.banner = b.dataset.scegli!;
+    localStorage.setItem('cupo-banner', b.dataset.scegli!);
+    // reinicia las animaciones de entrada del hero
+    document.querySelectorAll<HTMLElement>('.eroe [style*="--d"], .b-arco *, .b-vitruvio img').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    aggiornaBanner();
+  }));
+  aggiornaBanner();
+
+  // Registro en vivo (banner C)
+  const lista = document.querySelector<HTMLOListElement>('[data-registro]');
+  if (lista) {
+    interface Mov { rubro: string; actor: string; valor: string; stato: string; testo: string }
+    const movs: Mov[] = JSON.parse(lista.dataset.movimenti!);
+    const blocco = document.querySelector<HTMLElement>('[data-blocco]')!;
+    const hash = document.querySelector<HTMLElement>('[data-hash]')!;
+    let n = 1284, k = 0, minuti = 9 * 60 + 12;
+    const esadecimale = () => Math.random().toString(16).slice(2, 6);
+    const aggiungi = () => {
+      const m = movs[k++ % movs.length];
+      minuti += 1 + (k % 3);
+      const ora = `${String(Math.floor(minuti / 60) % 24).padStart(2, '0')}:${String(minuti % 60).padStart(2, '0')}`;
+      const li = document.createElement('li');
+      li.className = m.stato;
+      li.innerHTML = `<span class="ora"></span><span class="chi"></span><span class="val"></span><span class="stato ${m.stato}"></span>`;
+      (li.children[0] as HTMLElement).textContent = ora;
+      (li.children[1] as HTMLElement).innerHTML = `${m.rubro}<small></small>`;
+      (li.children[1].querySelector('small') as HTMLElement).textContent = m.actor;
+      (li.children[2] as HTMLElement).textContent = m.valor;
+      (li.children[3] as HTMLElement).textContent = m.testo;
+      lista.prepend(li);
+      while (lista.children.length > 6) lista.lastElementChild!.remove();
+      blocco.textContent = (++n).toLocaleString('es-CO');
+      hash.textContent = `${esadecimale()}…${esadecimale()}`;
+    };
+    for (let i = 0; i < 4; i++) aggiungi();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (html.dataset.banner === 'registro' && !document.hidden) aggiungi(); }, 1800);
+  }
 
   // Barra: transparente sobre el hero, negra al bajar
   const barra = document.querySelector<HTMLElement>('[data-barra]')!;
