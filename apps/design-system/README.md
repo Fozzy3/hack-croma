@@ -18,6 +18,7 @@ npm run build
 | `/` | Muestra: hero en claroscuro, principios y galería Flip |
 | `/sistema` | Guía viva: pigmentos, tipografía, proporción, movimiento y componentes |
 | `/laboratorio` | Seis experimentos de interacción para decidir qué técnicas adoptar |
+| `/landing` | Landing de Cupo: el humo del sfumato se asienta y reconstruye *La Gioconda*; el resto de la página emerge con un sfumato leve |
 
 ## Principios
 
@@ -60,6 +61,12 @@ Los tokens se nombran en italiano: `--colore-*`, `--spazio-*`, `--testo-*`, `--m
 Todo respeta `prefers-reduced-motion`. Una página con `senzaMoto` no descarga Lenis ni GSAP.
 
 **Regla:** el puntero del sistema no se reemplaza ni se captura nunca; no hay cursores personalizados.
+
+## Sfumato
+
+El banner de la landing (`src/scripts/banner-gl.ts`) deforma el dominio de un fbm para dibujar humo de grafito. Al cargar la pintura, el humo se asienta en unos 5,5 s: la obra aparece por parches en el orden de otro ruido, pasa de desenfocada a nítida con los mipmaps de la textura y se funde con el humo en los bordes. El puntero vuelve a enturbiar un poco la zona que toca.
+
+En el resto de la página (`src/scripts/sfumato-pagina.ts`) el efecto es mucho más leve: las pinturas en arco se reconstruyen con turbulencia SVG, desenfoque y gris que se asientan en 1,9 s, y los bloques con `data-sfuma` emergen de un desenfoque de 6 px. Con movimiento reducido no corre nada y el banner muestra la pintura ya reconstruida.
 
 ## Laboratorio
 

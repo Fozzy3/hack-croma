@@ -6,6 +6,8 @@ const APP = 'http://localhost:4200/cupo';
 const pacioli = obra('pacioli');
 const citta = obra('citta-ideale');
 const atene = obra('atene');
+const gioconda = obra('gioconda');
+const quadroSfumato = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto };
 
 const cifre = [
   { e: 'Contratos', v: '1.215', d: 'del sismo en SECOP II' },
@@ -41,7 +43,7 @@ const banners = [
   { id: 'arco', nome: 'B · Arcada', nota: `${citta.titulo} · ${citta.autor}` },
   { id: 'flusso', nome: 'C · Flujo', nota: 'El dinero fluye por rubro hasta su tope · datos ilustrativos' },
   { id: 'chiostro', nome: 'D · Claustro', nota: 'Corredor de arcos · raymarching' },
-  { id: 'sfumato', nome: 'E · Sfumato', nota: 'Humo con dominio deformado · Inigo Quilez' },
+  { id: 'sfumato', nome: 'E · Sfumato', nota: `${gioconda.titulo} · ${gioconda.autor}, ${gioconda.anio} · sfumato` },
   { id: 'geometria', nome: 'F · Geometría', nota: 'Regla y compás · proporción de Vitruvio' },
 ];
 const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
@@ -61,7 +63,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
       document.documentElement.classList.add('js');
       const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
       const validi = ['prospettiva', 'arco', 'flusso', 'chiostro', 'sfumato', 'geometria'];
-      const b = validi.includes(scelto) ? scelto : 'prospettiva';
+      const b = validi.includes(scelto) ? scelto : 'sfumato';
       document.documentElement.dataset.banner = b;
     </script>
   </head>
@@ -101,7 +103,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
           <span class="b-arco__ombra" data-strato="0.35"></span>
         </div>
 
-        <div class="b b-gl" aria-hidden="true" data-gl>
+        <div class="b b-gl" aria-hidden="true" data-gl data-quadro={JSON.stringify(quadroSfumato)}>
           <ol class="b-gl__rubri">
             {rubriFlusso.map((r, i) => <li style={`--i: ${i}`}>{r}<span>tope</span></li>)}
           </ol>
@@ -128,7 +130,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
 
       <!-- II · Cifras -->
       <section class="wrap blocco" aria-labelledby="cifre-t">
-        <div class="testa">
+        <div class="testa" data-sfuma>
           <p class="eyebrow">II · La emergencia en datos abiertos</p>
           <h2 id="cifre-t" class="h2">El gasto existe. <em class="s">Falta cruzarlo.</em></h2>
         </div>
@@ -147,7 +149,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
       <!-- III · El caso -->
       <section class="wrap blocco caso" id="caso">
         <div class="caso__n" aria-hidden="true">40</div>
-        <div class="caso__t">
+        <div class="caso__t" data-sfuma>
           <p class="eyebrow">III · El caso</p>
           <h2 class="h2">Cuarenta carrotanques, <em class="s">recibidos a satisfacción.</em></h2>
           <p class="lead">
@@ -165,7 +167,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
       <!-- IV · Cómo funciona -->
       <section class="blocco come su-nero" id="como" aria-labelledby="come-t">
         <div class="wrap">
-          <div class="testa">
+          <div class="testa" data-sfuma>
             <p class="eyebrow">IV · Cómo funciona</p>
             <h2 id="come-t" class="h2">El tope se mueve <em class="s">con el dinero.</em></h2>
             <p class="come__nota">Tope del rubro = porcentaje × presupuesto comprometido. Una asignación pasa solo si cabe. Agua tiene el 30 %.</p>
@@ -214,7 +216,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
 
       <!-- V · Qué hace -->
       <section class="wrap blocco" aria-labelledby="funz-t">
-        <div class="testa testa--riga">
+        <div class="testa testa--riga" data-sfuma>
           <div>
             <p class="eyebrow">V · Qué valida</p>
             <h2 id="funz-t" class="h2">Seis puertas <em class="s">antes del giro.</em></h2>
@@ -243,7 +245,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
             </div>
             <figcaption class="eyebrow">{pacioli.titulo} · {pacioli.autor}, {pacioli.anio}</figcaption>
           </figure>
-          <div class="partida__t">
+          <div class="partida__t" data-sfuma>
             <p class="eyebrow">VI · MCDXCIV</p>
             <h2 class="h2">Cada movimiento, <em class="s">con su contrapartida.</em></h2>
             <p class="lead">En 1494, en Venecia, Luca Pacioli publicó la partida doble: nada se mueve sin dejar rastro en dos lugares.</p>
@@ -260,7 +262,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
         <figure class="arco chiusura__arco" aria-hidden="true">
           <img src={citta.src} alt="" loading="lazy" style="object-position: 50% 60%" />
         </figure>
-        <h2 class="h2">Validar antes, <em class="s">no explicar después.</em></h2>
+        <h2 class="h2" data-sfuma>Validar antes, <em class="s">no explicar después.</em></h2>
         <a class="btn" href={APP}>Ver el tablero <span aria-hidden="true">→</span></a>
       </div></section>
     </main>
@@ -489,6 +491,15 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
   .chiusura__arco { width: min(320px, 70vw); aspect-ratio: 1 / 1.1; }
   .chiusura .h2 { max-width: 16ch; }
 
+  /* Sfumato leve fuera del hero */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) [data-sfuma] { opacity: 0; filter: blur(6px); transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), filter 1300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    :global(.js) [data-sfuma].dentro { opacity: 1; filter: none; }
+    :global(.js) [data-entra] { filter: blur(3px); transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms ease, background 200ms ease, color 200ms ease; }
+    :global(.js) [data-entra].dentro { filter: none; }
+    :global(html.sfuma-pronto) main .arco img:not(.sfumata) { opacity: 0; }
+  }
+
   .piede { padding-block: 48px; border-top: 1px solid var(--m-ink-line); }
   .piede__in { display: grid; gap: 16px; }
   .piede__in p:first-child { max-width: 72ch; color: var(--m-ink-text); font-size: 15px; }
@@ -497,6 +508,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
 <script>
   import { avviaProspettiva } from '../scripts/prospettiva';
   import { avviaBannerGL, BANNERS_GL, type BannerGL } from '../scripts/banner-gl';
+  import { avviaSfumatoPagina } from '../scripts/sfumato-pagina';
 
   // Banners: cada uno arranca su animación solo mientras se ve
   const html = document.documentElement;
@@ -506,11 +518,11 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
   let fermaGL: (() => void) | null = null;
   let tipoGL = '';
   const aggiornaBanner = () => {
-    const b = html.dataset.banner ?? 'prospettiva';
+    const b = html.dataset.banner ?? 'sfumato';
     if (b === 'prospettiva' && fondo && !fermaShader) fermaShader = avviaProspettiva(fondo);
     if (b !== 'prospettiva' && fermaShader) { fermaShader(); fermaShader = null; }
     if (fermaGL && tipoGL !== b) { fermaGL(); fermaGL = null; tipoGL = ''; }
-    if (!fermaGL && (BANNERS_GL as string[]).includes(b)) { fermaGL = avviaBannerGL(contGL, b as BannerGL); tipoGL = b; }
+    if (!fermaGL && (BANNERS_GL as string[]).includes(b)) { fermaGL = avviaBannerGL(contGL, b as BannerGL, JSON.parse(contGL.dataset.quadro!)); tipoGL = b; }
     document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.scegli === b)));
   };
   document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((x) => x.addEventListener('click', () => {
@@ -552,6 +564,8 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
   addEventListener('scroll', aggiornaBarra, { passive: true });
   aggiornaBarra();
   void eroe;
+
+  avviaSfumatoPagina();
 
   // Aparición de bloques
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('dentro'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });

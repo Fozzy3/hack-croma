@@ -2,11 +2,11 @@
  * Banners WebGL de la landing (OGL, GLSL ES 3.0). Cada uno es una sola técnica:
  *  - flusso     → partículas: el dinero fluye por rubro hasta su tope; lo que se pasa se frena en bermellón
  *  - chiostro   → raymarching: un corredor de arcos con bóveda de cañón, como el Claustro
- *  - sfumato    → domain warping (Inigo Quilez): humo de grafito con vetas de ultramar y bermellón
+ *  - sfumato    → domain warping (Inigo Quilez): humo de grafito que se asienta y reconstruye una pintura
  *  - geometria  → trazado con regla y compás: círculo, cuadrado, ejes y espiral áurea, trazo a trazo
  * Paleta: tinta, blanco, ultramar y bermellón. ~30 fps, DPR ≤ 1.5, cuadro fijo con movimiento reducido.
  */
-import { Renderer, Program, Mesh, Triangle, Geometry } from 'ogl';
+import { Renderer, Program, Mesh, Triangle, Geometry, Texture } from 'ogl';
 
 export type BannerGL = 'flusso' | 'chiostro' | 'sfumato' | 'geometria';
 export const BANNERS_GL: BannerGL[] = ['flusso', 'chiostro', 'sfumato', 'geometria'];
@@ -185,21 +185,45 @@ const chiostro = /* glsl */ `#version 300 es
 
 const sfumato = /* glsl */ `#version 300 es
   ${comune}
+  uniform sampler2D uImg;
+  uniform float uImgAspect;
+  uniform float uHaImg;
+  uniform float uRicostr;
   in vec2 vUv;
   out vec4 colore;
   void main() {
     vec2 uv = vUv;
-    vec2 p = uv * vec2(uRes.x / uRes.y, 1.0) * 2.4;
-    vec2 m = (uMouse - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 2.4;
+    float A = uRes.x / uRes.y;
+    vec2 p = uv * vec2(A, 1.0) * 2.4;
+    vec2 m = (uMouse - 0.5) * vec2(A, 1.0) * 2.4;
     float t = uTime * 0.06;
     float forza = uIntro;
-    p += (m - (p - vec2(uRes.x / uRes.y * 1.2, 1.2))) * 0.04;   // el humo se inclina un poco hacia el puntero
+    p += (m - (p - vec2(A * 1.2, 1.2))) * 0.04;
     vec2 q = vec2(fbm(p + t), fbm(p + vec2(5.2, 1.3) - t));
     vec2 r = vec2(fbm(p + 4.0 * q * forza + vec2(1.7, 9.2) + t * 1.4), fbm(p + 4.0 * q * forza + vec2(8.3, 2.8)));
     float f = fbm(p + 4.0 * r * forza);
-    vec3 c = mix(INK, vec3(0.32), clamp(f * f * 1.8, 0.0, 1.0));
-    c = mix(c, LAPIS * 0.75, smoothstep(0.55, 1.05, length(q)) * 0.55);
-    c = mix(c, CINABRO * 0.9, smoothstep(0.78, 1.0, r.x) * 0.45);
+    vec3 fumo = mix(INK, vec3(0.32), clamp(f * f * 1.8, 0.0, 1.0));
+    fumo = mix(fumo, LAPIS * 0.75, smoothstep(0.55, 1.05, length(q)) * 0.55);
+    fumo = mix(fumo, CINABRO * 0.9, smoothstep(0.78, 1.0, r.x) * 0.45);
+
+    float k = uRicostr;
+    float cx = A > 1.15 ? 0.7 : 0.5;
+    vec2 dim = vec2(0.98 * uImgAspect / A, 0.98);
+    vec2 iu = (uv - vec2(cx, 0.49)) / dim + 0.5;
+    vec2 iw = iu + (r - 0.5) * 0.22 * (1.0 - k) * (1.0 - k) + (q - 0.5) * 0.004;
+    float ordine = fbm(uv * vec2(A, 1.0) * 1.6 + vec2(3.1, 7.4));
+    float vis = smoothstep(ordine - 0.14, ordine + 0.14, k * 1.6 - 0.3);
+    float dm = length((uv - uMouse) * vec2(A, 1.0));
+    vis *= 1.0 - 0.3 * k * exp(-dm * dm * 22.0);
+    vec2 e = abs(iu - 0.5) * 2.0;
+    float n = (f - 0.5) * 0.35;
+    float bordo = (1.0 - smoothstep(0.45, 1.0, e.x + n)) * (1.0 - smoothstep(0.78, 1.0, e.y + n));
+    vec3 img = textureLod(uImg, iw, (1.0 - vis) * 6.0).rgb;
+    float g = dot(img, vec3(0.299, 0.587, 0.114));
+    vec3 quadro = mix(vec3(g), img, 0.5) * 1.05;
+    float peso = vis * bordo * uHaImg;
+    vec3 c = mix(fumo, quadro, peso);
+    c += (fumo - INK) * 0.22 * peso;
     c *= zonaTesto(uv) * uIntro;
     colore = vec4(c, 1.0);
   }
@@ -280,7 +304,9 @@ const geometria = /* glsl */ `#version 300 es
 
 /* ---------------------------------------------------------------- montaje */
 
-export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL): () => void {
+export interface QuadroGL { src: string; ancho: number; alto: number }
+
+export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL, quadro?: QuadroGL): () => void {
   const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer: Renderer;
   try {
@@ -304,7 +330,23 @@ export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL): () => v
     uCapsA: { value: [0, 0, 0, 0] as number[] },
     uCapsB: { value: 0 },
     uDpr: { value: renderer.dpr },
+    uImg: { value: new Texture(gl, { minFilter: gl.LINEAR_MIPMAP_LINEAR }) },
+    uImgAspect: { value: quadro ? quadro.ancho / quadro.alto : 1 },
+    uHaImg: { value: 0 },
+    uRicostr: { value: fermo ? 1 : 0 },
   };
+  let caricata = -1;
+  let vivo = true;
+  if (tipo === 'sfumato' && quadro) {
+    const immagine = new Image();
+    immagine.src = quadro.src;
+    immagine.decode().then(() => {
+      uniformi.uImg.value.image = immagine;
+      uniformi.uHaImg.value = 1;
+      caricata = performance.now();
+      if (fermo && vivo) disegna(8);
+    }, () => {});
+  }
 
   const triangolo = new Triangle(gl);
   const scene: Mesh[] = [];
@@ -350,17 +392,22 @@ export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL): () => v
     raf = requestAnimationFrame(ciclo);
     if (!visibile || document.hidden) return;
     const sec = (t - t0) / 1000;
-    if (t - ultimo < (sec < 2.6 ? 16 : 33)) return;
+    if (t - ultimo < (sec < 2.6 || (caricata >= 0 && t - caricata < 6500) ? 16 : 33)) return;
     ultimo = t;
     mouse[0] += (meta[0] - mouse[0]) * 0.06;
     mouse[1] += (meta[1] - mouse[1]) * 0.06;
     uniformi.uIntro.value = 1 - Math.pow(1 - Math.min(sec / 2.2, 1), 3);
+    if (caricata >= 0) {
+      const x = Math.min(Math.max((t - caricata) / 1000 - 0.4, 0) / 5.5, 1);
+      uniformi.uRicostr.value = x * x * (3 - 2 * x);
+    }
     disegna(sec);
   };
   if (fermo) disegna(tipo === 'geometria' ? 12 : 8);
   else raf = requestAnimationFrame(ciclo);
 
   return () => {
+    vivo = false;
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();
