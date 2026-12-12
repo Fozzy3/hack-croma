@@ -17,6 +17,10 @@ export interface Obra {
   /** Punto focal en % (para recortes, zooms y efectos) */
   foco: { x: number; y: number };
   fuente: string;
+  /** Resolución del original (px reales) cuando el src es una versión reducida */
+  nativo?: { ancho: number; alto: number };
+  /** Recorte a resolución nativa para zooms sin pérdida, en px del original */
+  ritaglio?: { src: string; x: number; y: number; ancho: number; alto: number };
 }
 
 const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`;
@@ -75,6 +79,16 @@ export const obras: Obra[] = [
     autor: 'Leonardo da Vinci', anio: '1495–1498', tecnica: 'Temple y óleo sobre yeso',
     ubicacion: 'Santa Maria delle Grazie, Milán', src: '/obras/cena.jpg', ancho: 2000, alto: 1127,
     foco: { x: 50, y: 40 }, fuente: commons('Última_Cena_-_Da_Vinci_5.jpg'),
+  },
+  {
+    id: 'sistina', titulo: 'Bóveda de la Capilla Sixtina', tituloOriginal: 'Volta della Cappella Sistina',
+    autor: 'Michelangelo Buonarroti', anio: '1508–1512', tecnica: 'Fresco',
+    ubicacion: 'Capilla Sixtina, Ciudad del Vaticano', src: '/obras/sistina.jpg', ancho: 2400, alto: 1600,
+    // Hueco entre los dedos de Dios y Adán, medido sobre el original de 6720 px
+    foco: { x: 47.01, y: 47.25 },
+    nativo: { ancho: 6720, alto: 4480 },
+    ritaglio: { src: '/obras/sistina-dettaglio.jpg', x: 1143, y: 857, ancho: 4032, alto: 2520 },
+    fuente: commons('Sistine_Chapel_ceiling,_Creation_of_Adam.jpg'),
   },
 ];
 
