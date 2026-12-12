@@ -1,0 +1,11 @@
+/* ==========================================================================
+   CROMA · Tipografías (todas OFL, autoalojadas vía fontsource)
+   - Cormorant Garamond: display y lectura editorial (Garamond, s. XVI)
+   - Cinzel: capitales romanas inspiradas en la Columna Trajana
+   - Inter: interfaz y datos
+   ========================================================================== */
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource/cinzel/latin-400.css';
+@import '@fontsource/cinzel/latin-600.css';
+@import '@fontsource-variable/inter/wght.css';
