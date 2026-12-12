@@ -25,6 +25,10 @@
   --pigmento-verderame: #4f7a6a;     /* cardenillo */
   --pigmento-cinabro: #a23b2a;       /* bermellón */
   --pigmento-lacca: #6e2a2a;         /* laca de granza */
+  /* Variantes claras para texto sobre fondo oscuro (contraste AA ≥ 4.5:1) */
+  --pigmento-cinabro-chiaro: #c17865;
+  --pigmento-azzurrite-chiara: #788dad;
+  --pigmento-verderame-chiaro: #6e8f7e;
 
   /* ------------------------------------------------------------------------
      2. Colores semánticos · tema por defecto «Notte» (claroscuro)
@@ -35,15 +39,15 @@
   --colore-superficie-alta: var(--pigmento-terra-bruciata);
   --colore-testo: var(--pigmento-biacca);
   --colore-testo-tenue: color-mix(in oklab, var(--pigmento-biacca) 68%, var(--pigmento-nero-avorio));
-  --colore-testo-muto: color-mix(in oklab, var(--pigmento-biacca) 42%, var(--pigmento-nero-avorio));
+  --colore-testo-muto: color-mix(in oklab, var(--pigmento-biacca) 58%, var(--pigmento-nero-avorio)); /* 5.0:1 */
   --colore-linea: color-mix(in oklab, var(--pigmento-biacca) 14%, transparent);
-  --colore-linea-forte: color-mix(in oklab, var(--pigmento-biacca) 28%, transparent);
+  --colore-linea-forte: color-mix(in oklab, var(--pigmento-biacca) 45%, transparent); /* bordes de controles ≥ 3:1 */
   --colore-accento: var(--pigmento-oro);
   --colore-accento-chiaro: var(--pigmento-oro-chiaro);
-  --colore-interazione: var(--pigmento-azzurrite);
+  --colore-interazione: var(--pigmento-azzurrite-chiara);
   --colore-focus: var(--pigmento-oro-chiaro);
-  --colore-successo: var(--pigmento-verderame);
-  --colore-errore: var(--pigmento-cinabro);
+  --colore-successo: var(--pigmento-verderame-chiaro);
+  --colore-errore: var(--pigmento-cinabro-chiaro);
   --colore-velo: color-mix(in oklab, var(--pigmento-nero-avorio) 72%, transparent);
 
   /* ------------------------------------------------------------------------
@@ -159,11 +163,13 @@
   --colore-superficie-alta: color-mix(in oklab, var(--pigmento-pergamena) 80%, var(--pigmento-ocra));
   --colore-testo: var(--pigmento-terra-ombra);
   --colore-testo-tenue: color-mix(in oklab, var(--pigmento-terra-ombra) 72%, var(--pigmento-carta));
-  --colore-testo-muto: color-mix(in oklab, var(--pigmento-terra-ombra) 50%, var(--pigmento-carta));
+  --colore-testo-muto: color-mix(in oklab, var(--pigmento-terra-ombra) 65%, var(--pigmento-carta)); /* 4.7:1 */
   --colore-linea: color-mix(in oklab, var(--pigmento-bistro) 22%, transparent);
-  --colore-linea-forte: color-mix(in oklab, var(--pigmento-bistro) 45%, transparent);
-  --colore-accento: color-mix(in oklab, var(--pigmento-oro) 70%, var(--pigmento-bistro));
-  --colore-accento-chiaro: var(--pigmento-ocra);
+  --colore-linea-forte: color-mix(in oklab, var(--pigmento-bistro) 70%, transparent);
+  --colore-accento: color-mix(in oklab, var(--pigmento-oro) 40%, var(--pigmento-terra-bruciata)); /* 5.1:1 */
+  --colore-accento-chiaro: color-mix(in oklab, var(--pigmento-oro) 50%, var(--pigmento-terra-bruciata)); /* solo texto grande */
+  --colore-successo: color-mix(in oklab, var(--pigmento-verderame) 70%, var(--pigmento-terra-ombra));
+  --colore-errore: var(--pigmento-cinabro);
   --colore-interazione: var(--pigmento-lapislazzuli);
   --colore-focus: var(--pigmento-lapislazzuli);
   --colore-velo: color-mix(in oklab, var(--pigmento-carta) 80%, transparent);
