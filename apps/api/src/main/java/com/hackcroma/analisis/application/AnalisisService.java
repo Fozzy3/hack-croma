@@ -2,9 +2,16 @@ package com.hackcroma.analisis.application;
 
 import com.hackcroma.analisis.AnalisisModule;
 import com.hackcroma.analisis.infrastructure.persistence.AnalisisDb;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
@@ -23,6 +30,8 @@ public class AnalisisService {
     private static final int MAX_LIMIT = 200;
 
     private final AnalisisDb db;
+    private List<Map<String, Object>> sismo;
+    private Instant sismoLeido;
 
     public AnalisisService(AnalisisDb db) {
         this.db = db;
@@ -174,25 +183,52 @@ public class AnalisisService {
                 WHERE doc_proveedor = :nit ORDER BY fecha_firma DESC NULLS LAST LIMIT 50""", Map.of("nit", normalizarNit(v)));
     }
 
-    /** Contratos del sismo del 10 de agosto de 2026 (filtro de docs/requerimientos.md §6). */
+    /**
+     * Contratos del sismo del 10 de agosto de 2026 (filtro de docs/requerimientos.md §6), de SECOP I y II.
+     * El warehouse tarda unos 8 segundos en filtrarlos: se leen una vez por hora y el resumen se hace aquí.
+     */
     public Map<String, Object> sismo(String departamento, int limit, int offset) {
-        Map<String, Object> p = params("dep", departamento == null || departamento.isBlank() ? null : departamento.trim().toUpperCase(),
-                "limit", Math.max(1, Math.min(limit, MAX_LIMIT)), "offset", Math.max(0, offset));
-        String filtro = " WHERE (CAST(:dep AS text) IS NULL OR departamento = CAST(:dep AS text)) ";
+        List<Map<String, Object>> todos = contratosSismo();
+        List<Map<String, Object>> elegidos = departamento == null || departamento.isBlank() ? todos
+                : todos.stream().filter(c -> departamento.trim().equalsIgnoreCase((String) c.get("departamento"))).toList();
+        BigDecimal valor = sumar(elegidos);
+        BigDecimal directa = sumar(elegidos.stream()
+                .filter(c -> String.valueOf(c.get("modalidad")).toLowerCase().contains("directa")).toList());
+        Map<String, Object> resumen = new LinkedHashMap<>();
+        resumen.put("contratos", elegidos.size());
+        resumen.put("valor", valor);
+        resumen.put("entidades", elegidos.stream().map(c -> c.get("nit_entidad")).filter(Objects::nonNull).distinct().count());
+        resumen.put("fraccion_directa", valor.signum() == 0 ? null : directa.divide(valor, 4, RoundingMode.HALF_UP));
+        resumen.put("sin_municipio", elegidos.stream().filter(c -> c.get("municipio") == null).count());
+        resumen.put("mencionan_fondo_milagro",
+                elegidos.stream().filter(c -> Boolean.TRUE.equals(c.get("menciona_fondo_milagro"))).count());
+
+        Map<String, List<Map<String, Object>>> grupos = new LinkedHashMap<>();
+        todos.forEach(c -> grupos.computeIfAbsent((String) c.get("departamento"), d -> new ArrayList<>()).add(c));
+        List<Map<String, Object>> departamentos = new ArrayList<>();
+        grupos.forEach((d, lista) -> departamentos.add(params("departamento", d, "contratos", lista.size(), "valor", sumar(lista))));
+        departamentos.sort(Comparator.comparing((Map<String, Object> d) -> (BigDecimal) d.get("valor")).reversed());
+
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("resumen", db.one("""
-                SELECT count(*) AS contratos, sum(valor) AS valor, count(DISTINCT nit_entidad) AS entidades,
-                       sum(CASE WHEN modalidad ILIKE '%directa%' THEN valor END) / nullif(sum(valor), 0) AS fraccion_directa,
-                       count(*) FILTER (WHERE municipio IS NULL) AS sin_municipio,
-                       count(*) FILTER (WHERE menciona_fondo_milagro) AS mencionan_fondo_milagro
-                FROM mart.v_contratos_sismo""" + filtro, p).orElse(null));
-        out.put("por_departamento", db.list("""
-                SELECT departamento, count(*) AS contratos, sum(valor) AS valor FROM mart.v_contratos_sismo
-                GROUP BY 1 ORDER BY valor DESC NULLS LAST""", Map.of()));
-        out.put("contratos", db.list("SELECT * FROM mart.v_contratos_sismo" + filtro
-                + " ORDER BY valor DESC NULLS LAST LIMIT :limit OFFSET :offset", p));
+        out.put("resumen", resumen);
+        out.put("por_departamento", departamentos);
+        out.put("contratos", elegidos.stream().skip(Math.max(0, offset)).limit(Math.clamp(limit, 1, MAX_LIMIT)).toList());
         out.put("corte", corte("fact_contrato", "fact_factura"));
         return out;
+    }
+
+    /** Sincronizado: si llegan varios a la vez, uno consulta y los demás esperan su resultado. */
+    private synchronized List<Map<String, Object>> contratosSismo() {
+        if (sismo == null || sismoLeido.isBefore(Instant.now().minus(Duration.ofHours(1)))) {
+            sismo = db.list("SELECT * FROM mart.v_contratos_sismo ORDER BY valor DESC NULLS LAST, id_contrato", Map.of());
+            sismoLeido = Instant.now();
+        }
+        return sismo;
+    }
+
+    private static BigDecimal sumar(List<Map<String, Object>> contratos) {
+        return contratos.stream().map(c -> (BigDecimal) c.get("valor")).filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Pagos de SECOP II que ya usaron un CUFE: la misma factura no se cobra dos veces, ni a dos entidades. */

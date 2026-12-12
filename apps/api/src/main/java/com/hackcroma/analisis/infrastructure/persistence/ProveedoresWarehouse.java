@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Contratos y multas en SECOP, y matrícula en el RUES. Las empresas ficticias de la demo (NIT 999…) no están
+ * Contratos y multas en SECOP, y matrícula en el RUES si el warehouse la tiene. Las empresas ficticias de la demo (NIT 999…) no están
  * en ninguna fuente: las responde una lista fija y la pantalla dice que es simulada.
  */
 @Component
@@ -50,7 +50,8 @@ public class ProveedoresWarehouse implements RegistroProveedores {
                 FROM (SELECT CAST(:nit AS text) AS nit) q LEFT JOIN core.dim_proveedor p ON p.documento = q.nit
                 LIMIT 1""", Map.of("nit", nit)).map(f -> {
                     int vecinas = entero(f.get("misma_direccion"));
-                    return new Verificacion("SECOP y RUES", entero(f.get("contratos")), fecha(f.get("fecha_matricula")),
+                    LocalDate matricula = fecha(f.get("fecha_matricula"));
+                    return new Verificacion(matricula == null ? "SECOP" : "SECOP y RUES", entero(f.get("contratos")), matricula,
                             entero(f.get("multas")), vecinas < 20 ? vecinas : 0, fecha(f.get("corte")));
                 });
     }
