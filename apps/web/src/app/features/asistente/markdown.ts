@@ -15,27 +15,25 @@ const NUMERO = /^\s*\d+[.)]\s+(.*)$/;
 /** Markdown simple: párrafos, listas con viñeta o número y **negritas**. Lo demás queda como texto. */
 export function bloques(texto: string): Bloque[] {
   const salida: Bloque[] = [];
-  let lista: { tipo: 'ul' | 'ol'; items: Trozo[][] } | null = null;
-  let parrafo: { tipo: 'p'; lineas: Trozo[][] } | null = null;
+  // Una línea en blanco cierra el bloque: lo que sigue empieza otro.
+  let seguido = false;
   for (const linea of texto.replace(/\r/g, '').split('\n')) {
     const item = VINETA.exec(linea) ?? NUMERO.exec(linea);
+    const ultimo = seguido ? salida.at(-1) : undefined;
+    seguido = !!linea.trim();
     if (item) {
       const tipo = VINETA.test(linea) ? 'ul' : 'ol';
-      parrafo = null;
-      if (lista?.tipo !== tipo) {
-        lista = { tipo, items: [] };
-        salida.push(lista);
+      if (ultimo && ultimo.tipo !== 'p' && ultimo.tipo === tipo) {
+        ultimo.items.push(trozos(item[1]));
+      } else {
+        salida.push({ tipo, items: [trozos(item[1])] });
       }
-      lista.items.push(trozos(item[1]));
-    } else if (!linea.trim()) {
-      lista = parrafo = null;
-    } else {
-      lista = null;
-      if (!parrafo) {
-        parrafo = { tipo: 'p', lineas: [] };
-        salida.push(parrafo);
+    } else if (seguido) {
+      if (ultimo && ultimo.tipo === 'p') {
+        ultimo.lineas.push(trozos(linea.trim()));
+      } else {
+        salida.push({ tipo: 'p', lineas: [trozos(linea.trim())] });
       }
-      parrafo.lineas.push(trozos(linea.trim()));
     }
   }
   return salida;
