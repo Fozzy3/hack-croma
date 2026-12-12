@@ -4,6 +4,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/componenti.css';
 import '../styles/moto.css';
+import '../styles/tipografie.css';
 import Intestazione from '../components/Intestazione.astro';
 import Piede from '../components/Piede.astro';
 
@@ -12,8 +13,10 @@ interface Props {
   descrizione?: string;
   /** Desactiva la capa de movimiento compartida (para experimentos aislados) */
   senzaMoto?: boolean;
+  /** Oculta la cabecera y el pie del sistema (páginas con navegación propia) */
+  senzaCornice?: boolean;
 }
-const { titolo, descrizione = 'Fiorino · sistema de diseño renacentista', senzaMoto = false } = Astro.props;
+const { titolo, descrizione = 'Fiorino · sistema de diseño renacentista', senzaMoto = false, senzaCornice = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="es">
@@ -28,15 +31,16 @@ const { titolo, descrizione = 'Fiorino · sistema de diseño renacentista', senz
       document.documentElement.classList.add('js');
       const t = localStorage.getItem('fiorino-tema');
       if (t) document.documentElement.dataset.tema = t;
+      document.documentElement.dataset.tipo = localStorage.getItem('fiorino-tipo') || 'newsreader';
     </script>
   </head>
   <body data-senza-moto={senzaMoto ? '' : undefined}>
     <a class="solo-lettori" href="#contenuto">Saltar al contenido</a>
-    <Intestazione />
+    {!senzaCornice && <Intestazione />}
     <main id="contenuto">
       <slot />
     </main>
-    <Piede />
+    {!senzaCornice && <Piede />}
     <div class="grano" aria-hidden="true"></div>
     <script>
       import { tema } from '../scripts/tema';

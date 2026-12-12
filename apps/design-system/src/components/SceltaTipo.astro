@@ -1,0 +1,47 @@
+---
+/** Selector flotante para comparar tipografías (solo durante la decisión) */
+const opzioni = [
+  { id: 'newsreader', nome: 'A · Newsreader' },
+  { id: 'instrument', nome: 'B · Instrument Serif' },
+  { id: 'garamond', nome: 'C · EB Garamond' },
+  { id: 'fraunces', nome: 'D · Fraunces' },
+  { id: 'cormorant', nome: 'E · Cormorant (actual)' },
+];
+---
+<fieldset class="scelta-tipo">
+  <legend class="t-capitali">Tipografía</legend>
+  {opzioni.map((o) => (
+    <label><input type="radio" name="tipo" value={o.id} /> <span style={`font-family: var(--font-display)`} data-anteprima={o.id}>{o.nome}</span></label>
+  ))}
+</fieldset>
+
+<style>
+  .scelta-tipo {
+    position: fixed; left: var(--spazio-3); bottom: var(--spazio-3); z-index: var(--livello-sopra);
+    display: grid; gap: 0.15rem; margin: 0;
+    padding: var(--spazio-2) var(--spazio-3) var(--spazio-3);
+    background: var(--colore-fondo-alzato); border: var(--bordo-forte);
+    font-size: var(--testo-s); box-shadow: var(--luce-media);
+  }
+  .scelta-tipo legend { padding: 0 0.3rem; font-size: 0.66rem; color: var(--colore-testo-tenue); }
+  .scelta-tipo label { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; padding: 0.15rem 0; }
+  .scelta-tipo input { accent-color: var(--colore-accento); }
+</style>
+
+<script>
+  const radi = document.querySelectorAll<HTMLInputElement>('.scelta-tipo input');
+  const attuale = document.documentElement.dataset.tipo ?? 'newsreader';
+  radi.forEach((r) => {
+    r.checked = r.value === attuale;
+    r.addEventListener('change', () => {
+      document.documentElement.dataset.tipo = r.value;
+      localStorage.setItem('fiorino-tipo', r.value);
+    });
+  });
+  // Cada opción se muestra en su propia letra
+  const fonti: Record<string, string> = {
+    newsreader: "'Newsreader Variable'", instrument: "'Instrument Serif'", garamond: "'EB Garamond Variable'",
+    fraunces: "'Fraunces Variable'", cormorant: "'Cormorant Garamond Variable'",
+  };
+  document.querySelectorAll<HTMLElement>('[data-anteprima]').forEach((s) => (s.style.fontFamily = fonti[s.dataset.anteprima!]));
+</script>
