@@ -22,6 +22,7 @@ install:  ## dependencias del front (solo la primera vez)
 	@test -d apps/web/node_modules || (cd apps/web && npm install)
 
 test: db  ## tests del back (los de dominio no necesitan base; los de módulo sí)
+	@docker compose exec -T db psql -qU hack -d hack -tc "SELECT 1 FROM pg_database WHERE datname='hack_test'" | grep -q 1 || docker compose exec -T db createdb -U hack hack_test
 	cd apps/api && $(MVN) -q test
 
 verify:  ## estado de la cadena
