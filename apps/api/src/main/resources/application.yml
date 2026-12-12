@@ -61,6 +61,18 @@ modules:
     enabled: ${MODULE_AI:true}
   geo:
     enabled: ${MODULE_GEO:true}
+  analisis:
+    enabled: ${MODULE_ANALISIS:true}
+
+# ─── Módulo análisis (R10/R11) ──────────────────────────────────────────────
+# Data warehouse de solo lectura con SECOP I/II, facturas, pagos con CUFE, RUES,
+# Tienda Virtual, SIIF y cooperación ya limpios (schemas core y mart, ver
+# docs/datos.md). Es otra base, no la del cupo. Vacío = /analisis responde 503.
+analisis:
+  db:
+    url: ${ANALISIS_DB_URL:}
+    username: ${ANALISIS_DB_USER:}
+    password: ${ANALISIS_DB_PASSWORD:}
 
 # ─── Módulo IA ──────────────────────────────────────────────────────────────
 ai:
