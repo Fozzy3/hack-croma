@@ -1,60 +1,96 @@
 package com.hackcroma.shared.web;
 
 import com.hackcroma.cupo.domain.ReglaIncumplida;
+import java.io.IOException;
 import java.util.Map;
-import org.springframework.dao.DataAccessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.dao.QueryTimeoutException;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.jdbc.UncategorizedSQLException;
+import org.springframework.transaction.TransactionException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Un solo formato de error para todos los módulos: `{"error": "..."}`.
+ * Un solo formato de error para todos los módulos: `{"error": "...", "codigo": "..."}`.
  * Sin esto cada módulo inventa el suyo y el front termina con tres parsers.
  */
 @RestControllerAdvice
 public class ApiErrorHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(ApiErrorHandler.class);
+
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    public ResponseEntity<Map<String, Object>> badRequest(IllegalArgumentException e) {
+        return CodigoError.DATOS_INVALIDOS.respuesta(e.getMessage());
     }
 
-    /** `error` es el formato común; `regla` y `faltante` explican el bloqueo. */
+    /** `regla` y `faltante` explican el bloqueo; van también sueltos porque la página ya los lee así. */
     @ExceptionHandler(ReglaIncumplida.class)
     public ResponseEntity<Map<String, Object>> regla(ReglaIncumplida e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("error", e.getMessage(), "regla", e.regla(), "faltante", e.faltante()));
+        CodigoError codigo = CodigoError.deRegla(e.regla());
+        Map<String, Object> cuerpo = codigo.cuerpo(e.getMessage());
+        cuerpo.put("details", Map.of("regla", e.regla(), "faltante", e.faltante()));
+        cuerpo.put("regla", e.regla());
+        cuerpo.put("faltante", e.faltante());
+        return ResponseEntity.status(codigo.http).body(cuerpo);
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, String>> unreadable(HttpMessageNotReadableException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", "faltan datos o tienen un formato inválido"));
+    @ExceptionHandler({HttpMessageNotReadableException.class, TypeMismatchException.class})
+    public ResponseEntity<Map<String, Object>> unreadable(Exception e) {
+        return CodigoError.DATOS_INVALIDOS.respuesta("faltan datos o tienen un formato inválido");
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)
-    public ResponseEntity<Map<String, String>> missingHeader(MissingRequestHeaderException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", "falta el encabezado " + e.getHeaderName()));
+    public ResponseEntity<Map<String, Object>> missingHeader(MissingRequestHeaderException e) {
+        return CodigoError.DATOS_INVALIDOS.respuesta("falta el encabezado " + e.getHeaderName());
     }
 
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, String>> conflict(IllegalStateException e) {
+    public ResponseEntity<Map<String, Object>> conflict(IllegalStateException e) {
         // Módulo apagado o mal configurado (ej: falta DEEPINFRA_API_KEY).
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", e.getMessage()));
+        return CodigoError.SERVICIO_NO_DISPONIBLE.respuesta(e.getMessage());
     }
 
-    @ExceptionHandler({DataAccessResourceFailureException.class, QueryTimeoutException.class})
-    public ResponseEntity<Map<String, String>> sinBase(DataAccessException e) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", "la base de datos no responde; intenta de nuevo"));
+    /** Incluye no poder abrir la transacción y pasar mucho tiempo esperando el candado. */
+    @ExceptionHandler({DataAccessResourceFailureException.class, QueryTimeoutException.class,
+            PessimisticLockingFailureException.class, TransactionException.class})
+    public ResponseEntity<Map<String, Object>> sinBase(RuntimeException e) {
+        log.warn("la base no respondió", e);
+        return CodigoError.BASE_NO_DISPONIBLE.respuesta("la base de datos no responde; intenta de nuevo");
+    }
+
+    /** 55P03: venció lock_timeout. Spring no lo reconoce como espera por un candado. */
+    @ExceptionHandler(UncategorizedSQLException.class)
+    public ResponseEntity<Map<String, Object>> sql(UncategorizedSQLException e) throws Exception {
+        return "55P03".equals(e.getSQLException().getSQLState()) ? sinBase(e) : resto(e);
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, String>> status(ResponseStatusException e) {
-        return ResponseEntity.status(e.getStatusCode()).body(Map.of("error", e.getReason() == null ? "error" : e.getReason()));
+    public ResponseEntity<Map<String, Object>> status(ResponseStatusException e) {
+        int http = e.getStatusCode().value();
+        return ResponseEntity.status(http).body(CodigoError.deEstado(http).cuerpo(e.getReason()));
+    }
+
+    /** Lo demás: rutas y métodos que no existen, o una falla nuestra, que se registra y no se le cuenta al cliente. */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> resto(Exception e) throws Exception {
+        if (e instanceof IOException) {
+            throw e;   // el cliente se fue: no hay a quién responder
+        }
+        if (e instanceof ErrorResponse r) {
+            int http = r.getStatusCode().value();
+            return ResponseEntity.status(http).headers(r.getHeaders()).body(CodigoError.deEstado(http).cuerpo(null));
+        }
+        log.error("falla inesperada", e);
+        return CodigoError.ERROR_INTERNO.respuesta(null);
     }
 }
