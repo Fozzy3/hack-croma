@@ -13,7 +13,7 @@ public record Factura(long id, long asignacionId, String numero, String cufe, Lo
                       long precioUnitario, long total, String estado, String regla, long faltante, long recibida,
                       List<Pendiente> pendientes, String dian, String secop) {
 
-    /** Rojo: bloqueada, rechazada o con una alerta abierta. Amarillo: falta el recibido o que conteste un beneficiario. Verde: lista para pagar o pagada. */
+    /** Rojo: bloqueada, rechazada o con una alerta abierta. Amarillo: falta el recibido, llamar a los beneficiarios o que contesten. Verde: lista para pagar o pagada. */
     @JsonProperty
     public String nivel() {
         if (estado.equals("bloqueada") || estado.equals("rechazada")

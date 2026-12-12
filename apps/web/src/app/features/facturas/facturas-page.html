@@ -55,10 +55,15 @@
                   <button type="button" class="ghost" [attr.aria-label]="'Registrar recibido de la factura ' + f.numero"
                           (click)="abrirRecibido(f)">Registrar recibido</button>
                 }
-                @if (!f.pendientes.length && !beneficiarios(f)) {
-                  <button type="button" class="ghost" [disabled]="enviando()"
+                @if (f.nivel === 'amarillo' && f.recibida >= f.cantidad && !beneficiarios(f)) {
+                  <button type="button" [disabled]="enviando()"
                           [attr.aria-label]="'Llamar a beneficiarios de la factura ' + f.numero"
                           (click)="llamar(f)">Llamar a beneficiarios</button>
+                }
+                @if (enLlamada(f)) {
+                  <button type="button" class="ghost" [disabled]="enviando()"
+                          [attr.aria-label]="'Nadie contesta la llamada de la factura ' + f.numero"
+                          (click)="cerrarLlamadas(f)">No contestan</button>
                 }
                 @if (!f.pendientes.length) {
                   <button type="button" [disabled]="enviando()" [attr.aria-label]="'Registrar pago de la factura ' + f.numero"

@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Las reglas C1 a C9 de docs/requerimientos.md, contra la base de pruebas. */
 class CupoTest extends BaseDePrueba {
@@ -33,13 +34,13 @@ class CupoTest extends BaseDePrueba {
         assertThat(bloqueada.faltante()).isEqualTo(30 * M);
         assertThat(rubro().asignado()).isEqualTo(280 * M);
 
-        cupo.comprometer(estado, 200 * M, "CDP adicional", ROL);
+        comprometer(estado, 200);
         assertThat(rubro().tope()).isEqualTo(360 * M);
         assertThat(pedir(50).activa()).isTrue();
 
         long retirable = jdbc.queryForObject("SELECT min(id) FROM compromiso", Long.class);
-        cupo.comprometer(estado, 700 * M, "Reemplazo", ROL);
-        cupo.retirar(retirable, "El actor retira su aporte", ROL);
+        comprometer(estado, 700);
+        cupo.retirar(retirable, null, "El actor retira su aporte", ROL);
         assertThat(cupo.cuadre().total()).isEqualTo(900 * M);
         assertThat(rubro().excedente()).isEqualTo(60 * M);
         assertThat(rubro().asignado()).as("se respeta lo ya asignado").isEqualTo(330 * M);
@@ -54,7 +55,7 @@ class CupoTest extends BaseDePrueba {
     @Test
     void unActorNoAsignaMasDeLoQueComprometio() {
         long ong = cupo.crearActor("ONG de prueba", "ong", ROL);
-        cupo.comprometer(ong, 10 * M, "Carta", ROL);
+        comprometer(ong, 10);
 
         Asignacion bloqueada = cupo.asignar(solicitud(ong, 15), ROL);
 
@@ -112,6 +113,53 @@ class CupoTest extends BaseDePrueba {
     void sinActoQueJustifiqueNoHayAsignacion() {
         var sinActo = new SolicitudAsignacion(estado, agua, proveedor, "Pereira", "Agua en bloque", "unidad", 1, M, " ");
         assertThatThrownBy(() -> cupo.asignar(sinActo, ROL)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void unCompromisoSinVerificarNoMueveLosTopes() {
+        long donante = cupo.crearActor("Donante", "privado", ROL);
+        long id = cupo.comprometer(donante, 2_000 * M, "x", "actor");
+        assertThat(rubro().tope()).isEqualTo(300 * M);
+        assertThat(cupo.asignar(solicitud(donante, 1), ROL).regla()).isEqualTo("C2");
+
+        assertThatThrownBy(() -> cupo.verificar(id, "actor")).isInstanceOf(ResponseStatusException.class);
+        cupo.verificar(id, ROL);
+        assertThat(rubro().tope()).isEqualTo(900 * M);
+        assertThatThrownBy(() -> cupo.verificar(id, ROL)).isInstanceOf(IllegalArgumentException.class);
+
+        long pendiente = cupo.comprometer(donante, 5 * M, "y", "actor");
+        cupo.retirar(pendiente, null, "Se registró por error", "actor");
+        assertThat(cupo.cuadre().total()).isEqualTo(3_000 * M);
+    }
+
+    @Test
+    void noSeRetiraLoQueYaEstaContratado() {
+        pedir(200);
+        long id = jdbc.queryForObject("SELECT min(id) FROM compromiso", Long.class);
+        assertThatThrownBy(() -> cupo.retirar(id, null, "Cambio de planes", ROL))
+                .isInstanceOfSatisfying(ReglaIncumplida.class, e -> {
+                    assertThat(e.regla()).isEqualTo("C10");
+                    assertThat(e.faltante()).isEqualTo(200 * M);
+                });
+        assertThat(cupo.cuadre().total()).isEqualTo(1_000 * M);
+
+        cupo.retirar(id, 800 * M, "Solo lo libre", ROL);
+        assertThat(cupo.cuadre().total()).isEqualTo(200 * M);
+        assertThat(rubro().excedente()).as("baja el tope y se respeta el contrato").isEqualTo(140 * M);
+        for (long malo : new long[] {0, -1, 201 * M}) {
+            assertThatThrownBy(() -> cupo.retirar(id, malo, "x", ROL)).isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThat(ledger.verify().valid()).isTrue();
+    }
+
+    @Test
+    void anularUnContratoDevuelveSuCupo() {
+        long id = pedir(280).id();
+        cupo.anular(id, "El proveedor no puede entregar", ROL);
+        assertThat(rubro().asignado()).isZero();
+        assertThat(pedir(300).activa()).isTrue();
+        assertThatThrownBy(() -> cupo.anular(id, "Otra vez", ROL)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(ledger.verify().valid()).isTrue();
     }
 
     private Asignacion pedir(long millones) {

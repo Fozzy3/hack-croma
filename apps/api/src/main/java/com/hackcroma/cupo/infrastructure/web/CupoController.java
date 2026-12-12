@@ -61,8 +61,20 @@ public class CupoController {
     }
 
     @PostMapping("/compromisos/{id}/retirar")
-    public Cuadre retirar(@PathVariable long id, @RequestBody Motivo m, @RequestHeader(ROL) String rol) {
-        cupo.retirar(id, m.motivo(), rol);
+    public Cuadre retirar(@PathVariable long id, @RequestBody Retiro r, @RequestHeader(ROL) String rol) {
+        cupo.retirar(id, r.valor(), r.motivo(), rol);
+        return cupo.cuadre();
+    }
+
+    @PostMapping("/compromisos/{id}/verificar")
+    public Cuadre verificar(@PathVariable long id, @RequestHeader(ROL) String rol) {
+        cupo.verificar(id, rol);
+        return cupo.cuadre();
+    }
+
+    @PostMapping("/asignaciones/{id}/anular")
+    public Cuadre anular(@PathVariable long id, @RequestBody Motivo m, @RequestHeader(ROL) String rol) {
+        cupo.anular(id, m.motivo(), rol);
         return cupo.cuadre();
     }
 
@@ -99,6 +111,10 @@ public class CupoController {
     }
 
     public record MoverPuntos(Long origenId, Long destinoId, int puntosPb, String motivo) {
+    }
+
+    /** `valor` null retira todo el compromiso. */
+    public record Retiro(Long valor, String motivo) {
     }
 
     public record Motivo(String motivo) {

@@ -136,7 +136,7 @@ class ProveedorTest extends BaseDePrueba {
     void liberarNoSaltaElTope() {
         when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(new Referencia("Agua", 1)));
         asignar(proveedor, 100, M);
-        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.empty());
+        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(new Referencia("Agua", M)));
         asignar(proveedor, 250, M);
 
         long alerta = abiertas().getFirst().id();
@@ -144,6 +144,17 @@ class ProveedorTest extends BaseDePrueba {
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("C1"));
         assertThat(abiertas()).hasSize(1);
         assertThat(asignado()).isEqualTo(250 * M);
+    }
+
+    @Test
+    void sinPrecioDeReferenciaLoMiraElRevisor() {
+        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.empty());
+        assertThat(asignar(proveedor, 1, 20 * M).estado()).isEqualTo("revision");
+        assertThat(asignado()).isZero();
+        assertThat(abiertas()).extracting(Alerta::tipo).containsExactly("sin_referencia");
+
+        alertas.resolver(abiertas().getFirst().id(), true, "Se comparó con tres cotizaciones", "revisor");
+        assertThat(asignado()).isEqualTo(20 * M);
     }
 
     @Test
@@ -156,7 +167,7 @@ class ProveedorTest extends BaseDePrueba {
     @Test
     void avisaCuandoOtroActorYaComproLoMismoParaElMunicipio() {
         long ong = cupo.crearActor("Fundación", "ong", ROL);
-        cupo.comprometer(ong, 100 * M, "Convenio 1", ROL);
+        comprometer(ong, 100);
         asignar(proveedor, 10, M);
 
         Asignacion otra = comprar(ong, "pereira", "Bloques de agua");

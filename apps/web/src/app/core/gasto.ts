@@ -67,7 +67,7 @@ export interface Llamada {
   id: number;
   facturaId: number;
   simulada: boolean;
-  respuesta: 'si' | 'no' | 'incompleto' | 'no_sabe' | null;
+  respuesta: 'si' | 'no' | 'incompleto' | 'no_sabe' | 'no_contesta' | null;
 }
 
 /** Proveedores, alertas y facturas: lo que comparten las pantallas de control previo. */

@@ -92,7 +92,8 @@ export class FacturasPage implements OnInit, OnDestroy {
       case 'rechazada': return 'Rechazada por el revisor';
       case 'bloqueada': return `Bloqueada. ${BLOQUEOS[f.regla ?? '']}${f.faltante ? `, por ${pesos(f.faltante)}` : ''}.`;
       default: return f.nivel === 'verde' ? 'Lista para pagar' : f.nivel === 'rojo' ? 'Pago frenado por una alerta'
-        : f.recibida < f.cantidad ? 'Falta el recibido' : 'Llamando a los beneficiarios';
+        : f.recibida < f.cantidad ? 'Falta el recibido' : this.enLlamada(f) ? 'Llamando a los beneficiarios'
+        : 'Recibida, sin confirmar con los beneficiarios';
     }
   }
 
@@ -101,19 +102,33 @@ export class FacturasPage implements OnInit, OnDestroy {
     const ronda = this.gasto.llamadas().filter((l) => l.facturaId === f.id);
     const cuenta = (r: string) => ronda.filter((l) => l.respuesta === r).length;
     const partes = [[cuenta('si'), 'sí'], [cuenta('no'), 'no'], [cuenta('incompleto'), 'menos de lo acordado'],
-      [cuenta('no_sabe'), 'sin saber'], [ronda.filter((l) => l.respuesta === null).length, 'sin contestar']] as const;
+      [cuenta('no_sabe'), 'sin saber'], [cuenta('no_contesta'), 'no contestaron'], [ronda.filter((l) => l.respuesta === null).length, 'sin contestar']] as const;
     return ronda.length ? `${ronda.length} beneficiarios (${ronda.filter((l) => l.simulada).length} simulados). ¿Recibieron? `
       + partes.filter(([n]) => n).map(([n, texto]) => `${n} ${texto}`).join(', ') + '.' : '';
   }
 
-  async llamar(factura: Factura): Promise<void> {
+  /** Hay una llamada de esta factura que nadie ha contestado. */
+  enLlamada(f: Factura): boolean {
+    return this.gasto.llamadas().some((l) => l.facturaId === f.id && l.respuesta === null);
+  }
+
+  llamar(factura: Factura): Promise<void> {
+    return this.ronda(`/facturas/${factura.id}/llamadas`, 'No se llamó');
+  }
+
+  /** Nadie contestó: el pago pasa a decisión del revisor. */
+  cerrarLlamadas(factura: Factura): Promise<void> {
+    return this.ronda(`/facturas/${factura.id}/llamadas/cerrar`, 'No se cerró la llamada');
+  }
+
+  private async ronda(ruta: string, siFalla: string): Promise<void> {
     this.enviando.set(true);
     this.error.set('');
     this.aviso.set('');
     try {
-      await this.gasto.enviar(`/facturas/${factura.id}/llamadas`);
+      await this.gasto.enviar(ruta);
     } catch (err) {
-      this.error.set(`No se llamó: ${apiError(err)}.`);
+      this.error.set(`${siFalla}: ${apiError(err)}.`);
     } finally {
       await this.cargar();
       this.enviando.set(false);

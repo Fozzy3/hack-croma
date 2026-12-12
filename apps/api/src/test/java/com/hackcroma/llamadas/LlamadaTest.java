@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 /** Antes de pagar se le pregunta a quien debía recibir. */
 class LlamadaTest extends BaseDePrueba {
 
-    private static final LocalDate DIA = LocalDate.of(2026, 3, 1);
+    private static final LocalDate DIA = LocalDate.of(2026, 8, 20);
 
     @Autowired
     private LlamadaService llamadas;
@@ -43,6 +43,36 @@ class LlamadaTest extends BaseDePrueba {
     void facturaRecibida() {
         factura = registrar(1);
         facturas.recibir(factura, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 10"), "actor");
+    }
+
+    @Test
+    void sinLlamarNoSePaga() {
+        Factura f = facturas.buscar(factura);
+        assertThat(f.nivel()).isEqualTo("amarillo");
+        assertThat(f.pendientes()).singleElement().satisfies(p -> {
+            assertThat(p.motivo()).contains("llamar a los beneficiarios");
+            assertThat(p.responsable()).isEqualTo("coordinador");
+        });
+        assertThatThrownBy(() -> facturas.pagar(factura, ROL))
+                .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("F5"));
+    }
+
+    @Test
+    void siNadieContestaDecideElRevisor() {
+        assertThatThrownBy(() -> llamadas.cerrar(factura, ROL)).isInstanceOf(IllegalArgumentException.class);
+        llamadas.lanzar(factura, ROL);
+        long id = enVivo();
+        llamadas.cerrar(factura, ROL);
+
+        assertThat(llamadas.entrante()).isEmpty();
+        Alerta alerta = alertas.listar().getFirst();
+        assertThat(alerta.tipo()).isEqualTo("sin_respuesta");
+        assertThatThrownBy(() -> facturas.pagar(factura, ROL)).isInstanceOf(ReglaIncumplida.class);
+        assertThatThrownBy(() -> llamadas.responder(id, "si")).isInstanceOf(IllegalArgumentException.class);
+
+        alertas.resolver(alerta.id(), true, "Se verificó la entrega en sitio", "revisor");
+        assertThat(facturas.pagar(factura, ROL).estado()).isEqualTo("pagada");
+        assertThat(ledger.verify().valid()).isTrue();
     }
 
     @Test
@@ -117,6 +147,7 @@ class LlamadaTest extends BaseDePrueba {
     void unaRespuestaNoSeCambiaNiSeInventa() {
         llamadas.lanzar(factura, ROL);
         long id = enVivo();
+        assertThatThrownBy(() -> llamadas.responder(id, "no_contesta")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> llamadas.responder(id, "tal vez")).isInstanceOf(IllegalArgumentException.class);
         llamadas.responder(id, "no");
         assertThatThrownBy(() -> llamadas.responder(id, "si")).isInstanceOf(IllegalArgumentException.class);

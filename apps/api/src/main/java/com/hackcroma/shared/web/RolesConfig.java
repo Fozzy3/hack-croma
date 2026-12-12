@@ -25,13 +25,16 @@ public class RolesConfig implements WebMvcConfigurer {
             Map.entry("/rubros", List.of("coordinador")),
             Map.entry("/rubros/mover-puntos", List.of("coordinador")),
             Map.entry("/proveedores/politica", List.of("coordinador")),
+            Map.entry("/compromisos/*/verificar", List.of("coordinador")),
             Map.entry("/facturas/*/llamadas", List.of("coordinador")),
+            Map.entry("/facturas/*/llamadas/cerrar", List.of("coordinador")),
             Map.entry("/facturas/*/pagar", List.of("coordinador")),
             Map.entry("/facturas/*/recibido", List.of("coordinador", "revisor")),
             Map.entry("/compromisos", List.of("actor")),
             Map.entry("/compromisos/*/retirar", List.of("actor")),
             Map.entry("/proveedores", List.of("actor")),
             Map.entry("/asignaciones", List.of("actor")),
+            Map.entry("/asignaciones/*/anular", List.of("actor")),
             Map.entry("/facturas", List.of("actor")),
             Map.entry("/alertas/*/*", List.of("revisor")));
 

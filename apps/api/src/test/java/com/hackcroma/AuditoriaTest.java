@@ -34,6 +34,14 @@ class AuditoriaTest extends BaseDePrueba {
     }
 
     @Test
+    void verificarUnCompromisoPorFueraDelSistemaSeDetecta() {
+        cupo.comprometer(estado, M, "x", ROL);
+        assertThat(ledger.verify().valid()).isTrue();
+        jdbc.update("UPDATE compromiso SET verificado = true");
+        assertThat(ledger.verify().valid()).isFalse();
+    }
+
+    @Test
     void borrarElFinalOTodaLaCadenaSeDetecta() {
         asignar(proveedor, 100, M);
         jdbc.update("DELETE FROM ledger_entries WHERE id = (SELECT max(id) FROM ledger_entries)");

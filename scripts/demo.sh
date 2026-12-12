@@ -4,33 +4,38 @@
 set -euo pipefail
 API=${API:-http://localhost:8080}
 
-enviar() { # rol ruta cuerpo
-  curl -fsS -X POST "$API$2" -H 'Content-Type: application/json' -H "X-Rol: $1" \
-    ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} -d "$3" > /dev/null || { echo "falló $2: $3" >&2; exit 1; }
+ROL=coordinador
+enviar() {
+  curl -fsS -X POST "$API$1" -H 'Content-Type: application/json' -H "X-Rol: $ROL" \
+    ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} -d "$2" > /dev/null || { echo "falló $1: $2" >&2; exit 1; }
 }
 
 # Si ya hay actores no se toca nada: los ids de abajo suponen una base vacía.
 [ "$(curl -fsS "$API/actores")" = '[]' ] || { echo 'La base ya tiene datos; usa `make reset` para empezar de cero.' >&2; exit 1; }
 
-enviar coordinador /actores '{"nombre":"Alcaldía Ejemplo","tipo":"publico"}'
-enviar coordinador /actores '{"nombre":"Fundación Ejemplo","tipo":"ong"}'
-enviar coordinador /actores '{"nombre":"Cooperante Ejemplo","tipo":"cooperante"}'
+enviar /actores '{"nombre":"Alcaldía Ejemplo","tipo":"publico"}'
+enviar /actores '{"nombre":"Fundación Ejemplo","tipo":"ong"}'
+enviar /actores '{"nombre":"Cooperante Ejemplo","tipo":"cooperante"}'
 ids=($(curl -fsS "$API/actores" | jq '.[].id'))
-enviar actor /compromisos "{\"actorId\":${ids[0]},\"valor\":600000000,\"respaldo\":\"CDP 101 de 2026\"}"
-enviar actor /compromisos "{\"actorId\":${ids[1]},\"valor\":100000000,\"respaldo\":\"Convenio 12 de 2026\"}"
-enviar actor /compromisos "{\"actorId\":${ids[2]},\"valor\":300000000,\"respaldo\":\"Carta de donación 7 de 2026\"}"
+ROL=actor
+enviar /compromisos "{\"actorId\":${ids[0]},\"valor\":600000000,\"respaldo\":\"CDP 101 de 2026\"}"
+enviar /compromisos "{\"actorId\":${ids[1]},\"valor\":100000000,\"respaldo\":\"Convenio 12 de 2026\"}"
+enviar /compromisos "{\"actorId\":${ids[2]},\"valor\":300000000,\"respaldo\":\"Carta de donación 7 de 2026\"}"
+# Los topes solo cuentan lo que quien coordina verificó.
+ROL=coordinador
+for id in $(curl -fsS "$API/compromisos" | jq '.[].id'); do enviar "/compromisos/$id/verificar" '{}'; done
 
-enviar coordinador /rubros '{"nombre":"Agua","porcentajePb":3000,"ciiu":"36,42"}'
-enviar coordinador /rubros '{"nombre":"Vivienda","porcentajePb":3500,"ciiu":"41,43"}'
-enviar coordinador /rubros '{"nombre":"Salud","porcentajePb":1500,"ciiu":"21,46"}'
-enviar coordinador /rubros '{"nombre":"Vías","porcentajePb":1000,"ciiu":"42,43"}'
+enviar /rubros '{"nombre":"Agua","porcentajePb":3000,"ciiu":"36,42"}'
+enviar /rubros '{"nombre":"Vivienda","porcentajePb":3500,"ciiu":"41,43"}'
+enviar /rubros '{"nombre":"Salud","porcentajePb":1500,"ciiu":"21,46"}'
+enviar /rubros '{"nombre":"Vías","porcentajePb":1000,"ciiu":"42,43"}'
 rubros=($(curl -fsS "$API/cuadre" | jq '.rubros[].id'))
 
 proveedor() { # nit nombre creación ciiu dirección contratos
-  enviar actor /proveedores "$(jq -n --arg n "$1" --arg r "$2" --arg f "$3" --arg c "$4" --arg d "$5" --argjson k "$6" \
+  ROL=actor enviar /proveedores "$(jq -n --arg n "$1" --arg r "$2" --arg f "$3" --arg c "$4" --arg d "$5" --argjson k "$6" \
     '{nit:$n,razonSocial:$r,fechaCreacion:$f,ciiu:$c,direccion:$d,contratosPrevios:$k,beneficiarios:true,antecedentes:false}')"
 }
-corte() { enviar coordinador /proveedores/politica "{\"fechaCorte\":\"$1\",\"maximoTardio\":100000000}"; }
+corte() { ROL=coordinador enviar /proveedores/politica "{\"fechaCorte\":\"$1\",\"maximoTardio\":100000000}"; }
 corte 2026-12-31
 proveedor 999000001 'Acueductos Ejemplo S.A.S.' 2012-03-01 3600 'Calle Ejemplo 1' 14
 proveedor 999000002 'Filtros Ejemplo S.A.S.' 2017-06-15 3600 'Calle Ejemplo 2' 5
@@ -44,13 +49,22 @@ proveedor 999000006 'Suministros Veloces Ejemplo S.A.S.' 2018-04-02 4645 'Calle 
 proveedores=($(curl -fsS "$API/proveedores" | jq 'sort_by(.id)[].id'))
 
 asignar() { # actor rubro proveedor municipio ítem cantidad precio acto
-  enviar actor /asignaciones "$(jq -n --argjson a "$1" --argjson r "$2" --argjson p "$3" --arg m "$4" --arg i "$5" \
+  enviar /asignaciones "$(jq -n --argjson a "$1" --argjson r "$2" --argjson p "$3" --arg m "$4" --arg i "$5" \
     --argjson c "$6" --argjson u "$7" --arg o "$8" \
     '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:$m,item:$i,unidad:"unidad",cantidad:$c,precioUnitario:$u,acto:$o}')"
 }
+# El cooperante no contrata nada: así la demo puede retirar sus $300 M y mostrar un rubro excedido.
+ROL=actor
 asignar "${ids[0]}" "${rubros[0]}" "${proveedores[0]}" 'Pereira, Risaralda' 'Tanques de agua de 2.000 litros' 200 1100000 'Resolución 210 de 2026'
-asignar "${ids[2]}" "${rubros[0]}" "${proveedores[1]}" 'Dosquebradas, Risaralda' 'Filtros de agua familiares' 500 120000 'Resolución 214 de 2026'
+asignar "${ids[0]}" "${rubros[0]}" "${proveedores[1]}" 'Dosquebradas, Risaralda' 'Filtros de agua familiares' 500 120000 'Resolución 214 de 2026'
 asignar "${ids[0]}" "${rubros[1]}" "${proveedores[2]}" 'Pereira, Risaralda' 'Kits de techo para vivienda' 150 1200000 'Resolución 221 de 2026'
 asignar "${ids[1]}" "${rubros[2]}" "${proveedores[3]}" 'Armenia, Quindío' 'Botiquines comunitarios' 80 450000 'Resolución 225 de 2026'
+# Sin precio de referencia, cada contrato espera al revisor.
+ROL=revisor
+for id in $(curl -fsS "$API/alertas" | jq '.[] | select(.estado == "abierta" and .tipo == "sin_referencia") | .id'); do
+  enviar "/alertas/$id/liberar" '{"justificacion":"Precio comparado con tres cotizaciones"}'
+done
+aceptados=$(curl -fsS "$API/asignaciones" | jq '[.[] | select(.estado == "aceptada")] | length')
+[ "$aceptados" = 4 ] || echo "Ojo: quedaron $aceptados de 4 contratos aceptados; revisa las alertas." >&2
 echo 'Listo: $1.000 M comprometidos, cuatro rubros, seis proveedores y cuatro contratos.'
 echo 'Las facturas de ejemplo para cargar en la página están en docs/demo/.'

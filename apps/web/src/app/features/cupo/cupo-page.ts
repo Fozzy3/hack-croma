@@ -2,7 +2,7 @@ import {
   ChangeDetectionStrategy, Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, signal, viewChild,
 } from '@angular/core';
 
-import { apiError } from '../../core/api';
+import { apiError, rol } from '../../core/api';
 import { Campos, campos } from '../../core/formulario';
 import { Gasto } from '../../core/gasto';
 import { Municipio, cargarMunicipios } from '../../core/municipios';
@@ -16,7 +16,8 @@ type Dialogo =
   | { tipo: 'rubro' }
   | { tipo: 'compromiso'; actorId?: number }
   | { tipo: 'puntos'; destinoId?: number }
-  | { tipo: 'retirar'; compromiso: Compromiso };
+  | { tipo: 'retirar'; compromiso: Compromiso }
+  | { tipo: 'anular'; contrato: Asignacion };
 
 interface Bloqueo {
   regla: string;
@@ -43,6 +44,7 @@ export class CupoPage implements OnInit {
 
   readonly pesos = pesos;
   readonly porcentaje = porcentaje;
+  readonly rol = rol;
 
   readonly cuadre = this.cupo.cuadre;
   readonly actores = this.cupo.actores;
@@ -71,6 +73,7 @@ export class CupoPage implements OnInit {
   readonly enRevision = signal('');
   readonly bloqueo = signal<Bloqueo | null>(null);
   readonly errorAsignar = signal('');
+  readonly errorVerificar = signal('');
 
   readonly dialogo = signal<Dialogo | null>(null);
   readonly errorDialogo = signal('');
@@ -225,6 +228,20 @@ export class CupoPage implements OnInit {
     }
   }
 
+  async verificar(c: Compromiso): Promise<void> {
+    this.enviando.set(true);
+    this.errorVerificar.set('');
+    try {
+      await this.cupo.enviar(`/compromisos/${c.id}/verificar`, {});
+      this.bloqueo.set(null);
+    } catch (err) {
+      this.errorVerificar.set(`No se verificó: ${apiError(err)}.`);
+    } finally {
+      await this.cargar();
+      this.enviando.set(false);
+    }
+  }
+
   abrir(dialogo: Dialogo): void {
     this.errorDialogo.set('');
     this.dialogo.set(dialogo);
@@ -260,8 +277,16 @@ export class CupoPage implements OnInit {
     switch (dialogo.tipo) {
       case 'actor':
         return { ruta: '/actores', cuerpo: datos };
-      case 'retirar':
-        return { ruta: `/compromisos/${dialogo.compromiso.id}/retirar`, cuerpo: datos };
+      case 'anular':
+        return { ruta: `/asignaciones/${dialogo.contrato.id}/anular`, cuerpo: datos };
+      case 'retirar': {
+        const valor = aPesos(datos['valor']);
+        if (!valor) {
+          this.errorDialogo.set('Escribe el valor en pesos enteros, por ejemplo 200.000.000.');
+          return null;
+        }
+        return { ruta: `/compromisos/${dialogo.compromiso.id}/retirar`, cuerpo: { valor, motivo: datos['motivo'] } };
+      }
       case 'compromiso': {
         const valor = aPesos(datos['valor']);
         if (!valor) {

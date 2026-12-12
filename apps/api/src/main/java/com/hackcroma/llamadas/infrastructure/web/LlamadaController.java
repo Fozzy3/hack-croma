@@ -28,6 +28,12 @@ public class LlamadaController {
         llamadas.lanzar(id, rol);
     }
 
+    @PostMapping("/facturas/{id}/llamadas/cerrar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cerrar(@PathVariable long id, @RequestHeader("X-Rol") String rol) {
+        llamadas.cerrar(id, rol);
+    }
+
     @GetMapping("/llamadas")
     public List<Llamada> listar() {
         return llamadas.listar();
