@@ -29,7 +29,7 @@ Es un Postgres 19 en ClickHouse Cloud. Los datos salen de datos.gov.co, descarga
 | `fact_emergencia` | Evento atendido por la UNGRD | `2343-nuqp` |
 | `fact_fondo_adaptacion` | Proyecto del Fondo Adaptación | `8yvj-6du4` |
 | `fact_multa` | Multa o sanción en SECOP I | `4n4q-k399` |
-| `dim_proveedor` | Empresa: matrícula RUES más antigua, CIIU, dirección, si es ESAL o del régimen especial (DIAN), multas | RUES `c82u-588k`, `qmzu-gj57`, `8tdc-u2ga` |
+| `dim_proveedor` | Empresa: matrícula RUES más antigua (vacía al 12 de diciembre de 2026), CIIU, dirección, si es ESAL o del régimen especial (DIAN), multas | RUES `c82u-588k`, `qmzu-gj57`, `8tdc-u2ga` |
 | `dim_entidad` | Entidad pública | SECOP |
 | `corte` | Filas y fecha de corte de cada tabla | — |
 

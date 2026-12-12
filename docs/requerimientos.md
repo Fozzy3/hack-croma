@@ -77,7 +77,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Consultar RUES y antecedentes de la Procuraduría por NIT con **Croma**. Si Croma no responde o el proveedor es ficticio, usar datos simulados y decirlo en pantalla.
 - Resultado: aprobado, en revisión o rechazado, siempre con motivos.
 - Quien se inscribe después de la fecha de corte tiene un monto máximo acumulado menor. Quien coordina fija la fecha y el monto, y el cambio queda en la auditoría.
-- **Hecho** en `/proveedores`, comparando lo declarado con SECOP (contratos y multas) y con el RUES (matrícula), que ya están en el warehouse: la pantalla muestra las dos columnas. Si no coinciden, o si nadie respondió, queda en revisión: sin verificar nunca se aprueba. Las empresas ficticias (NIT 999…) responden desde un registro simulado, y la pantalla lo dice. Falta la Procuraduría: las inhabilidades son declaradas. El NIT debe ser de empresa y se comprueba su dígito. De los beneficiarios finales solo se guarda si entregaron la declaración, sin nombres.
+- **Hecho** en `/proveedores`, comparando lo declarado con SECOP (contratos y multas) y con el RUES (matrícula) cuando hay dato: la pantalla muestra las dos columnas. El 12 de diciembre de 2026 el warehouse no tenía fechas de matrícula, así que con empresas reales solo se verifica SECOP y la pantalla lo dice. Si no coinciden, o si nadie respondió, queda en revisión: sin verificar nunca se aprueba. Las empresas ficticias (NIT 999…) responden desde un registro simulado, y la pantalla lo dice. Falta la Procuraduría: las inhabilidades son declaradas. El NIT debe ser de empresa y se comprueba su dígito. De los beneficiarios finales solo se guarda si entregaron la declaración, sin nombres.
 
 ### R4. Asignación
 - Pide actor, rubro, proveedor, municipio, ítem, cantidad y precio unitario.
@@ -261,6 +261,8 @@ Los contratos de SECOP y los precios de referencia están en el data warehouse d
 ## 6. Datos reales
 
 Consultados el 12 de diciembre de 2026 en datos.gov.co. Con el filtro por texto hay **1.215 contratos del sismo en SECOP II, por $297.663 M, de 143 entidades**. El 89 % del valor fue por contratación directa.
+
+El geovisor muestra más, 1.552, porque suma SECOP I y los contratos que solo mencionan el Fondo Milagro.
 
 | Dato | Dataset | Para qué |
 |---|---|---|
