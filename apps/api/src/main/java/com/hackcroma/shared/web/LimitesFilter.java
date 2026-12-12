@@ -15,7 +15,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Tamaño máximo del cuerpo y peticiones por minuto de cada IP, en `/ai` y en las escrituras.
+ * Tamaño máximo del cuerpo y peticiones por minuto de cada IP, en `/ai`, `/asistente` y en las
+ * escrituras. El asistente gasta créditos como `/ai`: cuenta en el mismo límite, menos su
+ * `GET /asistente/config`, que es una lectura.
  *
  * ponytail: cuenta en memoria y por minuto fijo. Con varias copias de la API, contar en Postgres.
  */
@@ -24,6 +26,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class LimitesFilter extends OncePerRequestFilter {
 
     static final int CUERPO_MAXIMO = 1_000_000;
+    /** La nota de voz del asistente. El controlador vuelve a medirla. */
+    static final String AUDIO = "/asistente/voz/texto";
+    static final int AUDIO_MAXIMO = 2 * 1024 * 1024;
     private static final long MINUTO = Duration.ofMinutes(1).toNanos();
 
     private final int escrituras;
@@ -40,8 +45,9 @@ public class LimitesFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (request.getContentLengthLong() > CUERPO_MAXIMO) {
-            CodigoError.PETICION_MUY_GRANDE.escribir(response, "el archivo o los datos pasan de 1 MB");
+        boolean audio = AUDIO.equals(request.getRequestURI());
+        if (request.getContentLengthLong() > (audio ? AUDIO_MAXIMO : CUERPO_MAXIMO)) {
+            CodigoError.PETICION_MUY_GRANDE.escribir(response, audio ? "el audio pasa de 2 MB" : "el archivo o los datos pasan de 1 MB");
             return;
         }
         // Los navegadores siempre declaran el tamaño. Sin él habría que leer el cuerpo para saberlo.
@@ -49,7 +55,9 @@ public class LimitesFilter extends OncePerRequestFilter {
             CodigoError.TAMANO_SIN_DECLARAR.escribir(response, "la petición debe declarar su tamaño");
             return;
         }
-        boolean esIa = request.getRequestURI().startsWith("/ai/");
+        String ruta = request.getRequestURI();
+        boolean esIa = ruta.startsWith("/ai/")
+                || (ruta.equals("/asistente") || ruta.startsWith("/asistente/")) && "POST".equals(request.getMethod());
         boolean lectura = switch (request.getMethod()) {
             case "GET", "HEAD", "OPTIONS" -> true;
             default -> false;

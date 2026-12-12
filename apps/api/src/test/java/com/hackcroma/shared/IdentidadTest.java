@@ -26,6 +26,17 @@ class IdentidadTest {
     }
 
     @Test
+    void reconoceElBotDeTelegram() {
+        assertThat(Identidad.de(con("telegram:123456789"))).contains("telegram:123456789");
+        assertThat(Identidad.de(con(" Telegram:7 "))).contains("telegram:7");
+        assertThat(Identidad.de(con("telegram:" + "1".repeat(20)))).isPresent();
+        assertThat(Identidad.de(con("telegram:" + "1".repeat(21)))).isEmpty();
+        assertThat(Identidad.de(con("telegram:"))).isEmpty();
+        assertThat(Identidad.de(con("telegram:12a"))).isEmpty();
+        assertThat(Identidad.de(con("telegram:-100123"))).isEmpty();
+    }
+
+    @Test
     void sinCabeceraNoHayIdentidad() {
         assertThat(Identidad.de(con(null))).isEmpty();
     }
