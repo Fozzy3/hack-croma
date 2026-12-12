@@ -1,0 +1,24 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import Galleria from '../../components/Galleria.astro';
+import { obras } from '../../data/obras';
+const sala = obras.filter((o) => o.id !== 'citta-ideale').slice(0, 8);
+---
+<Esperimento slug="flip">
+  <section class="contenitore">
+    <Galleria opere={sala} />
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h2 data-dividi>Continuidad <em>espacial</em></h2>
+    <p class="t-tenue t-misura" data-rivela>
+      Flip (First, Last, Invert, Play) guarda la posición de la miniatura, mueve el mismo nodo DOM a la vista de detalle y anima
+      la diferencia. La obra nunca desaparece: viaja. Ahora es un componente del sistema:
+      <code>&lt;Galleria opere=&#123;...&#125; parallasse=&#123;0.15&#125; /&gt;</code>.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+</style>

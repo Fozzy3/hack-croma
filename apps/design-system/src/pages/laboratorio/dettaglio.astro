@@ -1,0 +1,159 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obra } from '../../data/obras';
+
+const s = obra('sistina');
+const nativo = s.nativo!;
+const r = s.ritaglio!;
+// Posición del recorte en % del original: así se alinea exacto dentro del mismo escenario
+const pos = (v: number, tot: number) => `${(v / tot) * 100}%`;
+const note = [
+  { n: 'I', t: 'La volta', d: 'Quinientos metros cuadrados de fresco. Miguel Ángel los pintó de pie sobre un andamio entre 1508 y 1512.' },
+  { n: 'II', t: 'Il gesto', d: 'Un dedo activo y otro lánguido. Toda la tensión vive en un vacío de pocos centímetros.' },
+  { n: 'III', t: 'Lo spazio', d: 'Aquí cada píxel de la pantalla corresponde a un píxel real de la fotografía. El zoom se detiene antes de inventar.' },
+];
+---
+<Esperimento slug="dettaglio">
+  <section class="volta" data-nativo={nativo.ancho} data-fx={s.foco.x} data-fy={s.foco.y}>
+    <div class="volta__palco" style={`aspect-ratio: ${nativo.ancho}/${nativo.alto}`}>
+      <img class="volta__base" src={s.src} alt={`${s.titulo}, ${s.autor}`} width={s.ancho} height={s.alto} fetchpriority="high" />
+      <img
+        class="volta__ritaglio"
+        data-src={r.src}
+        alt=""
+        aria-hidden="true"
+        width={r.ancho}
+        height={r.alto}
+        decoding="async"
+        style={`left:${pos(r.x, nativo.ancho)}; top:${pos(r.y, nativo.alto)}; width:${pos(r.ancho, nativo.ancho)}; height:${pos(r.alto, nativo.alto)}`}
+      />
+    </div>
+
+    <ol class="volta__note">
+      {note.map((n) => (
+        <li class="nota">
+          <span class="numero-romano">{n.n}</span>
+          <strong class="t-display">{n.t}</strong>
+          <p class="t-tenue">{n.d}</p>
+        </li>
+      ))}
+    </ol>
+
+    <p class="volta__misura t-capitali" aria-live="off">
+      <span data-scala>×1.0</span> · <span data-densita>—</span>
+    </p>
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h2 data-dividi>Zoom <em>sin pérdida</em></h2>
+    <p class="t-tenue t-misura" data-rivela>
+      Usamos una pirámide de dos niveles. La base (2400 px) muestra la bóveda completa. Cuando la escala supera la
+      densidad de la base, aparece encima un recorte a resolución nativa (4032 × 2520 px de la foto de 6720 px), situado con
+      porcentajes dentro del mismo escenario para que coincida píxel a píxel. El recorte se descarga solo cuando la sección
+      se acerca.
+    </p>
+    <p class="t-tenue t-misura" data-rivela>
+      La escala máxima no es un número fijo: se calcula como <code>ancho nativo ÷ ancho en pantalla</code>. Así el zoom nunca
+      pasa de 1 píxel de pintura por píxel CSS, en cualquier pantalla. Si en el futuro hay una fuente de más resolución,
+      basta con añadir un nivel más a la pirámide.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+  .volta { position: relative; height: 100svh; overflow: hidden; background: var(--colore-fondo); }
+  .volta__palco {
+    position: absolute; left: 50%; top: 50%;
+    width: max(100vw, 100svh * 1.5);
+    translate: -50% -50%;
+    transform-origin: 50% 50%;
+  }
+  .volta__base { width: 100%; height: 100%; }
+  .volta__ritaglio { position: absolute; max-width: none; opacity: 0; }
+
+  .volta__note { list-style: none; padding: 0; position: absolute; left: var(--griglia-margine); bottom: var(--spazio-6); width: min(26rem, 80vw); display: grid; }
+  .nota {
+    grid-area: 1 / 1;
+    display: grid; gap: var(--spazio-1);
+    padding: var(--spazio-4);
+    background: var(--colore-velo);
+    backdrop-filter: blur(14px);
+    border-left: var(--bordo-oro);
+    opacity: 0;
+  }
+  .nota strong { font-size: var(--testo-xl); font-weight: 400; }
+  .volta__misura {
+    position: absolute; right: var(--griglia-margine); bottom: var(--spazio-4);
+    padding: var(--spazio-1) var(--spazio-3);
+    background: var(--colore-velo); backdrop-filter: blur(10px);
+    color: var(--colore-testo-tenue); font-size: 0.66rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .volta { height: auto; }
+    .volta__palco { position: relative; left: 0; top: 0; translate: none; width: 100%; }
+    .volta__note { position: static; padding: var(--spazio-4) var(--griglia-margine); width: auto; gap: var(--spazio-3); }
+    .nota { grid-area: auto; opacity: 1; }
+    .volta__misura { display: none; }
+  }
+</style>
+
+<script>
+  import { gsap, motoRidotto } from '../../scripts/moto';
+
+  const volta = document.querySelector<HTMLElement>('.volta')!;
+  const palco = volta.querySelector<HTMLElement>('.volta__palco')!;
+  const ritaglio = volta.querySelector<HTMLImageElement>('.volta__ritaglio')!;
+  const outScala = volta.querySelector<HTMLElement>('[data-scala]')!;
+  const outDensita = volta.querySelector<HTMLElement>('[data-densita]')!;
+  const larghezzaNativa = Number(volta.dataset.nativo);
+  const fx = Number(volta.dataset.fx) / 100;
+  const fy = Number(volta.dataset.fy) / 100;
+
+  // Carga diferida del nivel nativo
+  let ritaglioPronto = false;
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return;
+    ritaglio.src = ritaglio.dataset.src!;
+    ritaglio.decode().then(() => { ritaglioPronto = true; aggiorna(stato.p); }).catch(() => {});
+    o.disconnect();
+  }, { rootMargin: '100% 0px' }).observe(volta);
+
+  const stato = { p: 0 };
+  const note = [...volta.querySelectorAll<HTMLElement>('.nota')];
+
+  function aggiorna(p: number) {
+    const w = palco.offsetWidth;
+    const h = palco.offsetHeight;
+    // Nunca más de 1 px de pintura por px CSS
+    const sMax = Math.max(1, larghezzaNativa / w);
+    const s = Math.pow(sMax, p);
+    const k = sMax > 1 ? (s - 1) / (sMax - 1) : 0; // cuánto se centra el foco
+    gsap.set(palco, { scale: s, x: -(fx - 0.5) * w * s * k, y: -(fy - 0.5) * h * s * k });
+
+    // El recorte nativo aparece cuando la base empieza a quedarse corta
+    const densitaBase = 2400 / w;
+    const t = gsap.utils.clamp(0, 1, (s - densitaBase * 0.9) / (densitaBase * 0.25));
+    ritaglio.style.opacity = ritaglioPronto ? String(t) : '0';
+
+    const densita = larghezzaNativa / (w * s);
+    outScala.textContent = `×${s.toFixed(1)}`;
+    outDensita.textContent = `${densita.toFixed(2)} px de pintura por px`;
+  }
+
+  if (!motoRidotto) {
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: volta, start: 'top top', end: '+=300%', pin: true, scrub: 1, invalidateOnRefresh: true },
+    });
+    tl.to(stato, { p: 1, duration: 3, ease: 'power1.inOut', onUpdate: () => aggiorna(stato.p) }, 0);
+    note.forEach((n, i) => {
+      tl.fromTo(n, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.3 }, i);
+      if (i < note.length - 1) tl.to(n, { autoAlpha: 0, x: 24, duration: 0.3 }, i + 0.7);
+    });
+    tl.set({}, {}, 3.3);
+    window.addEventListener('resize', () => aggiorna(stato.p));
+  }
+  aggiorna(0);
+</script>

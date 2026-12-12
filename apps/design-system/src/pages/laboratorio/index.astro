@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import { esperimenti } from '../../data/esperimenti';
+import { obra } from '../../data/obras';
+---
+<Base titolo="Laboratorio" descrizione="Experimentos de interacción para Fiorino">
+  <header class="contenitore lab-testata">
+    <p class="t-capitali t-oro" data-rivela>Bottega · Laboratorio</p>
+    <h1 data-dividi>La <em>bottega</em></h1>
+    <p class="t-lead t-tenue t-misura" data-rivela data-ritardo="0.3">
+      Seis experimentos para decidir qué técnicas de movimiento adopta el sistema. Cada uno indica las librerías que usa y su costo,
+      para elegir con criterio: el efecto más sobrio que cuente la historia.
+    </p>
+  </header>
+
+  <section class="contenitore sezione">
+    <ol class="lab-lista">
+      {esperimenti.map((e) => {
+        const o = obra(e.opera);
+        return (
+          <li data-rivela>
+            <a class="lab-voce" href={`/laboratorio/${e.slug}`}>
+              <span class="numero-romano">{e.numero}</span>
+              <span class="lab-voce__titolo t-display">{e.titolo}</span>
+              <span class="lab-voce__sotto t-tenue">{e.sottotitolo}</span>
+              <span class="lab-voce__lib t-muto">{e.librerie.join(' · ')}</span>
+              <span class="lab-voce__anteprima cornice" aria-hidden="true">
+                <img src={o.src} alt="" loading="lazy" style={`object-position: ${o.foco.x}% ${o.foco.y}%`} />
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .lab-testata { padding-top: var(--spazio-8); display: grid; gap: var(--spazio-4); }
+  .lab-lista { list-style: none; padding: 0; border-bottom: var(--bordo-sottile); }
+  .lab-voce {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem 1fr 1fr auto;
+    align-items: baseline;
+    gap: var(--spazio-4);
+    padding-block: var(--spazio-5);
+    border-top: var(--bordo-sottile);
+  }
+  .lab-voce__titolo { font-size: var(--testo-3xl); transition: transform var(--moto-lento) var(--curva-sfumato), color var(--moto-medio); }
+  .lab-voce__lib { font-size: var(--testo-xs); text-align: right; }
+  .lab-voce:hover .lab-voce__titolo, .lab-voce:focus-visible .lab-voce__titolo { transform: translateX(var(--spazio-3)); color: var(--colore-accento-chiaro); }
+
+  /* Vista previa flotante: aparece como una ventana en arco */
+  .lab-voce__anteprima {
+    position: absolute;
+    right: 22%;
+    top: 50%;
+    width: 13rem;
+    aspect-ratio: 3 / 4;
+    border-radius: var(--raggio-arco);
+    pointer-events: none;
+    z-index: var(--livello-alzato);
+    opacity: 0;
+    transform: translateY(-50%) scale(0.92) rotate(-3deg);
+    filter: blur(8px);
+    transition: opacity var(--moto-medio) var(--curva-sfumato), transform var(--moto-lento) var(--curva-sfumato), filter var(--moto-medio);
+  }
+  .lab-voce:hover .lab-voce__anteprima { opacity: 1; transform: translateY(-50%) scale(1) rotate(0); filter: none; }
+
+  @media (max-width: 860px) {
+    .lab-voce { grid-template-columns: 3rem 1fr; }
+    .lab-voce__sotto, .lab-voce__lib { grid-column: 2; text-align: left; }
+    .lab-voce__anteprima { display: none; }
+  }
+</style>

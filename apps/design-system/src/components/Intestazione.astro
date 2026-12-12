@@ -1,0 +1,19 @@
+---
+const voci = [
+  { href: '/', testo: 'Inicio' },
+  { href: '/sistema', testo: 'Sistema' },
+  { href: '/laboratorio', testo: 'Laboratorio' },
+  { href: '/landing', testo: 'Landing' },
+];
+const attuale = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<header class="intestazione">
+  <a href="/" class="intestazione__marchio">FIORINO</a>
+  <nav class="intestazione__nav" aria-label="Principal">
+    {voci.map((v) => {
+      const attiva = v.href === '/' ? attuale === '/' : attuale.startsWith(v.href);
+      return <a href={v.href} class:list={['filo', { 'filo--presente': attiva }]} aria-current={attiva ? 'page' : undefined}>{v.testo}</a>;
+    })}
+  </nav>
+  <button class="intestazione__tema filo" type="button" data-cambia-tema>Carta</button>
+</header>

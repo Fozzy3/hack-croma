@@ -1,0 +1,66 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obra } from '../../data/obras';
+const v = obra('venere');
+---
+<Esperimento slug="affresco">
+  <section class="contenitore">
+    <div class="affresco" data-src={v.src} data-w={v.ancho} data-h={v.alto} style={`aspect-ratio: ${v.ancho}/${v.alto}`}>
+      <img class="affresco__riserva" src={v.src} alt={`${v.titulo}, ${v.autor}`} width={v.ancho} height={v.alto} />
+    </div>
+
+    <div class="affresco__piede">
+      <div class="cartellino">
+        <span class="cartellino__titolo">{v.titulo}</span>
+        <span class="cartellino__autore">{v.autor}, {v.anio}</span>
+      </div>
+      <button class="bottone bottone--chiaro" type="button" data-velo aria-pressed="false">Disipar el velo</button>
+    </div>
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h2 data-dividi>El velo <em>de humo</em></h2>
+    <p class="t-tenue t-misura" data-rivela>
+      Una sola técnica, hecha a mano: ruido fractal con dominio deformado (<em>domain warping</em>, de Inigo Quilez). El ruido
+      se evalúa sobre sí mismo dos veces, <code>f(p + 4·fbm(p + 4·fbm(p)))</code>, y produce un humo que deriva muy despacio.
+      El cursor lo aparta: una segunda pasada acumula lo disipado en una textura que se realimenta, con un borde irregular que
+      sigue el mismo ruido, y el velo se vuelve a cerrar con calma.
+    </p>
+    <p class="t-tenue t-misura" data-rivela>
+      Los tonos del velo salen de los pigmentos del tema: tierra de sombra y bistre en <em>Notte</em>, papel y pergamino en
+      <em>Carta</em>. Cambia el tema y el humo cambia con él.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+  .affresco { position: relative; overflow: hidden; background: var(--colore-fondo-alzato); touch-action: pan-y; }
+  .affresco__riserva { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity var(--moto-lento); }
+  .affresco :global(.affresco__tela) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity var(--moto-solenne) var(--curva-sfumato); }
+  .affresco:global(.is-pronto) :global(.affresco__tela) { opacity: 1; }
+  .affresco:global(.is-pronto) .affresco__riserva { opacity: 0; }
+  .affresco__piede { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--spazio-4); margin-top: var(--spazio-4); }
+  .affresco__piede .cartellino { min-width: 18rem; }
+</style>
+
+<script>
+  import { gsap, motoRidotto } from '../../scripts/moto';
+  import { creaAffresco } from '../../scripts/affresco';
+
+  const el = document.querySelector<HTMLElement>('.affresco')!;
+  const bottone = document.querySelector<HTMLButtonElement>('[data-velo]')!;
+  const aff = creaAffresco(el, el.dataset.src!, [Number(el.dataset.w), Number(el.dataset.h)], motoRidotto);
+
+  if (!aff) {
+    bottone.remove();
+  } else {
+    bottone.addEventListener('click', () => {
+      const aperto = bottone.getAttribute('aria-pressed') === 'true';
+      const stato = { v: aff.velo };
+      gsap.to(stato, { v: aperto ? 1 : 0, duration: motoRidotto ? 0 : 2.2, ease: 'power2.inOut', onUpdate: () => aff.setVelo(stato.v) });
+      bottone.setAttribute('aria-pressed', String(!aperto));
+      bottone.textContent = aperto ? 'Disipar el velo' : 'Velar de nuevo';
+    });
+  }
+</script>

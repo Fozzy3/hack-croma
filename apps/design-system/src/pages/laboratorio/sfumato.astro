@@ -1,0 +1,46 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import Mecenati, { type Livello } from '../../components/Mecenati.astro';
+
+// Marcadores de posición: se reemplazan por los patrocinadores reales (logo SVG monocromo)
+const segnaposto = (n: number, prefisso: string) =>
+  Array.from({ length: n }, (_, i) => ({ nome: `${prefisso} ${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][i]}` }));
+
+const livelli: Livello[] = [
+  { nome: 'Mecenate principale', mecenati: segnaposto(2, 'Patrocinador') },
+  { nome: 'Mecenati', mecenati: segnaposto(4, 'Aliado') },
+  { nome: 'Amici della bottega', mecenati: segnaposto(8, 'Amigo') },
+];
+---
+<Esperimento slug="sfumato">
+  <section class="contenitore sezione pila">
+    <header class="pila testa">
+      <span class="t-capitali t-oro">Patrocinadores</span>
+      <h2 data-dividi>I <em>mecenati</em></h2>
+      <p class="t-tenue t-misura" data-rivela>
+        Como los Médici con Botticelli y Leonardo: quienes hacen posible la obra. Cada nivel emerge del sfumato en cuanto entra
+        en pantalla, en menos de un segundo y con un leve escalonado.
+      </p>
+    </header>
+    <Mecenati livelli={livelli} />
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h3 class="t-display" style="font-size: var(--testo-2xl)">Cómo usarlo</h3>
+    <p class="t-tenue t-misura">
+      Los logos deben ser SVG o PNG de un solo color con transparencia. El componente los pinta con <code>mask-image</code> en
+      el color del tema, así todos los patrocinadores se ven homogéneos en <em>Notte</em> y en <em>Carta</em>; al pasar por encima
+      se iluminan en oro si tienen enlace.
+    </p>
+    <pre class="esempio"><code>{`<Mecenati livelli={[
+  { nome: 'Mecenate principale', mecenati: [{ nome: 'Marca', logo: '/mecenati/marca.svg', url: 'https://…' }] },
+  { nome: 'Mecenati', mecenati: [...] },
+]} />`}</code></pre>
+  </section>
+</Esperimento>
+
+<style>
+  .testa { margin-bottom: var(--spazio-5); }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+  .esempio { padding: var(--spazio-4); border: var(--bordo-sottile); background: var(--colore-fondo-alzato); overflow-x: auto; font-size: var(--testo-s); }
+</style>

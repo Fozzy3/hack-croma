@@ -1,0 +1,33 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import Galleria from '../../components/Galleria.astro';
+import { obra, obras } from '../../data/obras';
+
+const citta = obra('citta-ideale');
+const sala = obras.filter((o) => !['citta-ideale', 'sistina'].includes(o.id)).slice(0, 8);
+---
+<Esperimento slug="parallasse">
+  <!-- Panorama por capas: fondo lento, palabra rápida en sentido contrario -->
+  <section class="panorama vignetta">
+    <img class="panorama__fondo" src={citta.src} alt={citta.titulo} data-parallasse="0.35" />
+    <h2 class="panorama__parola t-monumentale" data-parallasse="-0.6">Prospettiva</h2>
+  </section>
+
+  <!-- La galería es la del sistema (Flip) con un parallax interno sutil -->
+  <section class="sezione contenitore pila">
+    <header class="pila">
+      <span class="t-capitali t-oro">Galleria · parallasse 0.15</span>
+      <p class="t-tenue t-misura">
+        Cada miniatura desplaza su imagen dentro del marco mientras haces scroll. Al abrirla, el parallax se anula y la
+        obra viaja entera a su vista de detalle.
+      </p>
+    </header>
+    <Galleria opere={sala} parallasse={0.15} />
+  </section>
+</Esperimento>
+
+<style>
+  .panorama { position: relative; height: 110svh; overflow: hidden; display: grid; place-items: center; }
+  .panorama__fondo { position: absolute; inset: -15% 0; width: 100%; height: 130%; object-fit: cover; filter: brightness(0.6) sepia(0.15); }
+  .panorama__parola { position: relative; z-index: 2; color: var(--pigmento-biacca); mix-blend-mode: overlay; font-style: italic; }
+</style>

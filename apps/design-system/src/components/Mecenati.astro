@@ -1,0 +1,90 @@
+---
+/**
+ * Mecenati · sección de patrocinadores.
+ * Los logos se muestran monocromos con el color del tema (mask-image + currentColor)
+ * y emergen del sfumato rápidamente al entrar en pantalla (≈0.7 s).
+ * Sin logo, se muestra el nombre como marca tipográfica.
+ */
+export interface Mecenate { nome: string; logo?: string; url?: string }
+export interface Livello { nome: string; mecenati: Mecenate[] }
+
+interface Props { livelli: Livello[] }
+const { livelli } = Astro.props;
+const romani = ['I', 'II', 'III', 'IV', 'V'];
+---
+<div class="mecenati" data-mecenati>
+  {livelli.map((l, i) => (
+    <section class:list={['livello', `livello--${i}`]} aria-label={l.nome}>
+      <header class="livello__testa">
+        <span class="numero-romano">{romani[i]}</span>
+        <h3 class="t-capitali">{l.nome}</h3>
+      </header>
+      <ul class="livello__lista">
+        {l.mecenati.map((m) => {
+          const Tag = m.url ? 'a' : 'span';
+          return (
+            <li class="mecenate" data-sfuma>
+              <Tag class="mecenate__marchio" href={m.url} rel={m.url ? 'noopener' : undefined} aria-label={m.nome}>
+                {m.logo
+                  ? <span class="mecenate__logo" style={`--logo: url('${m.logo}')`} aria-hidden="true"></span>
+                  : <span class="mecenate__nome" aria-hidden="true">{m.nome}</span>}
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .mecenati { display: grid; gap: var(--spazio-6); }
+  .livello { display: grid; gap: var(--spazio-4); }
+  .livello__testa { display: flex; align-items: baseline; gap: var(--spazio-3); padding-bottom: var(--spazio-3); border-bottom: var(--bordo-sottile); }
+  .livello__testa h3 { font-size: var(--testo-xs); color: var(--colore-testo-tenue); }
+  .livello__lista { list-style: none; padding: 0; display: grid; gap: var(--spazio-3); grid-template-columns: repeat(auto-fill, minmax(var(--min, 12rem), 1fr)); }
+  .livello--0 .livello__lista { --min: 18rem; }
+  .livello--2 .livello__lista { --min: 9rem; }
+
+  .mecenate__marchio {
+    display: grid; place-items: center;
+    height: var(--alto, 7rem);
+    padding: var(--spazio-4);
+    border: var(--bordo-sottile);
+    color: var(--colore-testo-tenue);
+    transition: color var(--moto-medio) var(--curva-sfumato), border-color var(--moto-medio) var(--curva-sfumato), background var(--moto-medio);
+  }
+  .livello--0 .mecenate__marchio { --alto: 10rem; }
+  .livello--2 .mecenate__marchio { --alto: 5rem; }
+  a.mecenate__marchio:hover, a.mecenate__marchio:focus-visible { color: var(--colore-accento-chiaro); border-color: var(--colore-accento); background: var(--colore-fondo-alzato); }
+
+  .mecenate__logo {
+    width: 100%; height: 100%;
+    background: currentColor;
+    mask: var(--logo) center / contain no-repeat;
+  }
+  .mecenate__nome { font-family: var(--font-capitali); letter-spacing: 0.18em; text-transform: uppercase; font-size: var(--testo-s); text-align: center; }
+  .livello--0 .mecenate__nome { font-size: var(--testo-l); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) [data-sfuma] { opacity: 0; }
+  }
+</style>
+
+<script>
+  import { gsap, motoRidotto } from '../scripts/moto';
+
+  document.querySelectorAll<HTMLElement>('[data-mecenati] .livello').forEach((livello) => {
+    const voci = livello.querySelectorAll<HTMLElement>('[data-sfuma]');
+    if (motoRidotto) { gsap.set(voci, { opacity: 1 }); return; }
+    gsap.fromTo(voci,
+      { opacity: 0, y: 14, filter: 'blur(10px)' },
+      {
+        opacity: 1, y: 0, filter: 'blur(0px)',
+        duration: 0.7, ease: 'power3.out', stagger: 0.06,
+        scrollTrigger: { trigger: livello, start: 'top 85%', once: true },
+        clearProps: 'filter',
+      },
+    );
+  });
+</script>

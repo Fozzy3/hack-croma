@@ -1,0 +1,105 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obra } from '../../data/obras';
+const vitruviano = obra('vitruviano');
+const carte = [obra('gioconda'), obra('dama'), obra('venere'), obra('primavera')];
+---
+<Esperimento slug="nativo" senzaMoto>
+  <div class="progresso" aria-hidden="true"></div>
+
+  <!-- 1 · Rotación ligada al scroll -->
+  <section class="ruota">
+    <div class="ruota__sticky">
+      <div class="ruota__cerchio">
+        <img src={vitruviano.src} alt={`${vitruviano.titulo}, ${vitruviano.autor}`} />
+      </div>
+      <p class="ruota__testo t-display">
+        «Se l’uomo apre tanto le gambe…»
+        <span class="t-capitali t-muto">animation-timeline: view()</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2 · Texto que se desliza -->
+  <section class="nastro" aria-hidden="true">
+    <p class="nastro__riga t-monumentale">Proporzione · Misura · Armonia · Luce ·</p>
+    <p class="nastro__riga nastro__riga--inversa t-monumentale"><em>Disegno · Colore · Prospettiva · Sfumato ·</em></p>
+  </section>
+
+  <!-- 3 · Cartas apiladas con sticky -->
+  <section class="contenitore pila mazzo">
+    <p class="t-capitali t-oro">position: sticky + view()</p>
+    {carte.map((o, i) => (
+      <article class="carta-opera pannello pannello--angoli" style={`--i: ${i}`}>
+        <div class="cornice" style={`aspect-ratio: 4/3`}><img src={o.src} alt={o.titulo} loading="lazy" style={`object-position: ${o.foco.x}% ${o.foco.y}%`} /></div>
+        <div class="pila" style="--pila-spazio: var(--spazio-2)">
+          <span class="numero-romano">{['I', 'II', 'III', 'IV'][i]}</span>
+          <h3>{o.titulo}</h3>
+          <p class="t-tenue">{o.autor}, {o.anio}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h2>Cero <em>librerías</em></h2>
+    <p class="t-tenue t-misura">
+      Esta página ni siquiera descarga Lenis ni GSAP: el único JS es el cambio de tema. La barra superior usa <code>animation-timeline: scroll()</code>; la rueda, el texto
+      y las cartas usan <code>view()</code>; las cartas se apilan con <code>position: sticky</code>. Al navegar a otra página, la
+      transición de velo la hace <code>@view-transition</code>. Corre en el hilo del compositor y funciona en Chrome, Edge y
+      Safari 26. En Firefox el contenido se ve estático, sin perder nada.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+
+  .progresso {
+    position: fixed; inset: 0 0 auto; height: 2px; z-index: var(--livello-sopra);
+    background: var(--colore-accento); transform-origin: left; transform: scaleX(0);
+  }
+
+  .ruota { height: 260svh; }
+  .ruota__sticky { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--spazio-6); padding-inline: var(--griglia-margine); overflow: hidden; }
+  .ruota__cerchio { aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: var(--bordo-oro); max-height: 80svh; justify-self: center; width: min(100%, 80svh); }
+  .ruota__cerchio img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; filter: sepia(0.3) contrast(1.05); }
+  .ruota__testo { font-size: var(--testo-3xl); font-style: italic; display: grid; gap: var(--spazio-3); }
+  @media (max-width: 860px) { .ruota__sticky { grid-template-columns: 1fr; } }
+
+  .nastro { overflow: hidden; padding-block: var(--spazio-7); white-space: nowrap; }
+  .nastro__riga { width: max-content; }
+  .nastro__riga--inversa { color: var(--colore-accento); }
+
+  .mazzo { padding-block: var(--spazio-6); }
+  .carta-opera {
+    position: sticky;
+    top: calc(var(--spazio-7) + var(--i) * 1.6rem);
+    display: grid; grid-template-columns: 1.618fr 1fr; gap: var(--spazio-5); align-items: end;
+    background: var(--colore-fondo-alzato);
+    box-shadow: var(--luce-alta);
+  }
+  .carta-opera .cornice { max-height: 56svh; }
+  @media (max-width: 760px) { .carta-opera { grid-template-columns: 1fr; } .carta-opera .cornice { max-height: 40svh; } }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progresso { animation: riempi linear both; animation-timeline: scroll(root); }
+
+      .ruota { view-timeline: --ruota block; }
+      .ruota__cerchio img { animation: gira linear both; animation-timeline: --ruota; animation-range: contain; }
+      .ruota__testo { animation: emergi linear both; animation-timeline: --ruota; animation-range: contain 0% contain 40%; }
+
+      .nastro__riga { animation: scorri linear both; animation-timeline: view(); }
+      .nastro__riga--inversa { animation-name: scorri-inverso; }
+
+      .carta-opera { animation: affonda linear both; animation-timeline: view(); animation-range: exit-crossing 0% exit-crossing 100%; }
+    }
+  }
+  @keyframes riempi { to { transform: scaleX(1); } }
+  @keyframes gira { from { rotate: -90deg; scale: 1.25; } to { rotate: 90deg; scale: 1; } }
+  @keyframes emergi { from { opacity: 0; filter: blur(14px); translate: 0 4rem; } }
+  @keyframes scorri { from { translate: 5% 0; } to { translate: -45% 0; } }
+  @keyframes scorri-inverso { from { translate: -45% 0; } to { translate: 5% 0; } }
+  @keyframes affonda { to { scale: 0.92; filter: brightness(0.5) blur(2px); } }
+</style>

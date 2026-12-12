@@ -1,0 +1,40 @@
+/* ==========================================================================
+   FIORINO · Movimiento en CSS
+   - Estado inicial de los elementos animados por JS (evita parpadeo)
+   - Transiciones de página nativas entre documentos (View Transitions API)
+   ========================================================================== */
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Solo ocultamos si hay JS y movimiento permitido */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-rivela] { visibility: hidden; }
+}
+.riga { padding-bottom: 0.06em; }
+
+/* --- Transiciones entre páginas (MPA, sin JS) ---------------------------- */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) {
+  animation: velo-esce var(--moto-lento) var(--curva-sipario) both;
+}
+::view-transition-new(root) {
+  animation: velo-entra var(--moto-solenne) var(--curva-sfumato) both;
+}
+@keyframes velo-esce {
+  to { opacity: 0; filter: blur(14px); transform: scale(0.985); }
+}
+@keyframes velo-entra {
+  from { opacity: 0; filter: blur(14px); transform: scale(1.015); }
+}
+
+/* La cabecera se mantiene fija durante la transición */
+.intestazione { view-transition-name: intestazione; }
+::view-transition-group(intestazione) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
