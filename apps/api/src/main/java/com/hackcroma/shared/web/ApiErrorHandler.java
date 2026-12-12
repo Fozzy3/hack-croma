@@ -2,6 +2,9 @@ package com.hackcroma.shared.web;
 
 import com.hackcroma.cupo.domain.ReglaIncumplida;
 import java.util.Map;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -43,6 +46,11 @@ public class ApiErrorHandler {
     public ResponseEntity<Map<String, String>> conflict(IllegalStateException e) {
         // Módulo apagado o mal configurado (ej: falta DEEPINFRA_API_KEY).
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", e.getMessage()));
+    }
+
+    @ExceptionHandler({DataAccessResourceFailureException.class, QueryTimeoutException.class})
+    public ResponseEntity<Map<String, String>> sinBase(DataAccessException e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", "la base de datos no responde; intenta de nuevo"));
     }
 
     @ExceptionHandler(ResponseStatusException.class)

@@ -24,7 +24,7 @@ public class PreciosWarehouse implements PreciosReferencia {
         }
         return db.one("""
                 SELECT mediana FROM mart.precios_referencia
-                WHERE lower(item) = lower(:item) AND lower(unidad) = lower(:unidad) AND mediana > 0
+                WHERE translate(lower(item), 'áéíóúü', 'aeiouu') = translate(lower(:item), 'áéíóúü', 'aeiouu') AND lower(unidad) = lower(:unidad) AND mediana > 0
                 ORDER BY n DESC LIMIT 1""", Map.of("item", item, "unidad", unidad))
                 .map(fila -> Math.round(((Number) fila.get("mediana")).doubleValue()));
     }

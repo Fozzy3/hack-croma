@@ -10,9 +10,11 @@ import com.hackcroma.shared.Movimientos;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import static com.hackcroma.shared.Movimientos.pesos;
 import static com.hackcroma.shared.Movimientos.texto;
@@ -38,7 +40,8 @@ public class CupoService {
     @Transactional
     public long crearActor(String nombre, String tipo, String rol) {
         movimientos.bloquear();
-        if (!List.of("publico", "privado", "ong", "cooperante").contains(tipo)) {
+        exigirLibre("actor", nombre);
+        if (tipo == null || !List.of("publico", "privado", "ong", "cooperante").contains(tipo)) {
             throw new IllegalArgumentException("el tipo debe ser publico, privado, ong o cooperante");
         }
         long id = movimientos.insertar("ya existe un actor con ese nombre",
@@ -81,6 +84,7 @@ public class CupoService {
         if (porcentajePb < 0 || porcentajePb > Rubro.CIEN_POR_CIENTO) {
             throw new IllegalArgumentException("el porcentaje va de 0 a 10000 puntos básicos");
         }
+        exigirLibre("rubro", nombre);
         String divisiones = ciiu == null ? "" : ciiu.replace(" ", "");
         if (!divisiones.matches("(\\d{2}(,\\d{2})*)?")) {
             throw new IllegalArgumentException("las divisiones CIIU van de dos dígitos y separadas por comas, por ejemplo 36,42");
@@ -130,6 +134,9 @@ public class CupoService {
     /** No lanza excepción si se bloquea: el intento se guarda y se sella como evidencia. */
     @Transactional
     public Asignacion asignar(SolicitudAsignacion s, String rol) {
+        if ("revisor".equals(rol)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "quien revisa las alertas no pide el gasto");
+        }
         String item = texto(s.item(), "el ítem");
         String unidad = texto(s.unidad(), "la unidad");
         // Antes del bloqueo: es otra base, y si tarda no puede frenar los demás movimientos.
@@ -313,6 +320,14 @@ public class CupoService {
     private String cambiarPuntos(Rubro rubro, int nuevo) {
         jdbc.update("UPDATE rubro SET porcentaje_pb = ? WHERE id = ?", nuevo, rubro.id());
         return " | rubro #%d: %d -> %d".formatted(rubro.id(), rubro.porcentajePb(), nuevo);
+    }
+
+    /** La base ya impide el nombre idéntico; aquí también «agua» y «Agua». */
+    private void exigirLibre(String tabla, String nombre) {
+        if (jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + tabla + " WHERE lower(nombre) = lower(?))", Boolean.class,
+                texto(nombre, "el nombre"))) {
+            throw new IllegalArgumentException("ya existe un " + tabla + " con ese nombre");
+        }
     }
 
     private void exigirExiste(String tabla, long id) {
