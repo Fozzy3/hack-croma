@@ -1,0 +1,54 @@
+package com.hackcroma.llamadas.infrastructure.web;
+
+import com.hackcroma.llamadas.application.LlamadaService;
+import com.hackcroma.llamadas.domain.Llamada;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class LlamadaController {
+
+    private final LlamadaService llamadas;
+
+    public LlamadaController(LlamadaService llamadas) {
+        this.llamadas = llamadas;
+    }
+
+    @PostMapping("/facturas/{id}/llamadas")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void lanzar(@PathVariable long id, @RequestHeader("X-Rol") String rol) {
+        llamadas.lanzar(id, rol);
+    }
+
+    @GetMapping("/llamadas")
+    public List<Llamada> listar() {
+        return llamadas.listar();
+    }
+
+    /** 204 si no hay ninguna sonando. */
+    @GetMapping("/llamadas/entrante")
+    public ResponseEntity<Llamada.Entrante> entrante() {
+        return llamadas.entrante().map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
+    }
+
+    /**
+     * Responde el celular de la demo, sin identificar a la persona. Con beneficiarios reales
+     * esto lo debe avisar el proveedor de voz desde su servidor, con firma.
+     */
+    @PostMapping("/llamadas/{id}/respuesta")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void responder(@PathVariable long id, @RequestBody Respuesta r) {
+        llamadas.responder(id, r.respuesta());
+    }
+
+    public record Respuesta(String respuesta) {
+    }
+}

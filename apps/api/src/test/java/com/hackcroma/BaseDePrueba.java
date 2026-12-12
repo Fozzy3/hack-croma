@@ -44,7 +44,7 @@ public abstract class BaseDePrueba {
     @BeforeEach
     void escenario() {
         jdbc.execute("""
-                TRUNCATE alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries
+                TRUNCATE llamada, alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries
                 RESTART IDENTITY CASCADE""");
         jdbc.update("UPDATE emergencia SET fecha_corte = '2999-12-31', maximo_tardio = ?", 100 * M);
         when(precios.mediana(anyString(), anyString())).thenReturn(Optional.empty());

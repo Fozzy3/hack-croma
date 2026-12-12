@@ -83,6 +83,13 @@ analisis:
     username: ${ANALISIS_DB_USER:}
     password: ${ANALISIS_DB_PASSWORD:}
 
+# ─── Llamadas a beneficiarios ───────────────────────────────────────────────
+# Apagado (demo): habla el propio celular, sin costo. Prendido (prod): ElevenLabs, que es
+# limitado; si no responde, sigue la voz del celular. Ver docs/llamada.md.
+llamadas:
+  elevenlabs: ${LLAMADAS_ELEVENLABS:false}
+  agente: ${ELEVENLABS_AGENT_ID:}
+
 # ─── Módulo IA ──────────────────────────────────────────────────────────────
 ai:
   # Se le manda en cada request. Cambialo por el tono de tu demo.
