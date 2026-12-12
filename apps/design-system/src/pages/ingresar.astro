@@ -58,9 +58,9 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
   .fondo { position: fixed; inset: 0; z-index: -1; background: var(--m-ink); }
   .fondo :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
   .barra { display: flex; align-items: center; min-height: var(--m-bar); }
-  .marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
+  .marca { color: var(--m-on-ink); display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
   .ingresar { align-self: center; display: grid; gap: 24px; padding-block: 48px; }
-  .ingresar h1 { font-size: clamp(44px, 6vw, 80px); letter-spacing: -0.04em; max-width: 12ch; }
+  .ingresar h1 { color: var(--m-on-ink); font-size: clamp(44px, 6vw, 80px); letter-spacing: -0.04em; max-width: 12ch; }
   .ingresar h1 em { color: var(--p-lapis-chiaro); }
   .lead { max-width: 44ch; font-size: 18px; line-height: 1.5; color: var(--m-ink-text); }
   .azioni { display: flex; flex-wrap: wrap; gap: 12px; }
