@@ -20,7 +20,7 @@ const principi = [
     <div class="contenitore eroe__testo">
       <p class="t-capitali t-oro" data-rivela>Sistema de diseño · MMXXVI</p>
       <h1 class="t-monumentale" data-dividi>La luce<br /><em>e la misura</em></h1>
-      <p class="t-lead t-tenue t-misura" data-rivela data-ritardo="0.4">
+      <p class="t-lead t-tenue" data-rivela data-ritardo="0.4">
         Un lenguaje visual sobrio, construido con los pigmentos, la proporción y la luz del Renacimiento italiano.
       </p>
       <div class="fila" data-rivela data-ritardo="0.6">
@@ -91,7 +91,7 @@ const principi = [
     display: grid;
     align-items: end;
     overflow: hidden;
-    padding-block: var(--spazio-8) var(--spazio-6);
+    padding-block: var(--spazio-7) var(--spazio-5);
   }
   .eroe__quadro {
     position: absolute;
@@ -104,6 +104,7 @@ const principi = [
   .eroe__quadro img { width: 100%; height: 125%; object-fit: cover; object-position: 50% 20%; filter: brightness(0.78) contrast(1.05); }
   .eroe__testo { position: relative; z-index: 2; display: grid; gap: var(--spazio-4); }
   .eroe__testo h1 { max-width: 12ch; }
+  .eroe__testo .t-lead { max-width: 34ch; }
   .eroe__scorri { position: absolute; z-index: 2; bottom: var(--spazio-4); right: var(--griglia-margine); writing-mode: vertical-rl; }
   @media (max-width: 760px) {
     .eroe__quadro { width: 100%; opacity: 0.55; }
