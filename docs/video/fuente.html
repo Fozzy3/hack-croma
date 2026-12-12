@@ -1,0 +1,61 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Estilo del video</title>
+<style>
+@font-face{font-family:S;font-weight:400;src:url(../../apps/design-system/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2)}
+@font-face{font-family:S;font-weight:600;src:url(../../apps/design-system/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2)}
+@font-face{font-family:I;src:url(../../apps/design-system/node_modules/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-400-italic.woff2)}
+@font-face{font-family:M;src:url(../../apps/design-system/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}
+:root{--tinta:#0e0e0e;--papel:#f5f5f2;--ultramar:#1f3a6b;--lapis:#8db4d9;--cinabro:#b3321f;--ocre:#c8912f;--ocre2:#e0b35a}
+*{box-sizing:border-box;margin:0}body{background:transparent;font-family:S}
+.l{position:relative;width:1920px;height:1080px;overflow:hidden;color:#fff}
+.foto{position:absolute;inset:0;background-size:cover;filter:contrast(1.14) saturate(.82) brightness(.8)}
+.vela{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 35%,rgb(14 14 14/.72) 100%)}
+em{font-family:I;font-style:normal;color:var(--lapis)}
+.sub{position:absolute;left:0;right:0;bottom:84px;text-align:center;font:600 76px/1.08 S;letter-spacing:-.025em;text-shadow:0 2px 18px rgb(0 0 0/.75)}
+.cap{position:absolute;left:96px;bottom:96px;background:var(--tinta);color:#fff;padding:34px 48px 40px;border-left:0}
+.cap b{display:block;font:500 26px/1 M;letter-spacing:.08em;color:var(--ocre2);margin-bottom:18px}
+.cap span{font:600 78px/1 S;letter-spacing:-.03em}
+.aviso{position:absolute;left:96px;top:72px;background:var(--papel);color:var(--tinta);font:500 28px/1 M;padding:16px 20px}
+.marco{position:absolute;padding:34px;background:linear-gradient(135deg,#7a5216,#e0b35a 22%,#8a5f1c 45%,#d9a646 70%,#6b4711);box-shadow:0 30px 60px rgb(0 0 0/.6),inset 0 0 0 4px #4b320c,inset 0 0 0 22px rgb(0 0 0/.12)}
+.marco div{width:100%;height:100%;background-size:cover;box-shadow:inset 0 0 30px #000}
+.cifra{font:600 420px/.82 S;letter-spacing:-.065em}
+.arco{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:1240px;height:960px;border-radius:620px 620px 0 0;overflow:hidden;background:#fff;box-shadow:0 0 0 14px #fff,0 0 0 18px var(--tinta),0 40px 120px #000}
+.sello{font:600 92px/1 S;letter-spacing:.02em;color:var(--cinabro);border:10px solid;padding:22px 34px;display:inline-block;background:rgb(245 245 242/.94)}
+.hoja{position:absolute;width:520px;height:700px;background:var(--papel);box-shadow:0 24px 50px rgb(0 0 0/.5);padding:56px}.hoja b{display:block;font:600 44px S;color:var(--tinta);margin-bottom:36px}.hoja i{display:block;height:12px;background:#d9dde0;margin-bottom:22px}.hoja .sello{position:absolute;left:-18px;bottom:130px;font-size:66px;white-space:nowrap;transform:rotate(-6deg)}
+</style>
+<!-- ESCENAS -->
+<section class="l e" id="e1"><div class="foto" style="background-image:url(fotos/corredor.jpg);background-size:112%;background-position:0 0"></div><div class="vela"></div>
+ <div class="marco" style="left:1010px;top:250px;width:440px;height:610px"><div style="background-image:url(../../apps/design-system/public/obras/gioconda.jpg);background-position:50% 12%;background-size:125%"></div></div>
+ <p class="sub">Quieto ahí. <em>¿Y sí llegaron?</em></p></section>
+<section class="l e" id="e2"><div class="foto" style="background-image:url(fotos/patio.jpg);background-position:0 18%"></div><div class="vela" style="background:rgb(14 14 14/.5)"></div>
+ <div style="position:absolute;left:96px;bottom:110px"><p class="cifra">1.215</p><p style="font:600 64px/1.1 S;margin-top:44px">contratos después del sismo</p></div><p class="aviso">SECOP II · 12 de diciembre de 2026</p></section>
+<section class="l e" id="e3"><div class="foto" style="background-image:url(fotos/escalera.jpg);background-size:114%;background-position:0 0"></div><div class="vela"></div>
+ <div class="cap"><b>I</b><span>Del proveedor y su bigote</span></div></section>
+<section class="l e" id="e4"><div class="foto" style="background-image:url(fotos/patio.jpg);background-position:0 24%;filter:blur(9px) contrast(1.1) saturate(.8) brightness(.72)"></div>
+ <svg style="position:absolute;left:730px;top:60px" width="520" height="790" viewBox="0 0 540 820"><path d="M60 250 L96 770 Q98 800 130 800 H410 Q442 800 444 770 L480 250Z" fill="#1f3a6b" opacity=".9"/><path d="M60 250 H480 L477 290 H63Z" fill="#8db4d9" opacity=".75"/><path d="M42 20 L96 770 Q98 800 130 800 H410 Q442 800 444 770 L498 20" fill="rgb(255 255 255/.1)" stroke="#fff" stroke-width="7"/><path d="M110 60 L146 700" stroke="#fff" stroke-width="12" opacity=".35"/><path d="M0 240 H540" stroke="#b3321f" stroke-width="20"/></svg>
+ <p style="position:absolute;left:1270px;top:255px;font:600 64px/1 S;background:var(--cinabro);padding:14px 24px">TOPE</p><p class="sub">¿Cincuenta tanques más? <em>No caben.</em></p></section>
+<section class="l e" id="e5"><div class="foto" style="background-image:url(fotos/corredor.jpg);background-size:112%;filter:blur(14px) brightness(.5)"></div>
+ <div class="arco"><div style="position:absolute;inset:0;background:#fff"></div><div style="position:absolute;left:150px;right:120px;top:360px;color:var(--tinta)"><p style="display:flex;justify-content:space-between;font:600 50px/1.3 S"><span>Factura EJ-101</span><span>$ 88.000.000</span></p><p style="font:400 36px/1.5 S;color:#5b636b">Tanques de agua de 2.000 litros</p><p style="font:600 62px/1.2 S;color:#a4332b;margin-top:44px">Bloqueada. CUFE repetido.</p></div></div>
+ <p class="aviso">Empresas y datos ficticios</p><p class="sub" style="text-shadow:none;color:var(--tinta);bottom:70px">Es <em style="color:var(--ultramar)">la misma.</em></p></section>
+<section class="l e" id="e6"><div style="position:absolute;inset:0;background:linear-gradient(160deg,#5a2c17,#2b140b 70%)"></div><div class="vela"></div>
+ <div class="hoja" style="left:130px;top:230px;transform:rotate(-7deg)"><b>FACTURA</b><i></i><i></i><i style="width:60%"></i><span class="sello">ANULADA</span></div><div class="hoja" style="left:690px;top:320px;transform:rotate(3deg)"><b>FACTURA</b><i></i><i></i><i style="width:60%"></i><span class="sello">YA SE COMPRÓ</span></div><div class="hoja" style="left:1270px;top:190px;transform:rotate(8deg)"><b>FACTURA</b><i></i><i></i><i style="width:60%"></i><span class="sello">A REVISIÓN</span></div>
+ <p class="aviso">Verificación DIAN simulada</p></section>
+<section class="l e" id="e7"><div class="foto" style="right:50%;background-image:url(fotos/corredor.jpg);background-size:auto 112%;background-position:38% 0;filter:grayscale(1) contrast(1.2) brightness(.55)"></div><div style="position:absolute;inset:0 50% 0 0;background:var(--cinabro);mix-blend-mode:multiply"></div>
+ <div style="position:absolute;inset:0 0 0 50%;background:linear-gradient(100deg,#d8d4ca,#f5f5f2 60%,#cfcabd)"></div><svg style="position:absolute;right:190px;bottom:0" width="580" height="860" viewBox="0 0 580 860"><path d="M290 60c86 0 140 66 140 156 0 70-32 124-70 152v46c104 22 190 70 214 200l6 246H0l6-246C30 484 116 436 220 414v-46c-38-28-70-82-70-152 0-90 54-156 140-156z" fill="#b9b2a4"/></svg><p style="position:absolute;right:430px;top:120px;font:500 28px M;color:#5b636b">MARTA</p>
+ <p class="sub" style="z-index:2;background:var(--tinta);width:max-content;margin:auto;padding:20px 36px 26px;text-shadow:none">No. No me ha llegado nada.</p></section>
+<section class="l e" id="e8"><div class="foto" style="background-image:url(../../apps/design-system/public/obras/sistina-dettaglio.jpg);background-size:270%;background-position:45% 46%;filter:contrast(1.08) saturate(.85) brightness(.62)"></div><div class="vela"></div>
+ <p class="sub" style="bottom:150px;font-size:118px">Valida antes, <em>no después.</em></p><p style="position:absolute;left:0;right:0;bottom:72px;text-align:center;font:600 44px S">hack-croma</p></section>
+<!-- RÓTULOS (fondo transparente) -->
+<section class="l r" id="capitulo-1"><div class="cap"><b>I</b><span>Del proveedor y su bigote</span></div></section>
+<section class="l r" id="capitulo-2"><div class="cap"><b>II</b><span>Del vaso y su tope</span></div></section>
+<section class="l r" id="capitulo-3"><div class="cap"><b>III</b><span>De la factura que volvió</span></div></section>
+<section class="l r" id="capitulo-4"><div class="cap"><b>IV</b><span>De la llamada</span></div></section>
+<section class="l r" id="titulo"><p style="position:absolute;inset:0;display:grid;place-items:center;font:600 330px/1 S;letter-spacing:-.06em">hack-croma</p></section>
+<section class="l r" id="cifra-contratos"><div style="position:absolute;left:96px;bottom:110px"><p class="cifra">1.215</p><p style="font:600 64px/1.1 S;margin-top:44px">contratos después del sismo</p></div></section>
+<section class="l r" id="cifra-sin-concurso"><div style="position:absolute;left:96px;bottom:110px"><p class="cifra">89 %</p><p style="font:600 64px/1.1 S;margin-top:44px">del valor, sin concurso</p></div></section>
+<section class="l r" id="aviso-ficticios"><p class="aviso">Empresas y datos ficticios</p></section>
+<section class="l r" id="aviso-secop"><p class="aviso">SECOP II · 12 de diciembre de 2026</p></section>
+<section class="l r" id="aviso-dian"><p class="aviso">Verificación DIAN simulada</p></section>
+<section class="l r" id="aviso-llamada"><p class="aviso">Llamada simulada</p></section>
+<section class="l r" id="cierre"><p class="sub" style="bottom:470px;font-size:132px">Valida antes, <em>no después.</em></p><p style="position:absolute;left:0;right:0;top:660px;text-align:center;font:600 56px S">hack-croma</p><p style="position:absolute;left:0;right:0;bottom:96px;text-align:center;font:500 28px M">Complementa a SECOP, no lo reemplaza</p></section>
+<section class="l r" id="ventana-arco"><svg width="1920" height="1080"><path fill="#0e0e0e" fill-rule="evenodd" d="M0 0H1920V1080H0Z M340 1080V740A620 620 0 0 1 1580 740V1080Z"/><path fill="none" stroke="#f5f5f2" stroke-width="14" d="M340 1080V740A620 620 0 0 1 1580 740V1080"/></svg></section>
+</html>
