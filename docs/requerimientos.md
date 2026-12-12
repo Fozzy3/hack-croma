@@ -134,10 +134,12 @@ Reusa el ledger de la plantilla: cada bloque lleva el hash SHA-256 del anterior,
 - El sistema sella un bloque al comprometer o retirar presupuesto, mover topes, validar un proveedor, asignar, bloquear, registrar factura o recibido, abrir o liberar una alerta y pagar.
 - El bloque se guarda **en la misma transacción** que el movimiento: se guardan los dos o ninguno.
 - Nadie escribe en la cadena por la API; solo se consulta y se verifica.
+- Cada bloque guarda también una huella de todos los datos del gasto. Al verificar se compara con la actual: así se nota un valor cambiado directo en la base o el borrado de los últimos bloques.
+- El rol solo puede ser coordinador, actor o revisor, y el revisor no pide gasto (403). El rol se declara, no se autentica.
 - Los bloques no llevan datos personales, solo identificadores, valores y motivos. Lo sellado no se puede borrar, y la Ley 1581 da derecho a suprimir datos.
 - La pantalla muestra si la cadena está íntegra y, si no, en qué bloque se rompió.
 
-**Cómo explicarlo al jurado:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones, pero no impide que quien controla la base rehaga la cadena completa ni detecta que borren los últimos bloques. Para cubrir eso, el último hash se publica fuera del sistema (sección 9).
+**Cómo explicarlo al jurado:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones de la cadena y de los datos, pero no impide que quien controla la base rehaga la cadena completa. Para cubrir eso, el último hash se publica fuera del sistema (sección 9).
 
 ### R9. Geovisor de contratos
 Reusa el mapa de la plantilla (Leaflet). **Hecho** en `/geo`: los contratos de SECOP salen de `GET /analisis/sismo` y las coordenadas, de DIVIPOLA (`gdxc-w37w`), guardadas en `apps/web/public/municipios.json`. Falta probarlo con el warehouse conectado.
