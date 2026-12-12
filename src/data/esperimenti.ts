@@ -13,32 +13,32 @@ export interface Esperimento {
 export const esperimenti: Esperimento[] = [
   {
     slug: 'parallasse', numero: 'I', titolo: 'Parallasse', sottotitolo: 'Profundidad por capas',
-    descrizione: 'Capas que se mueven a distinta velocidad con el scroll. Comparamos GSAP ScrollTrigger con animaciones nativas de CSS (animation-timeline: view()).',
-    librerie: ['GSAP ScrollTrigger', 'CSS scroll-driven'], opera: 'citta-ideale', costo: 'ligero',
+    descrizione: 'Un panorama con capas a distinta velocidad y la galería del sistema con un parallax interno sutil en cada miniatura.',
+    librerie: ['GSAP ScrollTrigger', 'Lenis'], opera: 'citta-ideale', costo: 'ligero',
   },
   {
-    slug: 'sfumato', numero: 'II', titolo: 'Sfumato', sottotitolo: 'Emerger de la niebla',
-    descrizione: 'La obra pasa del desenfoque y la grisalla al color pleno, atada al scroll. El texto entra línea a línea con SplitText.',
-    librerie: ['GSAP ScrollTrigger', 'SplitText', 'Lenis'], opera: 'gioconda', costo: 'ligero',
+    slug: 'sfumato', numero: 'II', titolo: 'Sfumato', sottotitolo: 'Los mecenas',
+    descrizione: 'La sección de patrocinadores: cada nivel emerge del sfumato en 0.7 s al entrar en pantalla, con logos monocromos del color del tema.',
+    librerie: ['GSAP ScrollTrigger', 'CSS mask'], opera: 'primavera', costo: 'ligero',
   },
   {
-    slug: 'dettaglio', numero: 'IV', titolo: 'Dettaglio', sottotitolo: 'Zoom al gesto',
-    descrizione: 'La sección se fija y el scroll acerca la cámara hasta las manos de Adán y Dios. Narrativa guiada por un punto focal.',
-    librerie: ['GSAP ScrollTrigger pin', 'Lenis'], opera: 'adamo', costo: 'ligero',
+    slug: 'dettaglio', numero: 'III', titolo: 'Dettaglio', sottotitolo: 'Zoom sin pérdida',
+    descrizione: 'De la bóveda de la Sixtina a las manos de Adán y Dios. Pirámide de resolución: el zoom nunca supera 1 px nativo por px de pantalla.',
+    librerie: ['GSAP ScrollTrigger pin', 'Lenis'], opera: 'sistina', costo: 'medio',
   },
   {
-    slug: 'affresco', numero: 'VI', titolo: 'Affresco', sottotitolo: 'Shader sobre la pintura',
-    descrizione: 'WebGL con OGL: la imagen se ondula como pigmento húmedo bajo el cursor y aparece un craquelado procedural. Lo más cercano a Immersive Garden.',
+    slug: 'affresco', numero: 'IV', titolo: 'Affresco', sottotitolo: 'El velo de humo',
+    descrizione: 'Shader WebGL hecho a mano: un velo de ruido con dominio deformado (Inigo Quilez) cubre la obra y el cursor lo disipa con calma.',
     librerie: ['OGL (WebGL)', 'GLSL'], opera: 'venere', costo: 'pesado',
   },
   {
-    slug: 'flip', numero: 'VII', titolo: 'Galleria Flip', sottotitolo: 'De la sala al detalle',
-    descrizione: 'GSAP Flip anima una obra desde la retícula de la galería hasta su vista de detalle, conservando la continuidad visual.',
-    librerie: ['GSAP Flip'], opera: 'primavera', costo: 'ligero',
+    slug: 'flip', numero: 'V', titolo: 'Galleria', sottotitolo: 'De la sala al detalle',
+    descrizione: 'El componente de galería del sistema: GSAP Flip lleva la obra desde la retícula hasta su ficha y la devuelve a su lugar.',
+    librerie: ['GSAP Flip'], opera: 'dama', costo: 'ligero',
   },
   {
-    slug: 'nativo', numero: 'VIII', titolo: 'Senza librerie', sottotitolo: 'Solo la plataforma',
-    descrizione: 'Barra de progreso, revelados y parallax con animation-timeline, más transiciones entre páginas con View Transitions. Cero JavaScript.',
+    slug: 'nativo', numero: 'VI', titolo: 'Senza librerie', sottotitolo: 'Solo la plataforma',
+    descrizione: 'Barra de progreso, rotación, texto y cartas apiladas con animation-timeline y sticky; transiciones con View Transitions. Sin librerías.',
     librerie: ['CSS scroll-driven', 'View Transitions'], opera: 'vitruviano', costo: 'ligero',
   },
 ];
