@@ -1,0 +1,135 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obras } from '../../data/obras';
+const sala = obras.filter((o) => o.id !== 'citta-ideale').slice(0, 8);
+---
+<Esperimento slug="flip">
+  <section class="contenitore">
+    <ul class="sala">
+      {sala.map((o, i) => (
+        <li class="sala__posto" data-id={o.id}>
+          <button class="sala__opera cornice cornice--viva" type="button" data-flip-id={o.id} data-cursore="Abrir" aria-label={`Abrir ${o.titulo}`}>
+            <img src={o.src} alt="" loading="lazy" style={`object-position: ${o.foco.x}% ${o.foco.y}%`} />
+          </button>
+          <span class="sala__didascalia t-capitali t-muto">{String(i + 1).padStart(2, '0')} · {o.titulo}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="dettaglio" role="dialog" aria-modal="true" hidden>
+    <div class="dettaglio__quadro" data-quadro></div>
+    <div class="dettaglio__testo pila">
+      {sala.map((o, i) => (
+        <article class="scheda" data-scheda={o.id} hidden>
+          <span class="numero-romano">N.º {String(i + 1).padStart(2, '0')}</span>
+          <h2 id={`titolo-${o.id}`} class="t-display">{o.titulo}</h2>
+          <p class="t-capitali t-oro">{o.tituloOriginal}</p>
+          <div class="cartellino">
+            <span class="cartellino__autore">{o.autor}, {o.anio}</span>
+            <span class="cartellino__dati">{o.tecnica}</span>
+            <span class="cartellino__dati">{o.ubicacion}</span>
+          </div>
+          <a class="filo t-tenue" href={o.fuente} rel="noopener">Ver en Wikimedia Commons ↗</a>
+        </article>
+      ))}
+      <button class="bottone bottone--chiaro" type="button" data-chiudi>← Volver a la sala</button>
+    </div>
+  </div>
+
+  <section class="sezione contenitore pila">
+    <h2 data-dividi>Continuidad <em>espacial</em></h2>
+    <p class="t-tenue t-misura" data-rivela>
+      Flip (First, Last, Invert, Play) guarda la posición de la miniatura, mueve el mismo nodo DOM a la vista de detalle y anima
+      la diferencia. La obra nunca desaparece: viaja. Es la base de las transiciones entre listado y detalle de una web
+      inmersiva, sin duplicar imágenes ni calcular posiciones a mano.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  .sala { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--spazio-5) var(--spazio-4); }
+  .sala__posto { display: grid; gap: var(--spazio-2); }
+  .sala__opera { aspect-ratio: 3 / 4; width: 100%; }
+  .sala__didascalia { font-size: 0.66rem; }
+
+  .dettaglio {
+    position: fixed; inset: 0;
+    z-index: var(--livello-velo);
+    display: grid;
+    grid-template-columns: 1.618fr 1fr;
+    gap: var(--spazio-6);
+    align-items: center;
+    padding: var(--spazio-7) var(--griglia-margine) var(--spazio-5);
+    background: var(--colore-velo);
+    backdrop-filter: blur(18px);
+  }
+  .dettaglio[hidden] { display: none; }
+  .dettaglio__quadro { height: 78svh; display: grid; }
+  .dettaglio__quadro .sala__opera { aspect-ratio: auto; height: 100%; background: transparent; }
+  .dettaglio__quadro .sala__opera img { object-fit: contain; object-position: center !important; }
+  .dettaglio__testo { align-self: center; }
+  .scheda { display: grid; gap: var(--spazio-3); }
+  .scheda[hidden] { display: none; }
+  .scheda h2 { font-size: var(--testo-3xl); }
+  @media (max-width: 860px) {
+    .dettaglio { grid-template-columns: 1fr; overflow: auto; }
+    .dettaglio__quadro { height: 50svh; }
+  }
+</style>
+
+<script>
+  import { gsap, motoRidotto, avviaScroll } from '../../scripts/moto';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+
+  const dettaglio = document.querySelector<HTMLElement>('.dettaglio')!;
+  const quadro = dettaglio.querySelector<HTMLElement>('[data-quadro]')!;
+  const chiudi = dettaglio.querySelector<HTMLButtonElement>('[data-chiudi]')!;
+  let aperta: HTMLButtonElement | null = null;
+  let origine: HTMLElement | null = null;
+  const durata = motoRidotto ? 0 : 1.1;
+
+  function apri(btn: HTMLButtonElement) {
+    const stato = Flip.getState(btn);
+    origine = btn.parentElement!;
+    // segnaposto per non far collassare la griglia
+    const segnaposto = document.createElement('div');
+    segnaposto.className = 'sala__opera';
+    segnaposto.dataset.segnaposto = '';
+    origine.prepend(segnaposto);
+
+    dettaglio.hidden = false;
+    dettaglio.setAttribute('aria-labelledby', `titolo-${btn.dataset.flipId}`);
+    dettaglio.querySelectorAll<HTMLElement>('[data-scheda]').forEach((s) => (s.hidden = s.dataset.scheda !== btn.dataset.flipId));
+    quadro.append(btn);
+    aperta = btn;
+    avviaScroll()?.stop();
+
+    Flip.from(stato, { duration: durata, ease: 'expo.inOut', absolute: true, scale: false });
+    gsap.fromTo(dettaglio, { backgroundColor: 'rgba(0,0,0,0)', backdropFilter: 'blur(0px)' }, { backgroundColor: '', backdropFilter: 'blur(18px)', duration: durata * 0.8, clearProps: 'all' });
+    gsap.from('.dettaglio__testo > *:not([hidden])', { autoAlpha: 0, y: 24, filter: 'blur(8px)', stagger: 0.08, duration: durata, delay: durata * 0.5, ease: 'expo.out' });
+    chiudi.focus({ preventScroll: true });
+  }
+
+  function richiudi() {
+    if (!aperta || !origine) return;
+    const btn = aperta;
+    const stato = Flip.getState(btn);
+    origine.querySelector('[data-segnaposto]')?.remove();
+    origine.prepend(btn);
+    Flip.from(stato, {
+      duration: durata, ease: 'expo.inOut', absolute: true, scale: false, zIndex: 600,
+      onComplete: () => btn.focus({ preventScroll: true }),
+    });
+    gsap.to(dettaglio, { autoAlpha: 0, duration: durata * 0.6, onComplete: () => { dettaglio.hidden = true; gsap.set(dettaglio, { clearProps: 'all' }); } });
+    aperta = null;
+    avviaScroll()?.start();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.sala__opera[data-flip-id]').forEach((b) =>
+    b.addEventListener('click', () => (aperta === b ? richiudi() : !aperta && apri(b))),
+  );
+  chiudi.addEventListener('click', richiudi);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') richiudi(); });
+</script>
