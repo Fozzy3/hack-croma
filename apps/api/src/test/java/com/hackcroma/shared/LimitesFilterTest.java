@@ -33,6 +33,30 @@ class LimitesFilterTest {
     }
 
     @Test
+    void elAsistenteCuentaEnElLimiteDeIaMenosSuConfig() throws Exception {
+        assertThat(enviar("POST", "/asistente", "10.0.0.1").getStatus()).isEqualTo(200);
+        assertThat(enviar("POST", "/ai/chat", "10.0.0.1").getStatus()).isEqualTo(429);
+        assertThat(enviar("POST", "/asistente/voz/texto", "10.0.0.1").getStatus()).isEqualTo(429);
+        assertThat(enviar("GET", "/asistente/config", "10.0.0.1").getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void laNotaDeVozPuedePasarDeUnMegaPeroNoDeDos() throws Exception {
+        assertThat(conTamano("/asistente/voz/texto", 1_500_000)).isEqualTo(200);
+        assertThat(conTamano("/asistente/voz/texto", 2 * 1024 * 1024 + 1)).isEqualTo(413);
+        assertThat(conTamano("/asistente", 1_500_000)).isEqualTo(413);
+    }
+
+    private int conTamano(String ruta, int bytes) throws Exception {
+        MockHttpServletRequest r = new MockHttpServletRequest("POST", ruta);
+        r.setRemoteAddr("10.0.0." + (bytes % 200));
+        r.setContent(new byte[bytes]);
+        MockHttpServletResponse respuesta = new MockHttpServletResponse();
+        new LimitesFilter(3, 5).doFilter(r, respuesta, new MockFilterChain());
+        return respuesta.getStatus();
+    }
+
+    @Test
     void unCuerpoSinTamanoDeclaradoSeRechaza() throws Exception {
         MockHttpServletRequest r = new MockHttpServletRequest("POST", "/facturas");
         r.addHeader("Transfer-Encoding", "chunked");

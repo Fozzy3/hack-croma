@@ -43,10 +43,14 @@ public class IdempotenciaFilter extends OncePerRequestFilter {
         this.jdbc = jdbc;
     }
 
-    /** `/ai` responde por partes: guardarla la retendría hasta el final. */
+    /**
+     * `/ai` responde por partes: guardarla la retendría hasta el final. `/asistente` solo lee: repetirlo
+     * no duplica nada, y una respuesta guardada sería una foto vieja de los datos.
+     */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest r) {
-        return !"POST".equals(r.getMethod()) || r.getHeader("Idempotency-Key") == null || r.getRequestURI().startsWith("/ai/");
+        return !"POST".equals(r.getMethod()) || r.getHeader("Idempotency-Key") == null || r.getRequestURI().startsWith("/ai/")
+                || r.getRequestURI().startsWith("/asistente");
     }
 
     @Override

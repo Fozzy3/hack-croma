@@ -103,6 +103,27 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # Bot de Telegram: un canal más del asistente. Sin TELEGRAM_BOT_TOKEN queda dormido.
+  # No lleva el .env entero: solo lo suyo.
+  telegram:
+    image: ${IMAGENES}/telegram:${VERSION}
+    restart: unless-stopped
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_IDS_REALES: ${TELEGRAM_IDS_REALES:-}
+      TELEGRAM_LIMITE_MINUTO: ${TELEGRAM_LIMITE_MINUTO:-10}
+      ASISTENTE_API_REAL: ${ASISTENTE_API_REAL:-http://api:8080}
+      ASISTENTE_API_DEMO: ${ASISTENTE_API_DEMO:-http://api-demo:8080}
+      API_TOKEN: ${API_TOKEN:-}
+    volumes:
+      - telegram-datos:/datos
+    mem_limit: 128m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api: { condition: service_healthy }
+      api-demo: { condition: service_healthy }
+
   db:
     image: ${IMAGENES}/db:${VERSION}
     restart: unless-stopped
@@ -121,3 +142,4 @@ services:
 volumes:
   caddy-data:
   caddy-config:
+  telegram-datos:
