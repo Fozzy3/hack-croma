@@ -224,6 +224,8 @@ const sfumato = /* glsl */ `#version 300 es
     float peso = vis * bordo * uHaImg;
     vec3 c = mix(fumo, quadro, peso);
     c += (fumo - INK) * 0.22 * peso;
+    float stretto = 1.0 - smoothstep(0.9, 1.2, A);
+    c *= mix(1.0, mix(0.38, 1.0, smoothstep(0.42, 0.86, uv.y)), stretto);
     c *= zonaTesto(uv) * uIntro;
     colore = vec4(c, 1.0);
   }
