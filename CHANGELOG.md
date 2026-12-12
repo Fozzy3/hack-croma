@@ -9,6 +9,7 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - Inscripción de proveedores, facturas XML, recibido, pago y alertas con revisión.
 - Colusión entre cotizaciones (`POST /analisis/colusion`).
 - Auditoría encadenada que detecta cambios hechos directo en la base.
+- Reintentos sin duplicar con `Idempotency-Key`, códigos de error estables, límites por IP y salud por servicio ([detalle](docs/api-operacion.md)).
 - Geovisor de contratos y consulta de precios de referencia.
 - Cobertura de pruebas, análisis de seguridad e imágenes firmadas.
 
