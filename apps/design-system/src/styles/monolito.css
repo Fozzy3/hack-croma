@@ -115,6 +115,22 @@ em.s { font-family: var(--m-serif); font-style: italic; font-weight: 400; letter
   border: 1px solid currentColor; border-radius: 2px;
 }
 
+/* Esquina triangular ------------------------------------------------------
+   .angolo  → corta la esquina superior derecha (bloques sin borde)
+   .segno   → marca un triángulo de tinta en la esquina superior derecha
+              (bloques con borde: queda como el recorte de un pliego)
+   Los botones sólidos llevan la esquina inferior derecha cortada. */
+.angolo { clip-path: polygon(0 0, calc(100% - var(--corte, 22px)) 0, 100% var(--corte, 22px), 100% 100%, 0 100%); }
+.segno { position: relative; }
+.segno::after {
+  content: ''; position: absolute; top: -1px; right: -1px; z-index: 1;
+  width: var(--corte, 22px); height: var(--corte, 22px);
+  background: var(--m-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.su-nero .segno::after { background: var(--m-on-ink); }
+.btn:not(.out) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+
 /* Cuadrícula de bordes compartidos */
 .celdas { display: grid; border-top: 1px solid var(--m-ink); border-left: 1px solid var(--m-ink); }
 .celdas > * { border-right: 1px solid var(--m-ink); border-bottom: 1px solid var(--m-ink); background: var(--m-surface); }
