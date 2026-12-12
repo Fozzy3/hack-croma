@@ -86,7 +86,7 @@ export class FacturasPage implements OnInit, OnDestroy {
       case 'bloqueada': return `Bloqueada. ${BLOQUEOS[f.regla ?? '']}${f.faltante ? `, por ${pesos(f.faltante)}` : ''}.`;
       default: return f.nivel === 'verde' ? 'Lista para pagar' : f.nivel === 'rojo' ? 'Pago frenado por una alerta'
         : f.recibida < f.cantidad ? 'Falta el recibido' : this.enLlamada(f) ? 'Llamando a los beneficiarios'
-        : 'Falta llamar a los beneficiarios';
+        : 'Recibida, sin confirmar con los beneficiarios';
     }
   }
 
