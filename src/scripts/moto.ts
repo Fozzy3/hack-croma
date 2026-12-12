@@ -21,6 +21,10 @@ export { gsap, ScrollTrigger, SplitText };
 
 let lenis: Lenis | null = null;
 
+/** Si el elemento ya está en pantalla al cargar, anima sin esperar al scroll */
+const innesco = (el: HTMLElement, start = 'top 88%') =>
+  el.getBoundingClientRect().top < window.innerHeight ? undefined : { trigger: el, start, once: true };
+
 export function avviaScroll(): Lenis | null {
   if (motoRidotto || lenis) return lenis;
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
@@ -40,7 +44,7 @@ function rivela() {
         autoAlpha: 1, y: 0, x: 0, filter: 'blur(0px)',
         duration: 1.4, ease: 'expo.out',
         delay: Number(el.dataset.ritardo ?? 0),
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: innesco(el),
       },
     );
   });
@@ -57,7 +61,7 @@ function dividi() {
         return gsap.from(self.lines, {
           yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: 0.09,
           delay: Number(el.dataset.ritardo ?? 0),
-          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+          scrollTrigger: innesco(el, 'top 90%'),
         });
       },
     });
