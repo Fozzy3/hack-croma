@@ -6,6 +6,8 @@ Versión inicial, 12 de diciembre de 2026. Lo marcado **(propuesto)** es decisi�
 
 Una plataforma donde todos los actores de la emergencia registran su gasto y **ningún peso avanza si no cumple las reglas**. El sistema valida antes de asignar y vuelve a validar antes de pagar.
 
+Funciona como un **motor de análisis con varias puertas de entrada**: las mismas reglas y los mismos datos se consultan desde la página, desde una extensión del navegador sobre SECOP o desde la API.
+
 Lo que nos diferencia: un tablero muestra lo que ya se gastó; esto impide gastar por fuera de lo acordado.
 
 ## 2. Flujo
@@ -89,10 +91,10 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 
 | Alerta | Se activa cuando **(umbrales propuestos)** | Efecto |
 |---|---|---|
-| Duplicada exacta | Mismo CUFE, o mismo NIT y número de factura | Rechaza; no se puede liberar |
-| Posible duplicada | Mismo proveedor y valor, con 7 días o menos de diferencia | Retiene el pago |
-| Sobreprecio | Precio más de 30 % por encima de la mediana de referencia | Asignación a revisión; si aparece en la factura, retiene el pago |
-| Proveedor atípico | Empresa con menos de 6 meses, CIIU que no corresponde al rubro o sin contratos previos | Proveedor a revisión, antes de asignar |
+| Duplicada exacta | Mismo CUFE | Rechaza; no se puede liberar |
+| Posible duplicada | Mismo NIT y número de factura, o mismo proveedor y valor con 7 días o menos de diferencia | Retiene el pago |
+| Sobreprecio | Precio más de 30 % por encima de la mediana de la Tienda Virtual para el mismo ítem y unidad | Asignación a revisión; si aparece en la factura, retiene el pago |
+| Proveedor atípico | Empresa con menos de 6 meses según RUES, CIIU que no corresponde al rubro o sin contratos previos | Proveedor a revisión, antes de asignar |
 
 Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
 
@@ -110,7 +112,7 @@ Reusa el ledger de la plantilla: cada bloque lleva el hash SHA-256 del anterior,
 - Los bloques no llevan datos personales, solo identificadores, valores y motivos. Lo sellado no se puede borrar, y la Ley 1581 da derecho a suprimir datos.
 - La pantalla muestra si la cadena está íntegra y, si no, en qué bloque se rompió.
 
-**Cómo explicarlo al jurado:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones, pero no impide que quien controla la base rehaga la cadena completa ni detecta que borren los últimos bloques. Para cubrir eso, el último hash se publica fuera del sistema (sección 8).
+**Cómo explicarlo al jurado:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones, pero no impide que quien controla la base rehaga la cadena completa ni detecta que borren los últimos bloques. Para cubrir eso, el último hash se publica fuera del sistema (sección 9).
 
 ### R9. Geovisor de contratos
 Reusa el mapa de la plantilla (Leaflet + PostGIS).
@@ -122,6 +124,34 @@ Reusa el mapa de la plantilla (Leaflet + PostGIS).
 - El mapa es de consulta: no se crean ni borran puntos a mano.
 - El texto que viene de SECOP se muestra como texto, nunca como HTML.
 
+### R10. Motor de análisis
+- Todo el análisis vive en el back. La página y la extensión solo lo muestran, así que dan siempre el mismo resultado.
+- Dado un contrato o un proveedor, responde: datos del contrato, historial y antigüedad del proveedor, facturas, comparación de valores, alertas y trazabilidad.
+- Cada dato indica su fuente y su fecha de corte. Si algo falta, dice "sin datos"; no lo da por bueno.
+- La API queda documentada en Swagger para que otra entidad pueda conectarse.
+
+### R11. Extensión para SECOP
+Caso de uso: una persona revisa un proceso en SECOP II, abre nuestra extensión y ve el análisis al lado, sin copiar datos ni cambiar de página.
+
+- Es un panel lateral de Chrome (Manifest V3) que se activa solo en `community.secop.gov.co`.
+- Toma el código del aviso (`noticeUID=CO1.NTC.…`) de la URL y consulta el motor. No raspa la página ni llena formularios.
+- Un aviso puede tener varios contratos: si pasa, muestra la lista para elegir.
+- Si la URL no trae el código, se puede buscar por contrato o NIT.
+- Muestra proveedor, valores, facturas, ubicación y un enlace para abrir el caso completo en la página.
+- La trazabilidad en la cadena solo existe para lo registrado en nuestra plataforma. En los demás contratos, el panel lo dice.
+- Sobre contratos reales muestra **hechos y comparaciones**, sin calificarlos de sospechosos.
+- Es de solo lectura, y lo único que envía es el código consultado.
+
+### R12. Accesibilidad
+Meta: WCAG 2.1 nivel AA, el estándar que adopta la [Resolución 1519 de 2020 de MinTIC](https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_mintic_1519_2020.htm) para entidades públicas. Aplica a la página y a la extensión.
+
+- Todo se puede usar con teclado, con el foco visible.
+- Contraste mínimo de 4,5:1 en texto, y la página sirve con zoom al 200 %.
+- Ningún estado depende solo del color: siempre lleva texto o ícono.
+- Formularios con etiquetas. Los bloqueos y alertas los anuncia el lector de pantalla.
+- El mapa tiene una tabla equivalente con los mismos contratos y filtros.
+- Lenguaje claro: cada bloqueo explica qué pasó y qué se puede hacer.
+
 ## 5. Arquitectura
 
 | Pieza | Para qué |
@@ -129,7 +159,8 @@ Reusa el mapa de la plantilla (Leaflet + PostGIS).
 | **Postgres** | Dinero y estados: compromisos, rubros, asignaciones, facturas. Aquí se decide el bloqueo. |
 | **ClickHouse** | Análisis: contratos de SECOP, precios de referencia e historial de proveedores. |
 | **Spring Boot** | Reglas y API. |
-| **Angular** | Pantallas. |
+| **Angular** | Página web. |
+| **Extensión de Chrome** | Panel sobre SECOP. Consulta la misma API que la página. |
 | **Blockchain (ledger)** | Auditoría encadenada por hash, en Postgres. |
 | **Geovisor** | Mapa de asignaciones y contratos, con Leaflet y PostGIS. |
 | **IA** | Extraer datos de facturas. Nunca decide si se paga. |
@@ -154,7 +185,7 @@ Reusa el mapa de la plantilla (Leaflet + PostGIS).
 
 Además, `ledger_entries` (la cadena) y `municipio` (código DIVIPOLA, nombre y punto).
 
-En ClickHouse: `contratos_secop` y `precios_referencia`. Sus columnas se definen con la investigación de contratos reales, que está en curso.
+En ClickHouse: `contratos_secop` y `precios_referencia`. Salen de los datos abiertos de la sección 6.
 
 ### API
 
@@ -169,30 +200,71 @@ En ClickHouse: `contratos_secop` y `precios_referencia`. Sus columnas se definen
 | `GET /cuadre` | R7 |
 | `GET /ledger` · `GET /ledger/verify` | R8 (ya funciona) |
 | `GET /geo/contratos?capa=&rubro=&bbox=` | R9 |
+| `GET /analisis/avisos/{codigo}` · `GET /analisis/contratos/{id}` · `GET /analisis/proveedores/{nit}` | R10 y R11 |
 
-## 6. Trabajo en conjunto
+## 6. Datos reales
+
+Consultados el 12 de diciembre de 2026 en datos.gov.co. Con el filtro por texto hay **1.215 contratos del sismo en SECOP II, por $297.663 M, de 143 entidades**. El 89 % del valor fue por contratación directa.
+
+| Dato | Dataset | Para qué |
+|---|---|---|
+| Contratos SECOP II | `jbjy-vk9h` | Geovisor e historial del proveedor |
+| Facturas | `ibyt-yi2f` | Modelo de factura; se une por `id_contrato` |
+| Plan de pagos con CUFE | `uymx-8p3j` | Duplicados |
+| RUES | `c82u-588k` | Fecha de matrícula y CIIU |
+| Tienda Virtual (ítems) | `3hdv-smhz` | Precio unitario de referencia |
+
+**Sintético:** topes, compromisos, recibidos y líneas de factura. La validación ante DIAN y RUES se simula, aunque los datos de RUES sean reales.
+
+<details><summary>Filtro de contratos del sismo (SoQL)</summary>
+
+O = `upper(objeto_del_contrato)`, P = `upper(descripcion_del_proceso)`
+
+```
+fecha_de_firma >= '2026-08-10T00:00:00'
+AND (O like '%TERREMOTO%' OR O like '%SISMO%' OR O like '%SÍSMICO%' OR O like '%SISMICO%' OR <las mismas cuatro en P>)
+AND NOT (O like '%SISMOL%' OR O like '%SISMOR%' OR O like '%SISMO RES%' OR O like '%SISMO-RES%' OR O like '%VIRTUOSISMO%' OR O like '%SIMULACRO%' OR O like '%RIESGO SÍSMICO%' OR O like '%MONITOREO SÍSMICO%')
+AND nombre_entidad not like '%GEOLOGICO COLOMBIANO%'
+```
+
+</details>
+
+**Cuidados al cargar**
+- El filtro no encuentra todo: hay contratos del sismo que no lo mencionan en el texto.
+- No cargar cuentas bancarias ni identificaciones de personas; `jbjy-vk9h` las trae.
+- Algunos NIT incluyen el dígito de verificación. Hay que normalizarlos antes de cruzar.
+- En RUES se toma la fecha de matrícula más antigua: cambiar de ciudad crea una nueva.
+- Ser nuevo en SECOP no es ser una empresa nueva. Son señales distintas.
+- Números de factura como "01" se repiten en contratos distintos; por eso solo el CUFE rechaza.
+- Los precios de la Tienda Virtual varían: el mismo cemento de 50 kg aparece entre $30.782 y $45.378. Hay que comparar con IVA y flete en las mismas condiciones.
+- 82 de los 1.215 contratos no tienen municipio definido.
+
+**En la demo, las alertas se muestran sobre proveedores ficticios.** Los contratos reales van en el mapa, sin marcarlos como sospechosos.
+
+## 7. Trabajo en conjunto
 
 | Frente | Entrega | Depende de |
 |---|---|---|
 | **A. Cupo y auditoría** | R1, R2, R4, R8 y la prueba del ejemplo | Nada; empieza primero |
-| **B. Datos y alertas** | ClickHouse, carga de SECOP, R3 y R6 | Investigación de contratos |
+| **B. Datos y motor** | ClickHouse, carga de SECOP, R3, R6 y R10 | Investigación de contratos |
 | **C. Facturas** | R5, extracción con IA y facturas de prueba | Tabla `asignacion` |
-| **D. Pantallas, mapa y pitch** | R7, R9, flujo completo, video y publicación | La API; arranca con datos de ejemplo |
+| **D. Pantallas, extensión y pitch** | R7, R9, R11, R12, flujo completo, video y publicación | La API; arranca con datos de ejemplo |
 
-**Orden:** A funcionando → flujo completo sin IA → alertas → geovisor → extracción con IA → video. Si falta tiempo, se recorta de atrás hacia adelante, sin tocar el cupo ni el video.
+**Orden:** A funcionando → flujo completo sin IA → alertas y motor → extensión → geovisor → extracción con IA → video. Si falta tiempo, se recorta de atrás hacia adelante, sin tocar el cupo ni el video.
 
 **Terminado** significa que se puede mostrar en pantalla con datos, que su regla tiene una prueba y que no rompe el flujo de la demo.
 
-## 7. Demo (1 a 1,5 minutos)
+## 8. Demo (1 a 1,5 minutos)
 
 1. Se valida un proveedor.
 2. Una asignación pasa y la siguiente se bloquea por el tope.
 3. Un actor compromete más dinero, los topes suben y la asignación pasa.
 4. Se carga una factura con su recibido y queda habilitada para pago.
 5. Se carga la misma factura otra vez y se detiene antes del pago.
-6. El tablero muestra el cuadre, el mapa ubica los contratos y la auditoría confirma que nadie alteró los registros.
+6. En una página de SECOP, la extensión muestra el análisis del contrato sin salir de ahí.
+7. El tablero muestra el cuadre, el mapa ubica los contratos y la auditoría confirma que nadie alteró los registros.
 
-## 8. Por fuera del mínimo
+## 9. Por fuera del mínimo
 
 Se construye en este orden, solo cuando la demo funcione completa:
 
@@ -204,10 +276,10 @@ Se construye en este orden, solo cuando la demo funcione completa:
 
 No se hará: integración real con DIAN o RUES, giros reales ni reemplazo de SECOP.
 
-## 9. Por confirmar
+## 10. Por confirmar
 
 - [ ] **Con el PNUD:** ¿"compromiso" es el dinero que aporta cada actor? Todo el cupo depende de esto.
 - [ ] **Con el PNUD:** ¿está de acuerdo con respetar lo ya asignado cuando baja el total (C5)?
 - [ ] **Con la organización:** ¿hay un premio o requisito específico de ClickHouse?
-- [ ] **Con los datos:** ¿SECOP permite comparar precios unitarios, o solo el valor total del contrato?
+- [x] **Con los datos:** SECOP solo trae el valor total del contrato. Los precios unitarios salen de la Tienda Virtual.
 - [ ] **Equipo:** personas, responsable de cada frente y hora de entrega.
