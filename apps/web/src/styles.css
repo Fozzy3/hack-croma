@@ -163,7 +163,7 @@ main { padding: 2rem; max-width: 82rem; width: 100%; }
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .side {
-    position: static; height: auto; flex-flow: row wrap; align-items: center; justify-content: space-between;
+    position: relative; height: auto; flex-flow: row wrap; align-items: center; justify-content: space-between;
     gap: .5rem; padding: .75rem 1rem;
   }
   .brand { margin: 0; padding: 0; }
