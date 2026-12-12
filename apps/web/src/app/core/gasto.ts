@@ -2,17 +2,28 @@ import { Injectable, inject, signal } from '@angular/core';
 
 import { Api } from './api';
 
+/** Lo que dijo la fuente al inscribirlo. `fuente` es «SECOP y RUES» o «simulado» (empresas ficticias). */
+export interface Verificacion {
+  fuente: string;
+  contratos: number;
+  matricula: string | null;
+  corte: string | null;
+}
+
 export interface Proveedor {
   id: number;
   nit: string;
   razonSocial: string;
   fechaCreacion: string;
   ciiu: string;
+  contratosPrevios: number;
   inscritoEn: string;
   /** Null si se inscribió a tiempo: no tiene límite propio. */
   montoMaximo: number | null;
   asignado: number;
   estado: 'aprobado' | 'revision' | 'rechazado';
+  /** Null si ninguna fuente respondió. */
+  verificacion: Verificacion | null;
 }
 
 export interface Politica {
@@ -45,6 +56,9 @@ export interface Factura {
   regla: string | null;
   faltante: number;
   recibida: number;
+  /** Null en las facturas anteriores a esta verificación. */
+  dian: 'valida' | 'no_existe' | 'anulada' | null;
+  secop: 'sin_cobros' | 'cobrada' | 'sin_consultar' | null;
   pendientes: { motivo: string; responsable: string; dias: number }[];
 }
 

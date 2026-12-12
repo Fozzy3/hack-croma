@@ -67,6 +67,9 @@ public class Movimientos implements EstadoActual {
                     UNION ALL SELECT 7, id, row(id, factura_id, recibe, fecha, cantidad, soporte, rol)::text FROM recibido
                     UNION ALL SELECT 8, id, row(id, tipo, proveedor_id, asignacion_id, factura_id, evidencia, estado, justificacion)::text FROM alerta
                     UNION ALL SELECT 9, id, row(id, factura_id, simulada, respuesta, rol)::text FROM llamada
+                    UNION ALL SELECT 10, proveedor_id, row(proveedor_id, fuente, contratos, matricula, multas, misma_direccion, corte)::text
+                              FROM verificacion_proveedor
+                    UNION ALL SELECT 11, factura_id, row(factura_id, dian, secop)::text FROM verificacion_factura
                 ) filas""", String.class);
     }
 

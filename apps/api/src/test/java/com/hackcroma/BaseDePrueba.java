@@ -6,7 +6,9 @@ import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.cupo.domain.PreciosReferencia;
 import com.hackcroma.proveedores.application.ProveedorService;
 import com.hackcroma.proveedores.domain.Proveedor;
+import com.hackcroma.proveedores.domain.RegistroProveedores;
 import com.hackcroma.proveedores.domain.SolicitudProveedor;
+import com.hackcroma.proveedores.domain.Verificacion;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +39,9 @@ public abstract class BaseDePrueba {
     @MockitoBean
     protected PreciosReferencia precios;
 
+    @MockitoBean
+    protected RegistroProveedores registro;
+
     protected long estado;
     protected long agua;
     protected long proveedor;
@@ -48,6 +53,7 @@ public abstract class BaseDePrueba {
                 RESTART IDENTITY CASCADE""");
         jdbc.update("UPDATE emergencia SET fecha_corte = '2999-12-31', maximo_tardio = ?", 100 * M);
         when(precios.mediana(anyString(), anyString())).thenReturn(Optional.empty());
+        when(registro.consultar(anyString())).thenReturn(Optional.of(verificacion(4, 0)));
         estado = cupo.crearActor("Entidad de prueba", "publico", ROL);
         cupo.comprometer(estado, 1_000 * M, "CDP de prueba", ROL);
         agua = cupo.crearRubro("Agua", 3000, "", ROL);
@@ -58,6 +64,11 @@ public abstract class BaseDePrueba {
     /** Una empresa sin nada que revisar. */
     protected static SolicitudProveedor solicitud(String nit, String direccion) {
         return new SolicitudProveedor(nit, "Empresa " + nit, LocalDate.of(2015, 1, 1), "3600", direccion, 4, true, false);
+    }
+
+    /** Coincide con {@link #solicitud} cuando son 4 contratos y 0 multas. */
+    protected static Verificacion verificacion(int contratos, int multas) {
+        return new Verificacion("SECOP y RUES", contratos, LocalDate.of(2015, 1, 10), multas, 0, LocalDate.of(2026, 12, 1));
     }
 
     protected Asignacion asignar(long proveedorId, long cantidad, long precio) {
