@@ -1,0 +1,86 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obra } from '../../data/obras';
+
+const citta = obra('citta-ideale');
+const collage = [
+  { o: obra('dama'), v: 0.6, stile: 'left: 4%; top: 8%; width: 18%;' },
+  { o: obra('venere'), v: 0.25, stile: 'left: 30%; top: 30%; width: 30%;' },
+  { o: obra('gioconda'), v: 0.9, stile: 'right: 6%; top: 4%; width: 17%;' },
+  { o: obra('vitruviano'), v: 0.4, stile: 'left: 14%; bottom: 2%; width: 14%;' },
+  { o: obra('primavera'), v: 0.75, stile: 'right: 18%; bottom: 6%; width: 22%;' },
+];
+---
+<Esperimento slug="parallasse">
+  <!-- A · Panorama con capas -->
+  <section class="panorama vignetta">
+    <img class="panorama__fondo" src={citta.src} alt={citta.titulo} data-parallasse="0.35" />
+    <h2 class="panorama__parola t-monumentale" data-parallasse="-0.6">Prospettiva</h2>
+  </section>
+
+  <!-- B · GSAP -->
+  <section class="sezione contenitore">
+    <header class="pila confronto__testa">
+      <span class="t-capitali t-oro">A · GSAP ScrollTrigger</span>
+      <p class="t-tenue t-misura">Cada obra declara su velocidad con <code>data-parallasse="0.6"</code>. Lenis suaviza la inercia del scroll y GSAP interpola con <code>scrub</code>. Funciona en todos los navegadores.</p>
+    </header>
+    <div class="parete">
+      <span class="parete__sfondo t-monumentale" data-parallasse="-0.2">Bottega</span>
+      {collage.map(({ o, v, stile }) => (
+        <figure class="parete__opera cornice" style={`${stile} aspect-ratio:${o.ancho}/${o.alto}`}>
+          <img src={o.src} alt={o.titulo} loading="lazy" data-parallasse={String(v)} />
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- C · CSS nativo -->
+  <section class="sezione contenitore">
+    <header class="pila confronto__testa">
+      <span class="t-capitali t-oro">B · CSS nativo · animation-timeline: view()</span>
+      <p class="t-tenue t-misura">El mismo efecto sin JavaScript. Cada capa define <code>--v</code> y el navegador anima en el hilo del compositor. Chrome y Safari lo soportan; en Firefox aún queda estático.</p>
+    </header>
+    <div class="parete parete--css">
+      <span class="parete__sfondo t-monumentale" style="--v: -0.2">Natura</span>
+      {collage.map(({ o, v, stile }) => (
+        <figure class="parete__opera cornice" style={`${stile} aspect-ratio:${o.ancho}/${o.alto}; --v:${v}`}>
+          <img src={o.src} alt={o.titulo} loading="lazy" />
+        </figure>
+      ))}
+    </div>
+  </section>
+</Esperimento>
+
+<style>
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+
+  .panorama { position: relative; height: 110svh; overflow: hidden; display: grid; place-items: center; }
+  .panorama__fondo { position: absolute; inset: -15% 0; width: 100%; height: 130%; object-fit: cover; filter: brightness(0.6) sepia(0.15); }
+  .panorama__parola { position: relative; z-index: 2; color: var(--pigmento-biacca); mix-blend-mode: overlay; font-style: italic; }
+
+  .confronto__testa { margin-bottom: var(--spazio-6); }
+  .parete { position: relative; height: 130svh; }
+  .parete__sfondo {
+    position: absolute; inset: 35% 0 auto; text-align: center;
+    color: transparent; -webkit-text-stroke: 1px var(--colore-linea-forte);
+    pointer-events: none; user-select: none;
+  }
+  .parete__opera { position: absolute; box-shadow: var(--luce-alta); }
+  .parete__opera img { height: 120%; margin-top: -10%; }
+
+  /* Versión CSS: cada capa se desplaza según --v mientras cruza el viewport */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .parete--css > * {
+        animation: deriva linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+    }
+  }
+  @keyframes deriva {
+    from { translate: 0 calc(var(--v, 0) * 18vh); }
+    to { translate: 0 calc(var(--v, 0) * -18vh); }
+  }
+  .parete--css .parete__sfondo { position: absolute; }
+</style>
