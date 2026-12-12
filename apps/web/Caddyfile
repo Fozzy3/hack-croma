@@ -1,4 +1,5 @@
 # El front busca la API en api.<dominio> (ver src/app/core/api.ts).
+# Con ESQUEMA=http sirve sin TLS, para correr detrás de otro proxy que ya lo termina.
 (cabeceras) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -9,7 +10,7 @@
 	}
 }
 
-{$DOMINIO} {
+{$ESQUEMA:https}://{$DOMINIO} {
 	import cabeceras
 	# Si el front empieza a llamar a otro servicio, hay que agregarlo en connect-src.
 	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.{$DOMINIO} https://api.elevenlabs.io wss://api.elevenlabs.io https://livekit.rtc.elevenlabs.io wss://livekit.rtc.elevenlabs.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
@@ -22,11 +23,13 @@
 	@sin_hash not path_regexp -[A-Z0-9]{8}\.(js|css|woff2?)$
 	header @sin_hash Cache-Control no-cache
 
+	@inicio path /
+	rewrite @inicio /inicio.html
 	try_files {path} /index.html
 	file_server
 }
 
-api.{$DOMINIO} {
+{$ESQUEMA:https}://api.{$DOMINIO} {
 	import cabeceras
 	encode zstd gzip
 	request_body {

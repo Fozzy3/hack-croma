@@ -1,13 +1,25 @@
-FROM node:24-alpine AS build
+# Contexto: apps/  ->  docker build -f apps/web/Dockerfile apps
+FROM node:24-alpine AS landing
 WORKDIR /build
-COPY package.json package-lock.json ./
+COPY design-system/package.json design-system/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY . .
+COPY design-system/ .
 RUN npm run build
 
-# Caddy sirve el front, le pasa la API a su contenedor y saca los certificados solo.
+FROM node:24-alpine AS build
+WORKDIR /build
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ .
+RUN npm run build
+
+# Caddy sirve la landing en /, el front en el resto, le pasa la API a su contenedor y saca los certificados solo.
 FROM caddy:2.11-alpine
 RUN apk upgrade --no-cache && adduser -S -D caddy && chown -R caddy /data /config
-COPY Caddyfile /etc/caddy/Caddyfile
+COPY web/Caddyfile /etc/caddy/Caddyfile
+COPY --from=landing /build/dist/_astro /srv/_astro
+COPY --from=landing /build/dist/obras /srv/obras
+COPY --from=landing /build/dist/favicon.svg /srv/favicon.svg
+COPY --from=landing /build/dist/landing/index.html /srv/inicio.html
 COPY --from=build /build/dist/web/browser /srv
 USER caddy

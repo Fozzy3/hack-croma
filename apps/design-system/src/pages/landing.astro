@@ -2,10 +2,13 @@
 import '../styles/monolito.css';
 import { obra } from '../data/obras';
 
-const APP = 'http://localhost:4200/cupo';
+const APP = import.meta.env.DEV ? 'http://localhost:4200/cupo' : '/cupo';
+const prova = import.meta.env.DEV;
 const pacioli = obra('pacioli');
 const citta = obra('citta-ideale');
 const atene = obra('atene');
+const gioconda = obra('gioconda');
+const quadroSfumato = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto };
 
 const cifre = [
   { e: 'Contratos', v: '1.215', d: 'del sismo en SECOP II' },
@@ -39,12 +42,17 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
 const banners = [
   { id: 'prospettiva', nome: 'A · Prospettiva', nota: 'Perspectiva · Brunelleschi, c. 1415' },
   { id: 'arco', nome: 'B · Arcada', nota: `${citta.titulo} · ${citta.autor}` },
+  { id: 'flusso', nome: 'C · Flujo', nota: 'El dinero fluye por rubro hasta su tope · datos ilustrativos' },
+  { id: 'chiostro', nome: 'D · Claustro', nota: 'Corredor de arcos · raymarching' },
+  { id: 'sfumato', nome: 'E · Sfumato', nota: `${gioconda.titulo} · ${gioconda.autor}, ${gioconda.anio} · sfumato` },
+  { id: 'geometria', nome: 'F · Geometría', nota: 'Regla y compás · proporción de Vitruvio' },
 ];
+const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
 
 
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-banner="sfumato">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -52,12 +60,6 @@ const banners = [
     <meta name="description" content="Ningún peso de la emergencia avanza si no cumple las reglas: proveedores, topes y facturas se validan antes de asignar y antes de pagar." />
     <meta name="theme-color" content="#0e0e0e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
-      const b = scelto === 'arco' ? 'arco' : 'prospettiva';
-      document.documentElement.dataset.banner = b;
-    </script>
   </head>
   <body>
     <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -95,6 +97,12 @@ const banners = [
           <span class="b-arco__ombra" data-strato="0.35"></span>
         </div>
 
+        <div class="b b-gl" aria-hidden="true" data-gl data-quadro={JSON.stringify(quadroSfumato)}>
+          <ol class="b-gl__rubri">
+            {rubriFlusso.map((r, i) => <li style={`--i: ${i}`}>{r}<span>tope</span></li>)}
+          </ol>
+        </div>
+
 
         <div class="wrap eroe__in">
           <p class="eyebrow intro" style="--d: 0.2s">Reto PNUD · SIGOB / GovTech Hackathon 2026</p>
@@ -116,7 +124,7 @@ const banners = [
 
       <!-- II · Cifras -->
       <section class="wrap blocco" aria-labelledby="cifre-t">
-        <div class="testa">
+        <div class="testa" data-sfuma>
           <p class="eyebrow">II · La emergencia en datos abiertos</p>
           <h2 id="cifre-t" class="h2">El gasto existe. <em class="s">Falta cruzarlo.</em></h2>
         </div>
@@ -135,7 +143,7 @@ const banners = [
       <!-- III · El caso -->
       <section class="wrap blocco caso" id="caso">
         <div class="caso__n" aria-hidden="true">40</div>
-        <div class="caso__t">
+        <div class="caso__t" data-sfuma>
           <p class="eyebrow">III · El caso</p>
           <h2 class="h2">Cuarenta carrotanques, <em class="s">recibidos a satisfacción.</em></h2>
           <p class="lead">
@@ -153,7 +161,7 @@ const banners = [
       <!-- IV · Cómo funciona -->
       <section class="blocco come su-nero" id="como" aria-labelledby="come-t">
         <div class="wrap">
-          <div class="testa">
+          <div class="testa" data-sfuma>
             <p class="eyebrow">IV · Cómo funciona</p>
             <h2 id="come-t" class="h2">El tope se mueve <em class="s">con el dinero.</em></h2>
             <p class="come__nota">Tope del rubro = porcentaje × presupuesto comprometido. Una asignación pasa solo si cabe. Agua tiene el 30 %.</p>
@@ -202,7 +210,7 @@ const banners = [
 
       <!-- V · Qué hace -->
       <section class="wrap blocco" aria-labelledby="funz-t">
-        <div class="testa testa--riga">
+        <div class="testa testa--riga" data-sfuma>
           <div>
             <p class="eyebrow">V · Qué valida</p>
             <h2 id="funz-t" class="h2">Seis puertas <em class="s">antes del giro.</em></h2>
@@ -231,7 +239,7 @@ const banners = [
             </div>
             <figcaption class="eyebrow">{pacioli.titulo} · {pacioli.autor}, {pacioli.anio}</figcaption>
           </figure>
-          <div class="partida__t">
+          <div class="partida__t" data-sfuma>
             <p class="eyebrow">VI · MCDXCIV</p>
             <h2 class="h2">Cada movimiento, <em class="s">con su contrapartida.</em></h2>
             <p class="lead">En 1494, en Venecia, Luca Pacioli publicó la partida doble: nada se mueve sin dejar rastro en dos lugares.</p>
@@ -248,7 +256,7 @@ const banners = [
         <figure class="arco chiusura__arco" aria-hidden="true">
           <img src={citta.src} alt="" loading="lazy" style="object-position: 50% 60%" />
         </figure>
-        <h2 class="h2">Validar antes, <em class="s">no explicar después.</em></h2>
+        <h2 class="h2" data-sfuma>Validar antes, <em class="s">no explicar después.</em></h2>
         <a class="btn" href={APP}>Ver el tablero <span aria-hidden="true">→</span></a>
       </div></section>
     </main>
@@ -259,10 +267,12 @@ const banners = [
         <p class="eyebrow">Hecho en el Claustro de la Universidad del Rosario, Bogotá · Datos abiertos de datos.gov.co · Obras de dominio público</p>
       </div>
     </footer>
-    <nav class="scelta-banner" aria-label="Banner de prueba">
-      <span class="eyebrow">Banner</span>
-      {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
-    </nav>
+    {prova && (
+      <nav class="scelta-banner" aria-label="Banner de prueba">
+        <span class="eyebrow">Banner</span>
+        {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
+      </nav>
+    )}
   </body>
 </html>
 
@@ -317,9 +327,31 @@ const banners = [
   .eroe { --borde: calc(max(0px, (100vw - var(--m-max)) / 2) + var(--m-gutter)); }
   .b { display: none; }
   :global(html[data-banner='prospettiva']) .b-prospettiva,
-  :global(html[data-banner='arco']) .b-arco { display: block; }
+  :global(html[data-banner='arco']) .b-arco,
+  :global(html[data-banner='flusso']) .b-gl,
+  :global(html[data-banner='chiostro']) .b-gl,
+  :global(html[data-banner='sfumato']) .b-gl,
+  :global(html[data-banner='geometria']) .b-gl { display: block; }
   :global(html[data-banner='prospettiva']) .eroe__nota [data-nota='prospettiva'],
-  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'] { display: inline; }
+  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'],
+  :global(html[data-banner='flusso']) .eroe__nota [data-nota='flusso'],
+  :global(html[data-banner='chiostro']) .eroe__nota [data-nota='chiostro'],
+  :global(html[data-banner='sfumato']) .eroe__nota [data-nota='sfumato'],
+  :global(html[data-banner='geometria']) .eroe__nota [data-nota='geometria'] { display: inline; }
+
+  /* Banners WebGL (C–F) */
+  .b-gl { position: absolute; inset: 0; z-index: -1; background: var(--m-ink); }
+  .b-gl :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+  .b-gl::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--m-ink) 4%, rgb(14 14 14 / 0) 40%); pointer-events: none; }
+  .b-gl__rubri { display: none; list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  :global(html[data-banner='flusso']) .b-gl__rubri { display: block; }
+  .b-gl__rubri li {
+    position: absolute; left: 56%; top: calc((1 - (0.74 - var(--i) * 0.12)) * 100%);
+    translate: 0 -300%;
+    font: 500 11px/1 var(--m-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--m-ink-muted);
+  }
+  .b-gl__rubri li span { display: none; }
+  @media (max-width: 960px) { .b-gl__rubri { display: none !important; } }
 
   /* B · Arcada: una ventana en arco que se abre y, dentro, un corredor de
      arcos que avanza hacia el espectador, como al caminar por el claustro. */
@@ -455,6 +487,15 @@ const banners = [
   .chiusura__arco { width: min(320px, 70vw); aspect-ratio: 1 / 1.1; }
   .chiusura .h2 { max-width: 16ch; }
 
+  /* Sfumato leve fuera del hero */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) [data-sfuma] { opacity: 0; filter: blur(6px); transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), filter 1300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    :global(.js) [data-sfuma].dentro { opacity: 1; filter: none; }
+    :global(.js) [data-entra] { filter: blur(3px); transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms ease, background 200ms ease, color 200ms ease; }
+    :global(.js) [data-entra].dentro { filter: none; }
+    :global(html.sfuma-pronto) main .arco img:not(.sfumata) { opacity: 0; }
+  }
+
   .piede { padding-block: 48px; border-top: 1px solid var(--m-ink-line); }
   .piede__in { display: grid; gap: 16px; }
   .piede__in p:first-child { max-width: 72ch; color: var(--m-ink-text); font-size: 15px; }
@@ -462,48 +503,37 @@ const banners = [
 
 <script>
   import { avviaProspettiva } from '../scripts/prospettiva';
+  import { avviaBannerGL, BANNERS_GL, type BannerGL } from '../scripts/banner-gl';
+  import { avviaSfumatoPagina } from '../scripts/sfumato-pagina';
 
-  // Banner: shader solo si se ve la perspectiva
+  // Banners: cada uno arranca su animación solo mientras se ve
   const html = document.documentElement;
+  html.classList.add('js');
+  const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
+  if (scelto && ['prospettiva', 'arco', 'flusso', 'chiostro', 'sfumato', 'geometria'].includes(scelto)) html.dataset.banner = scelto;
   const fondo = document.querySelector<HTMLElement>('[data-prospettiva]');
+  const contGL = document.querySelector<HTMLElement>('[data-gl]')!;
   let fermaShader: (() => void) | null = null;
+  let fermaGL: (() => void) | null = null;
+  let tipoGL = '';
   const aggiornaBanner = () => {
-    if (html.dataset.banner === 'prospettiva' && fondo && !fermaShader) fermaShader = avviaProspettiva(fondo);
-    if (html.dataset.banner !== 'prospettiva' && fermaShader) { fermaShader(); fermaShader = null; }
-    document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scegli === html.dataset.banner)));
+    const b = html.dataset.banner ?? 'sfumato';
+    if (b === 'prospettiva' && fondo && !fermaShader) fermaShader = avviaProspettiva(fondo);
+    if (b !== 'prospettiva' && fermaShader) { fermaShader(); fermaShader = null; }
+    if (fermaGL && tipoGL !== b) { fermaGL(); fermaGL = null; tipoGL = ''; }
+    if (!fermaGL && (BANNERS_GL as string[]).includes(b)) { fermaGL = avviaBannerGL(contGL, b as BannerGL, JSON.parse(contGL.dataset.quadro!)); tipoGL = b; }
+    document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.scegli === b)));
   };
-  document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.addEventListener('click', () => {
-    html.dataset.banner = b.dataset.scegli!;
-    localStorage.setItem('cupo-banner', b.dataset.scegli!);
+  document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((x) => x.addEventListener('click', () => {
+    html.dataset.banner = x.dataset.scegli!;
+    localStorage.setItem('cupo-banner', x.dataset.scegli!);
     // reinicia las animaciones de entrada del hero
     document.querySelectorAll<HTMLElement>('.eroe [style*="--d"], .b-arco *').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
     aggiornaBanner();
-
-  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
-    const testo = document.querySelector<HTMLElement>('.eroe__in')!;
-    const meta = { x: 0, y: 0 }, ora = { x: 0, y: 0 };
-    addEventListener('pointermove', (e) => { meta.x = e.clientX / innerWidth - 0.5; meta.y = e.clientY / innerHeight - 0.5; }, { passive: true });
-    const tic = () => {
-      ora.x += (meta.x - ora.x) * 0.07; ora.y += (meta.y - ora.y) * 0.07;
-      if (html.dataset.banner === 'arco') {
-        for (const el of strati) {
-          const f = Number(el.dataset.strato);
-          el.style.transform = `translate3d(${ora.x * 28 * f}px, ${ora.y * 18 * f}px, 0)`;
-        }
-      }
-      const y = Math.min(scrollY, innerHeight);
-      testo.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
-      testo.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.9)));
-      requestAnimationFrame(tic);
-    };
-    requestAnimationFrame(tic);
-  }
   }));
   aggiornaBanner();
 
-  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
+  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (todos)
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
     const testo = document.querySelector<HTMLElement>('.eroe__in')!;
@@ -524,7 +554,6 @@ const banners = [
     };
     requestAnimationFrame(tic);
   }
-
 
   // Barra: transparente sobre el hero, negra al bajar
   const barra = document.querySelector<HTMLElement>('[data-barra]')!;
@@ -534,6 +563,8 @@ const banners = [
   addEventListener('scroll', aggiornaBarra, { passive: true });
   aggiornaBarra();
   void eroe;
+
+  avviaSfumatoPagina();
 
   // Aparición de bloques
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('dentro'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
