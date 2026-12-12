@@ -8,22 +8,25 @@ const opzioni = [
   { id: 'cormorant', nome: 'E · Cormorant (actual)' },
 ];
 ---
-<fieldset class="scelta-tipo">
-  <legend class="t-capitali">Tipografía</legend>
+<details class="scelta-tipo" open>
+  <summary class="t-capitali">Tipografía</summary>
+  <fieldset>
+  <legend class="solo-lettori">Tipografía de los títulos</legend>
   {opzioni.map((o) => (
     <label><input type="radio" name="tipo" value={o.id} /> <span style={`font-family: var(--font-display)`} data-anteprima={o.id}>{o.nome}</span></label>
   ))}
-</fieldset>
+  </fieldset>
+</details>
 
 <style>
   .scelta-tipo {
-    position: fixed; left: var(--spazio-3); bottom: var(--spazio-3); z-index: var(--livello-sopra);
-    display: grid; gap: 0.15rem; margin: 0;
+    position: fixed; right: var(--spazio-3); bottom: var(--spazio-3); z-index: var(--livello-sopra);
     padding: var(--spazio-2) var(--spazio-3) var(--spazio-3);
     background: var(--colore-fondo-alzato); border: var(--bordo-forte);
     font-size: var(--testo-s); box-shadow: var(--luce-media);
   }
-  .scelta-tipo legend { padding: 0 0.3rem; font-size: 0.66rem; color: var(--colore-testo-tenue); }
+  .scelta-tipo summary { cursor: pointer; font-size: 0.66rem; color: var(--colore-testo-tenue); padding-block: 0.2rem; }
+  .scelta-tipo fieldset { border: 0; padding: 0; margin: var(--spazio-1) 0 0; display: grid; gap: 0.15rem; }
   .scelta-tipo label { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; padding: 0.15rem 0; }
   .scelta-tipo input { accent-color: var(--colore-accento); }
 </style>
