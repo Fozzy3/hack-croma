@@ -74,19 +74,19 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Consultar RUES y antecedentes de la Procuraduría por NIT con **Croma**. Si Croma no responde o el proveedor es ficticio, usar datos simulados y decirlo en pantalla.
 - Resultado: aprobado, en revisión o rechazado, siempre con motivos.
 - Quien se inscribe después de la fecha de corte tiene un monto máximo acumulado menor. Quien coordina fija la fecha y el monto, y el cambio queda en la auditoría.
-- **Hecho** en `/proveedores`, con datos declarados. Falta consultar Croma. El NIT debe ser de empresa y se comprueba su dígito. De los beneficiarios finales solo se guarda si entregaron la declaración, sin nombres.
+- **Hecho** en `/proveedores`, comparando lo declarado con SECOP (contratos y multas) y con el RUES (matrícula), que ya están en el warehouse: la pantalla muestra las dos columnas. Si no coinciden, o si nadie respondió, queda en revisión: sin verificar nunca se aprueba. Las empresas ficticias (NIT 999…) responden desde un registro simulado, y la pantalla lo dice. Falta la Procuraduría: las inhabilidades son declaradas. El NIT debe ser de empresa y se comprueba su dígito. De los beneficiarios finales solo se guarda si entregaron la declaración, sin nombres.
 
 ### R4. Asignación
 - Pide actor, rubro, proveedor, municipio, ítem, cantidad y precio unitario.
 - Solo acepta proveedores aprobados, dentro de su monto máximo y de las reglas C1 y C2.
 - Compara el precio **antes de asignar**. Si hay sobreprecio, queda en revisión y no descuenta cupo hasta que se apruebe. **(propuesto)**
 - Si se bloquea, dice qué regla falló y cuánto falta: P1 (proveedor no aprobado), P2 (supera su máximo), C1 o C2.
-- **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Sin datos, el contrato dice "sin precio de referencia"; si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
+- **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Si se escribe distinto, usa el ítem más parecido (la mitad de las palabras en común y los mismos números) y la alerta dice con cuál se comparó. Sin datos, el contrato dice "sin precio de referencia"; si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
 
 ### R5. Factura y recibido
 - Cada factura tiene un nivel, con color, ícono y texto: **rojo** si está bloqueada, rechazada o con una alerta abierta; **amarillo** si falta el recibido; **verde** si está lista para pagar o pagada. Lo calcula el back (`nivel`).
 - **Hecho** en `/facturas`, menos la IA. Con la factura electrónica en XML los datos se leen sin IA; la IA queda para PDF o fotos.
-- Se bloquea si el CUFE ya existe (F1), si supera lo que queda del contrato (F2) o si el NIT no es el del proveedor (F3). El recibido no lo registra el rol que pidió el gasto (F4) y no se paga con pendientes (F5).
+- Se bloquea si el CUFE ya existe (F1), si supera lo que queda del contrato (F2), si el NIT no es el del proveedor (F3), o si la DIAN no lo tiene (F6) o la anuló (F7). La consulta a la DIAN es **simulada**: un CUFE terminado en `0000` no existe y uno en `ffff` está anulado. El recibido no lo registra el rol que pidió el gasto (F4) y no se paga con pendientes (F5).
 - Al cargar una factura en PDF, la IA extrae NIT, número, CUFE, fecha, ítem, cantidad, precio unitario y total. Una persona confirma los datos.
 - Si la IA falla, los campos se llenan a mano.
 - El recibido lleva quién recibe, fecha, cantidad y soporte. Lo confirma alguien distinto de quien pidió el gasto. **(propuesto)**
@@ -103,11 +103,15 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 | Proveedor atípico | Empresa con menos de 6 meses según RUES, sin contratos previos o sin declaración de beneficiarios finales | Proveedor a revisión, antes de asignar |
 | Actividad distinta | El CIIU del proveedor no corresponde al rubro | Asignación a revisión |
 | Cantidad imposible | Más de 24 horas por máquina al día | Retiene el pago |
-| Dirección repetida | La dirección ya es de otro proveedor inscrito | El nuevo, a revisión |
+| Dirección repetida | La dirección ya es de otro proveedor inscrito, o de otras empresas en SECOP | El nuevo, a revisión |
+| Declarado distinto a lo verificado | Declara más del doble de los contratos que tiene en SECOP, una fecha de creación más de 30 días anterior a su matrícula, o no declara multas que sí aparecen | Proveedor a revisión |
+| Sin verificar | Ninguna fuente respondió por el proveedor | Proveedor a revisión |
+| Otro actor ya compró lo mismo | Otro actor contrató un ítem parecido, en el mismo rubro y municipio, en los últimos 30 días | Asignación a revisión |
+| Ya cobrada en SECOP | El CUFE aparece en el plan de pagos de un contrato de SECOP II | Retiene el pago |
 
 **Hecho** en `/alertas`. Liberar vuelve a revisar el cupo; rechazar cierra el proveedor, el contrato o la factura. Solo lo hace el rol revisor.
 
-Las dos últimas salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
+Cantidad imposible y dirección repetida salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
 
 **Colusión entre cotizaciones.** `POST /analisis/colusion` compara de a pares las cotizaciones de una misma compra. Guía para la pantalla: [front-colusion.md](front-colusion.md). Umbrales **(propuestos)**:
 
@@ -120,6 +124,17 @@ Las dos últimas salen de [casos reales](como-se-paga.md). Cada alerta muestra e
 - **Verde:** sin señales. **Amarillo:** alguna. **Rojo:** un mismo par de empresas junta dos o más.
 - No guarda las cotizaciones y todavía no retiene la asignación.
 - Puede haber razones válidas: un formato de la entidad, un precio regulado o un edificio de oficinas. Decide una persona.
+
+### Roles
+Cada paso lo hace un rol distinto; el back rechaza lo demás con `sin_permiso`.
+
+| Rol | Puede |
+|---|---|
+| Actor | Comprometer y retirar dinero, inscribir proveedores, pedir contratos y registrar facturas |
+| Coordinador | Crear actores y rubros, mover puntos, fijar la política, confirmar recibidos, llamar a beneficiarios y pagar |
+| Revisor | Resolver alertas y confirmar recibidos |
+
+**Límite de la demo:** el rol se elige en la página y viaja en `X-Rol`, así que no autentica. En producción saldrá del inicio de sesión de la entidad; la tabla de permisos (`RolesConfig`) no cambia.
 
 ### R7. Tablero de cuadre
 Ya está la pantalla del cupo (`/cupo`): tope, asignado, disponible, excedente y el efecto del contrato antes de enviarlo. También muestra facturado, pagado y alertas por resolver.

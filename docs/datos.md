@@ -71,6 +71,7 @@ Las vistas muestran **hechos**, no acusaciones: una señal no afirma que haya fr
 | `GET /analisis/avisos/{codigo}` | Procesos y contratos de un `noticeUID` (extensión) |
 | `GET /analisis/buscar?q=` | Por id de contrato o NIT |
 | `GET /analisis/sismo?departamento=&limit=&offset=` | Resumen y lista de contratos del sismo |
+| `GET /analisis/cufe/{cufe}` | Pagos de SECOP II que ya usaron esa factura |
 | `GET /analisis/precios?item=&unidad=` | Precio de referencia y umbral de sobreprecio |
 
 Si el warehouse no está configurado o no responde, responde 503. Un id o NIT mal formado da 400, y uno que no está da 404.
