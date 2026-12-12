@@ -1,0 +1,344 @@
+@if (cuadre(); as c) {
+  <header class="page-head">
+    <div class="grow">
+      <h1>Cupo de la emergencia</h1>
+      @if (c.rubros.length) {
+        <p class="lead">{{ resumen() }}</p>
+      }
+    </div>
+    @if (actores().length) {
+      <button type="button" class="ghost" (click)="abrir({ tipo: 'compromiso' })">Registrar compromiso</button>
+    }
+  </header>
+
+  @if (errorCarga(); as mensaje) {
+    <p class="notice bad" role="alert">{{ mensaje }} Los datos en pantalla pueden estar desactualizados.
+      <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+  }
+
+  <dl class="card strip">
+    <div>
+      <dt>Presupuesto comprometido</dt>
+      <dd class="principal">{{ pesos(c.total) }}</dd>
+    </div>
+    <div>
+      <dt>Asignado a contratos</dt>
+      <dd>{{ pesos(asignado()) }}</dd>
+    </div>
+    <div>
+      <dt>Reserva sin repartir</dt>
+      <dd>{{ porcentaje(c.reservaPb) }}</dd>
+    </div>
+  </dl>
+
+  <div class="tablero">
+    <div>
+      <section class="card" aria-labelledby="t-rubros">
+        <div class="card-head">
+          <h2 id="t-rubros">Rubros</h2>
+          <button type="button" class="link" (click)="abrir({ tipo: 'rubro' })">Crear rubro</button>
+          @if (c.rubros.length) {
+            <button type="button" class="link" (click)="abrir({ tipo: 'puntos' })">Mover puntos</button>
+          }
+        </div>
+
+        <ul class="plain rubros">
+          @for (r of c.rubros; track r.id) {
+            <li>
+              <div class="rubro-linea">
+                <h3>{{ r.nombre }} <span class="muted">{{ porcentaje(r.porcentajePb) }}</span></h3>
+                @if (r.excedente > 0) {
+                  <p class="bad">Excedido en <strong>{{ pesos(r.excedente) }}</strong></p>
+                } @else if (r.disponible === 0) {
+                  <p>Sin cupo</p>
+                } @else {
+                  <p><span class="muted">Disponible</span> <strong>{{ pesos(r.disponible) }}</strong></p>
+                }
+              </div>
+
+              <div class="barra" aria-hidden="true">
+                <span class="tope" [style.width.%]="ancho(r.tope)"></span>
+                <span class="uso" [style.width.%]="ancho(r.asignado - r.excedente)"></span>
+                <span class="exceso" [style.left.%]="ancho(r.tope)" [style.width.%]="ancho(r.excedente)"></span>
+                @if (propuesto(r); as valor) {
+                  <span class="propuesto" [class.pasa]="faltaEnRubro(r) > 0"
+                        [style.left.%]="ancho(r.asignado)" [style.width.%]="ancho(valor)"></span>
+                }
+                <span class="limite" [style.left.%]="ancho(r.tope)"></span>
+              </div>
+
+              <dl class="rubro-cifras">
+                <div><dt>Asignado</dt><dd>{{ pesos(r.asignado) }}</dd></div>
+                <div><dt>Tope</dt><dd>{{ pesos(r.tope) }}</dd></div>
+              </dl>
+            </li>
+          } @empty {
+            <li class="empty">No hay rubros. Crea el primero con el porcentaje del presupuesto que le corresponde.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="t-intentos">
+        <div class="card-head"><h2 id="t-intentos">Contratos aceptados y bloqueados</h2></div>
+        @if (filas().length) {
+          <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-intentos">
+            <table>
+              <thead>
+                <tr><th scope="col">Contrato</th><th scope="col" class="num">Valor</th>
+                  <th scope="col">Resultado</th><th scope="col">Rubro y actor</th></tr>
+              </thead>
+              <tbody>
+                @for (a of filas(); track a.id) {
+                  <tr>
+                    <td>{{ a.item }}<small>{{ a.proveedor }}, {{ a.municipio }}</small></td>
+                    <td class="num">{{ pesos(a.valor) }}</td>
+                    <td>
+                      @if (a.regla) {
+                        <span class="bad">Bloqueado</span>
+                        <small>Le faltaban {{ pesos(a.faltante) }} {{ motivo(a) }}</small>
+                      } @else {
+                        Aceptado
+                      }
+                    </td>
+                    <td>{{ nombreRubro(a.rubroId) }}<small>{{ nombreActor(a.actorId) }}</small></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (ocultas() > 0) {
+            <button type="button" class="link" [attr.aria-expanded]="verTodas()" (click)="verTodas.set(!verTodas())">
+              {{ verTodas() ? 'Ver solo los últimos' : 'Ver ' + ocultas() + ' más' }}</button>
+          }
+        } @else {
+          <p class="empty">Todavía no hay contratos. Aquí quedan también los que el cupo bloquea.</p>
+        }
+      </section>
+    </div>
+
+    <div>
+      <section class="card" aria-labelledby="t-asignar">
+        <div class="card-head"><h2 id="t-asignar">Nueva asignación</h2></div>
+
+        @if (!c.rubros.length || !actores().length) {
+          <p class="empty">Para asignar hacen falta un rubro y un actor con presupuesto comprometido.</p>
+        } @else {
+          <form class="campos" (input)="escribir($event)" (submit)="asignar($event)">
+            <div class="par igual">
+              <label>Rubro
+                <select name="rubroId" required>
+                  <option value="">Elige un rubro</option>
+                  @for (r of c.rubros; track r.id) {
+                    <option [value]="r.id">{{ r.nombre }}</option>
+                  }
+                </select>
+              </label>
+              <label>Actor que paga
+                <select name="actorId" required>
+                  <option value="">Elige un actor</option>
+                  @for (a of actores(); track a.id) {
+                    <option [value]="a.id">{{ a.nombre }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="par igual">
+              <label>Proveedor <input name="proveedor" required maxlength="200" autocomplete="off"></label>
+              <label>Municipio <input name="municipio" required maxlength="100" autocomplete="off"></label>
+            </div>
+            <label>Qué se contrata <input name="item" required maxlength="200" autocomplete="off"></label>
+            <div class="par">
+              <label>Cantidad <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
+              <label>Precio unitario <input name="precioUnitario" required inputmode="numeric" autocomplete="off"></label>
+            </div>
+            <label>Acto que justifica el contrato
+              <input name="acto" required maxlength="200" autocomplete="off" placeholder="Resolución 123 de 2026">
+            </label>
+
+            @if (!bloqueo() && valorBorrador(); as valor) {
+              <dl class="efecto">
+                <div><dt>Valor del contrato</dt><dd>{{ pesos(valor) }}</dd></div>
+                @if (rubroBorrador(); as r) {
+                  @if (faltaEnRubro(r); as falta) {
+                    <div class="bad"><dt>Faltan en {{ r.nombre }}</dt><dd>{{ pesos(falta) }}</dd></div>
+                  } @else {
+                    <div><dt>Quedarían en {{ r.nombre }}</dt><dd>{{ pesos(r.tope - r.asignado - valor) }}</dd></div>
+                  }
+                }
+                @if (actorBorrador(); as a) {
+                  @if (valor > a.comprometido - a.asignado) {
+                    <div class="bad"><dt>Le faltan al actor</dt><dd>{{ pesos(valor - a.comprometido + a.asignado) }}</dd></div>
+                  }
+                }
+              </dl>
+            }
+
+            <div role="alert">
+              @if (errorAsignar(); as mensaje) {
+                <p class="notice bad">{{ mensaje }}</p>
+              }
+              @if (bloqueo(); as b) {
+                <div class="notice bad">
+                  @if (b.regla === 'C2') {
+                    <p><strong>Contrato bloqueado.</strong> A {{ nombreActor(b.actorId) }} le faltan {{ pesos(b.faltante) }}
+                      de presupuesto comprometido. El intento quedó en la auditoría.</p>
+                  } @else {
+                    <p><strong>Contrato bloqueado.</strong> A {{ b.rubro.nombre }} le faltan {{ pesos(b.faltante) }} de cupo.
+                      El intento quedó en la auditoría.</p>
+                    <button type="button" class="ghost" (click)="abrir({ tipo: 'puntos', destinoId: b.rubro.id })">
+                      Mover puntos a {{ b.rubro.nombre }}</button>
+                  }
+                  <button type="button" class="ghost" (click)="abrir({ tipo: 'compromiso', actorId: b.actorId })">
+                    Registrar compromiso</button>
+                </div>
+              }
+            </div>
+            <button [disabled]="enviando()">Asignar</button>
+          </form>
+        }
+
+        <div role="status">
+          @if (aceptada(); as mensaje) {
+            <p class="notice ok">{{ mensaje }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="t-actores">
+        <div class="card-head">
+          <h2 id="t-actores">Actores</h2>
+          <button type="button" class="link" (click)="abrir({ tipo: 'actor' })">Registrar actor</button>
+        </div>
+        @if (actores().length) {
+          <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-actores">
+            <table>
+              <thead><tr><th scope="col">Actor</th><th scope="col" class="num">Comprometido</th>
+                <th scope="col" class="num">Por asignar</th></tr></thead>
+              <tbody>
+                @for (a of actores(); track a.id) {
+                  <tr>
+                    <td>{{ a.nombre }}</td>
+                    <td class="num">{{ pesos(a.comprometido) }}</td>
+                    <td class="num" [class.bad]="a.asignado > a.comprometido">{{ pesos(a.comprometido - a.asignado) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty">No hay actores. Registra la entidad, empresa u ONG que aporta presupuesto.</p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="t-compromisos">
+        <div class="card-head"><h2 id="t-compromisos">Compromisos vigentes</h2></div>
+        @if (compromisos().length) {
+          <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-compromisos">
+            <table>
+              <thead><tr><th scope="col">Respaldo</th><th scope="col" class="num">Valor</th>
+                <th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
+              <tbody>
+                @for (k of compromisos(); track k.id) {
+                  <tr>
+                    <td>{{ k.respaldo }}<small>{{ nombreActor(k.actorId) }}</small></td>
+                    <td class="num">{{ pesos(k.valor) }}</td>
+                    <td class="num"><button type="button" class="link" [attr.aria-label]="'Retirar ' + k.respaldo"
+                          (click)="abrir({ tipo: 'retirar', compromiso: k })">Retirar</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty">No hay presupuesto comprometido, así que todos los topes están en cero.</p>
+        }
+      </section>
+    </div>
+  </div>
+} @else if (errorCarga()) {
+  <h1>Cupo de la emergencia</h1>
+  <p class="notice bad" role="alert">{{ errorCarga() }}</p>
+  <button type="button" (click)="cargar()">Reintentar</button>
+} @else {
+  <h1>Cupo de la emergencia</h1>
+  <p class="lead" role="status">Cargando…</p>
+}
+
+<dialog #ventana aria-labelledby="t-dialogo" (close)="dialogo.set(null)">
+  @if (dialogo(); as d) {
+    <form class="campos" (submit)="guardar($event)">
+      @switch (d.tipo) {
+        @case ('actor') {
+          <h2 id="t-dialogo">Registrar actor</h2>
+          <label>Nombre <input name="nombre" required maxlength="200" autocomplete="off"></label>
+          <label>Tipo
+            <select name="tipo" required>
+              <option value="publico">Público</option>
+              <option value="privado">Privado</option>
+              <option value="ong">ONG</option>
+              <option value="cooperante">Cooperante</option>
+            </select>
+          </label>
+        }
+        @case ('rubro') {
+          <h2 id="t-dialogo">Crear rubro</h2>
+          <label>Nombre <input name="nombre" required maxlength="100" autocomplete="off"></label>
+          <label>Porcentaje del presupuesto
+            <input name="porcentaje" required inputmode="decimal" autocomplete="off" aria-describedby="a-rubro"></label>
+          <p id="a-rubro" class="ayuda">La reserva tiene {{ porcentaje(cuadre()?.reservaPb ?? 0) }} por repartir.</p>
+        }
+        @case ('compromiso') {
+          <h2 id="t-dialogo">Registrar compromiso</h2>
+          <label>Actor
+            <select name="actorId" required>
+              @for (a of actores(); track a.id) {
+                <option [value]="a.id" [selected]="a.id === d.actorId">{{ a.nombre }}</option>
+              }
+            </select>
+          </label>
+          <label>Valor en pesos <input name="valor" required inputmode="numeric" autocomplete="off"></label>
+          <label>Documento de respaldo
+            <input name="respaldo" required maxlength="200" autocomplete="off" placeholder="Convenio 45 de 2026"></label>
+        }
+        @case ('puntos') {
+          <h2 id="t-dialogo">Mover puntos</h2>
+          <label>Desde
+            <select name="origenId">
+              <option value="">Reserva ({{ porcentaje(cuadre()?.reservaPb ?? 0) }})</option>
+              @for (r of cuadre()?.rubros; track r.id) {
+                <option [value]="r.id">{{ r.nombre }} ({{ porcentaje(r.porcentajePb) }})</option>
+              }
+            </select>
+          </label>
+          <label>Hacia
+            <select name="destinoId">
+              <option value="">Reserva</option>
+              @for (r of cuadre()?.rubros; track r.id; let primero = $first) {
+                <option [value]="r.id" [selected]="d.destinoId ? r.id === d.destinoId : primero">{{ r.nombre }}</option>
+              }
+            </select>
+          </label>
+          <label>Puntos porcentuales
+            <input name="porcentaje" required inputmode="decimal" autocomplete="off" aria-describedby="a-puntos"></label>
+          <p id="a-puntos" class="ayuda">Un punto son {{ pesos((cuadre()?.total ?? 0) / 100) }}.</p>
+          <label>Motivo <input name="motivo" required maxlength="300" autocomplete="off"></label>
+        }
+        @case ('retirar') {
+          <h2 id="t-dialogo">Retirar compromiso</h2>
+          <p>{{ nombreActor(d.compromiso.actorId) }} retira {{ pesos(d.compromiso.valor) }}. Los topes de todos los
+            rubros bajan y los contratos ya asignados se respetan.</p>
+          <label>Motivo <input name="motivo" required maxlength="300" autocomplete="off"></label>
+        }
+      }
+      <div role="alert">
+        @if (errorDialogo(); as mensaje) {
+          <p class="notice bad">{{ mensaje }}</p>
+        }
+      </div>
+      <div class="row acciones">
+        <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
+        <button [disabled]="enviando()">{{ d.tipo === 'retirar' ? 'Retirar' : d.tipo === 'puntos' ? 'Mover' : 'Guardar' }}</button>
+      </div>
+    </form>
+  }
+</dialog>
