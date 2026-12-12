@@ -15,6 +15,9 @@ RUN mvn -B -q clean package -DskipTests
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 
+# La imagen base tarda en recoger los parches de Alpine.
+RUN apk upgrade --no-cache
+
 # Usuario sin privilegios: si alguien escapa del proceso, no es root.
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=build /build/target/*.jar app.jar
