@@ -74,10 +74,12 @@
       <div class="card-head"><h2 id="t-registrar">Registrar factura</h2></div>
       @if (contratos().length) {
         <form class="campos" #formulario (submit)="registrar($event)">
-          <label>Factura electrónica (XML)
-            <input type="file" accept=".xml,text/xml,application/xml" (change)="leerArchivo($event, formulario)"></label>
+          <label>Factura electrónica (XML o PDF)
+            <input type="file" accept=".xml,text/xml,application/xml,.pdf,application/pdf" [disabled]="leyendo()" (change)="leerArchivo($event, formulario)"></label>
           <div role="status">
-            @if (leida(); as mensaje) {
+            @if (leyendo()) {
+              <p class="notice">Leyendo el PDF con IA…</p>
+            } @else if (leida(); as mensaje) {
               <p class="notice">{{ mensaje }}</p>
             }
           </div>

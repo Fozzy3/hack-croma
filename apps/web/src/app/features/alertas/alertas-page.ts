@@ -40,6 +40,8 @@ export class AlertasPage implements OnInit {
   readonly decision = signal<{ alerta: Alerta; liberar: boolean } | null>(null);
   readonly enviando = signal(false);
   readonly error = signal('');
+  /** Texto de la IA por alerta, o «…» mientras llega. */
+  readonly explicaciones = signal<Record<number, string | undefined>>({});
 
   ngOnInit(): void {
     void this.cargar();
@@ -64,6 +66,18 @@ export class AlertasPage implements OnInit {
       return liberar ? 'El contrato pasará a usar el cupo del rubro, si todavía alcanza.' : 'El contrato quedará rechazado.';
     }
     return liberar ? 'Esta alerta dejará de frenar el pago.' : 'La factura quedará rechazada.';
+  }
+
+  async explicar(alerta: Alerta): Promise<void> {
+    const poner = (texto: string | undefined) => this.explicaciones.update((e) => ({ ...e, [alerta.id]: texto }));
+    poner('…');
+    this.errorCarga.set('');
+    try {
+      poner((await this.gasto.enviar<{ texto: string }>(`/ai/alertas/${alerta.id}/explicacion`)).texto);
+    } catch (err) {
+      poner(undefined);
+      this.errorCarga.set(`No se pudo explicar la alerta: ${apiError(err)}.`);
+    }
   }
 
   abrir(alerta: Alerta, liberar: boolean): void {

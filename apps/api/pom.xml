@@ -61,6 +61,13 @@
       <version>3.1.0</version>
     </dependency>
 
+    <!-- Texto de las facturas en PDF: el JDK no lee PDF. -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>3.0.7</version>
+    </dependency>
+
     <!-- Solo desarrollo: al recompilar (IDE o `mvn compile`) reinicia la app en
          ~1s en vez de ~10s, y sirve los estáticos sin caché. `optional` para que
          no se propague, y el plugin de Boot lo excluye del jar de producción. -->
