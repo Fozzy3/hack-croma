@@ -1,24 +1,39 @@
 /* Sistema de estilos del template. Tokens primero, componentes después; sin
    framework CSS: son 200 líneas y cualquiera las lee entera en un minuto. */
 
+/* Paleta Fiorino (apps/design-system): pigmentos del Renacimiento con
+   contraste WCAG AA. Claro = «Carta», oscuro = «Notte». */
 :root {
-  --bg: #f2f4f7; --card: #fff; --text: #0c0f14; --muted: #586070;
-  --line: #e2e6eb; --control: #c9cfd8; --accent: #14181f; --accent-text: #fff;
-  --error: #b3261e; --ok: #24683f; --ok-bg: #e6f5ec; --hover: #e8ebf0;
-  /* El único color de la página es el dinero ya asignado. */
-  --dato: #1d5fbf; --cupo: #dde3ec;
-  --r-card: 8px; --r-control: 6px;
-  --t-title: 1.5rem; --t-small: 0.8125rem;
+  --bg: #e4dac4;            /* carta */
+  --card: #f3eee3;          /* biacca sobre carta */
+  --text: #2a221b;          /* terra d'ombra · 13.5:1 */
+  --muted: #655c50;         /* 5.7:1 */
+  --line: color-mix(in oklab, #5a4a3b 22%, transparent);
+  --control: #857869;       /* bistro · bordes ≥ 3:1 */
+  --accent: #2a221b; --accent-text: #f3eee3;
+  --error: #a23b2a;         /* cinabro */
+  --ok: #455e51; --ok-bg: color-mix(in oklab, #4f7a6a 14%, #f3eee3);   /* verderame */
+  --hover: color-mix(in oklab, #d6c8a8 45%, #f3eee3);
+  --oro: #6a553a;           /* oro sobre carta, para filetes y detalles */
+  /* El único color de la página es el dinero ya asignado: ultramar, el
+     pigmento más caro del Renacimiento (más que el oro). */
+  --dato: #1f3a6b; --cupo: #d6c8a8;
+  --r-card: 2px; --r-control: 2px;
+  --t-title: 2.25rem; --t-small: 0.8125rem;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display: "Cormorant Garamond Variable", Garamond, serif;
+  --capitali: "Cinzel", "Cormorant Garamond Variable", serif;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111; --card: #191919; --text: #f4f4f4; --muted: #b0b0b0;
-    --line: #2e2e2e; --control: #4c4c4c; --accent: #f4f4f4; --accent-text: #111;
-    --error: #ff9a90; --ok: #6fd397; --ok-bg: #172a1d; --hover: #262626;
-    --dato: #6ea3f2; --cupo: #343a44;
+    --bg: #0e0c0a; --card: #171410; --text: #ede6d6; --muted: #8a857c;
+    --line: color-mix(in oklab, #ede6d6 14%, transparent); --control: #6e6960;
+    --accent: #ede6d6; --accent-text: #0e0c0a;
+    --error: #c17865; --ok: #6e8f7e; --ok-bg: color-mix(in oklab, #4f7a6a 18%, #171410);
+    --hover: #2a221b; --oro: #b8955a;
+    --dato: #788dad; --cupo: #3b2f25;
   }
 }
 
@@ -30,8 +45,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1 { font-size: var(--t-title); line-height: 1.25; margin: 0 0 .25rem; letter-spacing: -.02em; text-wrap: balance; }
-h2 { font-size: 1rem; font-weight: 600; margin: 0 0 .75rem; letter-spacing: -.01em; }
+h1 {
+  font-family: var(--display); font-size: var(--t-title); font-weight: 500;
+  line-height: 1.1; margin: 0 0 .35rem; letter-spacing: -.01em; text-wrap: balance;
+}
+/* Títulos de tarjeta en capitales romanas (Cinzel), como una inscripción */
+h2 {
+  font-family: var(--capitali); font-size: .8125rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .14em; margin: 0 0 .75rem;
+}
 p { margin: 0 0 1rem; }
 a { color: var(--accent); }
 
@@ -100,9 +122,10 @@ button.link:hover { text-decoration-color: currentColor; }
 }
 .brand {
   display: flex; align-items: center; gap: .5rem;
-  margin: 0 0 1.5rem; padding: 0 .65rem; font-weight: 600; letter-spacing: -.01em;
+  margin: 0 0 1.5rem; padding: 0 .65rem 1.1rem; border-bottom: 1px solid var(--line);
+  font-family: var(--capitali); font-weight: 600; text-transform: uppercase; letter-spacing: .16em; font-size: .875rem;
 }
-.brand svg { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+.brand svg { width: 1.5rem; height: 1.5rem; color: var(--oro); }
 .nav { display: flex; flex-direction: column; gap: .15rem; }
 .nav a {
   display: flex; align-items: center; gap: .6rem;
@@ -110,7 +133,7 @@ button.link:hover { text-decoration-color: currentColor; }
   color: var(--muted); text-decoration: none; font-size: .9375rem;
 }
 .nav a:hover { background: var(--hover); color: var(--text); }
-.nav a.active { background: var(--hover); color: var(--text); font-weight: 500; }
+.nav a.active { background: var(--hover); color: var(--text); font-weight: 500; box-shadow: inset 2px 0 0 var(--oro); }
 .nav a svg { width: 1.15rem; height: 1.15rem; flex: none; }
 
 .rol { margin-top: auto; padding: 0 .65rem; font-size: var(--t-small); color: var(--muted); }
@@ -197,7 +220,10 @@ td .link { min-height: 2.5rem; margin: -.6rem 0; }
 .strip { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0; }
 .strip > div + div { border-left: 1px solid var(--line); padding-left: 1.25rem; }
 .strip dd { font-family: inherit; font-weight: 500; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-.strip dd.principal { font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+.strip dd.principal {
+  font-family: var(--display); font-size: 2.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
 .strip > div { display: flex; flex-direction: column; justify-content: space-between; }
 
 .tablero { display: grid; gap: 1rem; margin-top: 1rem; align-items: start; }
