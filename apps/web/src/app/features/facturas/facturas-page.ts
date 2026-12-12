@@ -1,0 +1,181 @@
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+
+import { apiError, rol } from '../../core/api';
+import { campos, haceDias, hoy } from '../../core/formulario';
+import { Factura, Gasto } from '../../core/gasto';
+import { aPesos, pesos } from '../../core/pesos';
+import { Asignacion, Cupo } from '../cupo/cupo.service';
+import { leerFactura } from './factura-xml';
+
+const BLOQUEOS: Record<string, string> = {
+  F1: 'CUFE repetido',
+  F2: 'Supera lo que quedaba del contrato',
+  F3: 'El NIT no es el del proveedor',
+};
+
+/** Cada nivel tiene su dibujo, para no depender del color. */
+const ICONOS = { rojo: 'm9 9 6 6m0-6-6 6', amarillo: 'M12 7v5l3 2', verde: 'm8 12 3 3 5-6' };
+
+@Component({
+  selector: 'app-facturas-page',
+  templateUrl: './facturas-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FacturasPage implements OnInit {
+  private readonly gasto = inject(Gasto);
+  private readonly cupo = inject(Cupo);
+  private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
+
+  readonly pesos = pesos;
+  readonly haceDias = haceDias;
+  readonly hoy = hoy();
+  readonly rol = rol;
+  readonly iconos = ICONOS;
+  readonly facturas = this.gasto.facturas;
+  readonly contratos = computed(() => this.cupo.asignaciones().filter((a) => a.estado === 'aceptada'));
+
+  readonly cargado = signal(false);
+  readonly errorCarga = signal('');
+  readonly enviando = signal(false);
+  readonly error = signal('');
+  readonly aviso = signal('');
+  readonly leida = signal('');
+  readonly contratoId = signal(0);
+  readonly recibiendo = signal<Factura | null>(null);
+  readonly errorRecibido = signal('');
+
+  /** Las horas de maquinaria piden máquinas y días, para comprobar que sean posibles. */
+  readonly porHoras = computed(() => /^horas?$/i.test(this.contrato(this.contratoId())?.unidad ?? ''));
+
+  readonly resumen = computed(() => {
+    const frenadas = this.facturas().filter((f) => f.pendientes.length).length;
+    const listas = this.facturas().filter((f) => f.estado === 'registrada' && !f.pendientes.length).length;
+    return `${frenadas} con el pago frenado y ${listas} ${listas === 1 ? 'lista' : 'listas'} para pagar.`;
+  });
+
+  ngOnInit(): void {
+    void this.cargar();
+  }
+
+  async cargar(): Promise<void> {
+    try {
+      await Promise.all([this.gasto.cargarFacturas(), this.cupo.cargar()]);
+      this.cargado.set(true);
+      this.errorCarga.set('');
+    } catch (err) {
+      this.errorCarga.set(`No se pudieron leer las facturas: ${apiError(err)}.`);
+    }
+  }
+
+  estado(f: Factura): string {
+    switch (f.estado) {
+      case 'pagada': return 'Pagada';
+      case 'rechazada': return 'Rechazada por el revisor';
+      case 'bloqueada': return `Bloqueada. ${BLOQUEOS[f.regla ?? '']}${f.faltante ? `, por ${pesos(f.faltante)}` : ''}.`;
+      default: return f.nivel === 'verde' ? 'Lista para pagar' : f.nivel === 'rojo' ? 'Pago frenado por una alerta' : 'Falta el recibido';
+    }
+  }
+
+  contrato(id: number): Asignacion | undefined {
+    return this.cupo.asignaciones().find((a) => a.id === id);
+  }
+
+  porFacturar(a: Asignacion): number {
+    return a.valor - this.facturas()
+      .filter((f) => f.asignacionId === a.id && (f.estado === 'registrada' || f.estado === 'pagada'))
+      .reduce((suma, f) => suma + f.total, 0);
+  }
+
+  async leerArchivo(evento: Event, formulario: HTMLFormElement): Promise<void> {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    if (!archivo) {
+      return;
+    }
+    this.leida.set('');
+    this.error.set('');
+    const datos = leerFactura(await archivo.text());
+    entrada.value = '';
+    if (!datos) {
+      this.error.set('Ese archivo no es una factura electrónica en XML. Puedes llenar los campos a mano.');
+      return;
+    }
+    for (const [nombre, valor] of Object.entries(datos)) {
+      (formulario.elements.namedItem(nombre) as HTMLInputElement).value = valor;
+    }
+    this.leida.set(`Datos leídos de ${archivo.name}. Revísalos antes de registrar.`);
+  }
+
+  async registrar(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const formulario = evento.currentTarget as HTMLFormElement;
+    const datos = campos(evento);
+    const cantidad = aPesos(datos['cantidad']);
+    const precioUnitario = aPesos(datos['precioUnitario']);
+    this.error.set('');
+    this.aviso.set('');
+    if (!cantidad || !precioUnitario) {
+      this.error.set('La cantidad y el precio van en números enteros mayores que cero, por ejemplo 1.500.000.');
+      return;
+    }
+    this.enviando.set(true);
+    try {
+      const nueva = await this.gasto.enviar<Factura>('/facturas', {
+        ...datos, cantidad, precioUnitario, asignacionId: Number(datos['asignacionId']),
+        maquinas: Number(datos['maquinas']) || null, dias: Number(datos['dias']) || null,
+      });
+      formulario.reset();
+      this.contratoId.set(0);
+      this.leida.set('');
+      this.aviso.set(`Factura ${nueva.numero} registrada por ${pesos(nueva.total)}. El pago está frenado hasta resolver lo pendiente.`);
+    } catch (err) {
+      const { regla, faltante } = (err as { error?: { regla?: string; faltante?: number } }).error ?? {};
+      this.error.set(
+        `${regla ? 'Factura bloqueada' : 'No se registró'}: ${apiError(err)}${faltante ? `, por ${pesos(faltante)}` : ''}.` +
+          (regla ? ' El intento quedó en la auditoría.' : ''),
+      );
+    } finally {
+      await this.cargar();
+      this.enviando.set(false);
+    }
+  }
+
+  abrirRecibido(factura: Factura): void {
+    this.errorRecibido.set('');
+    this.recibiendo.set(factura);
+    this.ventana().nativeElement.showModal();
+  }
+
+  async recibir(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const formulario = evento.currentTarget as HTMLFormElement;
+    const datos = campos(evento);
+    this.enviando.set(true);
+    this.errorRecibido.set('');
+    try {
+      await this.gasto.enviar(`/facturas/${this.recibiendo()?.id}/recibido`, { ...datos, cantidad: aPesos(datos['cantidad']) ?? 0 });
+      formulario.reset();
+      this.ventana().nativeElement.close();
+      this.aviso.set('');
+      await this.cargar();
+    } catch (err) {
+      this.errorRecibido.set(`No se guardó: ${apiError(err)}.`);
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+
+  async pagar(factura: Factura): Promise<void> {
+    this.enviando.set(true);
+    this.error.set('');
+    try {
+      await this.gasto.enviar(`/facturas/${factura.id}/pagar`);
+      this.aviso.set(`Pago de la factura ${factura.numero} registrado por ${pesos(factura.total)}.`);
+    } catch (err) {
+      this.error.set(`No se pagó: ${apiError(err)}.`);
+    } finally {
+      await this.cargar();
+      this.enviando.set(false);
+    }
+  }
+}

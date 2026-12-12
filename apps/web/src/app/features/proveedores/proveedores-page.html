@@ -1,0 +1,117 @@
+<header class="page-head">
+  <div class="grow">
+    <h1>Proveedores</h1>
+    @if (cargado()) {
+      <p class="lead">{{ resumen() }}</p>
+    }
+  </div>
+</header>
+
+@if (errorCarga(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
+
+@if (cargado()) {
+  <div class="tablero">
+    <div>
+      <section class="card" aria-labelledby="t-inscritos">
+        <div class="card-head"><h2 id="t-inscritos">Inscritos</h2></div>
+        @if (proveedores().length) {
+          <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-inscritos">
+            <table>
+              <thead>
+                <tr><th scope="col">Empresa</th><th scope="col">Estado</th><th scope="col" class="num">Contratado</th>
+                  <th scope="col" class="num">Monto máximo</th></tr>
+              </thead>
+              <tbody>
+                @for (p of proveedores(); track p.id) {
+                  <tr>
+                    <td>{{ p.razonSocial }}<small>NIT {{ p.nit }}, CIIU {{ p.ciiu }}</small></td>
+                    <td class="motivos">
+                      <span [class.bad]="p.estado !== 'aprobado'">{{ estados[p.estado] }}</span>
+                      @for (motivo of motivos(p); track motivo) {
+                        <small>{{ motivo }}</small>
+                      }
+                    </td>
+                    <td class="num">{{ pesos(p.asignado) }}</td>
+                    <td class="num">{{ p.montoMaximo === null ? 'Sin límite' : pesos(p.montoMaximo) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty">No hay proveedores. Inscribe el primero para poder asignarle contratos.</p>
+        }
+      </section>
+    </div>
+
+    <div>
+      <section class="card" aria-labelledby="t-inscribir">
+        <div class="card-head"><h2 id="t-inscribir">Inscribir proveedor</h2></div>
+        <form class="campos" (submit)="inscribir($event)">
+          <label>Razón social <input name="razonSocial" required maxlength="200" autocomplete="off"></label>
+          <div class="par igual">
+            <label>NIT <input name="nit" required maxlength="15" inputmode="numeric" autocomplete="off" placeholder="900123456"></label>
+            <label>Fecha de creación <input name="fechaCreacion" type="date" required [max]="hoy"></label>
+          </div>
+          <div class="par igual">
+            <label>Actividad CIIU <input name="ciiu" required pattern="[0-9]{4}" title="Cuatro dígitos" inputmode="numeric"
+                autocomplete="off" placeholder="3600"></label>
+            <label>Contratos previos <input name="contratosPrevios" type="number" required min="0" max="100000" step="1"></label>
+          </div>
+          <label>Dirección de la empresa <input name="direccion" required maxlength="200" autocomplete="off"></label>
+          <label class="marca"><input name="beneficiarios" type="checkbox"> Entregó la declaración de beneficiarios finales</label>
+          <label class="marca"><input name="antecedentes" type="checkbox"> Tiene sanciones o inhabilidades vigentes</label>
+          <p class="notice">Son datos declarados. Todavía no se consultan en RUES ni en la Procuraduría.</p>
+          <div role="alert">
+            @if (error(); as mensaje) {
+              <p class="notice bad">{{ mensaje }}</p>
+            }
+          </div>
+          <button [disabled]="enviando()">Inscribir</button>
+        </form>
+        <div role="status">
+          @if (inscrito(); as p) {
+            <p class="notice" [class.ok]="p.estado === 'aprobado'" [class.bad]="p.estado !== 'aprobado'">
+              {{ p.razonSocial }} quedó {{ estados[p.estado].toLowerCase() }}.
+              @if (p.montoMaximo !== null) {
+                Se inscribió después de la fecha de corte: puede acumular hasta {{ pesos(p.montoMaximo) }}.
+              }
+            </p>
+          }
+        </div>
+      </section>
+
+      @if (politica(); as regla) {
+        <section class="card" aria-labelledby="t-corte">
+          <div class="card-head"><h2 id="t-corte">Inscripción tardía</h2>
+            <button type="button" class="link" (click)="abrir()">Cambiar</button></div>
+          <p class="empty">Quien se inscriba después del {{ regla.fechaCorte | date: 'dd/MM/yyyy' }} puede acumular hasta
+            {{ pesos(regla.maximoTardio) }} en contratos.</p>
+        </section>
+      }
+    </div>
+  </div>
+} @else if (!errorCarga()) {
+  <p class="lead" role="status">Cargando…</p>
+}
+
+<dialog #ventana aria-labelledby="t-politica">
+  <form class="campos" (submit)="guardarPolitica($event)">
+    <h2 id="t-politica">Inscripción tardía</h2>
+    <label>Fecha de corte <input name="fechaCorte" type="date" required [value]="politica()?.fechaCorte ?? ''"></label>
+    <label>Monto máximo acumulado
+      <input name="maximoTardio" required inputmode="numeric" autocomplete="off" [value]="politica()?.maximoTardio ?? ''"></label>
+    <p>Aplica a las próximas inscripciones. Las anteriores conservan su condición.</p>
+    <div role="alert">
+      @if (errorPolitica(); as mensaje) {
+        <p class="notice bad">{{ mensaje }}</p>
+      }
+    </div>
+    <div class="row acciones">
+      <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
+      <button>Guardar</button>
+    </div>
+  </form>
+</dialog>

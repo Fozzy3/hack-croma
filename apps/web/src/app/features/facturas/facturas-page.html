@@ -1,0 +1,148 @@
+<header class="page-head">
+  <div class="grow">
+    <h1>Facturas y pagos</h1>
+    @if (cargado()) {
+      <p class="lead">{{ resumen() }}</p>
+    }
+  </div>
+</header>
+
+@if (errorCarga(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
+
+@if (cargado()) {
+  <div class="tablero">
+    <section class="card" aria-labelledby="t-facturas">
+      <div class="card-head"><h2 id="t-facturas">Facturas</h2></div>
+      <ul class="plain">
+        @for (f of facturas(); track f.id) {
+          <li class="fila">
+            <div class="grow">
+              <div class="rubro-linea">
+                <h3>Factura {{ f.numero }}</h3>
+                <p><strong>{{ pesos(f.total) }}</strong></p>
+              </div>
+              @if (contrato(f.asignacionId); as a) {
+                <p class="muted">{{ a.item }}, {{ a.proveedor }}</p>
+              }
+              <p class="nivel {{ f.nivel }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path [attr.d]="iconos[f.nivel]"/>
+                </svg>
+                {{ estado(f) }}
+              </p>
+              @if (f.pendientes.length) {
+                <ul class="pendientes">
+                  @for (p of f.pendientes; track p.motivo) {
+                    <li>{{ p.motivo }}{{ p.motivo.endsWith('.') ? '' : '.' }}
+                      <span class="muted">Lo resuelve: {{ p.responsable }}, {{ haceDias(p.dias) }}.</span></li>
+                  }
+                </ul>
+              }
+            </div>
+            @if (f.estado === 'registrada') {
+              <div class="row">
+                @if (f.recibida < f.cantidad) {
+                  <button type="button" class="ghost" [attr.aria-label]="'Registrar recibido de la factura ' + f.numero"
+                          (click)="abrirRecibido(f)">Registrar recibido</button>
+                }
+                @if (!f.pendientes.length) {
+                  <button type="button" [disabled]="enviando()" [attr.aria-label]="'Registrar pago de la factura ' + f.numero"
+                          (click)="pagar(f)">Registrar pago</button>
+                }
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="empty">No hay facturas. Aquí quedan también las que el control bloquea.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="t-registrar">
+      <div class="card-head"><h2 id="t-registrar">Registrar factura</h2></div>
+      @if (contratos().length) {
+        <form class="campos" #formulario (submit)="registrar($event)">
+          <label>Factura electrónica (XML)
+            <input type="file" accept=".xml,text/xml,application/xml" (change)="leerArchivo($event, formulario)"></label>
+          <div role="status">
+            @if (leida(); as mensaje) {
+              <p class="notice">{{ mensaje }}</p>
+            }
+          </div>
+          <label>Contrato
+            <select name="asignacionId" required #contratoElegido (change)="contratoId.set(+contratoElegido.value)">
+              <option value="">Elige un contrato</option>
+              @for (a of contratos(); track a.id) {
+                <option [value]="a.id">{{ a.item }}, {{ a.proveedor }} (quedan {{ pesos(porFacturar(a)) }})</option>
+              }
+            </select>
+          </label>
+          <div class="par igual">
+            <label>Número <input name="numero" required maxlength="50" autocomplete="off"></label>
+            <label>Fecha <input name="fecha" type="date" required [max]="hoy"></label>
+          </div>
+          <label>NIT del proveedor <input name="nit" required maxlength="15" inputmode="numeric" autocomplete="off"></label>
+          <label>CUFE <input name="cufe" required minlength="96" maxlength="96" autocomplete="off" spellcheck="false"
+              aria-describedby="a-cufe"></label>
+          <p id="a-cufe" class="ayuda">Código de 96 caracteres que identifica la factura ante la DIAN.</p>
+          <div class="par">
+            <label>Cantidad <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
+            <label>Precio unitario <input name="precioUnitario" required inputmode="numeric" autocomplete="off"></label>
+          </div>
+          @if (porHoras()) {
+            <div class="par igual">
+              <label>Máquinas <input name="maquinas" type="number" required min="1" max="1000" step="1"></label>
+              <label>Días trabajados <input name="dias" type="number" required min="1" max="1000" step="1"></label>
+            </div>
+          }
+          <button [disabled]="enviando()">Registrar factura</button>
+        </form>
+      } @else {
+        <p class="empty">Para registrar una factura hace falta un contrato aceptado.</p>
+      }
+      <div role="alert">
+        @if (error(); as mensaje) {
+          <p class="notice bad">{{ mensaje }}</p>
+        }
+      </div>
+      <div role="status">
+        @if (aviso(); as mensaje) {
+          <p class="notice ok">{{ mensaje }}</p>
+        }
+      </div>
+    </section>
+  </div>
+} @else if (!errorCarga()) {
+  <p class="lead" role="status">Cargando…</p>
+}
+
+<dialog #ventana aria-labelledby="t-recibido">
+  <form class="campos" (submit)="recibir($event)">
+    <h2 id="t-recibido">Registrar recibido</h2>
+    @if (recibiendo(); as f) {
+      <p>Factura {{ f.numero }}: faltan {{ f.cantidad - f.recibida }} de {{ f.cantidad }}.</p>
+      @if (contrato(f.asignacionId)?.rol === rol()) {
+        <p class="notice bad">El gasto lo pidió el rol {{ rol() }}. El recibido lo confirma otro: cámbialo en «Actúas como».</p>
+      }
+    }
+    <label>Dependencia que recibe <input name="recibe" required maxlength="200" autocomplete="off"></label>
+    <div class="par igual">
+      <label>Cantidad recibida <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
+      <label>Fecha <input name="fecha" type="date" required [max]="hoy"></label>
+    </div>
+    <label>Soporte <input name="soporte" required maxlength="200" autocomplete="off" placeholder="Remisión 45 de 2026"></label>
+    <div role="alert">
+      @if (errorRecibido(); as mensaje) {
+        <p class="notice bad">{{ mensaje }}</p>
+      }
+    </div>
+    <div class="row acciones">
+      <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
+      <button [disabled]="enviando()">Guardar</button>
+    </div>
+  </form>
+</dialog>

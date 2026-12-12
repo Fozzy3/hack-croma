@@ -1,0 +1,82 @@
+<header class="page-head">
+  <div class="grow">
+    <h1>Alertas</h1>
+    <p class="lead">Una alerta señala un riesgo, no un fraude. La decide una persona y queda su justificación.</p>
+  </div>
+</header>
+
+@if (errorCarga(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
+
+@if (cargado()) {
+  <section class="card" aria-labelledby="t-abiertas">
+    <div class="card-head"><h2 id="t-abiertas">Por resolver</h2></div>
+    @if (abiertas().length) {
+      @if (rol() !== 'revisor') {
+        <p class="notice">Solo el revisor resuelve alertas. Cambia el rol en «Actúas como».</p>
+      }
+      <ul class="plain">
+        @for (a of abiertas(); track a.id) {
+          <li class="fila">
+            <div class="grow">
+              <h3>{{ tipos[a.tipo] ?? a.tipo }}</h3>
+              <p>{{ a.sobre }}</p>
+              <p class="muted">{{ a.evidencia }} Abierta el {{ a.creadaEn | date: 'dd/MM/yyyy' }}.</p>
+            </div>
+            <div class="row">
+              <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Rechazar ' + a.sobre"
+                      (click)="abrir(a, false)">Rechazar</button>
+              <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Liberar alerta de ' + a.sobre"
+                      (click)="abrir(a, true)">Liberar</button>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">No hay alertas por resolver.</p>
+    }
+  </section>
+
+  @if (resueltas().length) {
+    <section class="card" aria-labelledby="t-resueltas">
+      <div class="card-head"><h2 id="t-resueltas">Resueltas</h2></div>
+      <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-resueltas">
+        <table>
+          <thead><tr><th scope="col">Alerta</th><th scope="col">Decisión</th><th scope="col">Evidencia</th></tr></thead>
+          <tbody>
+            @for (a of resueltas(); track a.id) {
+              <tr>
+                <td>{{ tipos[a.tipo] ?? a.tipo }}<small>{{ a.sobre }}</small></td>
+                <td>{{ a.estado === 'liberada' ? 'Liberada' : 'Rechazada' }}<small>{{ a.justificacion }}</small></td>
+                <td class="motivos">{{ a.evidencia }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+} @else if (!errorCarga()) {
+  <p class="lead" role="status">Cargando…</p>
+}
+
+<dialog #ventana aria-labelledby="t-decision">
+  <form class="campos" (submit)="resolver($event)">
+    @if (decision(); as d) {
+      <h2 id="t-decision">{{ d.liberar ? 'Liberar alerta' : 'Rechazar por esta alerta' }}</h2>
+      <p>{{ d.alerta.evidencia }}</p>
+      <p>{{ efecto(d.alerta, d.liberar) }}</p>
+    }
+    <label>Justificación <input name="justificacion" required maxlength="300" autocomplete="off"></label>
+    <div role="alert">
+      @if (error(); as mensaje) {
+        <p class="notice bad">{{ mensaje }}</p>
+      }
+    </div>
+    <div class="row acciones">
+      <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
+      <button [disabled]="enviando()">{{ decision()?.liberar ? 'Liberar' : 'Rechazar' }}</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,80 @@
+import { Injectable, inject, signal } from '@angular/core';
+
+import { Api } from './api';
+
+export interface Proveedor {
+  id: number;
+  nit: string;
+  razonSocial: string;
+  fechaCreacion: string;
+  ciiu: string;
+  inscritoEn: string;
+  /** Null si se inscribió a tiempo: no tiene límite propio. */
+  montoMaximo: number | null;
+  asignado: number;
+  estado: 'aprobado' | 'revision' | 'rechazado';
+}
+
+export interface Politica {
+  fechaCorte: string;
+  maximoTardio: number;
+}
+
+export interface Alerta {
+  id: number;
+  tipo: string;
+  proveedorId: number | null;
+  asignacionId: number | null;
+  facturaId: number | null;
+  sobre: string;
+  evidencia: string;
+  estado: 'abierta' | 'liberada' | 'confirmada';
+  justificacion: string | null;
+  creadaEn: string;
+}
+
+export interface Factura {
+  id: number;
+  asignacionId: number;
+  numero: string;
+  fecha: string;
+  cantidad: number;
+  total: number;
+  estado: 'registrada' | 'bloqueada' | 'rechazada' | 'pagada';
+  nivel: 'rojo' | 'amarillo' | 'verde';
+  regla: string | null;
+  faltante: number;
+  recibida: number;
+  pendientes: { motivo: string; responsable: string; dias: number }[];
+}
+
+/** Proveedores, alertas y facturas: lo que comparten las pantallas de control previo. */
+@Injectable({ providedIn: 'root' })
+export class Gasto {
+  private readonly api = inject(Api);
+
+  readonly proveedores = signal<Proveedor[]>([]);
+  readonly politica = signal<Politica | null>(null);
+  readonly alertas = signal<Alerta[]>([]);
+  readonly facturas = signal<Factura[]>([]);
+
+  async cargarProveedores(): Promise<void> {
+    this.proveedores.set(await this.api.get<Proveedor[]>('/proveedores'));
+  }
+
+  async cargarPolitica(): Promise<void> {
+    this.politica.set(await this.api.get<Politica>('/proveedores/politica'));
+  }
+
+  async cargarAlertas(): Promise<void> {
+    this.alertas.set(await this.api.get<Alerta[]>('/alertas'));
+  }
+
+  async cargarFacturas(): Promise<void> {
+    this.facturas.set(await this.api.get<Factura[]>('/facturas'));
+  }
+
+  enviar<T>(ruta: string, cuerpo: unknown = {}): Promise<T> {
+    return this.api.post<T>(ruta, cuerpo);
+  }
+}
