@@ -268,7 +268,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
       </div>
     </footer>
     {prova && (
-      <nav class="scelta-banner" aria-label="Banner de prueba">
+      <nav class="scelta-banner" hidden aria-label="Banner de prueba">
         <span class="eyebrow">Banner</span>
         {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
       </nav>
@@ -398,6 +398,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
     display: flex; align-items: center; gap: 4px; padding: 6px;
     background: var(--m-surface); border: 1px solid var(--m-ink);
   }
+  .scelta-banner[hidden] { display: none; }
   .scelta-banner .eyebrow { padding: 0 6px; color: var(--m-muted); }
   .scelta-banner button { font: 500 12px/1 var(--m-mono); padding: 8px 10px; border: 0; background: none; color: var(--m-text); cursor: pointer; }
   .scelta-banner button[aria-pressed='true'] { background: var(--m-ink); color: var(--m-on-ink); }
@@ -509,7 +510,10 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
   // Banners: cada uno arranca su animación solo mientras se ve
   const html = document.documentElement;
   html.classList.add('js');
-  const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
+  const pedido = new URLSearchParams(location.search).get('banner');
+  // El selector es para probar: solo aparece si la dirección trae ?banner=
+  document.querySelector<HTMLElement>('.scelta-banner')!.hidden = pedido === null;
+  const scelto = pedido || localStorage.getItem('cupo-banner');
   if (scelto && ['prospettiva', 'arco', 'flusso', 'chiostro', 'sfumato', 'geometria'].includes(scelto)) html.dataset.banner = scelto;
   const fondo = document.querySelector<HTMLElement>('[data-prospettiva]');
   const contGL = document.querySelector<HTMLElement>('[data-gl]')!;
