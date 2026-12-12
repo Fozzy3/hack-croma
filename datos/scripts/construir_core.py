@@ -4,7 +4,7 @@ import sys, os, time
 sys.path.insert(0, os.path.dirname(__file__)); from pg import connect
 P = os.environ.get('PARQUET_DIR') or os.path.expanduser('~/govtech/data/parquet')
 c = connect()
-c.execute("SET memory_limit='12GB'; SET preserve_insertion_order=false")
+c.execute("SET memory_limit='20GB'; SET preserve_insertion_order=false; SET threads=2; SET temp_directory='/var/tmp/govtech_csv/duck_tmp'")
 for s in ['core', 'mart', 'app']:
     c.execute(f"CALL postgres_execute('pg', 'CREATE SCHEMA IF NOT EXISTS {s}')")
 
@@ -24,7 +24,15 @@ CREATE OR REPLACE MACRO doc(x) AS CASE WHEN length(doc0(x)) = 10 AND left(doc0(x
 CREATE OR REPLACE MACRO up(x) AS upper(strip_accents(trim(x)));
 -- Ley 1581 / docs/legal.md: a la nube solo van empresas. NIT de empresa = 9 dígitos que empiezan por 8 o 9.
 CREATE OR REPLACE MACRO nit_ok(x) AS CASE WHEN length(doc(x)) = 9 AND left(doc(x),1) IN ('8','9') THEN doc(x) END;
-CREATE OR REPLACE MACRO empresa(tipo, x) AS CASE WHEN up(tipo) LIKE 'NIT%' AND up(tipo) NOT LIKE '%NATURAL%' THEN nit_ok(x) END;
+CREATE OR REPLACE MACRO empresa(tipo, x) AS CASE
+  WHEN up(tipo) LIKE 'NIT%' AND up(tipo) NOT LIKE '%NATURAL%' THEN nit_ok(x)
+  WHEN tipo IS NULL OR up(tipo) IN ('OTRO', 'NO DEFINIDO', 'SOCIEDADES EXTRANJERAS') THEN nit_ok(x) END;
+-- nombre de organización (para contratos sin tipo de documento: uniones temporales, consorcios, etc.)
+CREATE OR REPLACE MACRO es_org(n) AS regexp_matches(up(coalesce(n,'')), '(^|[^A-Z])(UT|U\.T\.?|UNION TEMPORAL|CONSORCIO|S\.?A\.?S\.?|S\.?A\.?|LTDA|E\.?S\.?P\.?|FUNDACION|ASOCIACION|CORPORACION|COOPERATIVA|COMISION|FEDERACION|EMPRESA|SOCIEDAD|INSTITUTO|UNIVERSIDAD|CAJA DE COMPENSACION|COMPANIA|GROUP|INC|LLC)([^A-Z]|$)');
+CREATE OR REPLACE MACRO nombre_org(tipo, x, n) AS CASE
+  WHEN empresa(tipo, x) IS NOT NULL THEN txt(n)
+  WHEN (tipo IS NULL OR up(tipo) IN ('OTRO', 'NO DEFINIDO', 'SOCIEDADES EXTRANJERAS')) AND es_org(n) THEN txt(n)
+  ELSE 'Persona natural' END;
 """)
 
 T = {}  # nombre -> (requisitos, SQL)
@@ -33,7 +41,7 @@ T['fact_contrato'] = (('secop2_contratos', 'secop1_procesos'), f"""
 WITH s2 AS (
   SELECT id_contrato, 'SECOP II' AS sistema, doc(nit_entidad) AS nit_entidad, txt(nombre_entidad) AS entidad,
          txt(orden) AS orden_entidad, txt(sector) AS sector, up(departamento) AS departamento, up(txt(ciudad)) AS municipio,
-         empresa(tipodocproveedor, documento_proveedor) AS doc_proveedor, CASE WHEN empresa(tipodocproveedor, documento_proveedor) IS NOT NULL THEN txt(proveedor_adjudicado) ELSE 'Persona natural' END AS proveedor, txt(tipodocproveedor) AS tipo_doc_proveedor,
+         empresa(tipodocproveedor, documento_proveedor) AS doc_proveedor, nombre_org(tipodocproveedor, documento_proveedor, proveedor_adjudicado) AS proveedor, txt(tipodocproveedor) AS tipo_doc_proveedor,
          txt(modalidad_de_contratacion) AS modalidad, txt(justificacion_modalidad_de_contratacion) AS justificacion,
          txt(tipo_de_contrato) AS tipo_contrato, txt(estado_contrato) AS estado,
          coalesce(txt(objeto_del_contrato), txt(descripcion_del_proceso)) AS objeto,
@@ -45,12 +53,12 @@ WITH s2 AS (
          coalesce(regexp_extract(urlproceso, '(https?://[^"'' ]+)', 1), urlproceso) AS url
   FROM {src('secop2_contratos')}
 ), s1raw AS (
-  SELECT * FROM {src('secop1_procesos')}
-  {"UNION ALL BY NAME SELECT * FROM " + src('secop1_procesos_hist') if have('secop1_procesos_hist') else ''}
+  SELECT id_adjudicacion, ultima_actualizacion, nit_de_la_entidad, nombre_entidad, orden_entidad, departamento_entidad, municipio_entidad, identificacion_del_contratista, nom_razon_social_contratista, tipo_identifi_del_contratista, modalidad_de_contratacion, causal_de_otras_formas_de_contratacion_directa, tipo_de_contrato, estado_del_proceso, objeto_del_contrato_a_la_firma, detalle_del_objeto_a_contratar, id_clase, fecha_de_firma_del_contrato, fecha_ini_ejec_contrato, fecha_fin_ejec_contrato, cuantia_contrato, valor_total_de_adiciones, tiempo_adiciones_en_dias, ruta_proceso_en_secop_i FROM {src('secop1_procesos')}
+  {"UNION ALL SELECT id_adjudicacion, ultima_actualizacion, nit_de_la_entidad, nombre_entidad, orden_entidad, departamento_entidad, municipio_entidad, identificacion_del_contratista, nom_razon_social_contratista, tipo_identifi_del_contratista, modalidad_de_contratacion, causal_de_otras_formas_de_contratacion_directa, tipo_de_contrato, estado_del_proceso, objeto_del_contrato_a_la_firma, detalle_del_objeto_a_contratar, id_clase, fecha_de_firma_del_contrato, fecha_ini_ejec_contrato, fecha_fin_ejec_contrato, cuantia_contrato, valor_total_de_adiciones, tiempo_adiciones_en_dias, ruta_proceso_en_secop_i FROM " + src('secop1_procesos_hist') if have('secop1_procesos_hist') else ''}
 ), s1 AS (
   SELECT 'S1-' || id_adjudicacion AS id_contrato, 'SECOP I' AS sistema, doc(nit_de_la_entidad), txt(nombre_entidad),
          txt(orden_entidad), NULL, up(departamento_entidad), up(txt(municipio_entidad)),
-         empresa(tipo_identifi_del_contratista, identificacion_del_contratista), CASE WHEN empresa(tipo_identifi_del_contratista, identificacion_del_contratista) IS NOT NULL THEN txt(nom_razon_social_contratista) ELSE 'Persona natural' END, txt(tipo_identifi_del_contratista),
+         empresa(tipo_identifi_del_contratista, identificacion_del_contratista), nombre_org(tipo_identifi_del_contratista, identificacion_del_contratista, nom_razon_social_contratista), txt(tipo_identifi_del_contratista),
          txt(modalidad_de_contratacion), txt(causal_de_otras_formas_de_contratacion_directa),
          txt(tipo_de_contrato), txt(estado_del_proceso),
          coalesce(txt(objeto_del_contrato_a_la_firma), txt(detalle_del_objeto_a_contratar)),
