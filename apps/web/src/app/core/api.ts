@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 /**
@@ -11,11 +11,16 @@ export const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
   ? 'http://localhost:8080'
   : `https://api.${location.hostname.replace(/^www\./, '')}`;
 
+export const ROLES = ['coordinador', 'actor', 'revisor'] as const;
+
+/** Rol elegido en la demo. Queda en la auditoría de cada movimiento, pero no autentica. */
+export const rol = signal<string>('coordinador');
+
 /**
- * Token opcional para /ai y las escrituras de /geo (ver ApiTokenFilter en el back).
- * Se guarda a mano desde la consola del browser:
+ * Token opcional para /ai y todas las escrituras (ver ApiTokenFilter en el back).
+ * Se guarda a mano desde la consola del navegador:
  *   localStorage.setItem('apiToken', 'el-token')
- * No se hardcodea: lo que va en el bundle lo lee cualquiera en el devtools.
+ * No va en el código: lo que está en el bundle lo lee cualquiera.
  */
 export function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('apiToken');
@@ -32,7 +37,7 @@ export class Api {
   }
 
   post<T>(path: string, body: unknown): Promise<T> {
-    return firstValueFrom(this.http.post<T>(API_BASE + path, body, { headers: authHeaders() }));
+    return firstValueFrom(this.http.post<T>(API_BASE + path, body, { headers: { ...authHeaders(), 'X-Rol': rol() } }));
   }
 
   delete<T>(path: string): Promise<T> {

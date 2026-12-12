@@ -1,0 +1,251 @@
+import {
+  ChangeDetectionStrategy, Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, signal, viewChild,
+} from '@angular/core';
+
+import { apiError } from '../../core/api';
+import { aPesos, aPuntosBasicos, pesos, porcentaje } from '../../core/pesos';
+import { Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
+
+type Dialogo =
+  | { tipo: 'actor' }
+  | { tipo: 'rubro' }
+  | { tipo: 'compromiso'; actorId?: number }
+  | { tipo: 'puntos'; destinoId?: number }
+  | { tipo: 'retirar'; compromiso: Compromiso };
+
+interface Bloqueo {
+  regla: string;
+  faltante: number;
+  rubro: Rubro;
+  actorId: number;
+}
+
+type Campos = Record<string, string>;
+
+const FILAS = 6;
+
+@Component({
+  selector: 'app-cupo-page',
+  templateUrl: './cupo-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CupoPage implements OnInit {
+  private readonly cupo = inject(Cupo);
+  private readonly injector = inject(Injector);
+  private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
+
+  readonly pesos = pesos;
+  readonly porcentaje = porcentaje;
+
+  readonly cuadre = this.cupo.cuadre;
+  readonly actores = this.cupo.actores;
+  readonly compromisos = computed(() => this.cupo.compromisos().filter((c) => c.vigente));
+  readonly asignaciones = this.cupo.asignaciones;
+
+  readonly errorCarga = signal('');
+  readonly enviando = signal(false);
+  readonly verTodas = signal(false);
+
+  /** Lo escrito en el formulario, para mostrar el efecto en el rubro antes de enviar. */
+  readonly borrador = signal<Campos>({});
+  readonly aceptada = signal('');
+  readonly bloqueo = signal<Bloqueo | null>(null);
+  readonly errorAsignar = signal('');
+
+  readonly dialogo = signal<Dialogo | null>(null);
+  readonly errorDialogo = signal('');
+
+  readonly asignado = computed(() => this.cuadre()?.rubros.reduce((suma, r) => suma + r.asignado, 0) ?? 0);
+  readonly filas = computed(() => (this.verTodas() ? this.asignaciones() : this.asignaciones().slice(0, FILAS)));
+  readonly ocultas = computed(() => this.asignaciones().length - FILAS);
+
+  readonly valorBorrador = computed(() => {
+    const { cantidad = '', precioUnitario = '' } = this.borrador();
+    return (aPesos(cantidad) ?? 0) * (aPesos(precioUnitario) ?? 0);
+  });
+  readonly rubroBorrador = computed(() => this.rubro(Number(this.borrador()['rubroId'])));
+  readonly actorBorrador = computed(() => this.actores().find((a) => a.id === Number(this.borrador()['actorId'])));
+
+  /** Todos los rubros comparten la misma escala en pesos: así se ve crecer el tope. */
+  private readonly escala = computed(() => {
+    const rubros = this.cuadre()?.rubros ?? [];
+    const mayores = rubros.map((r) => Math.max(r.tope, r.asignado + this.propuesto(r)));
+    return Math.max(1, ...mayores);
+  });
+
+  readonly resumen = computed(() => {
+    const rubros = this.cuadre()?.rubros ?? [];
+    const excedidos = rubros.filter((r) => r.excedente > 0);
+    if (excedidos.length === 1) {
+      return `${excedidos[0].nombre} supera su tope en ${pesos(excedidos[0].excedente)} y no admite contratos nuevos.`;
+    }
+    if (excedidos.length > 1) {
+      return `${excedidos.length} rubros superan su tope y no admiten contratos nuevos.`;
+    }
+    const llenos = rubros.filter((r) => r.disponible === 0).length;
+    return llenos === 0
+      ? 'Todos los rubros tienen cupo.'
+      : `${llenos} de ${rubros.length} rubros no ${llenos === 1 ? 'tiene' : 'tienen'} cupo.`;
+  });
+
+  ngOnInit(): void {
+    void this.cargar();
+  }
+
+  async cargar(): Promise<void> {
+    try {
+      await this.cupo.cargar();
+      this.errorCarga.set('');
+    } catch (err) {
+      this.errorCarga.set(`No se pudo leer el cupo: ${apiError(err)}.`);
+    }
+  }
+
+  /** Valor del borrador si apunta a este rubro. */
+  propuesto(r: Rubro): number {
+    return this.rubroBorrador()?.id === r.id ? this.valorBorrador() : 0;
+  }
+
+  ancho(valor: number): number {
+    return (valor / this.escala()) * 100;
+  }
+
+  faltaEnRubro(r: Rubro): number {
+    return Math.max(0, r.asignado + this.valorBorrador() - r.tope);
+  }
+
+  nombreActor(id: number): string {
+    return this.actores().find((a) => a.id === id)?.nombre ?? `Actor ${id}`;
+  }
+
+  nombreRubro(id: number): string {
+    return this.rubro(id)?.nombre ?? `Rubro ${id}`;
+  }
+
+  motivo(a: Asignacion): string {
+    return a.regla === 'C2' ? 'al actor' : 'al rubro';
+  }
+
+  escribir(evento: Event): void {
+    this.borrador.set(campos(evento));
+    this.aceptada.set('');
+    this.bloqueo.set(null);
+    this.errorAsignar.set('');
+  }
+
+  async asignar(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const formulario = evento.currentTarget as HTMLFormElement;
+    const datos = campos(evento);
+    const cantidad = aPesos(datos['cantidad']);
+    const precioUnitario = aPesos(datos['precioUnitario']);
+    const rubro = this.rubro(Number(datos['rubroId']));
+    this.aceptada.set('');
+    this.bloqueo.set(null);
+    this.errorAsignar.set('');
+    if (!cantidad || !precioUnitario || !rubro) {
+      this.errorAsignar.set('La cantidad y el precio van en números enteros mayores que cero, por ejemplo 1.500.000.');
+      return;
+    }
+    const actorId = Number(datos['actorId']);
+    this.enviando.set(true);
+    try {
+      const nueva = await this.cupo.enviar<Asignacion>('/asignaciones', {
+        ...datos, actorId, rubroId: rubro.id, cantidad, precioUnitario,
+      });
+      formulario.reset();
+      this.borrador.set({});
+      await this.cargar();
+      this.aceptada.set(
+        `Asignación ${nueva.id} aceptada por ${pesos(nueva.valor)}. A ${rubro.nombre} le quedan ${pesos(this.rubro(rubro.id)?.disponible ?? 0)}.`,
+      );
+    } catch (err) {
+      const { regla, faltante } = (err as { error?: { regla?: string; faltante?: number } }).error ?? {};
+      if (regla && faltante) {
+        await this.cargar();
+        this.bloqueo.set({ regla, faltante, rubro, actorId });
+      } else {
+        this.errorAsignar.set(`No se asignó: ${apiError(err)}.`);
+      }
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+
+  abrir(dialogo: Dialogo): void {
+    this.errorDialogo.set('');
+    this.dialogo.set(dialogo);
+    // Se abre después de dibujar el contenido, para que el foco caiga en el primer campo.
+    afterNextRender(() => this.ventana().nativeElement.showModal(), { injector: this.injector });
+  }
+
+  async guardar(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const dialogo = this.dialogo();
+    const envio = dialogo && this.envio(dialogo, campos(evento));
+    if (!envio) {
+      return;
+    }
+    this.enviando.set(true);
+    this.errorDialogo.set('');
+    try {
+      await this.cupo.enviar(envio.ruta, envio.cuerpo);
+      this.ventana().nativeElement.close();
+      // Lo dicho sobre el intento anterior ya no vale con los topes nuevos.
+      this.bloqueo.set(null);
+      this.aceptada.set('');
+      await this.cargar();
+    } catch (err) {
+      const faltante = (err as { error?: { faltante?: number } }).error?.faltante;
+      this.errorDialogo.set(`No se guardó: ${apiError(err)}${faltante ? `, por ${pesos(faltante)}` : ''}.`);
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+
+  private envio(dialogo: Dialogo, datos: Campos): { ruta: string; cuerpo: unknown } | null {
+    switch (dialogo.tipo) {
+      case 'actor':
+        return { ruta: '/actores', cuerpo: datos };
+      case 'retirar':
+        return { ruta: `/compromisos/${dialogo.compromiso.id}/retirar`, cuerpo: datos };
+      case 'compromiso': {
+        const valor = aPesos(datos['valor']);
+        if (!valor) {
+          this.errorDialogo.set('Escribe el valor en pesos enteros, por ejemplo 200.000.000.');
+          return null;
+        }
+        return { ruta: '/compromisos', cuerpo: { ...datos, actorId: Number(datos['actorId']), valor } };
+      }
+      case 'rubro':
+      case 'puntos': {
+        const puntosPb = aPuntosBasicos(datos['porcentaje']);
+        if (!puntosPb) {
+          this.errorDialogo.set('Escribe un número mayor que 0 y hasta 100, con máximo dos decimales.');
+          return null;
+        }
+        const origenId = Number(datos['origenId']) || null;
+        const disponible = origenId === null ? this.cuadre()?.reservaPb : this.rubro(origenId)?.porcentajePb;
+        if (puntosPb > (disponible ?? 0)) {
+          const origen = origenId === null ? 'La reserva' : this.nombreRubro(origenId);
+          this.errorDialogo.set(`${origen} solo tiene ${porcentaje(disponible ?? 0)}.`);
+          return null;
+        }
+        return dialogo.tipo === 'rubro'
+          ? { ruta: '/rubros', cuerpo: { nombre: datos['nombre'], porcentajePb: puntosPb } }
+          : {
+              ruta: '/rubros/mover-puntos',
+              cuerpo: { origenId, destinoId: Number(datos['destinoId']) || null, puntosPb, motivo: datos['motivo'] },
+            };
+      }
+    }
+  }
+
+  private rubro(id: number): Rubro | undefined {
+    return this.cuadre()?.rubros.find((r) => r.id === id);
+  }
+}
+
+function campos(evento: Event): Campos {
+  return Object.fromEntries(new FormData(evento.currentTarget as HTMLFormElement)) as Campos;
+}
