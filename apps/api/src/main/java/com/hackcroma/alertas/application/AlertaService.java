@@ -64,19 +64,17 @@ public class AlertaService {
         jdbc.update("UPDATE alerta SET estado = ?, justificacion = ?, resuelta_en = now() WHERE estado = 'abierta' AND "
                         + (liberar ? "id = ?" : sobre + "_id = ?"),
                 liberar ? "liberada" : "confirmada", razon, liberar ? id : entidad);
-        movimientos.sellar(rol, "alerta #%d %s | %s #%d | motivo: %s"
-                .formatted(id, liberar ? "liberada" : "confirmada", sobre, entidad, razon));
-
+        boolean quedan = jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM alerta WHERE estado = 'abierta' AND " + sobre + "_id = ?)", Boolean.class, entidad);
         if (!liberar) {
             jdbc.update("UPDATE " + sobre + " SET estado = ? WHERE id = ?",
                     sobre.equals("proveedor") ? "rechazado" : "rechazada", entidad);
-            return;
-        }
-        boolean quedan = jdbc.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM alerta WHERE estado = 'abierta' AND " + sobre + "_id = ?)", Boolean.class, entidad);
-        if (!quedan && sobre.equals("proveedor")) {
+        } else if (!quedan && sobre.equals("proveedor")) {
             jdbc.update("UPDATE proveedor SET estado = 'aprobado' WHERE id = ?", entidad);
-        } else if (!quedan && sobre.equals("asignacion")) {
+        }
+        movimientos.sellar(rol, "alerta #%d %s | %s #%d | motivo: %s"
+                .formatted(id, liberar ? "liberada" : "confirmada", sobre, entidad, razon));
+        if (liberar && !quedan && sobre.equals("asignacion")) {
             cupo.aceptarRevisada(entidad, rol);
         }
     }

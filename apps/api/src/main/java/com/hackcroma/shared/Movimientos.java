@@ -1,8 +1,10 @@
 package com.hackcroma.shared;
 
 import com.hackcroma.blockchain.application.LedgerService;
+import com.hackcroma.blockchain.domain.EstadoActual;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -14,10 +16,15 @@ import org.springframework.stereotype.Component;
  * ponytail: un candado para toda la emergencia; uno por rubro si algún día pesa.
  */
 @Component
-public class Movimientos {
+public class Movimientos implements EstadoActual {
 
     /** Cien billones de pesos: holgado para la emergencia y sin riesgo de desbordar al calcular. */
     public static final long VALOR_MAXIMO = 100_000_000_000_000L;
+
+    /** Los únicos que existen. Sin esto, «Coordinador» pasaría por alguien distinto de «coordinador». */
+    private static final List<String> ROLES = List.of("coordinador", "actor", "revisor");
+
+    private static final int TEXTO_MAXIMO = 500;
 
     private final JdbcTemplate jdbc;
     private final LedgerService ledger;
@@ -31,8 +38,35 @@ public class Movimientos {
         jdbc.queryForObject("SELECT id FROM emergencia WHERE id = 1 FOR UPDATE", Integer.class);
     }
 
+    /** Siempre después del último cambio: el bloque guarda cómo quedaron los datos. */
     public void sellar(String rol, String detalle) {
-        ledger.append(detalle + " | rol " + texto(rol, "el rol"));
+        if (!ROLES.contains(rol)) {
+            throw new IllegalArgumentException("el rol debe ser coordinador, actor o revisor");
+        }
+        ledger.append(detalle + " | rol " + rol + " | estado " + huella());
+    }
+
+    /**
+     * Columnas explícitas, para que una migración que agregue otras no cambie la huella.
+     * ponytail: recorre todas las filas en cada movimiento; huella incremental si pasan de decenas de miles.
+     */
+    @Override
+    public String huella() {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(left(encode(sha256(convert_to(string_agg(fila, E'\\n' ORDER BY tabla, id), 'UTF8')), 'hex'), 32), 'vacío')
+                FROM (
+                    SELECT 1 AS tabla, id, row(id, nombre, tipo)::text AS fila FROM actor
+                    UNION ALL SELECT 2, id, row(id, actor_id, valor, respaldo, vigente)::text FROM compromiso
+                    UNION ALL SELECT 3, id, row(id, nombre, porcentaje_pb, ciiu)::text FROM rubro
+                    UNION ALL SELECT 4, id, row(id, nit, razon_social, fecha_creacion, ciiu, direccion, contratos_previos,
+                                                beneficiarios, antecedentes, inscrito_en, monto_maximo, estado)::text FROM proveedor
+                    UNION ALL SELECT 5, id, row(id, actor_id, rubro_id, proveedor_id, proveedor, municipio, item, unidad, cantidad,
+                                                precio_unitario, valor, acto, precio_referencia, rol, estado, regla, faltante)::text FROM asignacion
+                    UNION ALL SELECT 6, id, row(id, asignacion_id, numero, cufe, fecha, cantidad, precio_unitario, total,
+                                                maquinas, dias, estado, regla, faltante)::text FROM factura
+                    UNION ALL SELECT 7, id, row(id, factura_id, recibe, fecha, cantidad, soporte, rol)::text FROM recibido
+                    UNION ALL SELECT 8, id, row(id, tipo, proveedor_id, asignacion_id, factura_id, evidencia, estado, justificacion)::text FROM alerta
+                ) filas""", String.class);
     }
 
     public long insertar(String siDuplicado, String sql, Object... args) {
@@ -54,7 +88,11 @@ public class Movimientos {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException("falta " + campo);
         }
-        return valor.strip();
+        String limpio = valor.strip();
+        if (limpio.length() > TEXTO_MAXIMO || limpio.chars().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("%s pasa de %d caracteres o trae caracteres no válidos".formatted(campo, TEXTO_MAXIMO));
+        }
+        return limpio;
     }
 
     public static long multiplicar(long cantidad, long precio) {

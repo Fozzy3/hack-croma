@@ -44,6 +44,13 @@ class ProveedorTest extends BaseDePrueba {
     }
 
     @Test
+    void laMismaDireccionSeReconoceAunqueSeEscribaDistinto() {
+        proveedores.inscribir(solicitud("999000002", "Carrera 7 # 12-34"), ROL);
+        assertThat(proveedores.inscribir(solicitud("999000003", "Cra. 7 No. 12 - 34"), ROL).estado()).isEqualTo("revision");
+        assertThat(proveedores.inscribir(solicitud("999000004", "Carrera 7 # 12-35"), ROL).estado()).isEqualTo("aprobado");
+    }
+
+    @Test
     void conAntecedentesSeRechaza() {
         Proveedor p = proveedores.inscribir(
                 new SolicitudProveedor("999000002", "X", LocalDate.of(2015, 1, 1), "3600", "Calle 9", 3, true, true), ROL);

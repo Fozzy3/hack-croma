@@ -121,6 +121,15 @@ class FacturaTest extends BaseDePrueba {
     }
 
     @Test
+    void elMismoNumeroSeReconoceAunqueSeEscribaDistinto() {
+        registrar("FE-101", 1, DIA, 20);
+        registrar("fe 101", 2, DIA.plusMonths(1), 5);
+        assertThat(abiertas()).extracting(Alerta::tipo).containsExactly("posible_duplicada");
+        registrar("FE-1010", 3, DIA.plusMonths(2), 6);
+        assertThat(abiertas()).hasSize(1);
+    }
+
+    @Test
     void unaAlertaConfirmadaRechazaLaFacturaYLiberaSuValor() {
         registrar("F-1", 1, DIA, 50);
         Factura parecida = registrar("F-2", 2, DIA, 50);

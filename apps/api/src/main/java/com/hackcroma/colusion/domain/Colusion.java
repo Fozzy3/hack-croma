@@ -1,9 +1,11 @@
 package com.hackcroma.colusion.domain;
 
 import static com.hackcroma.shared.Movimientos.texto;
+import static com.hackcroma.shared.Parecido.direccion;
+import static com.hackcroma.shared.Parecido.limpiar;
 
 import com.hackcroma.proveedores.domain.Nit;
-import java.text.Normalizer;
+import com.hackcroma.shared.Parecido;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -118,13 +120,7 @@ public record Colusion(String nivel, List<Senal> senales) {
                 }
             });
             return new Lista(Nit.normalizar(c.nit()), texto(c.razonSocial(), "la razón social"),
-                    direccion(texto(c.direccion(), "la dirección")), frases(propuesta), precios);
-        }
-
-        // ponytail: solo abreviaturas comunes; un geocodificador si las direcciones reales vienen más sucias.
-        private static String direccion(String texto) {
-            return limpiar(texto).replaceAll("\\b(calle|cll|cl)\\b", "cl").replaceAll("\\b(carrera|cra|kra|kr|cr)\\b", "cr")
-                    .replaceAll("\\b(avenida|av)\\b", "av").replaceAll("\\b(numero|nro|no)\\b", "").replaceAll(" +", " ").strip();
+                    Parecido.direccion(texto(c.direccion(), "la dirección")), frases(propuesta), precios);
         }
 
         private static Set<String> frases(String texto) {
@@ -134,12 +130,6 @@ public record Colusion(String nivel, List<Senal> senales) {
                 frases.add(palabras[i] + " " + palabras[i + 1] + " " + palabras[i + 2]);
             }
             return frases;
-        }
-
-        /** Minúsculas, sin tildes ni signos, con un solo espacio. */
-        private static String limpiar(String texto) {
-            return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT)
-                    .replaceAll("[^a-z0-9]+", " ").strip();
         }
     }
 }

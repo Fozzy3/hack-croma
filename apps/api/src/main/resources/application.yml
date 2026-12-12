@@ -6,6 +6,11 @@ spring:
   config:
     import: optional:file:../../.env[.properties]
 
+  # Media unidad o medio peso es un error, no un 0: sin esto Jackson recorta el decimal callado.
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+
   datasource:
     # En producción lo inyecta docker-compose. Los defaults son para correr local.
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/hack}

@@ -6,6 +6,7 @@ import com.hackcroma.proveedores.domain.Nit;
 import com.hackcroma.proveedores.domain.Proveedor;
 import com.hackcroma.proveedores.domain.SolicitudProveedor;
 import com.hackcroma.shared.Movimientos;
+import com.hackcroma.shared.Parecido;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,8 +54,9 @@ public class ProveedorService {
             if (!s.beneficiarios()) {
                 senales.put("sin_beneficiarios", "No entregó la declaración de beneficiarios finales.");
             }
-            List<String> vecinos = jdbc.queryForList(
-                    "SELECT razon_social FROM proveedor WHERE lower(direccion) = lower(?) ORDER BY id", String.class, direccion);
+            List<String> vecinos = jdbc.queryForList("SELECT razon_social, direccion FROM proveedor ORDER BY id").stream()
+                    .filter(p -> Parecido.direccion((String) p.get("direccion")).equals(Parecido.direccion(direccion)))
+                    .map(p -> (String) p.get("razon_social")).toList();
             if (!vecinos.isEmpty()) {
                 senales.put("direccion_repetida", "Tiene la misma dirección que %s, ya inscrito.".formatted(String.join(", ", vecinos)));
             }
@@ -76,6 +78,7 @@ public class ProveedorService {
             jdbc.update("""
                     UPDATE alerta SET estado = 'confirmada', justificacion = 'Rechazo automático', resuelta_en = now()
                     WHERE proveedor_id = ?""", id);
+            movimientos.sellar(rol, "proveedor #%d rechazado por antecedentes".formatted(id));
         }
         return listar().stream().filter(p -> p.id() == id).findFirst().orElseThrow();
     }

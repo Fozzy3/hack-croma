@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -72,11 +73,13 @@ public class AnalisisDb implements DisposableBean {
                     cfg.setPassword(password);
                     cfg.setReadOnly(true);
                     cfg.setMaximumPoolSize(4);
-                    cfg.setConnectionTimeout(10_000);
+                    cfg.setConnectionTimeout(4_000);
                     cfg.setPoolName("analisis");
                     cfg.setInitializationFailTimeout(-1);
                     pool = new HikariDataSource(cfg);
-                    jdbc = new NamedParameterJdbcTemplate(pool);
+                    JdbcTemplate plantilla = new JdbcTemplate(pool);
+                    plantilla.setQueryTimeout(15);
+                    jdbc = new NamedParameterJdbcTemplate(plantilla);
                 }
             }
         }

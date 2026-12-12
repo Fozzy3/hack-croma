@@ -124,14 +124,16 @@ public class FacturaService {
     private List<String[]> alertas(SolicitudFactura s, Contrato c, String numero, LocalDate fecha, long total) {
         List<String[]> lista = new ArrayList<>();
         List<Map<String, Object>> parecidas = jdbc.queryForList("""
-                SELECT f.numero, f.fecha FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
+                SELECT f.numero, regexp_replace(lower(f.numero), '[^a-z0-9]', '', 'g') = regexp_replace(lower(?), '[^a-z0-9]', '', 'g') AS mismo
+                FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
                 WHERE a.proveedor_id = ? AND f.estado IN ('registrada', 'pagada')
-                  AND (lower(f.numero) = lower(?) OR (f.total = ? AND abs(f.fecha - ?::date) <= 7))
-                ORDER BY f.id LIMIT 1
-                """, c.proveedorId(), numero, total, fecha);
+                  AND (regexp_replace(lower(f.numero), '[^a-z0-9]', '', 'g') = regexp_replace(lower(?), '[^a-z0-9]', '', 'g')
+                       OR (f.total = ? AND abs(f.fecha - ?::date) <= 7))
+                ORDER BY mismo DESC, f.id LIMIT 1
+                """, numero, c.proveedorId(), numero, total, fecha);
         if (!parecidas.isEmpty()) {
             Object otra = parecidas.getFirst().get("numero");
-            lista.add(new String[] {"posible_duplicada", numero.equalsIgnoreCase(otra.toString())
+            lista.add(new String[] {"posible_duplicada", (Boolean) parecidas.getFirst().get("mismo")
                     ? "El proveedor ya tiene una factura con el número %s.".formatted(otra)
                     : "Mismo proveedor y valor que la factura %s, con siete días o menos de diferencia.".formatted(otra)});
         }
