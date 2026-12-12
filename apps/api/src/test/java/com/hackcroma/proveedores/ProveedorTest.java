@@ -9,9 +9,12 @@ import com.hackcroma.BaseDePrueba;
 import com.hackcroma.alertas.application.AlertaService;
 import com.hackcroma.alertas.domain.Alerta;
 import com.hackcroma.cupo.domain.Asignacion;
+import com.hackcroma.cupo.domain.PreciosReferencia.Referencia;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
+import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.proveedores.domain.Proveedor;
 import com.hackcroma.proveedores.domain.SolicitudProveedor;
+import com.hackcroma.proveedores.domain.Verificacion;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +42,42 @@ class ProveedorTest extends BaseDePrueba {
 
         assertThat(p.estado()).isEqualTo("revision");
         assertThat(abiertas()).extracting(Alerta::tipo)
-                .containsExactlyInAnyOrder("empresa_reciente", "sin_contratos", "sin_beneficiarios", "direccion_repetida");
+                .containsExactlyInAnyOrder("empresa_reciente", "sin_beneficiarios", "direccion_repetida");
         assertThat(asignar(p.id(), 1, M).regla()).isEqualTo("P1");
+    }
+
+    @Test
+    void quienMienteEnLosContratosPreviosQuedaEnRevisionConLaEvidencia() {
+        when(registro.consultar("999000002")).thenReturn(Optional.of(verificacion(1, 2)));
+        Proveedor p = proveedores.inscribir(solicitud("999000002", "Calle 2"), ROL);
+
+        assertThat(p.estado()).isEqualTo("revision");
+        assertThat(p.contratosPrevios()).isEqualTo(4);
+        assertThat(p.verificacion().contratos()).isEqualTo(1);
+        assertThat(abiertas()).extracting(Alerta::tipo).containsExactlyInAnyOrder("contratos_no_coinciden", "multas_secop");
+        assertThat(abiertas()).extracting(Alerta::evidencia).anyMatch(e -> e.contains("Declaró 4") && e.contains("aparecen 1"));
+    }
+
+    @Test
+    void laMatriculaRealDelataUnaEmpresaRecienCreada() {
+        LocalDate real = LocalDate.now().minusMonths(1);
+        when(registro.consultar("999000002")).thenReturn(Optional.of(
+                new Verificacion("SECOP y RUES", 4, real, 0, 3, null)));
+        proveedores.inscribir(solicitud("999000002", "Calle 2"), ROL);
+        assertThat(abiertas()).extracting(Alerta::tipo)
+                .containsExactlyInAnyOrder("empresa_reciente", "matricula_no_coincide", "direccion_en_secop");
+    }
+
+    @Test
+    void sinVerificacionNuncaSeDaPorBueno() {
+        when(registro.consultar("999000002")).thenReturn(Optional.empty());
+        when(registro.consultar("999000003")).thenThrow(new IllegalStateException("no responde"));
+        for (String nit : List.of("999000002", "999000003")) {
+            Proveedor p = proveedores.inscribir(solicitud(nit, "Calle " + nit), ROL);
+            assertThat(p.estado()).isEqualTo("revision");
+            assertThat(p.verificacion()).isNull();
+        }
+        assertThat(abiertas()).extracting(Alerta::tipo).containsExactly("sin_verificar", "sin_verificar");
     }
 
     @Test
@@ -84,7 +121,7 @@ class ProveedorTest extends BaseDePrueba {
 
     @Test
     void elSobreprecioVaARevisionYNoDescuentaCupoHastaLiberarse() {
-        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(M));
+        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(new Referencia("Agua", M)));
         assertThat(asignar(proveedor, 10, 1_300_000).estado()).as("30 % exacto pasa").isEqualTo("aceptada");
 
         Asignacion cara = asignar(proveedor, 10, 1_300_001);
@@ -97,7 +134,7 @@ class ProveedorTest extends BaseDePrueba {
 
     @Test
     void liberarNoSaltaElTope() {
-        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(1L));
+        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(new Referencia("Agua", 1)));
         asignar(proveedor, 100, M);
         when(precios.mediana(anyString(), anyString())).thenReturn(Optional.empty());
         asignar(proveedor, 250, M);
@@ -114,6 +151,31 @@ class ProveedorTest extends BaseDePrueba {
         when(precios.mediana(anyString(), anyString())).thenThrow(new IllegalStateException("sin conexión"));
         assertThat(asignar(proveedor, 1, M).estado()).isEqualTo("revision");
         assertThat(abiertas()).extracting(Alerta::tipo).containsExactly("precio_sin_verificar");
+    }
+
+    @Test
+    void avisaCuandoOtroActorYaComproLoMismoParaElMunicipio() {
+        long ong = cupo.crearActor("Fundación", "ong", ROL);
+        cupo.comprometer(ong, 100 * M, "Convenio 1", ROL);
+        asignar(proveedor, 10, M);
+
+        Asignacion otra = comprar(ong, "pereira", "Bloques de agua");
+        assertThat(otra.estado()).isEqualTo("revision");
+        assertThat(abiertas()).singleElement().satisfies(a -> {
+            assertThat(a.tipo()).isEqualTo("posible_duplicidad_entre_actores");
+            assertThat(a.evidencia()).contains("Entidad de prueba", "Agua en bloque", "$ 10.000.000");
+        });
+        assertThat(comprar(ong, "Pereira, Antioquia", "Agua en bloque").estado()).as("homónimo").isEqualTo("aceptada");
+        assertThat(comprar(ong, "Armenia, Quindío", "Agua en bloque").estado()).as("otro municipio").isEqualTo("aceptada");
+        assertThat(comprar(ong, "Pereira", "Tuberías").estado()).as("otra cosa").isEqualTo("aceptada");
+        assertThat(asignar(proveedor, 1, M).estado()).as("el mismo actor puede comprar más, pero otro ya pidió").isEqualTo("revision");
+
+        jdbc.update("UPDATE asignacion SET creada_en = now() - interval '31 days'");
+        assertThat(comprar(ong, "Pereira", "Agua en bloque").estado()).as("hace más de 30 días").isEqualTo("aceptada");
+    }
+
+    private Asignacion comprar(long actor, String municipio, String item) {
+        return cupo.asignar(new SolicitudAsignacion(actor, agua, proveedor, municipio, item, "unidad", 1, M, "Convenio 1"), ROL);
     }
 
     @Test

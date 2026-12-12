@@ -3,10 +3,13 @@ package com.hackcroma.cupo.application;
 import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.Cuadre;
 import com.hackcroma.cupo.domain.PreciosReferencia;
+import com.hackcroma.cupo.domain.PreciosReferencia.Referencia;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
 import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.shared.Movimientos;
+import com.hackcroma.shared.Parecido;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
@@ -140,19 +143,17 @@ public class CupoService {
         String item = texto(s.item(), "el ítem");
         String unidad = texto(s.unidad(), "la unidad");
         // Antes del bloqueo: es otra base, y si tarda no puede frenar los demás movimientos.
-        Long referencia = null;
-        String tipo = null;
-        String evidencia = null;
+        Referencia referencia = null;
+        Map<String, String> senales = new LinkedHashMap<>();
         try {
             PreciosReferencia consulta = precios.getIfAvailable();
             referencia = consulta == null ? null : consulta.mediana(item, unidad).orElse(null);
         } catch (RuntimeException e) {
-            tipo = "precio_sin_verificar";
-            evidencia = "No se pudo consultar el precio de referencia de «%s».".formatted(item);
+            senales.put("precio_sin_verificar", "No se pudo consultar el precio de referencia de «%s».".formatted(item));
         }
-        if (haySobreprecio(s.precioUnitario(), referencia)) {
-            tipo = "sobreprecio";
-            evidencia = "Precio unitario de %s; la mediana de referencia es %s.".formatted(pesos(s.precioUnitario()), pesos(referencia));
+        if (referencia != null && haySobreprecio(s.precioUnitario(), referencia.mediana())) {
+            senales.put("sobreprecio", "Precio unitario de %s; la mediana de referencia es %s para «%s»."
+                    .formatted(pesos(s.precioUnitario()), pesos(referencia.mediana()), referencia.item()));
         }
 
         movimientos.bloquear();
@@ -166,29 +167,52 @@ public class CupoService {
                 : new Fallo("P1", 0);
 
         String ciiu = (String) proveedor.get("ciiu");
-        boolean otraActividad = fallo == null && !rubro.ciiu().isEmpty()
-                && !List.of(rubro.ciiu().split(",")).contains(ciiu.substring(0, 2));
+        if (!rubro.ciiu().isEmpty() && !List.of(rubro.ciiu().split(",")).contains(ciiu.substring(0, 2))) {
+            senales.put("actividad_distinta", "La actividad CIIU %s del proveedor no corresponde al rubro %s (%s)."
+                    .formatted(ciiu, rubro.nombre(), rubro.ciiu()));
+        }
+        String municipio = texto(s.municipio(), "el municipio");
+        String repetida = compraDeOtroActor(s.actorId(), s.rubroId(), municipio, item);
+        if (repetida != null) {
+            senales.put("posible_duplicidad_entre_actores", repetida);
+        }
 
-        String estado = fallo != null ? "bloqueada" : tipo != null || otraActividad ? "revision" : "aceptada";
+        String estado = fallo != null ? "bloqueada" : senales.isEmpty() ? "aceptada" : "revision";
         long id = movimientos.insertar(null, """
                 INSERT INTO asignacion (actor_id, rubro_id, proveedor_id, proveedor, municipio, item, unidad, cantidad,
                                         precio_unitario, valor, acto, precio_referencia, rol, estado, regla, faltante)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
                 """, s.actorId(), s.rubroId(), s.proveedorId(), proveedor.get("razon_social"),
-                texto(s.municipio(), "el municipio"), item, unidad, s.cantidad(), s.precioUnitario(), valor,
-                texto(s.acto(), "el acto que justifica el contrato"), referencia, texto(rol, "el rol"), estado,
+                municipio, item, unidad, s.cantidad(), s.precioUnitario(), valor,
+                texto(s.acto(), "el acto que justifica el contrato"), referencia == null ? null : referencia.mediana(), texto(rol, "el rol"), estado,
                 fallo == null ? null : fallo.regla(), fallo == null ? 0 : fallo.faltante());
         movimientos.sellar(rol, "asignación #%d %s | actor #%d | rubro #%d | proveedor #%d | valor %d%s".formatted(id,
                 estado.equals("revision") ? "en revisión" : estado, s.actorId(), s.rubroId(), s.proveedorId(), valor,
                 fallo == null ? "" : " | regla %s | faltan %d".formatted(fallo.regla(), fallo.faltante())));
-        if (fallo == null && tipo != null) {
-            movimientos.alertar("asignacion", id, tipo, evidencia, rol);
-        }
-        if (otraActividad) {
-            movimientos.alertar("asignacion", id, "actividad_distinta",
-                    "La actividad CIIU %s del proveedor no corresponde al rubro %s (%s).".formatted(ciiu, rubro.nombre(), rubro.ciiu()), rol);
+        if (fallo == null) {
+            senales.forEach((tipo, evidencia) -> movimientos.alertar("asignacion", id, tipo, evidencia, rol));
         }
         return asignacion(id);
+    }
+
+    /** Otro actor ya compró algo parecido para el mismo municipio en los últimos 30 días (umbrales propuestos). */
+    private String compraDeOtroActor(long actorId, long rubroId, String municipio, String item) {
+        return jdbc.queryForList("""
+                SELECT a.item, a.municipio, a.valor, c.nombre, (a.creada_en AT TIME ZONE 'America/Bogota')::date AS dia
+                FROM asignacion a JOIN actor c ON c.id = a.actor_id
+                WHERE a.rubro_id = ? AND a.actor_id <> ? AND a.estado IN ('aceptada', 'revision') AND a.creada_en > now() - interval '30 days'
+                ORDER BY a.id DESC""", rubroId, actorId).stream()
+                .filter(a -> mismoLugar((String) a.get("municipio"), municipio) && Parecido.items((String) a.get("item"), item) >= 0.5)
+                .findFirst().map(a -> "%s ya contrató «%s» para %s el %s, por %s.".formatted(a.get("nombre"), a.get("item"),
+                        a.get("municipio"), a.get("dia"), pesos((Long) a.get("valor")))).orElse(null);
+    }
+
+    /** «Pereira» y «Pereira, Risaralda» son el mismo sitio; Armenia de Quindío y la de Antioquia, no. */
+    private static boolean mismoLugar(String a, String b) {
+        String[] x = a.split(",", 2);
+        String[] y = b.split(",", 2);
+        return Parecido.limpiar(x[0]).equals(Parecido.limpiar(y[0]))
+                && (x.length < 2 || y.length < 2 || Parecido.limpiar(x[1]).equals(Parecido.limpiar(y[1])));
     }
 
     /** Acepta una asignación que estaba en revisión. Los topes pudieron cambiar: se evalúan otra vez. */
