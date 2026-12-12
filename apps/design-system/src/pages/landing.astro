@@ -1,323 +1,551 @@
 ---
-import Base from '../layouts/Base.astro';
-import SceltaTipo from '../components/SceltaTipo.astro';
+import '../styles/monolito.css';
 import { obra } from '../data/obras';
 
-// Dirección del tablero: en local, el front Angular corre en :4200
 const APP = 'http://localhost:4200/cupo';
-const citta = obra('citta-ideale');
 const pacioli = obra('pacioli');
+const citta = obra('citta-ideale');
+const atene = obra('atene');
 
 const cifre = [
-  { valore: '1.215', etichetta: 'contratos del sismo en SECOP II' },
-  { valore: '$297.663 M', etichetta: 'en valor contratado' },
-  { valore: '143', etichetta: 'entidades contratantes' },
-  { valore: '89 %', etichetta: 'del valor por contratación directa' },
+  { e: 'Contratos', v: '1.215', d: 'del sismo en SECOP II' },
+  { e: 'Valor', v: '$297.663 M', d: 'contratado' },
+  { e: 'Entidades', v: '143', d: 'contratantes' },
+  { e: 'Directa', v: '89 %', d: 'del valor sin concurso' },
 ];
 
-// Ejemplo de los requerimientos (§3), que también es prueba del cupo. Valores en millones.
+// Ejemplo de los requerimientos (§3). Valores en millones.
 const passi = [
-  { azione: 'Inicio', totale: 1000, tope: 300, assegnato: 280, proposta: 0, esito: 'ok', testo: 'Disponible: $20 M' },
-  { azione: 'Se piden $50 M para agua', totale: 1000, tope: 300, assegnato: 280, proposta: 50, esito: 'bloccata', testo: 'Bloqueada: faltan $30 M' },
-  { azione: 'Un actor compromete $200 M más', totale: 1200, tope: 360, assegnato: 280, proposta: 0, esito: 'ok', testo: 'Los topes suben. Disponible: $80 M' },
-  { azione: 'Se piden otra vez los $50 M', totale: 1200, tope: 360, assegnato: 330, proposta: 0, esito: 'ok', testo: 'Aceptada. Disponible: $30 M' },
-  { azione: 'Un actor retira $300 M', totale: 900, tope: 270, assegnato: 330, proposta: 0, esito: 'eccesso', testo: 'Rubro bloqueado: excedente de $60 M' },
-  { azione: 'Pasan 7 puntos de la reserva a agua', totale: 900, tope: 333, assegnato: 330, proposta: 0, esito: 'ok', testo: 'Desbloqueado. Disponible: $3 M' },
+  { azione: 'Inicio', totale: 1000, tope: 300, assegnato: 280, proposta: 0, esito: 'ok', etichetta: 'Con cupo', testo: 'Disponible: $20 M' },
+  { azione: 'Se piden $50 M para agua', totale: 1000, tope: 300, assegnato: 280, proposta: 50, esito: 'bloccata', etichetta: 'Bloqueada', testo: 'Faltan $30 M en el rubro' },
+  { azione: 'Un actor compromete $200 M más', totale: 1200, tope: 360, assegnato: 280, proposta: 0, esito: 'ok', etichetta: 'Topes recalculados', testo: 'Disponible: $80 M' },
+  { azione: 'Se piden otra vez los $50 M', totale: 1200, tope: 360, assegnato: 330, proposta: 0, esito: 'ok', etichetta: 'Aceptada', testo: 'Disponible: $30 M' },
+  { azione: 'Un actor retira $300 M', totale: 900, tope: 270, assegnato: 330, proposta: 0, esito: 'bloccata', etichetta: 'Rubro bloqueado', testo: 'Excedente de $60 M' },
+  { azione: 'Pasan 7 puntos de la reserva a agua', totale: 900, tope: 333, assegnato: 330, proposta: 0, esito: 'ok', etichetta: 'Desbloqueado', testo: 'Disponible: $3 M' },
 ];
 
 const funzioni = [
-  { n: 'I', titolo: 'Proveedores validados', testo: 'NIT, antigüedad, actividad y antecedentes consultados en RUES y la Procuraduría antes de la primera asignación.' },
-  { n: 'II', titolo: 'Topes que se mueven solos', testo: 'Si entra o sale presupuesto, el tope de cada rubro se recalcula al instante. Lo que no cabe se bloquea con motivo y faltante.' },
-  { n: 'III', titolo: 'Factura contra recibido', testo: 'Se paga solo con recibido de una segunda persona, cantidades coherentes y sin alertas abiertas.' },
-  { n: 'IV', titolo: 'Alertas con su dato', testo: 'CUFE repetido, precio por encima de la referencia, horas imposibles, direcciones compartidas. Una persona decide y lo justifica.' },
-  { n: 'V', titolo: 'Auditoría encadenada', testo: 'Cada movimiento sella un bloque con el hash del anterior. Si alguien edita un registro viejo, la cadena se rompe y se ve dónde.' },
-  { n: 'VI', titolo: 'Sobre SECOP, sin salir', testo: 'Una extensión muestra el análisis del contrato al lado de la página de SECOP II, de solo lectura.' },
+  { titolo: 'Proveedores validados', testo: 'NIT, antigüedad, actividad y antecedentes en RUES y la Procuraduría antes de la primera asignación.' },
+  { titolo: 'Topes que se recalculan', testo: 'Si entra o sale presupuesto, el tope de cada rubro cambia al instante. Lo que no cabe se bloquea con motivo y faltante.' },
+  { titolo: 'Factura contra recibido', testo: 'Se paga solo con recibido de una segunda persona, cantidades coherentes y sin alertas abiertas.' },
+  { titolo: 'Alertas con su dato', testo: 'CUFE repetido, precio sobre la referencia, horas imposibles, direcciones compartidas. Una persona decide y lo justifica.' },
+  { titolo: 'Auditoría encadenada', testo: 'Cada movimiento sella un bloque con el hash del anterior. Si alguien edita un registro viejo, se ve en qué bloque.' },
+  { titolo: 'Sobre SECOP, sin salir', testo: 'Una extensión muestra el análisis del contrato al lado de la página de SECOP II, de solo lectura.' },
 ];
+const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cumple', 'las', 'reglas.'] };
+
+// Banners candidatos (se elige con ?banner= o con el selector)
+const banners = [
+  { id: 'prospettiva', nome: 'A · Prospettiva', nota: 'Perspectiva · Brunelleschi, c. 1415' },
+  { id: 'arco', nome: 'B · Arcada', nota: `${citta.titulo} · ${citta.autor}` },
+];
+
+
 ---
-<Base titolo="Control previo del gasto" descrizione="Ningún peso de la emergencia avanza si no cumple las reglas." senzaCornice>
-  <header class="barra-sito">
-    <a href="#inicio" class="barra-sito__marchio">Cupo<span> · control previo</span></a>
-    <nav aria-label="Secciones" class="barra-sito__nav">
-      <a class="filo" href="#caso">El caso</a>
-      <a class="filo" href="#como">Cómo funciona</a>
-      <a class="filo" href="#partida">Partida doble</a>
-    </nav>
-    <div class="fila" style="--fila-spazio: var(--spazio-3)">
-      <button class="filo t-capitali barra-sito__tema" type="button" data-cambia-tema>Carta</button>
-      <a class="bottone bottone--pieno barra-sito__cta" href={APP}>Ver el tablero</a>
-    </div>
-  </header>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cupo · Control previo del gasto de la emergencia</title>
+    <meta name="description" content="Ningún peso de la emergencia avanza si no cumple las reglas: proveedores, topes y facturas se validan antes de asignar y antes de pagar." />
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
+      const b = scelto === 'arco' ? 'arco' : 'prospettiva';
+      document.documentElement.dataset.banner = b;
+    </script>
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
 
-  <!-- I · Hero -->
-  <section class="eroe" id="inicio">
-    <div class="eroe__fondo" aria-hidden="true">
-      <img src={citta.src} alt="" data-parallasse="0.25" />
-    </div>
-    <div class="contenitore eroe__testo">
-      <p class="t-capitali eroe__sopra" data-rivela>Reto PNUD · SIGOB — GovTech Hackathon 2026</p>
-      <h1 class="eroe__titolo" data-rivela data-ritardo="0.1">Ningún peso avanza <em>si no cumple las reglas</em></h1>
-      <p class="eroe__lead" data-rivela data-ritardo="0.25">
-        Control previo del gasto de la emergencia: valida proveedores, topes por rubro y facturas{' '}
-        <strong>antes de asignar y antes de pagar</strong>, como apoyo al ordenador del gasto y al supervisor.
-      </p>
-      <div class="fila" data-rivela data-ritardo="0.4">
-        <a class="bottone bottone--pieno" href={APP}>Ver el tablero <span class="freccia">→</span></a>
-        <a class="bottone bottone--chiaro" href="#como">Cómo funciona</a>
+    <header class="barra su-nero" data-barra>
+      <div class="wrap barra__in">
+        <a href="#inicio" class="marca" aria-label="Cupo, inicio">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M4 21V11a8 8 0 0 1 16 0v10" />
+            <path d="M8 21v-6M12 21v-9M16 21v-4" />
+          </svg>
+          <span>Cupo</span>
+        </a>
+        <nav class="barra__nav" aria-label="Secciones">
+          <a href="#caso">El caso</a>
+          <a href="#como">Cómo funciona</a>
+          <a href="#partida">Partida doble</a>
+        </nav>
+        <a class="btn" href={APP}>Ver el tablero</a>
       </div>
-    </div>
-    <p class="eroe__didascalia t-capitali">{citta.titulo} · {citta.autor}</p>
-  </section>
-
-  <!-- II · Cifras -->
-  <section class="contenitore cifre" aria-labelledby="cifre-titolo">
-    <h2 id="cifre-titolo" class="solo-lettori">La emergencia en cifras</h2>
-    <dl class="cifre__griglia">
-      {cifre.map((c, i) => (
-        <div class="cifra" data-rivela data-ritardo={String(i * 0.06)}>
-          <dt class="t-tenue">{c.etichetta}</dt>
-          <dd class="cifra__valore">{c.valore}</dd>
-        </div>
-      ))}
-    </dl>
-    <p class="cifre__fonte t-muto">Contratos del sismo en SECOP II, filtrados por texto. datos.gov.co, consultado el 12 de diciembre de 2026.</p>
-  </section>
-
-  <!-- III · El caso -->
-  <section class="sezione contenitore caso" id="caso">
-    <div class="caso__numero" data-rivela aria-hidden="true">40</div>
-    <div class="pila caso__testo">
-      <span class="numero-romano">El caso</span>
-      <h2 class="t-display caso__titolo" data-rivela>Cuarenta carrotanques, <em>recibidos a satisfacción</em></h2>
-      <p class="t-lead t-tenue" data-rivela>
-        Se compraron para llevar agua a La Guajira. Costaron más de 54 % por encima del mercado y no se usaron para lo previsto.
-        La sanción llegó después de pagar.
-      </p>
-      <p class="t-tenue" data-rivela>
-        El Estado ya exige presupuesto, recibido y factura. Lo que falta es{' '}<strong>cruzar esos soportes entre sí, y entre actores,
-        antes del giro</strong>. Un tablero muestra lo que ya se gastó; esto impide gastar por fuera de lo acordado.
-      </p>
-      <a class="filo t-muto caso__fonte" href="https://www.radiosantafe.com/2025/07/31/procuraduria-confirma-sancion-con-destitucion-e-inhabilidad-de-18-anos-a-olmedo-lopez-y-de-20-anos-a-sneyder-pinilla-por-sobrecostos-en-compra-de-carrotanques/" rel="noopener">
-        Fuente: fallo de la Procuraduría, 2025 ↗
-      </a>
-    </div>
-  </section>
-
-  <!-- IV · Cómo funciona: el ejemplo del cupo, paso a paso -->
-  <section class="sezione contenitore come" id="como" aria-labelledby="come-titolo">
-    <header class="pila come__testa">
-      <span class="numero-romano">Cómo funciona</span>
-      <h2 id="come-titolo" class="t-display come__titolo" data-rivela>El tope de cada rubro <em>se mueve con el dinero</em></h2>
-      <p class="t-tenue t-misura" data-rivela>
-        Tope del rubro = porcentaje × presupuesto comprometido. Una asignación pasa solo si cabe. Recorre el ejemplo: el rubro
-        Agua tiene el 30 %.
-      </p>
     </header>
 
-    <div class="esempio" data-esempio data-passi={JSON.stringify(passi)}>
-      <ol class="esempio__passi">
-        {passi.map((p, i) => (
-          <li>
-            <button type="button" class="passo" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <span class="passo__n">{i + 1}</span>
-              <span>{p.azione}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+    <main id="contenido">
+      <!-- I · Hero -->
+      <section class="eroe su-nero" id="inicio">
+        <div class="eroe__fondo b b-prospettiva" data-prospettiva></div>
 
-      <div class="esempio__scheda pannello pannello--angoli">
-        <div class="esempio__riga">
-          <span class="t-capitali t-tenue">Agua · 30 %</span>
-          <span class="t-tenue">Presupuesto <strong class="num" data-totale>$1.000 M</strong></span>
+        <div class="b b-arco" aria-hidden="true" data-arcada>
+          <figure class="b-arco__finestra">
+            <img src={citta.src} alt="" data-strato="-0.6" />
+            <div class="b-arco__corridoio" data-strato="1">
+              {[0, 1, 2, 3, 4].map((k) => <span class="b-arco__eco" style={`--k: ${k}`}></span>)}
+            </div>
+          </figure>
+          <span class="b-arco__ombra" data-strato="0.35"></span>
         </div>
-        <div class="barra-cupo" aria-hidden="true">
-          <span class="barra-cupo__tope" data-b-tope></span>
-          <span class="barra-cupo__uso" data-b-uso></span>
-          <span class="barra-cupo__eccesso" data-b-eccesso></span>
-          <span class="barra-cupo__proposta" data-b-proposta></span>
-          <span class="barra-cupo__limite" data-b-limite></span>
+
+
+        <div class="wrap eroe__in">
+          <p class="eyebrow intro" style="--d: 0.2s">Reto PNUD · SIGOB / GovTech Hackathon 2026</p>
+          <h1 class="eroe__titolo" aria-label="Ningún peso avanza si no cumple las reglas.">
+            {titolo.piano.map((w, k) => <Fragment>{k > 0 && ' '}<span class="parola" aria-hidden="true"><span style={`--d: ${0.45 + k * 0.08}s`}>{w}</span></span></Fragment>)}
+            {' '}<em class="s">{titolo.corsivo.map((w, k) => <Fragment>{k > 0 && ' '}<span class="parola" aria-hidden="true"><span style={`--d: ${0.75 + k * 0.08}s`}>{w}</span></span></Fragment>)}</em>
+          </h1>
+          <p class="eroe__lead intro" style="--d: 1.25s">
+            Control previo del gasto de la emergencia. Proveedores, topes por rubro y facturas se validan antes de asignar
+            y antes de pagar, como apoyo al ordenador del gasto y al supervisor.
+          </p>
+          <div class="eroe__azioni intro" style="--d: 1.4s">
+            <a class="btn" href={APP}>Ver el tablero <span aria-hidden="true">→</span></a>
+            <a class="btn out" href="#como">Cómo funciona</a>
+          </div>
         </div>
-        <dl class="esempio__cifre">
-          <div><dt class="t-tenue">Tope</dt><dd class="num" data-tope>$300 M</dd></div>
-          <div><dt class="t-tenue">Asignado</dt><dd class="num" data-assegnato>$280 M</dd></div>
+        <p class="eroe__nota eyebrow">{banners.map((b) => <span data-nota={b.id}>{b.nota}</span>)}</p>
+      </section>
+
+      <!-- II · Cifras -->
+      <section class="wrap blocco" aria-labelledby="cifre-t">
+        <div class="testa">
+          <p class="eyebrow">II · La emergencia en datos abiertos</p>
+          <h2 id="cifre-t" class="h2">El gasto existe. <em class="s">Falta cruzarlo.</em></h2>
+        </div>
+        <dl class="celdas cifre segno">
+          {cifre.map((c) => (
+            <div class="cifra" data-entra>
+              <dt class="eyebrow">{c.e}</dt>
+              <dd class="cifra__v">{c.v}</dd>
+              <dd class="cifra__d">{c.d}</dd>
+            </div>
+          ))}
         </dl>
-        <p class="esito" data-esito role="status" aria-live="polite">
-          <span class="esito__icona" aria-hidden="true">✓</span> <span data-esito-testo>Disponible: $20 M</span>
-        </p>
-        <div class="fila esempio__comandi">
-          <button type="button" class="bottone bottone--chiaro" data-prec>← Anterior</button>
-          <button type="button" class="bottone" data-succ>Siguiente →</button>
+        <p class="fonte">Fuente: datos.gov.co, contratos del sismo en SECOP II filtrados por texto. Consulta del 12 de diciembre de 2026.</p>
+      </section>
+
+      <!-- III · El caso -->
+      <section class="wrap blocco caso" id="caso">
+        <div class="caso__n" aria-hidden="true">40</div>
+        <div class="caso__t">
+          <p class="eyebrow">III · El caso</p>
+          <h2 class="h2">Cuarenta carrotanques, <em class="s">recibidos a satisfacción.</em></h2>
+          <p class="lead">
+            Se compraron para llevar agua a La Guajira. Costaron más de 54 % por encima del mercado y no se usaron para lo
+            previsto. La sanción llegó después de pagar.
+          </p>
+          <p>
+            El Estado ya exige presupuesto, recibido y factura. Lo que falta es cruzar esos soportes entre sí, y entre actores,
+            antes del giro. Un tablero muestra lo que ya se gastó; esto impide gastar por fuera de lo acordado.
+          </p>
+          <a class="fonte" href="https://www.radiosantafe.com/2025/07/31/procuraduria-confirma-sancion-con-destitucion-e-inhabilidad-de-18-anos-a-olmedo-lopez-y-de-20-anos-a-sneyder-pinilla-por-sobrecostos-en-compra-de-carrotanques/" rel="noopener">Fuente: fallo de la Procuraduría, 2025 ↗</a>
         </div>
+      </section>
+
+      <!-- IV · Cómo funciona -->
+      <section class="blocco come su-nero" id="como" aria-labelledby="come-t">
+        <div class="wrap">
+          <div class="testa">
+            <p class="eyebrow">IV · Cómo funciona</p>
+            <h2 id="come-t" class="h2">El tope se mueve <em class="s">con el dinero.</em></h2>
+            <p class="come__nota">Tope del rubro = porcentaje × presupuesto comprometido. Una asignación pasa solo si cabe. Agua tiene el 30 %.</p>
+          </div>
+
+          <div class="esempio" data-esempio data-passi={JSON.stringify(passi)}>
+            <ol class="passi">
+              {passi.map((p, i) => (
+                <li>
+                  <button type="button" class="passo" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    <span class="passo__n">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{p.azione}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            <div class="scheda angolo">
+              <div class="scheda__testa">
+                <span class="eyebrow">Rubro · Agua · 30 %</span>
+                <span class="eyebrow">Presupuesto <b data-totale>$1.000 M</b></span>
+              </div>
+              <div class="barra-cupo" aria-hidden="true">
+                <span class="b-tope" data-b-tope></span>
+                <span class="b-uso" data-b-uso></span>
+                <span class="b-eccesso" data-b-eccesso></span>
+                <span class="b-proposta" data-b-proposta></span>
+                <span class="b-limite" data-b-limite></span>
+              </div>
+              <dl class="scheda__cifre">
+                <div><dt class="eyebrow">Tope</dt><dd data-tope>$300 M</dd></div>
+                <div><dt class="eyebrow">Asignado</dt><dd data-assegnato>$280 M</dd></div>
+              </dl>
+              <p class="esito" data-esito role="status" aria-live="polite">
+                <span class="tag" data-esito-tag>Con cupo</span>
+                <span data-esito-testo>Disponible: $20 M</span>
+              </p>
+              <div class="scheda__azioni">
+                <button type="button" class="btn out" data-prec>← Anterior</button>
+                <button type="button" class="btn" data-succ>Siguiente →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- V · Qué hace -->
+      <section class="wrap blocco" aria-labelledby="funz-t">
+        <div class="testa testa--riga">
+          <div>
+            <p class="eyebrow">V · Qué valida</p>
+            <h2 id="funz-t" class="h2">Seis puertas <em class="s">antes del giro.</em></h2>
+          </div>
+          <figure class="arco testa__arco" aria-hidden="true">
+            <img src={atene.src} alt="" loading="lazy" style="object-position: 50% 40%" />
+          </figure>
+        </div>
+        <ul class="celdas funzioni segno">
+          {funzioni.map((f, i) => (
+            <li class="funzione" data-entra>
+              <span class="funzione__n">{romano[i]}</span>
+              <h3>{f.titolo}</h3>
+              <p class="muted">{f.testo}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- VI · Partida doble -->
+      <section class="partida su-nero" id="partida">
+        <div class="wrap partida__in">
+          <figure class="partida__quadro">
+            <div class="arco arco--nero">
+              <img src={pacioli.src} alt={`${pacioli.titulo}, ${pacioli.autor}`} loading="lazy" style="object-position: 45% 30%" />
+            </div>
+            <figcaption class="eyebrow">{pacioli.titulo} · {pacioli.autor}, {pacioli.anio}</figcaption>
+          </figure>
+          <div class="partida__t">
+            <p class="eyebrow">VI · MCDXCIV</p>
+            <h2 class="h2">Cada movimiento, <em class="s">con su contrapartida.</em></h2>
+            <p class="lead">En 1494, en Venecia, Luca Pacioli publicó la partida doble: nada se mueve sin dejar rastro en dos lugares.</p>
+            <p>
+              Aplicamos la misma idea al gasto de la emergencia. Cada compromiso, asignación, factura y pago queda sellado en
+              una cadena de registros. Si alguien edita uno viejo, la cadena se rompe y el sistema muestra en qué bloque.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VII · Cierre -->
+      <section class="chiusura"><div class="wrap blocco chiusura__in">
+        <figure class="arco chiusura__arco" aria-hidden="true">
+          <img src={citta.src} alt="" loading="lazy" style="object-position: 50% 60%" />
+        </figure>
+        <h2 class="h2">Validar antes, <em class="s">no explicar después.</em></h2>
+        <a class="btn" href={APP}>Ver el tablero <span aria-hidden="true">→</span></a>
+      </div></section>
+    </main>
+
+    <footer class="piede su-nero">
+      <div class="wrap piede__in">
+        <p>Una alerta señala un riesgo; no afirma que haya fraude. Es una validación previa que apoya al ordenador del gasto y al supervisor: no reemplaza a SECOP ni a SIIF, ni es control fiscal.</p>
+        <p class="eyebrow">Hecho en el Claustro de la Universidad del Rosario, Bogotá · Datos de datos.gov.co y registros oficiales vía Croma · Obras de dominio público</p>
       </div>
-    </div>
-  </section>
-
-  <!-- V · Qué hace -->
-  <section class="sezione contenitore">
-    <ul class="funzioni">
-      {funzioni.map((f, i) => (
-        <li class="funzione" data-rivela data-ritardo={String((i % 3) * 0.06)}>
-          <span class="numero-romano">{f.n}</span>
-          <h3 class="t-display funzione__titolo">{f.titolo}</h3>
-          <p class="t-tenue">{f.testo}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <!-- VI · Pacioli -->
-  <section class="sezione partida" id="partida">
-    <div class="contenitore partida__griglia">
-      <figure class="partida__quadro" data-rivela>
-        <div class="cornice cornice--dorata"><img src={pacioli.src} alt={`${pacioli.titulo}, ${pacioli.autor}`} width={pacioli.ancho} height={pacioli.alto} loading="lazy" /></div>
-        <figcaption class="cartellino">
-          <span class="cartellino__titolo">{pacioli.titulo}</span>
-          <span class="cartellino__autore">{pacioli.autor}, {pacioli.anio}</span>
-          <span class="cartellino__dati">{pacioli.ubicacion}</span>
-        </figcaption>
-      </figure>
-      <div class="pila partida__testo">
-        <span class="numero-romano">MCDXCIV</span>
-        <h2 class="t-display partida__titolo" data-rivela>Cada movimiento, <em>con su contrapartida</em></h2>
-        <p class="t-lead t-tenue" data-rivela>
-          En 1494, en Venecia, Luca Pacioli publicó la partida doble: nada se mueve sin dejar rastro en dos lugares.
-        </p>
-        <p class="t-tenue" data-rivela>
-          Quinientos años después aplicamos la misma idea al gasto de la emergencia. Cada compromiso, asignación, factura y pago
-          queda sellado en una cadena de registros. Si alguien edita uno viejo, la cadena se rompe y el sistema muestra en qué
-          bloque.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- VII · Cierre -->
-  <section class="sezione contenitore chiusura">
-    <div class="ornamento"><span class="ornamento__rombo"></span></div>
-    <h2 class="t-display chiusura__titolo" data-rivela>Validar antes, <em>no explicar después</em></h2>
-    <a class="bottone bottone--pieno" href={APP} data-rivela>Ver el tablero <span class="freccia">→</span></a>
-  </section>
-
-  <footer class="piede-sito">
-    <div class="contenitore pila" style="--pila-spazio: var(--spazio-2)">
-      <p>Una alerta señala un riesgo; no afirma que haya fraude. Es una validación previa que apoya al ordenador del gasto y al
-        supervisor: no reemplaza a SECOP ni a SIIF, ni es control fiscal.</p>
-      <p class="t-muto">Datos abiertos de datos.gov.co y registros oficiales consultados por medio de Croma. Obras de dominio público vía Wikimedia Commons.</p>
-    </div>
-  </footer>
-
-  <SceltaTipo />
-</Base>
+    </footer>
+    <nav class="scelta-banner" aria-label="Banner de prueba">
+      <span class="eyebrow">Banner</span>
+      {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
+    </nav>
+  </body>
+</html>
 
 <style>
-  /* --- Cabecera ------------------------------------------------------------ */
-  .barra-sito {
-    position: fixed; inset: 0 0 auto; z-index: var(--livello-nav);
-    display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-4);
-    padding: var(--spazio-3) var(--griglia-margine);
-    background: color-mix(in oklab, var(--colore-fondo) 78%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: var(--bordo-sottile);
+  .su-nero { background: var(--m-ink); color: var(--m-on-ink); }
+  .muted { color: var(--m-muted); }
+  .h2 { font-size: clamp(32px, 4.2vw, 56px); }
+  .lead { font-size: 19px; line-height: 1.5; }
+  .fonte { font: 400 12px/1.5 var(--m-mono); color: var(--m-muted); }
+  a.fonte { text-decoration: underline; text-underline-offset: 3px; }
+  .blocco { padding-block: clamp(72px, 10vw, 128px); }
+  .testa { display: grid; gap: 12px; margin-bottom: 40px; max-width: 760px; }
+  .testa--riga { max-width: none; display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+
+  /* Barra */
+  .barra { position: fixed; inset: 0 0 auto; z-index: 50; background: transparent; transition: background 200ms ease, border-color 200ms ease; border-bottom: 1px solid transparent; }
+  .barra.solida { background: var(--m-ink); border-bottom-color: var(--m-ink-line); }
+  .barra__in { display: flex; align-items: center; gap: 32px; min-height: var(--m-bar); }
+  .marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
+  .barra__nav { display: flex; gap: 28px; margin-left: auto; font-size: 14px; }
+  .barra__nav a { text-decoration: none; color: var(--m-ink-text); }
+  .barra__nav a:hover { color: var(--m-on-ink); }
+  .barra .btn { min-height: 36px; font-size: 14px; }
+  @media (max-width: 720px) { .barra__nav { display: none; } .barra .btn { margin-left: auto; } }
+
+  /* Hero */
+  .eroe { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+  .eroe__fondo { position: absolute; inset: 0; z-index: -1; background: var(--m-ink); }
+  .eroe__fondo :global(canvas) { width: 100% !important; height: 100% !important; }
+  .eroe__fondo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--m-ink) 8%, rgb(14 14 14 / 0.55) 45%, rgb(14 14 14 / 0) 75%); }
+  .eroe__in { display: grid; gap: 24px; padding-block: 160px 96px; }
+  .eroe__titolo { font-size: clamp(44px, 6.4vw, 84px); letter-spacing: -0.04em; max-width: 14ch; }
+  .eroe__titolo em { color: var(--p-lapis-chiaro); }
+  .parola { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .parola > span { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .parola > span { transform: translateY(105%) rotate(4deg); transform-origin: 0 100%; animation: sale 1s cubic-bezier(0.2, 0.85, 0.15, 1) var(--d) forwards; }
+    .intro { opacity: 0; transform: translateY(16px); animation: entra 0.8s cubic-bezier(0.2, 0.85, 0.15, 1) var(--d) forwards; }
+    .barra { transform: translateY(-100%); animation: baja 0.7s cubic-bezier(0.2, 0.85, 0.15, 1) 1.5s forwards; }
   }
-  .barra-sito__marchio { font-family: var(--font-display); font-size: var(--testo-l); }
-  .barra-sito__marchio span { color: var(--colore-testo-tenue); font-size: 0.8em; }
-  .barra-sito__nav { display: flex; gap: var(--spazio-4); font-size: var(--testo-s); }
-  .barra-sito__tema { font-size: 0.7rem; }
-  .barra-sito__cta { padding: 0.7em 1.3em; }
-  @media (max-width: 860px) { .barra-sito__nav { display: none; } .barra-sito__marchio span { display: none; } }
+  @keyframes sale { to { transform: none; } }
+  @keyframes entra { to { opacity: 1; transform: none; } }
+  @keyframes baja { to { transform: none; } }
+  .eroe__lead { max-width: 56ch; font-size: 18px; color: var(--m-ink-text); }
+  .eroe__azioni { display: flex; flex-wrap: wrap; gap: 12px; }
+  .eroe__nota { position: absolute; bottom: 24px; left: 0; right: 0; text-align: right; }
+  .eroe__nota span { display: none; }
+  :global(html[data-banner='arco']) .eroe__nota { padding-right: calc(var(--borde) + min(34vw, 520px) + 24px); }
+  .eroe__nota { padding-right: var(--borde); padding-left: 0; }
 
-  /* --- Hero ------------------------------------------------------------------ */
-  .eroe { position: relative; min-height: 100svh; display: grid; align-items: end; padding-block: var(--spazio-8) var(--spazio-6); overflow: hidden; isolation: isolate; }
-  .eroe__fondo { position: absolute; inset: 0; z-index: -1; }
-  .eroe__fondo img { width: 100%; height: 120%; object-fit: cover; object-position: 50% 60%; }
-  .eroe__fondo::after {
-    content: ''; position: absolute; inset: 0;
-    background:
-      linear-gradient(0deg, var(--colore-fondo) 0%, color-mix(in oklab, var(--colore-fondo) 70%, transparent) 45%, color-mix(in oklab, var(--colore-fondo) 35%, transparent) 100%);
+  /* --- Banners: solo se ve el elegido --- */
+  .eroe { --borde: calc(max(0px, (100vw - var(--m-max)) / 2) + var(--m-gutter)); }
+  .b { display: none; }
+  :global(html[data-banner='prospettiva']) .b-prospettiva,
+  :global(html[data-banner='arco']) .b-arco { display: block; }
+  :global(html[data-banner='prospettiva']) .eroe__nota [data-nota='prospettiva'],
+  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'] { display: inline; }
+
+  /* B · Arcada: una ventana en arco que se abre y, dentro, un corredor de
+     arcos que avanza hacia el espectador, como al caminar por el claustro. */
+  .b-arco { position: absolute; inset: 0; z-index: -1; }
+  .b-arco__finestra {
+    position: absolute; bottom: 0; right: var(--borde);
+    width: min(36vw, 540px); height: min(80svh, 780px); margin: 0;
+    border-radius: 999px 999px 0 0; overflow: hidden; background: #1a1f24;
   }
-  .eroe__testo { display: grid; gap: var(--spazio-4); }
-  .eroe__sopra { color: var(--colore-accento); }
-  .eroe__titolo { font-size: var(--testo-4xl); line-height: 1; max-width: 16ch; }
-  .eroe__lead { font-size: var(--testo-l); max-width: 44ch; color: var(--colore-testo-tenue); line-height: 1.5; }
-  .eroe__lead strong { color: var(--colore-testo); font-weight: 500; }
-  .eroe__didascalia { position: absolute; right: var(--griglia-margine); bottom: var(--spazio-4); font-size: 0.62rem; color: var(--colore-testo-muto); }
+  .b-arco__finestra img { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; object-fit: cover; object-position: 50% 55%; }
+  .b-arco__finestra::after { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(0deg, rgb(14 14 14 / 0.55), rgb(14 14 14 / 0) 40%); pointer-events: none; }
+  .b-arco__corridoio { position: absolute; inset: 0; z-index: 1; }
+  .b-arco__eco {
+    position: absolute; left: 50%; bottom: 0; width: 100%; height: 100%;
+    border: 1.5px solid rgb(255 255 255 / 0.8); border-bottom: 0; border-radius: 999px 999px 0 0;
+    transform-origin: 50% 100%; translate: -50% 0; scale: 0.2; opacity: 0;
+  }
+  .b-arco__ombra {
+    position: absolute; bottom: 0; right: calc(var(--borde) - 14px); z-index: -1;
+    width: min(36vw, 540px); height: min(80svh, 780px);
+    border: 1px solid rgb(255 255 255 / 0.25); border-bottom: 0; border-radius: 999px 999px 0 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .b-arco__finestra { animation: apre 1.4s cubic-bezier(0.2, 0.85, 0.15, 1) 0.2s both; }
+    .b-arco__finestra img { animation: respira 14s ease-in-out 1.6s infinite alternate; }
+    .b-arco__eco { animation: avanza 7s linear calc(1.2s + var(--k) * -1.4s) infinite; }
+    .b-arco__ombra { animation: entra-arco 1s cubic-bezier(0.2, 0.85, 0.15, 1) 0.9s both; }
+  }
+  @media (prefers-reduced-motion: reduce) { .b-arco__eco { opacity: 0.4; scale: calc(0.35 + var(--k) * 0.12); } }
+  @keyframes apre { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes respira { from { scale: 1; } to { scale: 1.08; } }
+  @keyframes avanza {
+    0% { scale: 0.18; opacity: 0; }
+    15% { opacity: 0.7; }
+    80% { opacity: 0.35; }
+    100% { scale: 1.12; opacity: 0; }
+  }
+  @keyframes entra-arco { from { opacity: 0; translate: 40px 0; } }
+  @media (max-width: 860px) { .b-arco__finestra, .b-arco__ombra { opacity: 0.35; } }
 
-  /* --- Cifras ---------------------------------------------------------------- */
-  .cifre { padding-block: var(--spazio-5); border-bottom: var(--bordo-sottile); }
-  .cifre__griglia { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spazio-4); }
-  .cifra { display: flex; flex-direction: column-reverse; gap: var(--spazio-1); padding-left: var(--spazio-4); border-left: var(--bordo-sottile); }
-  .cifra:first-child { padding-left: 0; border-left: 0; }
-  .cifra dt { font-size: var(--testo-s); }
-  .cifra__valore { font-family: var(--font-display); font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem); white-space: nowrap; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
-  .cifre__fonte { margin-top: var(--spazio-4); font-size: var(--testo-xs); }
-  @media (max-width: 860px) { .cifre__griglia { grid-template-columns: 1fr 1fr; } .cifra:nth-child(3) { padding-left: 0; border-left: 0; } }
+  /* Selector temporal de banner */
+  .scelta-banner {
+    position: fixed; left: 12px; bottom: 12px; z-index: 60;
+    display: flex; align-items: center; gap: 4px; padding: 6px;
+    background: var(--m-surface); border: 1px solid var(--m-ink);
+  }
+  .scelta-banner .eyebrow { padding: 0 6px; color: var(--m-muted); }
+  .scelta-banner button { font: 500 12px/1 var(--m-mono); padding: 8px 10px; border: 0; background: none; color: var(--m-text); cursor: pointer; }
+  .scelta-banner button[aria-pressed='true'] { background: var(--m-ink); color: var(--m-on-ink); }
 
-  /* --- Caso ------------------------------------------------------------------ */
-  .caso { display: grid; grid-template-columns: 1fr 1.618fr; gap: var(--spazio-6); align-items: start; }
-  .caso__numero { font-family: var(--font-display); font-size: clamp(8rem, 22vw, 20rem); line-height: 0.8; color: var(--colore-accento); font-variant-numeric: lining-nums; }
-  .caso__titolo, .come__titolo, .partida__titolo { font-size: var(--testo-3xl); }
-  .caso__fonte { font-size: var(--testo-s); justify-self: start; }
+  /* Cifras */
+  .cifre { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cifra { display: grid; gap: 6px; padding: 24px; }
+  .cifra__v { font: 600 clamp(28px, 3.2vw, 44px)/1.05 var(--m-sans); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cifra__d { color: var(--m-muted); font-size: 14px; }
+  .cifre + .fonte { margin-top: 16px; }
+  @media (max-width: 860px) { .cifre { grid-template-columns: 1fr 1fr; } }
+
+  /* Caso */
+  .caso { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; border-top: 1px solid var(--m-ink); }
+  .caso__n { font: 600 clamp(140px, 22vw, 300px)/0.8 var(--m-sans); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; color: var(--p-cinabro); }
+  .caso__t { display: grid; gap: 20px; max-width: 640px; }
   @media (max-width: 860px) { .caso { grid-template-columns: 1fr; } }
 
-  /* --- Ejemplo del cupo ------------------------------------------------------ */
-  .come__testa { margin-bottom: var(--spazio-5); }
-  .esempio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--spazio-5); align-items: start; }
-  .esempio__passi { list-style: none; padding: 0; display: grid; }
+  /* Ejemplo */
+  .come { background: var(--m-ink); }
+  .come .h2 em { color: var(--p-lapis-chiaro); }
+  .come__nota { color: var(--m-ink-text); }
+  .come .scheda { color: var(--m-text); box-shadow: none; border: 0; }
+  .come .scheda .btn { background: var(--m-ink); color: var(--m-on-ink); border-color: var(--m-ink); }
+  .come .scheda .btn.out { background: transparent; color: var(--m-ink); border-color: var(--m-ink); }
+  .come .scheda .eyebrow { color: var(--m-muted); }
+  .esempio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: start; }
+  .passi { list-style: none; padding: 0; border-top: 1px solid rgb(255 255 255 / 0.5); }
   .passo {
-    width: 100%; display: grid; grid-template-columns: 2rem 1fr; gap: var(--spazio-2); align-items: baseline; text-align: left;
-    padding: var(--spazio-3) var(--spazio-2); border-top: var(--bordo-sottile);
-    color: var(--colore-testo-tenue); transition: color var(--moto-breve), background var(--moto-breve);
+    width: 100%; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline;
+    padding: 14px 12px; border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.18); background: none;
+    font: 400 15px/1.4 var(--m-sans); color: rgb(255 255 255 / 0.78); text-align: left; cursor: pointer;
   }
-  .passo:hover { color: var(--colore-testo); background: var(--colore-fondo-alzato); }
-  .passo[aria-pressed='true'] { color: var(--colore-testo); background: var(--colore-fondo-alzato); box-shadow: inset 2px 0 0 var(--colore-accento); }
-  .passo__n { font-family: var(--font-display); font-size: var(--testo-l); color: var(--colore-accento); font-variant-numeric: lining-nums; }
+  .passo:hover { color: var(--m-on-ink); background: rgb(255 255 255 / 0.06); }
+  .passo[aria-pressed='true'] { color: var(--m-ink); background: var(--m-on-ink); font-weight: 500; }
+  .passo[aria-pressed='true'] .passo__n { color: var(--m-muted); }
+  .passo__n { font: 500 12px/1 var(--m-mono); color: rgb(255 255 255 / 0.6); }
 
-  .esempio__scheda { display: grid; gap: var(--spazio-4); position: sticky; top: var(--spazio-7); }
-  .esempio__riga { display: flex; justify-content: space-between; gap: var(--spazio-3); flex-wrap: wrap; }
-  .num { font-variant-numeric: tabular-nums; color: var(--colore-testo); font-weight: 500; }
-  .esempio__cifre { display: flex; justify-content: space-between; gap: var(--spazio-4); }
-  .esempio__cifre dd { font-family: var(--font-display); font-size: var(--testo-2xl); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+  .scheda { position: sticky; top: calc(var(--m-bar) + 24px); display: grid; gap: 20px; padding: 28px; background: var(--m-surface); border: 1px solid var(--m-ink); box-shadow: var(--m-shadow); }
+  .scheda__testa { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .scheda__testa b { color: var(--m-text); font-weight: 500; }
+  .scheda__cifre { display: flex; justify-content: space-between; }
+  .scheda__cifre dd { font: 600 32px/1.1 var(--m-sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .scheda__cifre div:last-child { text-align: right; }
+  .scheda__azioni { display: flex; justify-content: space-between; gap: 12px; }
 
-  .barra-cupo { position: relative; height: 1.4rem; }
-  .barra-cupo > span { position: absolute; inset-block: 0.3rem; left: 0; transition: width var(--moto-medio) var(--curva-sfumato), left var(--moto-medio) var(--curva-sfumato); }
-  .barra-cupo__tope { background: var(--colore-superficie-alta); }
-  .barra-cupo__uso { background: var(--colore-interazione); }
-  .barra-cupo__eccesso { background: var(--colore-errore); }
-  .barra-cupo__proposta { border: 1.5px dashed var(--colore-errore); }
-  .barra-cupo__limite { inset-block: 0 !important; width: 2px; margin-left: -1px; background: var(--colore-testo); }
+  .barra-cupo { position: relative; height: 20px; }
+  .barra-cupo > span { position: absolute; inset-block: 4px; left: 0; transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), left 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .b-tope { background: var(--m-track); }
+  .b-uso { background: var(--m-dato); }
+  .b-eccesso { background: var(--m-error); }
+  .b-proposta { border: 1.5px dashed var(--m-error); background: var(--m-surface); }
+  .barra-cupo > .b-limite { inset-block: 0; width: 2px; margin-left: -1px; background: var(--m-ink); }
 
-  .esito { display: flex; gap: var(--spazio-2); align-items: baseline; padding: var(--spazio-3); border: 1px solid currentColor; font-weight: 500; }
-  .esito[data-stato='ok'] { color: var(--colore-successo); }
-  .esito[data-stato='bloccata'], .esito[data-stato='eccesso'] { color: var(--colore-errore); }
-  .esempio__comandi { justify-content: space-between; }
-  @media (max-width: 860px) { .esempio { grid-template-columns: 1fr; } .esempio__scheda { position: static; } }
+  .esito { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid currentColor; font-weight: 500; }
+  .esito[data-stato='ok'] { color: var(--p-ultramar); }
+  .esito[data-stato='bloccata'] { color: var(--m-error); }
+  @media (max-width: 960px) { .esempio { grid-template-columns: 1fr; } .scheda { position: static; } }
+  @media (prefers-reduced-motion: reduce) { .barra-cupo > span { transition: none; } }
 
-  /* --- Funciones -------------------------------------------------------------- */
-  .funzioni { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 var(--spazio-5); }
-  .funzione { display: grid; gap: var(--spazio-2); align-content: start; padding-block: var(--spazio-5); border-top: var(--bordo-sottile); }
-  .funzione__titolo { font-size: var(--testo-xl); }
+  /* Funciones */
+  .funzioni { list-style: none; padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .funzione { display: grid; gap: 10px; align-content: start; padding: 28px; position: relative; transition: background 200ms ease, color 200ms ease; }
+  .funzione__n { font: 500 12px/1 var(--m-mono); color: var(--m-muted); }
+  .funzione:hover { background: var(--m-ink); color: var(--m-on-ink); }
+  .funzione:hover .muted, .funzione:hover .funzione__n { color: var(--m-ink-text); }
+  .funzione h3 { font-size: 22px; letter-spacing: -0.02em; }
+  @media (max-width: 960px) { .funzioni { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .funzioni { grid-template-columns: 1fr; } }
+  .testa__arco { width: 140px; aspect-ratio: 3 / 4; flex: none; }
+  @media (max-width: 600px) { .testa__arco { display: none; } }
 
-  /* --- Pacioli ---------------------------------------------------------------- */
-  .partida { background: var(--colore-fondo-alzato); border-block: var(--bordo-sottile); }
-  .partida__griglia { display: grid; grid-template-columns: 1.618fr 1fr; gap: var(--spazio-6); align-items: center; }
-  .partida__quadro { display: grid; gap: var(--spazio-3); }
-  @media (max-width: 860px) { .partida__griglia { grid-template-columns: 1fr; } }
+  /* Partida doble */
+  .partida { padding-block: clamp(72px, 10vw, 128px); }
+  .partida .h2 em { color: var(--p-lapis-chiaro); }
+  .partida__in { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 64px; align-items: center; }
+  .partida__quadro { display: grid; gap: 12px; }
+  .arco--nero { border: 0; aspect-ratio: 4 / 5; background: #1a1f24; }
+  .partida__t { display: grid; gap: 20px; }
+  .partida__t p:not(.eyebrow) { color: var(--m-ink-text); }
+  @media (max-width: 860px) { .partida__in { grid-template-columns: 1fr; } }
 
-  /* --- Cierre ----------------------------------------------------------------- */
-  .chiusura { display: grid; justify-items: center; gap: var(--spazio-5); text-align: center; }
-  .chiusura .ornamento { width: min(100%, 24rem); }
-  .chiusura__titolo { font-size: var(--testo-3xl); max-width: 18ch; }
-  .piede-sito { padding-block: var(--spazio-5) var(--spazio-7); border-top: var(--bordo-sottile); font-size: var(--testo-s); color: var(--colore-testo-tenue); }
+  /* Cierre */
+  .chiusura { border-top: 1px solid var(--m-ink); }
+  .chiusura__in { display: grid; justify-items: center; text-align: center; gap: 28px; }
+  .chiusura .arco { border: 0; }
+  .chiusura__arco { width: min(320px, 70vw); aspect-ratio: 1 / 1.1; }
+  .chiusura .h2 { max-width: 16ch; }
+
+  .piede { padding-block: 48px; border-top: 1px solid var(--m-ink-line); }
+  .piede__in { display: grid; gap: 16px; }
+  .piede__in p:first-child { max-width: 72ch; color: var(--m-ink-text); font-size: 15px; }
 </style>
 
 <script>
-  interface Passo { azione: string; totale: number; tope: number; assegnato: number; proposta: number; esito: string; testo: string }
+  import { avviaProspettiva } from '../scripts/prospettiva';
 
+  // Banner: shader solo si se ve la perspectiva
+  const html = document.documentElement;
+  const fondo = document.querySelector<HTMLElement>('[data-prospettiva]');
+  let fermaShader: (() => void) | null = null;
+  const aggiornaBanner = () => {
+    if (html.dataset.banner === 'prospettiva' && fondo && !fermaShader) fermaShader = avviaProspettiva(fondo);
+    if (html.dataset.banner !== 'prospettiva' && fermaShader) { fermaShader(); fermaShader = null; }
+    document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scegli === html.dataset.banner)));
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.addEventListener('click', () => {
+    html.dataset.banner = b.dataset.scegli!;
+    localStorage.setItem('cupo-banner', b.dataset.scegli!);
+    // reinicia las animaciones de entrada del hero
+    document.querySelectorAll<HTMLElement>('.eroe [style*="--d"], .b-arco *').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    aggiornaBanner();
+
+  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
+    const testo = document.querySelector<HTMLElement>('.eroe__in')!;
+    const meta = { x: 0, y: 0 }, ora = { x: 0, y: 0 };
+    addEventListener('pointermove', (e) => { meta.x = e.clientX / innerWidth - 0.5; meta.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+    const tic = () => {
+      ora.x += (meta.x - ora.x) * 0.07; ora.y += (meta.y - ora.y) * 0.07;
+      if (html.dataset.banner === 'arco') {
+        for (const el of strati) {
+          const f = Number(el.dataset.strato);
+          el.style.transform = `translate3d(${ora.x * 28 * f}px, ${ora.y * 18 * f}px, 0)`;
+        }
+      }
+      const y = Math.min(scrollY, innerHeight);
+      testo.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
+      testo.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.9)));
+      requestAnimationFrame(tic);
+    };
+    requestAnimationFrame(tic);
+  }
+  }));
+  aggiornaBanner();
+
+  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
+    const testo = document.querySelector<HTMLElement>('.eroe__in')!;
+    const meta = { x: 0, y: 0 }, ora = { x: 0, y: 0 };
+    addEventListener('pointermove', (e) => { meta.x = e.clientX / innerWidth - 0.5; meta.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+    const tic = () => {
+      ora.x += (meta.x - ora.x) * 0.07; ora.y += (meta.y - ora.y) * 0.07;
+      if (html.dataset.banner === 'arco') {
+        for (const el of strati) {
+          const f = Number(el.dataset.strato);
+          el.style.transform = `translate3d(${ora.x * 28 * f}px, ${ora.y * 18 * f}px, 0)`;
+        }
+      }
+      const y = Math.min(scrollY, innerHeight);
+      testo.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
+      testo.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.9)));
+      requestAnimationFrame(tic);
+    };
+    requestAnimationFrame(tic);
+  }
+
+
+  // Barra: transparente sobre el hero, negra al bajar
+  const barra = document.querySelector<HTMLElement>('[data-barra]')!;
+  const eroe = document.querySelector<HTMLElement>('.eroe')!;
+  // Negra en cuanto hay scroll: el texto del hero sube y no debe pasar bajo una barra transparente
+  const aggiornaBarra = () => barra.classList.toggle('solida', scrollY > 24);
+  addEventListener('scroll', aggiornaBarra, { passive: true });
+  aggiornaBarra();
+  void eroe;
+
+  // Aparición de bloques
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('dentro'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('[data-entra]').forEach((el) => io.observe(el));
+
+  // Ejemplo del cupo, paso a paso
+  interface Passo { azione: string; totale: number; tope: number; assegnato: number; proposta: number; esito: string; etichetta: string; testo: string }
   const radice = document.querySelector<HTMLElement>('[data-esempio]')!;
   const passi: Passo[] = JSON.parse(radice.dataset.passi!);
   const $ = <T extends HTMLElement>(s: string) => radice.querySelector<T>(s)!;
   const bottoni = [...radice.querySelectorAll<HTMLButtonElement>('.passo')];
-  const MAX = 400; // escala de la barra en millones
+  const MAX = 400;
   const pct = (v: number) => `${(Math.min(v, MAX) / MAX) * 100}%`;
   const m = (v: number) => `$${v.toLocaleString('es-CO')} M`;
   let i = 0;
@@ -329,26 +557,20 @@ const funzioni = [
     $('[data-totale]').textContent = m(p.totale);
     $('[data-tope]').textContent = m(p.tope);
     $('[data-assegnato]').textContent = m(p.assegnato);
-
-    const uso = Math.min(p.assegnato, p.tope);
-    const eccesso = Math.max(0, p.assegnato - p.tope);
     $('[data-b-tope]').style.width = pct(p.tope);
-    $('[data-b-uso]').style.width = pct(uso);
+    $('[data-b-uso]').style.width = pct(Math.min(p.assegnato, p.tope));
     $('[data-b-eccesso]').style.left = pct(p.tope);
-    $('[data-b-eccesso]').style.width = pct(eccesso);
+    $('[data-b-eccesso]').style.width = pct(Math.max(0, p.assegnato - p.tope));
     $('[data-b-proposta]').style.left = pct(p.assegnato);
     $('[data-b-proposta]').style.width = p.proposta ? pct(p.proposta) : '0';
     $('[data-b-proposta]').style.opacity = p.proposta ? '1' : '0';
     $('[data-b-limite]').style.left = pct(p.tope);
-
-    const esito = $('[data-esito]');
-    esito.dataset.stato = p.esito;
-    $('.esito__icona').textContent = p.esito === 'ok' ? '✓' : '✕';
+    $('[data-esito]').dataset.stato = p.esito;
+    $('[data-esito-tag]').textContent = p.etichetta;
     $('[data-esito-testo]').textContent = p.testo;
     $<HTMLButtonElement>('[data-prec]').disabled = i === 0;
     $<HTMLButtonElement>('[data-succ]').disabled = i === passi.length - 1;
   }
-
   bottoni.forEach((b) => b.addEventListener('click', () => mostra(Number(b.dataset.i))));
   $('[data-prec]').addEventListener('click', () => mostra(i - 1));
   $('[data-succ]').addEventListener('click', () => mostra(i + 1));

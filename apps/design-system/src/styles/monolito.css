@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Monolito rinascimentale
+   Base Monolito (blanco y negro, esquinas rectas, bordes de 1 px, etiquetas
+   en mono) con estructura renacentista: arcos de medio punto, perspectiva,
+   grisalla y numeración romana. El color se reserva para estados; el ultramar
+   es el único color del dinero.
+   ========================================================================== */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-serif/latin-400-italic.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+
+:root {
+  --m-ink: #0e0e0e;
+  --m-on-ink: #ffffff;
+  --m-ink-text: #d6dbe0;
+  --m-ink-muted: #8b949e;
+  --m-ink-line: #262c32;
+  --m-paper: #f5f5f2;
+  --m-surface: #ffffff;
+  --m-text: #17191b;
+  --m-muted: #5b636b;
+  --m-outline: #8a9198;
+  --m-line: #d9dde0;
+  --m-track: #e2e2de;
+
+  --m-success: #2f6b4f;
+  --m-warning: #8a5a12;
+  --m-error: #a4332b;
+  --m-dato: #1f3a6b;          /* ultramar: el dinero asignado */
+  --m-dato-on-ink: #8db4d9;
+
+  /* Pigmentos: color con intención. Texto blanco sobre los oscuros,
+     tinta sobre los claros (todos ≥ 4.5:1 en su combinación). */
+  --p-ultramar: #1f3a6b;      /* lapislázuli · el dinero */
+  --p-cinabro: #b3321f;       /* bermellón */
+  --p-verde: #2f6b4f;         /* cardenillo */
+  --p-terra: #7a3b1d;         /* tierra tostada */
+  --p-ocra: #c8912f;          /* ocre: solo con tinta encima */
+  --p-ocra-chiaro: #e0b35a;   /* ocre claro: acentos sobre negro */
+  --p-lapis-chiaro: #8db4d9;  /* lapislázuli claro: acentos sobre negro */
+
+  --m-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --m-serif: 'IBM Plex Serif', Georgia, serif;
+  --m-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --m-gutter: clamp(20px, 4vw, 56px);
+  --m-bar: 64px;
+  --m-max: 1280px;
+  --m-shadow: 8px 8px 0 var(--m-ink);
+  --m-arco: 999px 999px 0 0;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--m-bar); }
+body {
+  background: var(--m-paper);
+  color: var(--m-text);
+  font: 400 16px/1.55 var(--m-sans);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p, dl, dd, figure, ol, ul { margin: 0; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
+p { text-wrap: pretty; }
+em.s { font-family: var(--m-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+
+:focus-visible { outline: 2px solid var(--m-dato); outline-offset: 2px; }
+.su-nero :focus-visible { outline-color: var(--m-dato-on-ink); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.salto { position: absolute; left: -999px; z-index: 100; padding: 10px 16px; background: var(--m-surface); border: 1px solid var(--m-ink); }
+.salto:focus { left: 12px; top: 12px; }
+
+.wrap { width: 100%; max-width: var(--m-max); margin-inline: auto; padding-inline: var(--m-gutter); }
+
+.eyebrow {
+  font: 500 12px/1.4 var(--m-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--m-muted);
+}
+.su-nero .eyebrow { color: var(--m-ink-muted); }
+
+/* Botones: 2 px de esquina, negro sólido o contorno */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 20px;
+  font: 500 15px/1 var(--m-sans);
+  text-decoration: none; cursor: pointer;
+  border: 1px solid var(--m-ink); border-radius: 2px;
+  background: var(--m-ink); color: var(--m-on-ink);
+  transition: transform 120ms ease, background 120ms ease, color 120ms ease;
+}
+.btn:hover { background: #2a2d30; }
+.btn:active { transform: translateY(1px); }
+.btn.out { background: transparent; color: var(--m-ink); }
+.btn.out:hover { background: var(--m-ink); color: var(--m-on-ink); }
+.su-nero .btn { background: var(--m-on-ink); color: var(--m-ink); border-color: var(--m-on-ink); }
+.su-nero .btn:hover { background: var(--m-ink-text); }
+.su-nero .btn.out { background: transparent; color: var(--m-on-ink); border-color: #5b636b; }
+.su-nero .btn.out:hover { border-color: var(--m-on-ink); background: transparent; }
+.btn[disabled] { opacity: 0.35; cursor: default; }
+
+/* Etiqueta mono con borde */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px;
+  font: 500 11px/1.4 var(--m-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  border: 1px solid currentColor; border-radius: 2px;
+}
+
+/* Esquina triangular ------------------------------------------------------
+   .angolo  → corta la esquina superior derecha (bloques sin borde)
+   .segno   → marca un triángulo de tinta en la esquina superior derecha
+              (bloques con borde: queda como el recorte de un pliego)
+   Los botones sólidos llevan la esquina inferior derecha cortada. */
+.angolo { clip-path: polygon(0 0, calc(100% - var(--corte, 22px)) 0, 100% var(--corte, 22px), 100% 100%, 0 100%); }
+.segno { position: relative; }
+.segno::after {
+  content: ''; position: absolute; top: -1px; right: -1px; z-index: 1;
+  width: var(--corte, 22px); height: var(--corte, 22px);
+  background: var(--m-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.su-nero .segno::after { background: var(--m-on-ink); }
+.btn:not(.out) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+
+/* Cuadrícula de bordes compartidos */
+.celdas { display: grid; border-top: 1px solid var(--m-ink); border-left: 1px solid var(--m-ink); }
+.celdas > * { border-right: 1px solid var(--m-ink); border-bottom: 1px solid var(--m-ink); background: var(--m-surface); }
+
+/* Arco de medio punto con obra en grisalla */
+.arco { border-radius: var(--m-arco); overflow: hidden; border: 1px solid var(--m-ink); background: var(--m-track); }
+.arco img { width: 100%; height: 100%; object-fit: cover; }
+.arco.grisalla img { filter: grayscale(1) contrast(1.08); }
+
+/* Bloques de color: texto blanco sobre pigmento oscuro */
+.su-colore { color: var(--m-on-ink); }
+.su-colore .eyebrow { color: rgb(255 255 255 / 0.72); }
+.su-colore :focus-visible { outline-color: var(--m-on-ink); }
+.su-colore .btn { background: var(--m-on-ink); color: var(--m-ink); border-color: var(--m-on-ink); }
+.su-colore .btn.out { background: transparent; color: var(--m-on-ink); border-color: rgb(255 255 255 / 0.6); }
+
+/* Aparición sobria: 12 px y opacidad, una sola vez */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-entra] { opacity: 0; transform: translateY(12px); transition: opacity 500ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .js [data-entra].dentro { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -4,7 +4,6 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/componenti.css';
 import '../styles/moto.css';
-import '../styles/tipografie.css';
 import Intestazione from '../components/Intestazione.astro';
 import Piede from '../components/Piede.astro';
 
@@ -24,14 +23,13 @@ const { titolo, descrizione = 'Fiorino · sistema de diseño renacentista', senz
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={descrizione} />
-    <meta name="theme-color" content="#0e0c0a" />
+    <meta name="theme-color" content="#0e0e0e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{titolo} · Fiorino</title>
     <script is:inline>
       document.documentElement.classList.add('js');
       const t = localStorage.getItem('fiorino-tema');
       if (t) document.documentElement.dataset.tema = t;
-      document.documentElement.dataset.tipo = localStorage.getItem('fiorino-tipo') || 'newsreader';
     </script>
   </head>
   <body data-senza-moto={senzaMoto ? '' : undefined}>
@@ -41,7 +39,6 @@ const { titolo, descrizione = 'Fiorino · sistema de diseño renacentista', senz
       <slot />
     </main>
     {!senzaCornice && <Piede />}
-    <div class="grano" aria-hidden="true"></div>
     <script>
       import { tema } from '../scripts/tema';
       tema();

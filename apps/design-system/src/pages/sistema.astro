@@ -28,7 +28,7 @@ const scala = [
   { token: '2xl', esempio: 'Il punto di fuga', classe: 'display' },
   { token: 'xl', esempio: 'Sfumato, come il fumo', classe: 'display' },
   { token: 'l', esempio: 'Texto de entrada para párrafos destacados.', classe: 'testo' },
-  { token: 'm', esempio: 'Texto base de interfaz y lectura. Inter con interlineado áureo de 1.618.', classe: 'testo' },
+  { token: 'm', esempio: 'Texto base de interfaz y lectura. IBM Plex Sans con interlineado de 1.55.', classe: 'testo' },
   { token: 's', esempio: 'Texto secundario, metadatos, ayudas.', classe: 'testo' },
   { token: 'xs', esempio: 'Notas y créditos', classe: 'testo' },
 ];
@@ -51,8 +51,8 @@ const venere = obra('venere');
     <p class="t-capitali t-oro" data-rivela>Sistema de diseño</p>
     <h1 data-dividi>Il <em>sistema</em></h1>
     <p class="t-lead t-tenue t-misura capolettera" data-rivela data-ritardo="0.3">
-      Fiorino, como la moneda de oro de Florencia, traduce la práctica del taller renacentista a una interfaz: una paleta de pigmentos reales, una
-      escala basada en la proporción áurea, tipografías de tradición humanista y un movimiento lento que imita el sfumato.
+      Fiorino parte de Monolito (blanco y negro, esquinas rectas, bordes de 1 px y etiquetas en mono) y le da estructura
+      renacentista: pigmentos reales como color con intención, proporción áurea, arcos de medio punto y perspectiva.
     </p>
     <nav class="indice fila" aria-label="Secciones" data-rivela data-ritardo="0.5">
       <a class="filo" href="#pigmenti">I · Pigmentos</a>
@@ -68,7 +68,7 @@ const venere = obra('venere');
     <div class="titolo-sezione">
       <span class="numero-romano">I</span>
       <h2 data-dividi>Pigmenti</h2>
-      <p class="t-tenue t-misura">Cada color proviene de un pigmento usado en los talleres de Florencia y Venecia. Los componentes nunca usan el pigmento directo: usan alias semánticos (<code>--colore-*</code>) que cambian entre los temas <em>Notte</em> y <em>Carta</em>.</p>
+      <p class="t-tenue t-misura">Cada color proviene de un pigmento usado en los talleres de Florencia y Venecia. El color tiene intención: el lapislázuli es el dinero, el bermellón bloquea, el cardenillo aprueba y el ocre retiene. Sobre pigmentos oscuros va texto blanco; sobre los claros, tinta.</p>
     </div>
     <ul class="pigmenti">
       {pigmenti.map((p) => (
@@ -81,12 +81,12 @@ const venere = obra('venere');
       ))}
     </ul>
     <div class="proporzione-colore" data-rivela>
-      <span style="flex: 60; background: var(--pigmento-nero-avorio)">60 · Fondo</span>
-      <span style="flex: 30; background: var(--pigmento-biacca); color: var(--pigmento-nero-avorio)">30 · Texto</span>
-      <span style="flex: 7; background: var(--pigmento-terra-bruciata)">7</span>
-      <span style="flex: 3; background: var(--pigmento-oro)"></span>
+      <span style="flex: 60; background: #f5f5f2; color: #17191b">60 · Papel</span>
+      <span style="flex: 25; background: #0e0e0e; color: #fff">25 · Tinta</span>
+      <span style="flex: 10; background: var(--pigmento-lapislazzuli); color: #fff">10</span>
+      <span style="flex: 5; background: var(--pigmento-cinabro)"></span>
     </div>
-    <p class="t-s t-muto">Regla de uso: 60 % fondo, 30 % texto, 7 % superficies, 3 % oro. El oro es la luz de la composición: si todo brilla, nada brilla.</p>
+    <p class="t-s t-muto">Regla de uso: 60 % papel, 25 % tinta, 10 % un pigmento protagonista por sección y 5 % de estados. Si todo tiene color, nada destaca.</p>
   </section>
 
   <!-- II · Tipografía -->
@@ -97,19 +97,19 @@ const venere = obra('venere');
     </div>
     <div class="famiglie">
       <article class="famiglia pannello" data-rivela>
-        <span class="t-capitali t-muto">Display · Cormorant Garamond</span>
-        <p class="famiglia__glifo" style="font-family: var(--font-display); font-weight: 300">Aa<em>g</em></p>
-        <p class="t-tenue">Revival de Claude Garamond (s. XVI). Para títulos, citas y lectura editorial. Pesos 300–700 con cursiva.</p>
+        <span class="t-capitali t-muto">Títulos e interfaz · IBM Plex Sans</span>
+        <p class="famiglia__glifo" style="font-family: var(--font-display); font-weight: 600; letter-spacing: -0.04em">Aa1</p>
+        <p class="t-tenue">600 con tracking de −0.035em en títulos; 400 y 500 en interfaz. Cifras tabulares en tablas y montos.</p>
       </article>
       <article class="famiglia pannello" data-rivela data-ritardo="0.1">
-        <span class="t-capitali t-muto">Capitales · Cinzel</span>
-        <p class="famiglia__glifo" style="font-family: var(--font-capitali)">SPQR</p>
-        <p class="t-tenue">Capitales romanas de la Columna Trajana. Solo en mayúsculas espaciadas: etiquetas, botones, numerales.</p>
+        <span class="t-capitali t-muto">Remate · IBM Plex Serif cursiva</span>
+        <p class="famiglia__glifo" style="font-family: var(--font-serif); font-style: italic">Aa<em>g</em></p>
+        <p class="t-tenue">Solo para la frase que remata un título: «El tope se mueve <em>con el dinero.</em>» Nunca en párrafos ni en la interfaz.</p>
       </article>
       <article class="famiglia pannello" data-rivela data-ritardo="0.2">
-        <span class="t-capitali t-muto">Texto · Inter</span>
-        <p class="famiglia__glifo" style="font-family: var(--font-testo); font-weight: 300">Aa1</p>
-        <p class="t-tenue">Sans contemporánea y neutra para interfaz, datos y formularios. El contrapunto moderno.</p>
+        <span class="t-capitali t-muto">Etiquetas · JetBrains Mono</span>
+        <p class="famiglia__glifo" style="font-family: var(--font-capitali); font-size: clamp(3rem, 6vw, 5rem)">MCDXCIV</p>
+        <p class="t-tenue">Mayúsculas a 12 px con 0.06em: eyebrows, títulos de tarjeta, numeración romana, NIT y CUFE.</p>
       </article>
     </div>
 

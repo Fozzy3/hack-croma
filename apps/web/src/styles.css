@@ -1,59 +1,44 @@
 /* Sistema de estilos del template. Tokens primero, componentes después; sin
    framework CSS: son 200 líneas y cualquiera las lee entera en un minuto. */
 
-/* Paleta Fiorino (apps/design-system): pigmentos del Renacimiento con
-   contraste WCAG AA. Claro = «Carta», oscuro = «Notte». */
+/* Monolito renacentista (apps/design-system/src/styles/monolito.css):
+   blanco y negro, esquinas rectas, bordes de 1 px y etiquetas en mono.
+   El color es de los pigmentos y tiene intención: el ultramar es el dinero
+   asignado; bermellón, cardenillo y ocre marcan estados. */
 :root {
-  --bg: #e4dac4;            /* carta */
-  --card: #f3eee3;          /* biacca sobre carta */
-  --text: #2a221b;          /* terra d'ombra · 13.5:1 */
-  --muted: #655c50;         /* 5.7:1 */
-  --line: color-mix(in oklab, #5a4a3b 22%, transparent);
-  --control: #857869;       /* bistro · bordes ≥ 3:1 */
-  --accent: #2a221b; --accent-text: #f3eee3;
-  --error: #a23b2a;         /* cinabro */
-  --ok: #455e51; --ok-bg: color-mix(in oklab, #4f7a6a 14%, #f3eee3);   /* verderame */
-  --hover: color-mix(in oklab, #d6c8a8 45%, #f3eee3);
-  --espera: #7a5410;        /* ocra · pago retenido o en revisión, 4.9:1 */
-  --oro: #6a553a;           /* oro sobre carta, para filetes y detalles */
-  /* El único color de la página es el dinero ya asignado: ultramar, el
-     pigmento más caro del Renacimiento (más que el oro). */
-  --dato: #1f3a6b; --cupo: #d6c8a8;
+  --bg: #f5f5f2; --card: #ffffff; --text: #17191b; --muted: #5b636b;
+  --line: #d9dde0; --control: #8a9198; --ink: #0e0e0e;
+  --accent: #0e0e0e; --accent-text: #ffffff;
+  --error: #a4332b;                   /* bermellón · bloqueado */
+  --ok: #2f6b4f; --ok-bg: #e3efe8;     /* cardenillo · aprobado */
+  --espera: #8a5a12;                  /* ocre · retenido o en revisión */
+  --hover: #eeeeea;
+  /* El dinero asignado va en ultramar, el pigmento más caro del Renacimiento. */
+  --dato: #1f3a6b; --cupo: #e2e2de;
   --r-card: 2px; --r-control: 2px;
-  --t-title: 2.25rem; --t-small: 0.8125rem;
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --display: "Cormorant Garamond Variable", Garamond, serif;
-  --capitali: "Cinzel", "Cormorant Garamond Variable", serif;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e0c0a; --card: #171410; --text: #ede6d6; --muted: #8a857c;
-    --line: color-mix(in oklab, #ede6d6 14%, transparent); --control: #6e6960;
-    --accent: #ede6d6; --accent-text: #0e0c0a;
-    --error: #c17865; --ok: #6e8f7e; --ok-bg: color-mix(in oklab, #4f7a6a 18%, #171410);
-    --hover: #2a221b; --oro: #b8955a; --espera: #d9a650;
-    --dato: #788dad; --cupo: #3b2f25;
-  }
+  --t-title: 2rem; --t-small: 0.8125rem;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --curva: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0; background: var(--bg); color: var(--text);
-  font: 15px/1.5 "Geist Variable", system-ui, sans-serif;
+  font: 15px/1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
 h1 {
-  font-family: var(--display); font-size: var(--t-title); font-weight: 500;
-  line-height: 1.1; margin: 0 0 .35rem; letter-spacing: -.01em; text-wrap: balance;
+  font-size: var(--t-title); font-weight: 600; line-height: 1.05;
+  margin: 0 0 .4rem; letter-spacing: -.035em; text-wrap: balance;
 }
-/* Títulos de tarjeta en capitales romanas (Cinzel), como una inscripción */
+/* Títulos de tarjeta en mono, como etiqueta de instrumento */
 h2 {
-  font-family: var(--capitali); font-size: .8125rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: .14em; margin: 0 0 .75rem;
+  font: 500 .75rem/1.4 var(--mono); text-transform: uppercase;
+  letter-spacing: .06em; margin: 0 0 .75rem; color: var(--text);
 }
 p { margin: 0 0 1rem; }
 a { color: var(--accent); }
@@ -90,9 +75,12 @@ button {
   transition: transform 140ms cubic-bezier(.23, 1, .32, 1);
 }
 button:active:not(:disabled) { transform: scale(.97); }
+/* Esquina triangular: los botones sólidos llevan cortada la esquina inferior derecha. */
+button:not(.ghost):not(.link):not(.salir) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
 button:disabled { opacity: .5; cursor: default; }
+button:hover:not(:disabled):not(.ghost):not(.link) { background: #2a2d30; }
 button.ghost {
-  color: var(--text); background: var(--card); border: 1px solid var(--control);
+  color: var(--text); background: var(--card); border: 1px solid var(--ink);
 }
 button.ghost:hover:not(:disabled) { background: var(--hover); }
 button.link {
@@ -104,9 +92,9 @@ button.link:hover { text-decoration-color: currentColor; }
 /* ─── etiquetas de estado ──────────────────────────────────────────────── */
 .badge {
   display: inline-flex; align-items: center; gap: .4rem;
-  padding: .35rem .7rem; font-size: var(--t-small); font-weight: 550;
+  padding: .3rem .6rem; font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em;
   color: var(--muted); background: transparent;
-  border: 1px solid var(--line); border-radius: 999px;
+  border: 1px solid currentColor; border-radius: 2px;
 }
 .badge svg { width: 1rem; height: 1rem; flex: none; }
 .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: currentColor; }
@@ -119,26 +107,28 @@ button.link:hover { text-decoration-color: currentColor; }
 .shell { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100vh; }
 .side {
   display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
-  padding: 1.75rem .75rem; border-right: 1px solid var(--line);
+  padding: 1.25rem .75rem 1.5rem; background: var(--ink); color: #fff;
 }
 .brand {
-  display: flex; align-items: center; gap: .5rem;
-  margin: 0 0 1.5rem; padding: 0 .65rem 1.1rem; border-bottom: 1px solid var(--line);
-  font-family: var(--capitali); font-weight: 600; text-transform: uppercase; letter-spacing: .16em; font-size: .875rem;
+  display: flex; align-items: center; gap: .55rem; min-height: 2.5rem;
+  margin: 0 0 1.5rem; padding: 0 .65rem;
+  font-weight: 600; font-size: 1.125rem; letter-spacing: -.02em;
 }
-.brand svg { width: 1.5rem; height: 1.5rem; color: var(--oro); }
+.brand svg { width: 1.75rem; height: 1.75rem; color: #fff; }
 .nav { display: flex; flex-direction: column; gap: .15rem; }
 .nav a {
   display: flex; align-items: center; gap: .6rem;
   padding: .55rem .65rem; border-radius: var(--r-control);
-  color: var(--muted); text-decoration: none; font-size: .9375rem;
+  color: #b7bec5; text-decoration: none; font-size: .9375rem;
+  transition: background 160ms ease, color 160ms ease;
 }
-.nav a:hover { background: var(--hover); color: var(--text); }
-.nav a.active { background: var(--hover); color: var(--text); font-weight: 500; box-shadow: inset 2px 0 0 var(--oro); }
+.nav a:hover { background: rgb(255 255 255 / .06); color: #fff; }
+.nav a.active { background: rgb(255 255 255 / .12); color: #fff; font-weight: 500; }
 .nav a svg { width: 1.15rem; height: 1.15rem; flex: none; }
 
-.rol { margin-top: auto; padding: 0 .65rem; font-size: var(--t-small); color: var(--muted); }
-.rol select { margin-top: .35rem; background: var(--card); }
+.rol { margin-top: auto; padding: 0 .65rem; font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #8b949e; }
+.rol select { margin-top: .4rem; font: 400 .875rem var(--sans); text-transform: none; letter-spacing: 0; color: #fff; background: #1a1f24; border-color: #5b636b; }
+.side :focus-visible { outline-color: #8db4d9; }
 .salto { position: absolute; left: -999px; z-index: 10; padding: .6rem 1rem; background: var(--card); }
 .salto:focus { left: .75rem; top: .75rem; }
 
@@ -148,7 +138,7 @@ main { padding: 2rem; max-width: 82rem; width: 100%; }
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .side {
     position: static; height: auto; flex-flow: row wrap; align-items: center; justify-content: space-between;
-    gap: .5rem; border-right: 0; border-bottom: 1px solid var(--line); padding: .75rem 1rem;
+    gap: .5rem; padding: .75rem 1rem;
   }
   .brand { margin: 0; padding: 0; }
   .rol { display: flex; align-items: center; gap: .5rem; margin: 0; padding: 0; white-space: nowrap; }
@@ -167,9 +157,9 @@ ul.plain > li:first-child { border-top: 0; }
 dialog {
   width: min(32rem, calc(100vw - 2rem)); padding: 1.25rem;
   color: var(--text); background: var(--card);
-  border: 1px solid var(--line); border-radius: var(--r-card);
+  border: 1px solid var(--ink); border-radius: var(--r-card);
 }
-dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog::backdrop { background: rgb(14 14 14 / .55); }
 dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .55rem .9rem; }
 dt { color: var(--muted); font-size: var(--t-small); }
 dd { margin: 0; font-size: var(--t-small); font-family: var(--mono); overflow-wrap: anywhere; }
@@ -225,10 +215,8 @@ td .link { min-height: 2.5rem; margin: -.6rem 0; }
 .strip { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 0; }
 .strip > div + div { border-left: 1px solid var(--line); padding-left: 1.25rem; }
 .strip dd { font-family: inherit; font-weight: 500; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-.strip dd.principal {
-  font-family: var(--display); font-size: 2.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -.01em;
-  font-variant-numeric: lining-nums tabular-nums;
-}
+.strip dd.principal { font-size: 2.25rem; font-weight: 600; line-height: 1.05; letter-spacing: -.035em; }
+.strip dt { font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
 .strip > div { display: flex; flex-direction: column; justify-content: space-between; }
 
 .tablero { display: grid; gap: 1rem; margin-top: 1rem; align-items: start; }
@@ -294,6 +282,44 @@ ul.rubros > li:first-child { padding-top: .25rem; }
   button, .campos input, .campos select { min-height: 2.75rem; }
   .campos input, .campos select { font-size: 1rem; }
 }
+/* ─── salir ────────────────────────────────────────────────────────────── */
+.salir {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  margin: .9rem .65rem 0; min-height: 2.5rem;
+  color: #fff; background: transparent; border: 1px solid #5b636b;
+}
+.salir:hover:not(:disabled) { background: rgb(255 255 255 / .08); border-color: #fff; }
+.salir svg { width: 1rem; height: 1rem; }
+@media (max-width: 860px) { .salir { margin: 0; min-height: 2.25rem; padding: .25rem .75rem; } }
+
+/* ─── movimiento ───────────────────────────────────────────────────────── */
+/* Entre pantallas solo se mueve el contenido; el menú queda quieto. */
+main { view-transition-name: contenido; }
+.side { view-transition-name: lateral; }
+::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(lateral) { animation: none; }
+::view-transition-old(contenido) { animation: 140ms ease both vt-sale; }
+::view-transition-new(contenido) { animation: 320ms var(--curva) both vt-entra; }
+@keyframes vt-sale { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(10px); } }
+
+/* Las tarjetas entran escalonadas y las barras crecen desde cero. */
+.card { animation: aparece 420ms var(--curva) both; }
+.card:nth-child(2) { animation-delay: 60ms; }
+.card:nth-child(3) { animation-delay: 120ms; }
+.card:nth-child(4) { animation-delay: 180ms; }
+.card:nth-child(n + 5) { animation-delay: 240ms; }
+@keyframes aparece { from { opacity: 0; transform: translateY(10px); } }
+.barra .tope, .barra .uso { transform-origin: left; animation: crece 700ms var(--curva) 150ms both; }
+.barra .uso { animation-delay: 300ms; }
+@keyframes crece { from { transform: scaleX(0); } }
+.page-head { animation: aparece 360ms var(--curva) both; }
+
+/* Al salir, el tablero se desvanece antes de volver a la portada. */
+.saliendo .shell { animation: se-va 420ms ease forwards; }
+@keyframes se-va { to { opacity: 0; filter: blur(6px); transform: scale(.985); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .barra span, button { transition: none; }
+  .barra span, button, .nav a { transition: none; }
+  .card, .page-head, .barra .tope, .barra .uso, .saliendo .shell { animation: none; }
+  ::view-transition-old(contenido), ::view-transition-new(contenido) { animation: none; }
 }

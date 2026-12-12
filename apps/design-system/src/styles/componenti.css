@@ -192,10 +192,12 @@ a.cornice:hover img, .cornice--viva:hover img { transform: scale(1.045); }
   justify-content: space-between;
   gap: var(--spazio-4);
   padding: var(--spazio-3) var(--griglia-margine);
-  mix-blend-mode: difference;
-  color: var(--pigmento-biacca);
+  background: color-mix(in oklab, var(--colore-fondo) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--colore-linea);
+  color: var(--colore-testo);
 }
-.intestazione__marchio { font-family: var(--font-capitali); font-size: var(--testo-s); letter-spacing: 0.3em; }
+.intestazione__marchio { font: 600 1.125rem/1 var(--font-display); letter-spacing: -0.02em; }
 .intestazione__nav { display: flex; gap: var(--spazio-4); font-size: var(--testo-s); }
 .intestazione__tema { font-family: var(--font-capitali); font-size: var(--testo-xs); letter-spacing: 0.2em; text-transform: uppercase; }
 @media (max-width: 640px) { .intestazione__nav { gap: var(--spazio-3); font-size: var(--testo-xs); } }
