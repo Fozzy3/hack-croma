@@ -217,6 +217,7 @@ td .link { min-height: 2.5rem; margin: -.6rem 0; }
 .fila > .grow { flex-basis: 18rem; }
 .fila h3 { margin: 0; font-size: .9375rem; font-weight: 500; overflow-wrap: anywhere; }
 .fila p { margin: 0; overflow-wrap: anywhere; }
+.filtros { margin-bottom: 1rem; }
 .nivel { display: flex; gap: .4rem; align-items: flex-start; font-weight: 500; }
 .nivel svg { width: 1.05rem; height: 1.05rem; margin-top: .2rem; flex: none; }
 .nivel.rojo { color: var(--error); }

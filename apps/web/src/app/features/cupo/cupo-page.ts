@@ -5,10 +5,11 @@ import {
 import { apiError } from '../../core/api';
 import { Campos, campos } from '../../core/formulario';
 import { Gasto } from '../../core/gasto';
+import { Municipio, cargarMunicipios } from '../../core/municipios';
 import { aPesos, aPuntosBasicos, pesos, porcentaje } from '../../core/pesos';
 import { RouterLink } from '@angular/router';
 
-import { Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
+import { PrecioReferencia, Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
 
 type Dialogo =
   | { tipo: 'actor' }
@@ -25,6 +26,8 @@ interface Bloqueo {
 }
 
 const FILAS = 6;
+
+const UNIDADES = ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global'];
 
 @Component({
   selector: 'app-cupo-page',
@@ -54,6 +57,16 @@ export class CupoPage implements OnInit {
 
   /** Lo escrito en el formulario, para mostrar el efecto en el rubro antes de enviar. */
   readonly borrador = signal<Campos>({});
+  readonly municipios = signal<Municipio[]>([]);
+  readonly sugerencias = signal<PrecioReferencia[]>([]);
+  private readonly itemEscrito = signal('');
+  /** Si el ítem tiene precio de referencia, primero las unidades en que se mide. */
+  readonly unidades = computed(() => {
+    const suyas = this.sugerencias().filter((p) => p.item.toLowerCase() === this.itemEscrito()).map((p) => p.unidad);
+    return [...new Set([...suyas, ...UNIDADES])];
+  });
+  private espera?: ReturnType<typeof setTimeout>;
+
   readonly aceptada = signal('');
   readonly enRevision = signal('');
   readonly bloqueo = signal<Bloqueo | null>(null);
@@ -97,6 +110,8 @@ export class CupoPage implements OnInit {
 
   ngOnInit(): void {
     void this.cargar();
+    // Solo sugiere nombres: sin la lista, el municipio se escribe a mano.
+    cargarMunicipios().then((m) => this.municipios.set(m), () => undefined);
   }
 
   async cargar(): Promise<void> {
@@ -119,6 +134,21 @@ export class CupoPage implements OnInit {
 
   faltaEnRubro(r: Rubro): number {
     return Math.max(0, r.asignado + this.valorBorrador() - r.tope);
+  }
+
+  /** Ítems de la Tienda Virtual parecidos a lo escrito. Es una ayuda: si falla, se sigue escribiendo a mano. */
+  sugerir(texto: string): void {
+    this.itemEscrito.set(texto.trim().toLowerCase());
+    clearTimeout(this.espera);
+    if (texto.trim().length < 3) {
+      return;
+    }
+    this.espera = setTimeout(async () => {
+      const precios = await this.cupo.precios(texto.trim()).catch(() => []);
+      if (texto.trim().toLowerCase() === this.itemEscrito()) {
+        this.sugerencias.set(precios);
+      }
+    }, 300);
   }
 
   nombreActor(id: number): string {

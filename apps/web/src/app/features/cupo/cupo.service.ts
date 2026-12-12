@@ -54,6 +54,12 @@ export interface Asignacion {
   faltante: number;
 }
 
+export interface PrecioReferencia {
+  item: string;
+  unidad: string;
+  mediana: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class Cupo {
   private readonly api = inject(Api);
@@ -74,6 +80,10 @@ export class Cupo {
     this.actores.set(actores);
     this.compromisos.set(compromisos);
     this.asignaciones.set(asignaciones);
+  }
+
+  precios(item: string): Promise<PrecioReferencia[]> {
+    return this.api.get<PrecioReferencia[]>('/analisis/precios', { item });
   }
 
   enviar<T>(ruta: string, cuerpo: unknown): Promise<T> {

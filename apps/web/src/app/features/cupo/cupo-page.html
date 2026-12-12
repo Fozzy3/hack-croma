@@ -164,15 +164,26 @@
                   }
                 </select>
               </label>
-              <label>Municipio <input name="municipio" required maxlength="100" autocomplete="off"></label>
+              <label>Municipio <input name="municipio" required maxlength="100" autocomplete="off" list="l-municipios"></label>
             </div>
-            <label>Qué se contrata <input name="item" required maxlength="200" autocomplete="off"></label>
+            <label>Qué se contrata
+              <input #item name="item" required maxlength="200" autocomplete="off" list="l-items" (input)="sugerir(item.value)"></label>
+            <datalist id="l-municipios">
+              @for (m of municipios(); track $index) {
+                <option [value]="m[0] + ', ' + m[1]"></option>
+              }
+            </datalist>
+            <datalist id="l-items">
+              @for (p of sugerencias(); track $index) {
+                <option [value]="p.item">{{ p.unidad }}, mediana {{ pesos(p.mediana) }}</option>
+              }
+            </datalist>
             <div class="par tres">
               <label>Cantidad <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
               <label>Unidad
                 <select name="unidad" required>
-                  @for (u of ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global']; track u) {
-                    <option>{{ u }}</option>
+                  @for (u of unidades(); track u) {
+                    <option [selected]="$first">{{ u }}</option>
                   }
                 </select>
               </label>
