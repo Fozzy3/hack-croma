@@ -39,7 +39,12 @@ const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cu
 const banners = [
   { id: 'prospettiva', nome: 'A · Prospettiva', nota: 'Perspectiva · Brunelleschi, c. 1415' },
   { id: 'arco', nome: 'B · Arcada', nota: `${citta.titulo} · ${citta.autor}` },
+  { id: 'flusso', nome: 'C · Flujo', nota: 'El dinero fluye por rubro hasta su tope · datos ilustrativos' },
+  { id: 'chiostro', nome: 'D · Claustro', nota: 'Corredor de arcos · raymarching' },
+  { id: 'sfumato', nome: 'E · Sfumato', nota: 'Humo con dominio deformado · Inigo Quilez' },
+  { id: 'geometria', nome: 'F · Geometría', nota: 'Regla y compás · proporción de Vitruvio' },
 ];
+const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
 
 
 ---
@@ -55,7 +60,8 @@ const banners = [
     <script is:inline>
       document.documentElement.classList.add('js');
       const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
-      const b = scelto === 'arco' ? 'arco' : 'prospettiva';
+      const validi = ['prospettiva', 'arco', 'flusso', 'chiostro', 'sfumato', 'geometria'];
+      const b = validi.includes(scelto) ? scelto : 'prospettiva';
       document.documentElement.dataset.banner = b;
     </script>
   </head>
@@ -93,6 +99,12 @@ const banners = [
             </div>
           </figure>
           <span class="b-arco__ombra" data-strato="0.35"></span>
+        </div>
+
+        <div class="b b-gl" aria-hidden="true" data-gl>
+          <ol class="b-gl__rubri">
+            {rubriFlusso.map((r, i) => <li style={`--i: ${i}`}>{r}<span>tope</span></li>)}
+          </ol>
         </div>
 
 
@@ -317,9 +329,31 @@ const banners = [
   .eroe { --borde: calc(max(0px, (100vw - var(--m-max)) / 2) + var(--m-gutter)); }
   .b { display: none; }
   :global(html[data-banner='prospettiva']) .b-prospettiva,
-  :global(html[data-banner='arco']) .b-arco { display: block; }
+  :global(html[data-banner='arco']) .b-arco,
+  :global(html[data-banner='flusso']) .b-gl,
+  :global(html[data-banner='chiostro']) .b-gl,
+  :global(html[data-banner='sfumato']) .b-gl,
+  :global(html[data-banner='geometria']) .b-gl { display: block; }
   :global(html[data-banner='prospettiva']) .eroe__nota [data-nota='prospettiva'],
-  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'] { display: inline; }
+  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'],
+  :global(html[data-banner='flusso']) .eroe__nota [data-nota='flusso'],
+  :global(html[data-banner='chiostro']) .eroe__nota [data-nota='chiostro'],
+  :global(html[data-banner='sfumato']) .eroe__nota [data-nota='sfumato'],
+  :global(html[data-banner='geometria']) .eroe__nota [data-nota='geometria'] { display: inline; }
+
+  /* Banners WebGL (C–F) */
+  .b-gl { position: absolute; inset: 0; z-index: -1; background: var(--m-ink); }
+  .b-gl :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+  .b-gl::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--m-ink) 4%, rgb(14 14 14 / 0) 40%); pointer-events: none; }
+  .b-gl__rubri { display: none; list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  :global(html[data-banner='flusso']) .b-gl__rubri { display: block; }
+  .b-gl__rubri li {
+    position: absolute; left: 56%; top: calc((1 - (0.74 - var(--i) * 0.12)) * 100%);
+    translate: 0 -300%;
+    font: 500 11px/1 var(--m-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--m-ink-muted);
+  }
+  .b-gl__rubri li span { display: none; }
+  @media (max-width: 960px) { .b-gl__rubri { display: none !important; } }
 
   /* B · Arcada: una ventana en arco que se abre y, dentro, un corredor de
      arcos que avanza hacia el espectador, como al caminar por el claustro. */
@@ -462,48 +496,33 @@ const banners = [
 
 <script>
   import { avviaProspettiva } from '../scripts/prospettiva';
+  import { avviaBannerGL, BANNERS_GL, type BannerGL } from '../scripts/banner-gl';
 
-  // Banner: shader solo si se ve la perspectiva
+  // Banners: cada uno arranca su animación solo mientras se ve
   const html = document.documentElement;
   const fondo = document.querySelector<HTMLElement>('[data-prospettiva]');
+  const contGL = document.querySelector<HTMLElement>('[data-gl]')!;
   let fermaShader: (() => void) | null = null;
+  let fermaGL: (() => void) | null = null;
+  let tipoGL = '';
   const aggiornaBanner = () => {
-    if (html.dataset.banner === 'prospettiva' && fondo && !fermaShader) fermaShader = avviaProspettiva(fondo);
-    if (html.dataset.banner !== 'prospettiva' && fermaShader) { fermaShader(); fermaShader = null; }
-    document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scegli === html.dataset.banner)));
+    const b = html.dataset.banner ?? 'prospettiva';
+    if (b === 'prospettiva' && fondo && !fermaShader) fermaShader = avviaProspettiva(fondo);
+    if (b !== 'prospettiva' && fermaShader) { fermaShader(); fermaShader = null; }
+    if (fermaGL && tipoGL !== b) { fermaGL(); fermaGL = null; tipoGL = ''; }
+    if (!fermaGL && (BANNERS_GL as string[]).includes(b)) { fermaGL = avviaBannerGL(contGL, b as BannerGL); tipoGL = b; }
+    document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.scegli === b)));
   };
-  document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((b) => b.addEventListener('click', () => {
-    html.dataset.banner = b.dataset.scegli!;
-    localStorage.setItem('cupo-banner', b.dataset.scegli!);
+  document.querySelectorAll<HTMLButtonElement>('[data-scegli]').forEach((x) => x.addEventListener('click', () => {
+    html.dataset.banner = x.dataset.scegli!;
+    localStorage.setItem('cupo-banner', x.dataset.scegli!);
     // reinicia las animaciones de entrada del hero
     document.querySelectorAll<HTMLElement>('.eroe [style*="--d"], .b-arco *').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
     aggiornaBanner();
-
-  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
-    const testo = document.querySelector<HTMLElement>('.eroe__in')!;
-    const meta = { x: 0, y: 0 }, ora = { x: 0, y: 0 };
-    addEventListener('pointermove', (e) => { meta.x = e.clientX / innerWidth - 0.5; meta.y = e.clientY / innerHeight - 0.5; }, { passive: true });
-    const tic = () => {
-      ora.x += (meta.x - ora.x) * 0.07; ora.y += (meta.y - ora.y) * 0.07;
-      if (html.dataset.banner === 'arco') {
-        for (const el of strati) {
-          const f = Number(el.dataset.strato);
-          el.style.transform = `translate3d(${ora.x * 28 * f}px, ${ora.y * 18 * f}px, 0)`;
-        }
-      }
-      const y = Math.min(scrollY, innerHeight);
-      testo.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
-      testo.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.9)));
-      requestAnimationFrame(tic);
-    };
-    requestAnimationFrame(tic);
-  }
   }));
   aggiornaBanner();
 
-  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
+  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (todos)
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
     const testo = document.querySelector<HTMLElement>('.eroe__in')!;
@@ -524,7 +543,6 @@ const banners = [
     };
     requestAnimationFrame(tic);
   }
-
 
   // Barra: transparente sobre el hero, negra al bajar
   const barra = document.querySelector<HTMLElement>('[data-barra]')!;
