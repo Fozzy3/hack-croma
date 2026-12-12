@@ -29,6 +29,10 @@
       <dt>Reserva sin repartir</dt>
       <dd>{{ porcentaje(c.reservaPb) }}</dd>
     </div>
+    <div>
+      <dt>Alertas por resolver</dt>
+      <dd>@if (alertasAbiertas()) {<a routerLink="/alertas">{{ alertasAbiertas() }}</a>} @else {0}</dd>
+    </div>
   </dl>
 
   <div class="tablero">
@@ -69,6 +73,8 @@
 
               <dl class="rubro-cifras">
                 <div><dt>Asignado</dt><dd>{{ pesos(r.asignado) }}</dd></div>
+                <div><dt>Facturado</dt><dd>{{ pesos(r.facturado) }}</dd></div>
+                <div><dt>Pagado</dt><dd>{{ pesos(r.pagado) }}</dd></div>
                 <div><dt>Tope</dt><dd>{{ pesos(r.tope) }}</dd></div>
               </dl>
             </li>
@@ -90,14 +96,20 @@
               <tbody>
                 @for (a of filas(); track a.id) {
                   <tr>
-                    <td>{{ a.item }}<small>{{ a.proveedor }}, {{ a.municipio }}</small></td>
+                    <td>{{ a.item }}<small>{{ a.proveedor }}, {{ a.municipio }}</small>
+                      @if (a.estado !== 'bloqueada') {
+                        <small>{{ a.precioReferencia === null ? 'Sin precio de referencia' : 'Referencia ' + pesos(a.precioReferencia) }}</small>
+                      }</td>
                     <td class="num">{{ pesos(a.valor) }}</td>
                     <td>
-                      @if (a.regla) {
-                        <span class="bad">Bloqueado</span>
-                        <small>Le faltaban {{ pesos(a.faltante) }} {{ motivo(a) }}</small>
-                      } @else {
-                        Aceptado
+                      @switch (a.estado) {
+                        @case ('aceptada') { Aceptado }
+                        @case ('revision') { En revisión }
+                        @case ('rechazada') { <span class="bad">Rechazado</span> }
+                        @default { <span class="bad">Bloqueado</span> }
+                      }
+                      @if (motivo(a); as texto) {
+                        <small>{{ texto }}</small>
                       }
                     </td>
                     <td>{{ nombreRubro(a.rubroId) }}<small>{{ nombreActor(a.actorId) }}</small></td>
@@ -120,8 +132,9 @@
       <section class="card" aria-labelledby="t-asignar">
         <div class="card-head"><h2 id="t-asignar">Nueva asignación</h2></div>
 
-        @if (!c.rubros.length || !actores().length) {
-          <p class="empty">Para asignar hacen falta un rubro y un actor con presupuesto comprometido.</p>
+        @if (!c.rubros.length || !actores().length || !proveedores().length) {
+          <p class="empty">Para asignar hacen falta un rubro, un actor con presupuesto comprometido y un
+            <a routerLink="/proveedores">proveedor inscrito</a>.</p>
         } @else {
           <form class="campos" (input)="escribir($event)" (submit)="asignar($event)">
             <div class="par igual">
@@ -143,12 +156,37 @@
               </label>
             </div>
             <div class="par igual">
-              <label>Proveedor <input name="proveedor" required maxlength="200" autocomplete="off"></label>
-              <label>Municipio <input name="municipio" required maxlength="100" autocomplete="off"></label>
+              <label>Proveedor
+                <select name="proveedorId" required>
+                  <option value="">Elige un proveedor</option>
+                  @for (p of proveedores(); track p.id) {
+                    <option [value]="p.id">{{ p.razonSocial }}{{ p.estado === 'aprobado' ? '' : p.estado === 'revision' ? ' (en revisión)' : ' (rechazado)' }}</option>
+                  }
+                </select>
+              </label>
+              <label>Municipio <input name="municipio" required maxlength="100" autocomplete="off" list="l-municipios"></label>
             </div>
-            <label>Qué se contrata <input name="item" required maxlength="200" autocomplete="off"></label>
-            <div class="par">
+            <label>Qué se contrata
+              <input #item name="item" required maxlength="200" autocomplete="off" list="l-items" (input)="sugerir(item.value)"></label>
+            <datalist id="l-municipios">
+              @for (m of municipios(); track $index) {
+                <option [value]="m[0] + ', ' + m[1]"></option>
+              }
+            </datalist>
+            <datalist id="l-items">
+              @for (p of sugerencias(); track $index) {
+                <option [value]="p.item">{{ p.unidad }}, mediana {{ pesos(p.mediana) }}</option>
+              }
+            </datalist>
+            <div class="par tres">
               <label>Cantidad <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
+              <label>Unidad
+                <select name="unidad" required>
+                  @for (u of unidades(); track u) {
+                    <option [selected]="$first">{{ u }}</option>
+                  }
+                </select>
+              </label>
               <label>Precio unitario <input name="precioUnitario" required inputmode="numeric" autocomplete="off"></label>
             </div>
             <label>Acto que justifica el contrato
@@ -179,7 +217,12 @@
               }
               @if (bloqueo(); as b) {
                 <div class="notice bad">
-                  @if (b.regla === 'C2') {
+                  @if (b.regla === 'P1') {
+                    <p><strong>Contrato bloqueado.</strong> El proveedor no está aprobado. El intento quedó en la auditoría.</p>
+                  } @else if (b.regla === 'P2') {
+                    <p><strong>Contrato bloqueado.</strong> Supera en {{ pesos(b.faltante) }} el monto máximo del proveedor.
+                      El intento quedó en la auditoría.</p>
+                  } @else if (b.regla === 'C2') {
                     <p><strong>Contrato bloqueado.</strong> A {{ nombreActor(b.actorId) }} le faltan {{ pesos(b.faltante) }}
                       de presupuesto comprometido. El intento quedó en la auditoría.</p>
                   } @else {
@@ -188,8 +231,12 @@
                     <button type="button" class="ghost" (click)="abrir({ tipo: 'puntos', destinoId: b.rubro.id })">
                       Mover puntos a {{ b.rubro.nombre }}</button>
                   }
-                  <button type="button" class="ghost" (click)="abrir({ tipo: 'compromiso', actorId: b.actorId })">
-                    Registrar compromiso</button>
+                  @if (b.regla === 'P1' || b.regla === 'P2') {
+                    <a routerLink="/proveedores">Ver proveedores</a>
+                  } @else {
+                    <button type="button" class="ghost" (click)="abrir({ tipo: 'compromiso', actorId: b.actorId })">
+                      Registrar compromiso</button>
+                  }
                 </div>
               }
             </div>
@@ -200,6 +247,9 @@
         <div role="status">
           @if (aceptada(); as mensaje) {
             <p class="notice ok">{{ mensaje }}</p>
+          }
+          @if (enRevision(); as mensaje) {
+            <p class="notice">{{ mensaje }} <a routerLink="/alertas">Ver alertas</a></p>
           }
         </div>
       </section>
@@ -286,6 +336,9 @@
           <label>Porcentaje del presupuesto
             <input name="porcentaje" required inputmode="decimal" autocomplete="off" aria-describedby="a-rubro"></label>
           <p id="a-rubro" class="ayuda">La reserva tiene {{ porcentaje(cuadre()?.reservaPb ?? 0) }} por repartir.</p>
+          <label>Actividades CIIU que corresponden (opcional)
+            <input name="ciiu" maxlength="100" autocomplete="off" placeholder="36,42" aria-describedby="a-ciiu"></label>
+          <p id="a-ciiu" class="ayuda">Divisiones de dos dígitos. Un proveedor de otra actividad va a revisión.</p>
         }
         @case ('compromiso') {
           <h2 id="t-dialogo">Registrar compromiso</h2>

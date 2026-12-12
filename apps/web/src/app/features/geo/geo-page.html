@@ -1,66 +1,69 @@
-<h1>Geovisor</h1>
-<p class="sub">
-  Leaflet sobre OpenStreetMap, capas servidas desde PostGIS. El mapa pide solo lo
-  que entra en pantalla (bbox + índice GIST), no la tabla entera.
-</p>
-
-<div class="card" style="padding: 0; overflow: hidden">
-  <div #mapa class="mapa"></div>
-</div>
-
-<div class="card">
-  <div class="row" style="flex-wrap: wrap; gap: .5rem">
-    <input class="grow" [(ngModel)]="nombre" name="nombre" placeholder="Nombre de la feature"
-           autocomplete="off" style="min-width: 12rem">
-    <input [(ngModel)]="categoria" name="categoria" placeholder="Categoría"
-           autocomplete="off" style="width: 9rem">
-    <button type="button" [class.ghost]="!agregando()" (click)="alternarAgregar()">
-      {{ agregando() ? 'Cancelar' : 'Agregar en el mapa' }}
-    </button>
-    <button type="button" class="ghost" (click)="cercaDelCentro()">Cerca del centro</button>
+<header class="page-head">
+  <div class="grow">
+    <h1>Geovisor</h1>
+    <p class="lead">Cada círculo es un municipio, no el sitio de la obra. Crece con el valor contratado.</p>
   </div>
+</header>
 
-  @if (agregando()) {
-    <p class="notice" style="margin-top: .75rem">Hacé click en el mapa para poner «{{ nombre || 'sin nombre' }}».</p>
-  }
-  @if (error(); as mensaje) {
-    <p class="notice bad" style="margin-top: .75rem">{{ mensaje }}</p>
-  }
-</div>
+@if (error(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
 
-<div class="card">
-  <h2>{{ tituloLista() }}</h2>
-  <ul class="plain">
-    @for (feature of visibles(); track feature.properties.id) {
-      <li class="row" style="justify-content: space-between">
-        <span>
-          {{ feature.properties.name }}
-          <span class="muted small">· {{ feature.properties.category }}</span>
-          @if (feature.properties.distanceMeters !== undefined) {
-            <span class="muted small"> · a {{ feature.properties.distanceMeters | number: '1.0-0' }} m</span>
+<section class="card" aria-label="Mapa de contratos">
+  <div class="campos filtros">
+    <label>Buscar por municipio, rubro, entidad o proveedor
+      <input #buscar type="search" autocomplete="off" (input)="filtro.set(buscar.value)"></label>
+    <label class="marca"><input #alertas type="checkbox" (change)="soloAlertas.set(alertas.checked)"> Solo con alertas abiertas</label>
+  </div>
+  <div #mapa class="mapa"></div>
+  <p class="nota muted small">El borde punteado indica una alerta abierta.</p>
+</section>
+
+@if (cargado()) {
+  @for (capa of capas(); track capa.id) {
+    <section class="card" [attr.aria-labelledby]="capa.id">
+      <div class="card-head"><h2 [id]="capa.id">{{ capa.titulo }}</h2></div>
+      @if (capa.id === 't-secop' && errorSecop()) {
+        <p class="notice">{{ errorSecop() }}</p>
+      } @else if (capa.puntos.length) {
+        <p class="muted">{{ capa.puntos.length }} en total.
+          @if (capa.sinUbicar) {
+            {{ capa.sinUbicar }} sin municipio reconocible, fuera del mapa.
           }
-        </span>
-        <span class="row">
-          <button type="button" class="link" (click)="centrar(feature)">Centrar</button>
-          <button type="button" class="link" (click)="borrar(feature)">Borrar</button>
-        </span>
-      </li>
-    } @empty {
-      <li class="empty">No hay features en esta vista. Movete o agregá una.</li>
-    }
-  </ul>
-</div>
-
-<div class="card">
-  <h2>Por categoría</h2>
-  <ul class="plain">
-    @for (fila of stats(); track fila.category) {
-      <li class="row" style="justify-content: space-between">
-        <span>{{ fila.category }}</span>
-        <span class="mono small muted">{{ fila.features }}</span>
-      </li>
-    } @empty {
-      <li class="empty">Sin datos.</li>
-    }
-  </ul>
-</div>
+          @if (capa.puntos.length > capa.filas.length) {
+            La tabla muestra los primeros {{ capa.filas.length }}.
+          }
+        </p>
+        <div class="tabla-marco" tabindex="0" role="region" [attr.aria-labelledby]="capa.id">
+          <table>
+            <thead>
+              <tr><th scope="col">Contrato</th><th scope="col">Municipio</th><th scope="col">Quién paga</th>
+                <th scope="col" class="num">Valor</th></tr>
+            </thead>
+            <tbody>
+              @for (p of capa.filas; track p.clave) {
+                <tr>
+                  <td class="motivos">
+                    @if (p.url) {
+                      <a [href]="p.url" target="_blank" rel="noopener">{{ p.objeto }}</a>
+                    } @else {
+                      {{ p.objeto }}
+                    }
+                    <small>{{ p.proveedor }}</small>
+                  </td>
+                  <td>{{ p.lugar }}</td>
+                  <td>{{ p.quien }}<small>{{ p.detalle }}{{ p.alerta ? ', con alerta abierta' : '' }}</small></td>
+                  <td class="num">{{ pesos(p.valor) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">No hay contratos con ese filtro.</p>
+      }
+    </section>
+  }
+} @else if (!error()) {
+  <p class="lead" role="status">Cargando…</p>
+}

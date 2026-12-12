@@ -1,0 +1,96 @@
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+
+import { apiError, rol } from '../../core/api';
+import { campos } from '../../core/formulario';
+import { Alerta, Gasto } from '../../core/gasto';
+import { pesos } from '../../core/pesos';
+
+const TIPOS: Record<string, string | undefined> = {
+  antecedentes: 'Antecedentes',
+  empresa_reciente: 'Empresa reciente',
+  sin_contratos: 'Sin contratos previos',
+  sin_beneficiarios: 'Sin beneficiarios finales',
+  direccion_repetida: 'Dirección repetida',
+  sobreprecio: 'Posible sobreprecio',
+  precio_sin_verificar: 'Precio sin verificar',
+  actividad_distinta: 'Actividad distinta al rubro',
+  posible_duplicada: 'Posible duplicada',
+  cantidad_imposible: 'Cantidad imposible',
+};
+
+@Component({
+  selector: 'app-alertas-page',
+  imports: [DatePipe],
+  templateUrl: './alertas-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AlertasPage implements OnInit {
+  private readonly gasto = inject(Gasto);
+  private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
+
+  readonly tipos = TIPOS;
+  readonly rol = rol;
+  readonly abiertas = computed(() => this.gasto.alertas().filter((a) => a.estado === 'abierta'));
+  readonly resueltas = computed(() => this.gasto.alertas().filter((a) => a.estado !== 'abierta'));
+
+  readonly cargado = signal(false);
+  readonly errorCarga = signal('');
+  readonly decision = signal<{ alerta: Alerta; liberar: boolean } | null>(null);
+  readonly enviando = signal(false);
+  readonly error = signal('');
+
+  ngOnInit(): void {
+    void this.cargar();
+  }
+
+  async cargar(): Promise<void> {
+    try {
+      await this.gasto.cargarAlertas();
+      this.cargado.set(true);
+      this.errorCarga.set('');
+    } catch (err) {
+      this.errorCarga.set(`No se pudieron leer las alertas: ${apiError(err)}.`);
+    }
+  }
+
+  /** Lo que pasa con cada decisión, para decirlo antes de tomarla. */
+  efecto(alerta: Alerta, liberar: boolean): string {
+    if (alerta.proveedorId) {
+      return liberar ? 'El proveedor podrá recibir contratos si no le quedan más alertas.' : 'El proveedor quedará rechazado.';
+    }
+    if (alerta.asignacionId) {
+      return liberar ? 'El contrato pasará a usar el cupo del rubro, si todavía alcanza.' : 'El contrato quedará rechazado.';
+    }
+    return liberar ? 'Esta alerta dejará de frenar el pago.' : 'La factura quedará rechazada.';
+  }
+
+  abrir(alerta: Alerta, liberar: boolean): void {
+    this.error.set('');
+    this.decision.set({ alerta, liberar });
+    this.ventana().nativeElement.showModal();
+  }
+
+  async resolver(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const formulario = evento.currentTarget as HTMLFormElement;
+    const datos = campos(evento);
+    const decision = this.decision();
+    if (!decision) {
+      return;
+    }
+    this.enviando.set(true);
+    this.error.set('');
+    try {
+      await this.gasto.enviar(`/alertas/${decision.alerta.id}/${decision.liberar ? 'liberar' : 'confirmar'}`, datos);
+      formulario.reset();
+      this.ventana().nativeElement.close();
+      await this.cargar();
+    } catch (err) {
+      const faltante = (err as { error?: { faltante?: number } }).error?.faltante;
+      this.error.set(`No se guardó: ${apiError(err)}${faltante ? `, faltan ${pesos(faltante)}` : ''}.`);
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+}

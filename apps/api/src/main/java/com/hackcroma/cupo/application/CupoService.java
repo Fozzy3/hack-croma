@@ -1,96 +1,102 @@
 package com.hackcroma.cupo.application;
 
-import com.hackcroma.blockchain.application.LedgerService;
 import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.Cuadre;
+import com.hackcroma.cupo.domain.PreciosReferencia;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
 import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
+import com.hackcroma.shared.Movimientos;
 import java.util.List;
 import java.util.Map;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import static com.hackcroma.shared.Movimientos.pesos;
+import static com.hackcroma.shared.Movimientos.texto;
 
 /**
  * El cupo dinámico. Toda escritura toma primero el candado de la emergencia, así
  * dos operaciones simultáneas nunca deciden sobre el mismo saldo, y sella su
  * movimiento en la cadena dentro de la misma transacción.
- *
- * ponytail: un candado para toda la emergencia; uno por rubro si algún día pesa.
  */
 @Service
 public class CupoService {
 
-    /** Cien billones de pesos: holgado para la emergencia y sin riesgo de desbordar al calcular topes. */
-    private static final long VALOR_MAXIMO = 100_000_000_000_000L;
-
     private final JdbcTemplate jdbc;
-    private final LedgerService ledger;
+    private final Movimientos movimientos;
+    private final ObjectProvider<PreciosReferencia> precios;
 
-    public CupoService(JdbcTemplate jdbc, LedgerService ledger) {
+    public CupoService(JdbcTemplate jdbc, Movimientos movimientos, ObjectProvider<PreciosReferencia> precios) {
         this.jdbc = jdbc;
-        this.ledger = ledger;
+        this.movimientos = movimientos;
+        this.precios = precios;
     }
 
     @Transactional
     public long crearActor(String nombre, String tipo, String rol) {
-        bloquear();
+        movimientos.bloquear();
         if (!List.of("publico", "privado", "ong", "cooperante").contains(tipo)) {
             throw new IllegalArgumentException("el tipo debe ser publico, privado, ong o cooperante");
         }
-        long id = insertar("ya existe un actor con ese nombre",
+        long id = movimientos.insertar("ya existe un actor con ese nombre",
                 "INSERT INTO actor (nombre, tipo) VALUES (?, ?) RETURNING id", texto(nombre, "el nombre"), tipo);
-        sellar(rol, "actor #%d registrado | tipo %s".formatted(id, tipo));
+        movimientos.sellar(rol, "actor #%d registrado | tipo %s".formatted(id, tipo));
         return id;
     }
 
     @Transactional
     public long comprometer(long actorId, long valor, String respaldo, String rol) {
-        bloquear();
+        movimientos.bloquear();
         exigirExiste("actor", actorId);
         long antes = total();
-        if (valor <= 0 || valor > VALOR_MAXIMO - antes) {
+        if (valor <= 0 || valor > Movimientos.VALOR_MAXIMO - antes) {
             throw new IllegalArgumentException("el valor debe ser mayor que cero y razonable para la emergencia");
         }
-        long id = insertar(null, "INSERT INTO compromiso (actor_id, valor, respaldo) VALUES (?, ?, ?) RETURNING id",
+        long id = movimientos.insertar(null, "INSERT INTO compromiso (actor_id, valor, respaldo) VALUES (?, ?, ?) RETURNING id",
                 actorId, valor, texto(respaldo, "el documento de respaldo"));
-        sellar(rol, "compromiso #%d | actor #%d | total %d -> %d".formatted(id, actorId, antes, antes + valor));
+        movimientos.sellar(rol, "compromiso #%d | actor #%d | total %d -> %d".formatted(id, actorId, antes, antes + valor));
         return id;
     }
 
     /** Baja el total aunque algún rubro quede por encima de su tope: lo ya asignado se respeta (C5). */
     @Transactional
     public void retirar(long compromisoId, String motivo, String rol) {
-        bloquear();
+        movimientos.bloquear();
         long antes = total();
         String razon = texto(motivo, "el motivo");
         if (jdbc.update("UPDATE compromiso SET vigente = false WHERE id = ? AND vigente", compromisoId) == 0) {
             throw new IllegalArgumentException("no hay un compromiso vigente con ese id");
         }
-        sellar(rol, "compromiso #%d retirado | total %d -> %d | motivo: %s"
+        movimientos.sellar(rol, "compromiso #%d retirado | total %d -> %d | motivo: %s"
                 .formatted(compromisoId, antes, total(), razon));
     }
 
+    /** `ciiu` son las divisiones de actividad que corresponden al rubro, por ejemplo "36,42". Vacío no compara. */
     @Transactional
-    public long crearRubro(String nombre, int porcentajePb, String rol) {
-        bloquear();
+    public long crearRubro(String nombre, int porcentajePb, String ciiu, String rol) {
+        movimientos.bloquear();
         if (porcentajePb < 0 || porcentajePb > Rubro.CIEN_POR_CIENTO) {
             throw new IllegalArgumentException("el porcentaje va de 0 a 10000 puntos básicos");
         }
+        String divisiones = ciiu == null ? "" : ciiu.replace(" ", "");
+        if (!divisiones.matches("(\\d{2}(,\\d{2})*)?")) {
+            throw new IllegalArgumentException("las divisiones CIIU van de dos dígitos y separadas por comas, por ejemplo 36,42");
+        }
         exigirReserva(porcentajePb);
-        long id = insertar("ya existe un rubro con ese nombre",
-                "INSERT INTO rubro (nombre, porcentaje_pb) VALUES (?, ?) RETURNING id",
-                texto(nombre, "el nombre"), porcentajePb);
-        sellar(rol, "rubro #%d creado | puntos 0 -> %d".formatted(id, porcentajePb));
+        long id = movimientos.insertar("ya existe un rubro con ese nombre",
+                "INSERT INTO rubro (nombre, porcentaje_pb, ciiu) VALUES (?, ?, ?) RETURNING id",
+                texto(nombre, "el nombre"), porcentajePb, divisiones);
+        movimientos.sellar(rol, "rubro #%d creado | puntos 0 -> %d".formatted(id, porcentajePb));
         return id;
     }
 
     /** `origenId` o `destinoId` en null significa la reserva sin repartir. */
     @Transactional
     public void moverPuntos(Long origenId, Long destinoId, int puntosPb, String motivo, String rol) {
-        bloquear();
+        movimientos.bloquear();
         String razon = texto(motivo, "el motivo");
         if (puntosPb <= 0 || puntosPb > Rubro.CIEN_POR_CIENTO) {
             throw new IllegalArgumentException("los puntos a mover van de 1 a 10000");
@@ -118,41 +124,119 @@ public class CupoService {
             Rubro destino = buscar(cuadre, destinoId);
             detalle += cambiarPuntos(destino, destino.porcentajePb() + puntosPb);
         }
-        sellar(rol, "puntos movidos%s | motivo: %s".formatted(detalle, razon));
+        movimientos.sellar(rol, "puntos movidos%s | motivo: %s".formatted(detalle, razon));
     }
 
     /** No lanza excepción si se bloquea: el intento se guarda y se sella como evidencia. */
     @Transactional
     public Asignacion asignar(SolicitudAsignacion s, String rol) {
-        bloquear();
-        exigirExiste("actor", s.actorId());
-        Rubro rubro = buscar(cuadre(), s.rubroId());
-        long valor = valor(s);
-
-        String regla = null;
-        long faltante = 0;
-        long saldoActor = saldoActor(s.actorId());
-        if (valor > saldoActor) {
-            regla = "C2";
-            faltante = valor - saldoActor;
-        } else if (rubro.asignado() + valor > rubro.tope()) {
-            regla = "C1";
-            faltante = rubro.asignado() + valor - rubro.tope();
+        String item = texto(s.item(), "el ítem");
+        String unidad = texto(s.unidad(), "la unidad");
+        // Antes del bloqueo: es otra base, y si tarda no puede frenar los demás movimientos.
+        Long referencia = null;
+        String tipo = null;
+        String evidencia = null;
+        try {
+            PreciosReferencia consulta = precios.getIfAvailable();
+            referencia = consulta == null ? null : consulta.mediana(item, unidad).orElse(null);
+        } catch (RuntimeException e) {
+            tipo = "precio_sin_verificar";
+            evidencia = "No se pudo consultar el precio de referencia de «%s».".formatted(item);
+        }
+        if (haySobreprecio(s.precioUnitario(), referencia)) {
+            tipo = "sobreprecio";
+            evidencia = "Precio unitario de %s; la mediana de referencia es %s.".formatted(pesos(s.precioUnitario()), pesos(referencia));
         }
 
-        Asignacion nueva = new Asignacion(0, s.actorId(), s.rubroId(), texto(s.proveedor(), "el proveedor"),
-                texto(s.municipio(), "el municipio"), texto(s.item(), "el ítem"), s.cantidad(), s.precioUnitario(), valor,
-                texto(s.acto(), "el acto que justifica el contrato"), regla, faltante);
-        long id = insertar(null, """
-                INSERT INTO asignacion (actor_id, rubro_id, proveedor, municipio, item, cantidad, precio_unitario,
-                                        valor, acto, regla, faltante)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
-                """, nueva.actorId(), nueva.rubroId(), nueva.proveedor(), nueva.municipio(), nueva.item(),
-                nueva.cantidad(), nueva.precioUnitario(), valor, nueva.acto(), regla, faltante);
-        sellar(rol, "asignación #%d %s | actor #%d | rubro #%d | valor %d%s".formatted(id,
-                regla == null ? "aceptada" : "bloqueada", s.actorId(), s.rubroId(), valor,
-                regla == null ? "" : " | regla %s | faltan %d".formatted(regla, faltante)));
+        movimientos.bloquear();
+        exigirExiste("actor", s.actorId());
+        Rubro rubro = buscar(cuadre(), s.rubroId());
+        Map<String, Object> proveedor = proveedor(s.proveedorId());
+        long valor = Movimientos.multiplicar(s.cantidad(), s.precioUnitario());
+
+        Fallo fallo = "aprobado".equals(proveedor.get("estado"))
+                ? evaluar(s.proveedorId(), s.actorId(), rubro, valor)
+                : new Fallo("P1", 0);
+
+        String ciiu = (String) proveedor.get("ciiu");
+        boolean otraActividad = fallo == null && !rubro.ciiu().isEmpty()
+                && !List.of(rubro.ciiu().split(",")).contains(ciiu.substring(0, 2));
+
+        String estado = fallo != null ? "bloqueada" : tipo != null || otraActividad ? "revision" : "aceptada";
+        long id = movimientos.insertar(null, """
+                INSERT INTO asignacion (actor_id, rubro_id, proveedor_id, proveedor, municipio, item, unidad, cantidad,
+                                        precio_unitario, valor, acto, precio_referencia, rol, estado, regla, faltante)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                """, s.actorId(), s.rubroId(), s.proveedorId(), proveedor.get("razon_social"),
+                texto(s.municipio(), "el municipio"), item, unidad, s.cantidad(), s.precioUnitario(), valor,
+                texto(s.acto(), "el acto que justifica el contrato"), referencia, texto(rol, "el rol"), estado,
+                fallo == null ? null : fallo.regla(), fallo == null ? 0 : fallo.faltante());
+        movimientos.sellar(rol, "asignación #%d %s | actor #%d | rubro #%d | proveedor #%d | valor %d%s".formatted(id,
+                estado.equals("revision") ? "en revisión" : estado, s.actorId(), s.rubroId(), s.proveedorId(), valor,
+                fallo == null ? "" : " | regla %s | faltan %d".formatted(fallo.regla(), fallo.faltante())));
+        if (fallo == null && tipo != null) {
+            movimientos.alertar("asignacion", id, tipo, evidencia, rol);
+        }
+        if (otraActividad) {
+            movimientos.alertar("asignacion", id, "actividad_distinta",
+                    "La actividad CIIU %s del proveedor no corresponde al rubro %s (%s).".formatted(ciiu, rubro.nombre(), rubro.ciiu()), rol);
+        }
         return asignacion(id);
+    }
+
+    /** Acepta una asignación que estaba en revisión. Los topes pudieron cambiar: se evalúan otra vez. */
+    @Transactional
+    public void aceptarRevisada(long id, String rol) {
+        movimientos.bloquear();
+        Asignacion a = asignacion(id);
+        Fallo fallo = "aprobado".equals(proveedor(a.proveedorId()).get("estado"))
+                ? evaluar(a.proveedorId(), a.actorId(), buscar(cuadre(), a.rubroId()), a.valor())
+                : new Fallo("P1", 0);
+        if (fallo != null) {
+            throw new ReglaIncumplida(fallo.regla(), mensaje(fallo.regla()), fallo.faltante());
+        }
+        jdbc.update("UPDATE asignacion SET estado = 'aceptada' WHERE id = ?", id);
+        movimientos.sellar(rol, "asignación #%d aceptada tras revisión | valor %d".formatted(id, a.valor()));
+    }
+
+    public static String mensaje(String regla) {
+        return switch (regla) {
+            case "P1" -> "El proveedor no está aprobado";
+            case "P2" -> "El proveedor supera su monto máximo";
+            case "C2" -> "El actor no tiene saldo suficiente en lo que comprometió";
+            default -> "El rubro no tiene cupo suficiente";
+        };
+    }
+
+    /** Más de 30 % por encima de la referencia. */
+    public static boolean haySobreprecio(long precio, Long referencia) {
+        return referencia != null && precio * 10 > referencia * 13;
+    }
+
+    private record Fallo(String regla, long faltante) {
+    }
+
+    private Fallo evaluar(long proveedorId, long actorId, Rubro rubro, long valor) {
+        Long maximo = (Long) proveedor(proveedorId).get("monto_maximo");
+        if (maximo != null) {
+            long asignado = jdbc.queryForObject(
+                    "SELECT COALESCE(sum(valor), 0)::bigint FROM asignacion WHERE proveedor_id = ? AND estado = 'aceptada'",
+                    Long.class, proveedorId);
+            if (asignado + valor > maximo) {
+                return new Fallo("P2", asignado + valor - maximo);
+            }
+        }
+        long saldoActor = saldoActor(actorId);
+        if (valor > saldoActor) {
+            return new Fallo("C2", valor - saldoActor);
+        }
+        long sobra = rubro.tope() - rubro.asignado() - valor;
+        return sobra < 0 ? new Fallo("C1", -sobra) : null;
+    }
+
+    private Map<String, Object> proveedor(long id) {
+        return jdbc.queryForList("SELECT razon_social, ciiu, estado, monto_maximo FROM proveedor WHERE id = ?", id).stream()
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("no existe el proveedor " + id));
     }
 
     @Transactional(readOnly = true)
@@ -160,15 +244,20 @@ public class CupoService {
         // Una sola sentencia: total, porcentajes y asignado salen del mismo instante.
         long[] total = {0};
         List<Rubro> rubros = jdbc.query("""
-                SELECT r.id, r.nombre, r.porcentaje_pb, t.total,
-                       COALESCE((SELECT sum(a.valor) FROM asignacion a WHERE a.rubro_id = r.id AND a.regla IS NULL), 0) AS asignado
+                SELECT r.id, r.nombre, r.porcentaje_pb, r.ciiu, t.total,
+                       COALESCE((SELECT sum(a.valor) FROM asignacion a WHERE a.rubro_id = r.id AND a.estado = 'aceptada'), 0) AS asignado,
+                       COALESCE((SELECT sum(f.total) FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
+                                 WHERE a.rubro_id = r.id AND f.estado IN ('registrada', 'pagada')), 0) AS facturado,
+                       COALESCE((SELECT sum(f.total) FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
+                                 WHERE a.rubro_id = r.id AND f.estado = 'pagada'), 0) AS pagado
                 FROM (SELECT COALESCE(sum(valor), 0)::bigint AS total FROM compromiso WHERE vigente) t
                 LEFT JOIN rubro r ON true
                 ORDER BY r.id
                 """, (rs, n) -> {
                     total[0] = rs.getLong("total");
                     int pb = rs.getInt("porcentaje_pb");
-                    return new Rubro(rs.getLong("id"), rs.getString("nombre"), pb, Rubro.tope(total[0], pb), rs.getLong("asignado"));
+                    return new Rubro(rs.getLong("id"), rs.getString("nombre"), pb, rs.getString("ciiu"), Rubro.tope(total[0], pb),
+                            rs.getLong("asignado"), rs.getLong("facturado"), rs.getLong("pagado"));
                 }).stream().filter(r -> r.nombre() != null).toList();
         int repartido = rubros.stream().mapToInt(Rubro::porcentajePb).sum();
         return new Cuadre(total[0], Rubro.CIEN_POR_CIENTO - repartido, rubros);
@@ -178,7 +267,7 @@ public class CupoService {
         return jdbc.queryForList("""
                 SELECT a.id, a.nombre, a.tipo,
                        COALESCE((SELECT sum(c.valor) FROM compromiso c WHERE c.actor_id = a.id AND c.vigente), 0)::bigint AS comprometido,
-                       COALESCE((SELECT sum(s.valor) FROM asignacion s WHERE s.actor_id = a.id AND s.regla IS NULL), 0)::bigint AS asignado
+                       COALESCE((SELECT sum(s.valor) FROM asignacion s WHERE s.actor_id = a.id AND s.estado = 'aceptada'), 0)::bigint AS asignado
                 FROM actor a ORDER BY a.id
                 """);
     }
@@ -196,13 +285,11 @@ public class CupoService {
     }
 
     private static Asignacion mapear(java.sql.ResultSet rs, int fila) throws java.sql.SQLException {
-        return new Asignacion(rs.getLong("id"), rs.getLong("actor_id"), rs.getLong("rubro_id"), rs.getString("proveedor"),
-                rs.getString("municipio"), rs.getString("item"), rs.getLong("cantidad"), rs.getLong("precio_unitario"),
-                rs.getLong("valor"), rs.getString("acto"), rs.getString("regla"), rs.getLong("faltante"));
-    }
-
-    private void bloquear() {
-        jdbc.queryForObject("SELECT id FROM emergencia WHERE id = 1 FOR UPDATE", Integer.class);
+        return new Asignacion(rs.getLong("id"), rs.getLong("actor_id"), rs.getLong("rubro_id"),
+                rs.getObject("proveedor_id", Long.class), rs.getString("proveedor"), rs.getString("municipio"),
+                rs.getString("item"), rs.getString("unidad"), rs.getLong("cantidad"), rs.getLong("precio_unitario"),
+                rs.getLong("valor"), rs.getString("acto"), rs.getObject("precio_referencia", Long.class), rs.getString("rol"),
+                rs.getString("estado"), rs.getString("regla"), rs.getLong("faltante"));
     }
 
     private long total() {
@@ -212,7 +299,7 @@ public class CupoService {
     private long saldoActor(long actorId) {
         return jdbc.queryForObject("""
                 SELECT COALESCE((SELECT sum(valor) FROM compromiso WHERE actor_id = ? AND vigente), 0)::bigint
-                     - COALESCE((SELECT sum(valor) FROM asignacion WHERE actor_id = ? AND regla IS NULL), 0)::bigint
+                     - COALESCE((SELECT sum(valor) FROM asignacion WHERE actor_id = ? AND estado = 'aceptada'), 0)::bigint
                 """, Long.class, actorId, actorId);
     }
 
@@ -234,34 +321,8 @@ public class CupoService {
         }
     }
 
-    private long insertar(String siDuplicado, String sql, Object... args) {
-        try {
-            return jdbc.queryForObject(sql, Long.class, args);
-        } catch (DuplicateKeyException e) {
-            throw new IllegalArgumentException(siDuplicado, e);
-        }
-    }
-
-    private void sellar(String rol, String detalle) {
-        ledger.append(detalle + " | rol " + texto(rol, "el rol"));
-    }
-
     private static Rubro buscar(Cuadre cuadre, long id) {
         return cuadre.rubros().stream().filter(r -> r.id() == id).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("no existe el rubro " + id));
-    }
-
-    private static long valor(SolicitudAsignacion s) {
-        if (s.cantidad() <= 0 || s.precioUnitario() <= 0 || s.cantidad() > VALOR_MAXIMO / s.precioUnitario()) {
-            throw new IllegalArgumentException("la cantidad y el precio deben ser mayores que cero y razonables");
-        }
-        return s.cantidad() * s.precioUnitario();
-    }
-
-    private static String texto(String valor, String campo) {
-        if (valor == null || valor.isBlank()) {
-            throw new IllegalArgumentException("falta " + campo);
-        }
-        return valor.strip();
     }
 }

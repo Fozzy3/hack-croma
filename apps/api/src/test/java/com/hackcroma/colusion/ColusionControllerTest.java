@@ -1,0 +1,42 @@
+package com.hackcroma.colusion;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.hackcroma.colusion.infrastructure.web.ColusionController;
+import com.hackcroma.shared.web.ApiErrorHandler;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+class ColusionControllerTest {
+
+    private static final String UNA = """
+            {"nit":"900000001","razonSocial":"Uno Ejemplo","direccion":"Calle 1 # 2-3","propuesta":"","precios":{"Tanque":100}}""";
+
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new ColusionController())
+            .setControllerAdvice(new ApiErrorHandler()).build();
+
+    @Test
+    void respondeElNivelYLaEvidencia() throws Exception {
+        String otra = UNA.replace("900000001", "900000002").replace("Uno", "Dos");
+        enviar("[" + UNA + "," + otra + "]").andExpect(status().isOk())
+                .andExpect(jsonPath("$.nivel").value("amarillo"))
+                .andExpect(jsonPath("$.senales[0].tipo").value("misma_direccion"))
+                .andExpect(jsonPath("$.senales[0].proveedores[1]").value("Dos Ejemplo"));
+    }
+
+    @Test
+    void losDatosIncompletosSonErrorDeQuienConsulta() throws Exception {
+        enviar("[" + UNA + "]").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").isNotEmpty());
+        enviar("[" + UNA + ",null]").andExpect(status().isBadRequest());
+        enviar("[" + UNA + ",{\"nit\":\"900000002\"}]").andExpect(status().isBadRequest());
+    }
+
+    private ResultActions enviar(String cuerpo) throws Exception {
+        return mvc.perform(post("/analisis/colusion").contentType(MediaType.APPLICATION_JSON).content(cuerpo));
+    }
+}

@@ -3,8 +3,8 @@ package com.hackcroma.cupo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.hackcroma.BaseDePrueba;
 import com.hackcroma.blockchain.application.LedgerService;
-import com.hackcroma.cupo.application.CupoService;
 import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.Cuadre;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
@@ -13,39 +13,14 @@ import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Las reglas C1 a C9 de docs/requerimientos.md, contra la base de pruebas. */
-@SpringBootTest
-class CupoTest {
-
-    private static final long M = 1_000_000;
-    private static final String ROL = "coordinador";
-
-    @Autowired
-    private CupoService cupo;
+class CupoTest extends BaseDePrueba {
 
     @Autowired
     private LedgerService ledger;
-
-    @Autowired
-    private JdbcTemplate jdbc;
-
-    private long estado;
-    private long agua;
-
-    @BeforeEach
-    void mil_millones_con_30_por_ciento_para_agua() {
-        jdbc.execute("TRUNCATE asignacion, compromiso, actor, rubro, ledger_entries RESTART IDENTITY CASCADE");
-        estado = cupo.crearActor("Entidad de prueba", "publico", ROL);
-        cupo.comprometer(estado, 1_000 * M, "CDP de prueba", ROL);
-        agua = cupo.crearRubro("Agua", 3000, ROL);
-        cupo.crearRubro("Albergue", 6000, ROL);
-    }
 
     @Test
     void elEjemploDelDocumento() {
@@ -89,7 +64,7 @@ class CupoTest {
 
     @Test
     void losPorcentajesNoPasanDeCien() {
-        assertThatThrownBy(() -> cupo.crearRubro("Salud", 1001, ROL))
+        assertThatThrownBy(() -> cupo.crearRubro("Salud", 1001, "", ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("C3"));
         assertThatThrownBy(() -> cupo.moverPuntos(null, agua, 1001, "De más", ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("C3"));
@@ -135,7 +110,7 @@ class CupoTest {
 
     @Test
     void sinActoQueJustifiqueNoHayAsignacion() {
-        var sinActo = new SolicitudAsignacion(estado, agua, "Proveedor ficticio", "Pereira", "Agua en bloque", 1, M, " ");
+        var sinActo = new SolicitudAsignacion(estado, agua, proveedor, "Pereira", "Agua en bloque", "unidad", 1, M, " ");
         assertThatThrownBy(() -> cupo.asignar(sinActo, ROL)).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -144,7 +119,7 @@ class CupoTest {
     }
 
     private SolicitudAsignacion solicitud(long actor, long millones) {
-        return new SolicitudAsignacion(actor, agua, "Proveedor ficticio", "Pereira", "Agua en bloque", millones, M,
+        return new SolicitudAsignacion(actor, agua, proveedor, "Pereira", "Agua en bloque", "unidad", millones, M,
                 "Resolución de prueba 001");
     }
 

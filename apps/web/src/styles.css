@@ -14,6 +14,7 @@
   --error: #a23b2a;         /* cinabro */
   --ok: #455e51; --ok-bg: color-mix(in oklab, #4f7a6a 14%, #f3eee3);   /* verderame */
   --hover: color-mix(in oklab, #d6c8a8 45%, #f3eee3);
+  --espera: #7a5410;        /* ocra · pago retenido o en revisión, 4.9:1 */
   --oro: #6a553a;           /* oro sobre carta, para filetes y detalles */
   /* El único color de la página es el dinero ya asignado: ultramar, el
      pigmento más caro del Renacimiento (más que el oro). */
@@ -32,7 +33,7 @@
     --line: color-mix(in oklab, #ede6d6 14%, transparent); --control: #6e6960;
     --accent: #ede6d6; --accent-text: #0e0c0a;
     --error: #c17865; --ok: #6e8f7e; --ok-bg: color-mix(in oklab, #4f7a6a 18%, #171410);
-    --hover: #2a221b; --oro: #b8955a;
+    --hover: #2a221b; --oro: #b8955a; --espera: #d9a650;
     --dato: #788dad; --cupo: #3b2f25;
   }
 }
@@ -191,6 +192,9 @@ dd.bad { color: var(--error); }
 .campos h2, .campos p { margin: 0; }
 .campos ::placeholder { color: var(--muted); opacity: 1; }
 .par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: .75rem; }
+.par.tres { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); }
+.campos .marca { display: flex; align-items: center; gap: .6rem; min-height: 2rem; font-weight: 400; }
+.campos .marca input { width: 1.1rem; min-height: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: var(--accent); }
 .par.igual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ayuda { margin-top: -.5rem !important; color: var(--muted); font-size: var(--t-small); }
 .acciones { justify-content: flex-end; }
@@ -207,6 +211,7 @@ tbody tr { border-top: 1px solid var(--line); }
 td small { display: block; color: var(--muted); font-size: var(--t-small); }
 td:first-child { min-width: 7.5rem; overflow-wrap: anywhere; }
 td .link { min-height: 2.5rem; margin: -.6rem 0; }
+.motivos { min-width: 12rem; overflow-wrap: anywhere; }
 .num { text-align: right; white-space: nowrap; }
 
 /* ─── cupo ─────────────────────────────────────────────────────────────── */
@@ -217,7 +222,7 @@ td .link { min-height: 2.5rem; margin: -.6rem 0; }
 .card-head h2 { margin: 0 auto 0 0; }
 .card-head .link { min-height: 2rem; font-size: var(--t-small); }
 
-.strip { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0; }
+.strip { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 0; }
 .strip > div + div { border-left: 1px solid var(--line); padding-left: 1.25rem; }
 .strip dd { font-family: inherit; font-weight: 500; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .strip dd.principal {
@@ -228,10 +233,26 @@ td .link { min-height: 2.5rem; margin: -.6rem 0; }
 
 .tablero { display: grid; gap: 1rem; margin-top: 1rem; align-items: start; }
 .tablero { grid-template-columns: minmax(0, 1fr) 25rem; }
+.tablero > .card { margin: 0; }
 .tablero [role=status] .notice { margin: .85rem 0 0; }
 .campos [role=alert]:empty { display: none; }
 .notice p { margin: 0 0 .6rem; }
 .notice.bad .ghost { margin: 0 .4rem .4rem 0; }
+
+/* Elementos con detalle a la izquierda y acciones a la derecha. */
+.fila { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.5rem; }
+.fila > .grow { flex-basis: 18rem; }
+.fila h3 { margin: 0; font-size: .9375rem; font-weight: 500; overflow-wrap: anywhere; }
+.fila p { margin: 0; overflow-wrap: anywhere; }
+.filtros { margin-bottom: 1rem; }
+.nivel { display: flex; gap: .4rem; align-items: flex-start; font-weight: 500; }
+.nivel svg { width: 1.05rem; height: 1.05rem; margin-top: .2rem; flex: none; }
+.nivel.rojo { color: var(--error); }
+.nivel.amarillo { color: var(--espera); }
+.nivel.verde { color: var(--ok); }
+.pendientes { margin: .25rem 0 0; padding-left: 1.1rem; }
+.card > [role=alert] .notice, .card > [role=status] .notice { margin: .85rem 0 0; }
+.campos [role=status]:empty { display: none; }
 
 ul.rubros > li { padding: .9rem 0; }
 ul.rubros > li:first-child { padding-top: .25rem; }
@@ -264,7 +285,10 @@ ul.rubros > li:first-child { padding-top: .25rem; }
 @media (max-width: 560px) {
   .strip { grid-template-columns: 1fr 1fr; gap: 1rem 0; }
   .strip > div:first-child { grid-column: 1 / -1; }
-  .strip > div:nth-child(2) { border-left: 0; padding-left: 0; }
+  .strip > div:nth-child(2), .strip > div:nth-child(4) { border-left: 0; padding-left: 0; }
+  .strip > div:nth-child(4) { grid-column: 1 / -1; }
+  .rubro-cifras { display: grid; grid-template-columns: 1fr 1fr; gap: .15rem .75rem; }
+  .rubro-cifras > div { flex-direction: column; gap: 0; }
   .strip dd { font-size: 1.0625rem; }
   .strip dd.principal { font-size: 1.5rem; }
   button, .campos input, .campos select { min-height: 2.75rem; }

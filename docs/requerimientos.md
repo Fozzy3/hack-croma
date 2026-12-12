@@ -73,16 +73,21 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Inscribir con NIT, razón social, fecha de creación, actividad económica (CIIU), beneficiarios finales, experiencia y antecedentes.
 - Consultar RUES y antecedentes de la Procuraduría por NIT con **Croma**. Si Croma no responde o el proveedor es ficticio, usar datos simulados y decirlo en pantalla.
 - Resultado: aprobado, en revisión o rechazado, siempre con motivos.
-- Quien se inscribe después de la fecha de corte tiene un monto máximo acumulado menor.
+- Quien se inscribe después de la fecha de corte tiene un monto máximo acumulado menor. Quien coordina fija la fecha y el monto, y el cambio queda en la auditoría.
+- **Hecho** en `/proveedores`, con datos declarados. Falta consultar Croma. El NIT debe ser de empresa y se comprueba su dígito. De los beneficiarios finales solo se guarda si entregaron la declaración, sin nombres.
 
 ### R4. Asignación
 - Pide actor, rubro, proveedor, municipio, ítem, cantidad y precio unitario.
 - Solo acepta proveedores aprobados, dentro de su monto máximo y de las reglas C1 y C2.
 - Compara el precio **antes de asignar**. Si hay sobreprecio, queda en revisión y no descuenta cupo hasta que se apruebe. **(propuesto)**
-- Si se bloquea, dice qué regla falló y cuánto falta.
+- Si se bloquea, dice qué regla falló y cuánto falta: P1 (proveedor no aprobado), P2 (supera su máximo), C1 o C2.
+- **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Sin datos, el contrato dice "sin precio de referencia"; si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
 
 ### R5. Factura y recibido
-- Al cargar la factura, la IA extrae NIT, número, CUFE, fecha, ítem, cantidad, precio unitario y total. Una persona confirma los datos.
+- Cada factura tiene un nivel, con color, ícono y texto: **rojo** si está bloqueada, rechazada o con una alerta abierta; **amarillo** si falta el recibido; **verde** si está lista para pagar o pagada. Lo calcula el back (`nivel`).
+- **Hecho** en `/facturas`, menos la IA. Con la factura electrónica en XML los datos se leen sin IA; la IA queda para PDF o fotos.
+- Se bloquea si el CUFE ya existe (F1), si supera lo que queda del contrato (F2) o si el NIT no es el del proveedor (F3). El recibido no lo registra el rol que pidió el gasto (F4) y no se paga con pendientes (F5).
+- Al cargar una factura en PDF, la IA extrae NIT, número, CUFE, fecha, ítem, cantidad, precio unitario y total. Una persona confirma los datos.
 - Si la IA falla, los campos se llenan a mano.
 - El recibido lleva quién recibe, fecha, cantidad y soporte. Lo confirma alguien distinto de quien pidió el gasto. **(propuesto)**
 - Se habilita para pago solo si hay recibido, lo facturado acumulado no supera lo asignado, la cantidad facturada no supera la recibida y no hay alertas abiertas.
@@ -95,14 +100,29 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 | Duplicada exacta | Mismo CUFE | Rechaza; no se puede liberar |
 | Posible duplicada | Mismo NIT y número de factura, o mismo proveedor y valor con 7 días o menos de diferencia | Retiene el pago |
 | Sobreprecio | Precio más de 30 % por encima de la mediana de la Tienda Virtual para el mismo ítem y unidad | Asignación a revisión; si aparece en la factura, retiene el pago |
-| Proveedor atípico | Empresa con menos de 6 meses según RUES, CIIU que no corresponde al rubro o sin contratos previos | Proveedor a revisión, antes de asignar |
-| Cantidad imposible | Más de 24 horas por máquina al día, o más días que los del contrato | Retiene el pago |
-| Dirección repetida | Dos proveedores inscritos con la misma dirección | Proveedores a revisión |
+| Proveedor atípico | Empresa con menos de 6 meses según RUES, sin contratos previos o sin declaración de beneficiarios finales | Proveedor a revisión, antes de asignar |
+| Actividad distinta | El CIIU del proveedor no corresponde al rubro | Asignación a revisión |
+| Cantidad imposible | Más de 24 horas por máquina al día | Retiene el pago |
+| Dirección repetida | La dirección ya es de otro proveedor inscrito | El nuevo, a revisión |
+
+**Hecho** en `/alertas`. Liberar vuelve a revisar el cupo; rechazar cierra el proveedor, el contrato o la factura. Solo lo hace el rol revisor.
 
 Las dos últimas salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
 
+**Colusión entre cotizaciones.** `POST /analisis/colusion` compara de a pares las cotizaciones de una misma compra. Umbrales **(propuestos)**:
+
+| Señal | Se activa cuando |
+|---|---|
+| Misma dirección | Dos empresas registran la misma, aunque esté escrita distinto |
+| Texto copiado | Las propuestas comparten el 70 % o más de sus frases de tres palabras |
+| Precios calcados | En tres ítems o más, una cobra siempre el mismo porcentaje de más, o lo mismo |
+
+- **Verde:** sin señales. **Amarillo:** alguna. **Rojo:** un mismo par de empresas junta dos o más.
+- No guarda las cotizaciones y todavía no retiene la asignación.
+- Puede haber razones válidas: un formato de la entidad, un precio regulado o un edificio de oficinas. Decide una persona.
+
 ### R7. Tablero de cuadre
-Ya está la pantalla del cupo (`/cupo`): tope, asignado, disponible, excedente y el efecto del contrato antes de enviarlo. Faltan facturado, pagado y alertas, que llegan con R5 y R6.
+Ya está la pantalla del cupo (`/cupo`): tope, asignado, disponible, excedente y el efecto del contrato antes de enviarlo. También muestra facturado, pagado y alertas por resolver.
 
 - Por rubro: porcentaje, tope, asignado, facturado, pagado, disponible y estado.
 - Se actualiza con cada registro y muestra las alertas abiertas.
@@ -120,7 +140,7 @@ Reusa el ledger de la plantilla: cada bloque lleva el hash SHA-256 del anterior,
 **Cómo explicarlo al jurado:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones, pero no impide que quien controla la base rehaga la cadena completa ni detecta que borren los últimos bloques. Para cubrir eso, el último hash se publica fuera del sistema (sección 9).
 
 ### R9. Geovisor de contratos
-Reusa el mapa de la plantilla (Leaflet + PostGIS).
+Reusa el mapa de la plantilla (Leaflet). **Hecho** en `/geo`: los contratos de SECOP salen de `GET /analisis/sismo` y las coordenadas, de DIVIPOLA (`gdxc-w37w`), guardadas en `apps/web/public/municipios.json`. Falta probarlo con el warehouse conectado.
 
 - Dos capas que se prenden y apagan: **asignaciones de la plataforma** y **contratos de SECOP**.
 - Cada punto muestra entidad o actor, proveedor, objeto, valor, rubro y estado; los de SECOP enlazan al contrato original.
@@ -197,7 +217,7 @@ Del [marco legal](legal.md), entran al mínimo tres:
 
 Además, `ledger_entries` (la cadena) y `municipio` (código DIVIPOLA, nombre y punto).
 
-En ClickHouse: `contratos_secop` y `precios_referencia`. Salen de los datos abiertos de la sección 6.
+Los contratos de SECOP y los precios de referencia están en el data warehouse de ClickHouse Cloud, en solo lectura: ver [datos.md](datos.md).
 
 ### API
 
@@ -205,10 +225,10 @@ En ClickHouse: `contratos_secop` y `precios_referencia`. Salen de los datos abie
 |---|---|
 | `POST /actores` · `POST /compromisos` · `POST /compromisos/{id}/retirar` | R1 |
 | `GET /rubros` · `POST /rubros` · `POST /rubros/mover-puntos` | R2 |
-| `POST /proveedores` · `GET /proveedores` | R3 |
+| `POST /proveedores` · `GET /proveedores` · `GET` y `POST /proveedores/politica` | R3 |
 | `POST /asignaciones` | R4. Si una regla la bloquea, responde 409 con `{regla, mensaje, faltante}` |
-| `POST /facturas/extraer` · `POST /facturas` · `POST /facturas/{id}/recibido` · `POST /facturas/{id}/pagar` | R5 |
-| `GET /alertas` · `POST /alertas/{id}/liberar` | R6 |
+| `POST /facturas/extraer` (falta) · `GET /facturas` · `POST /facturas` · `POST /facturas/{id}/recibido` · `POST /facturas/{id}/pagar` | R5 |
+| `GET /alertas` · `POST /alertas/{id}/liberar` · `POST /alertas/{id}/confirmar` | R6 |
 | `GET /cuadre` | R7 |
 | `GET /ledger` · `GET /ledger/verify` | R8 (ya funciona) |
 | `GET /geo/contratos?capa=&rubro=&bbox=` | R9 |

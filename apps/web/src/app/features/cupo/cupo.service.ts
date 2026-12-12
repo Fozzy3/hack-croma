@@ -8,6 +8,8 @@ export interface Rubro {
   porcentajePb: number;
   tope: number;
   asignado: number;
+  facturado: number;
+  pagado: number;
   disponible: number;
   excedente: number;
 }
@@ -35,7 +37,7 @@ export interface Compromiso {
   vigente: boolean;
 }
 
-/** `regla` es null si se aceptó; si no, dice qué regla la bloqueó (C1 o C2). */
+/** Si está bloqueada, `regla` dice por qué: C1 (rubro), C2 (actor), P1 o P2 (proveedor). */
 export interface Asignacion {
   id: number;
   actorId: number;
@@ -43,9 +45,19 @@ export interface Asignacion {
   proveedor: string;
   municipio: string;
   item: string;
+  unidad: string;
   valor: number;
+  precioReferencia: number | null;
+  rol: string;
+  estado: 'aceptada' | 'bloqueada' | 'revision' | 'rechazada';
   regla: string | null;
   faltante: number;
+}
+
+export interface PrecioReferencia {
+  item: string;
+  unidad: string;
+  mediana: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -68,6 +80,10 @@ export class Cupo {
     this.actores.set(actores);
     this.compromisos.set(compromisos);
     this.asignaciones.set(asignaciones);
+  }
+
+  precios(item: string): Promise<PrecioReferencia[]> {
+    return this.api.get<PrecioReferencia[]>('/analisis/precios', { item });
   }
 
   enviar<T>(ruta: string, cuerpo: unknown): Promise<T> {

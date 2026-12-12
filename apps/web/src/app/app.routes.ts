@@ -12,6 +12,21 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cupo/cupo-page').then((m) => m.CupoPage),
   },
   {
+    path: 'proveedores',
+    title: 'Proveedores',
+    loadComponent: () => import('./features/proveedores/proveedores-page').then((m) => m.ProveedoresPage),
+  },
+  {
+    path: 'facturas',
+    title: 'Facturas y pagos',
+    loadComponent: () => import('./features/facturas/facturas-page').then((m) => m.FacturasPage),
+  },
+  {
+    path: 'alertas',
+    title: 'Alertas',
+    loadComponent: () => import('./features/alertas/alertas-page').then((m) => m.AlertasPage),
+  },
+  {
     path: 'cadena',
     title: 'Auditoría',
     loadComponent: () => import('./features/blockchain/ledger-page').then((m) => m.LedgerPage),

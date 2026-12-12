@@ -3,8 +3,13 @@ import {
 } from '@angular/core';
 
 import { apiError } from '../../core/api';
+import { Campos, campos } from '../../core/formulario';
+import { Gasto } from '../../core/gasto';
+import { Municipio, cargarMunicipios } from '../../core/municipios';
 import { aPesos, aPuntosBasicos, pesos, porcentaje } from '../../core/pesos';
-import { Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
+import { RouterLink } from '@angular/router';
+
+import { PrecioReferencia, Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
 
 type Dialogo =
   | { tipo: 'actor' }
@@ -20,17 +25,19 @@ interface Bloqueo {
   actorId: number;
 }
 
-type Campos = Record<string, string>;
-
 const FILAS = 6;
+
+const UNIDADES = ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global'];
 
 @Component({
   selector: 'app-cupo-page',
+  imports: [RouterLink],
   templateUrl: './cupo-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CupoPage implements OnInit {
   private readonly cupo = inject(Cupo);
+  private readonly gasto = inject(Gasto);
   private readonly injector = inject(Injector);
   private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
 
@@ -41,6 +48,8 @@ export class CupoPage implements OnInit {
   readonly actores = this.cupo.actores;
   readonly compromisos = computed(() => this.cupo.compromisos().filter((c) => c.vigente));
   readonly asignaciones = this.cupo.asignaciones;
+  readonly proveedores = this.gasto.proveedores;
+  readonly alertasAbiertas = computed(() => this.gasto.alertas().filter((a) => a.estado === 'abierta').length);
 
   readonly errorCarga = signal('');
   readonly enviando = signal(false);
@@ -48,7 +57,18 @@ export class CupoPage implements OnInit {
 
   /** Lo escrito en el formulario, para mostrar el efecto en el rubro antes de enviar. */
   readonly borrador = signal<Campos>({});
+  readonly municipios = signal<Municipio[]>([]);
+  readonly sugerencias = signal<PrecioReferencia[]>([]);
+  private readonly itemEscrito = signal('');
+  /** Si el ítem tiene precio de referencia, primero las unidades en que se mide. */
+  readonly unidades = computed(() => {
+    const suyas = this.sugerencias().filter((p) => p.item.toLowerCase() === this.itemEscrito()).map((p) => p.unidad);
+    return [...new Set([...suyas, ...UNIDADES])];
+  });
+  private espera?: ReturnType<typeof setTimeout>;
+
   readonly aceptada = signal('');
+  readonly enRevision = signal('');
   readonly bloqueo = signal<Bloqueo | null>(null);
   readonly errorAsignar = signal('');
 
@@ -90,11 +110,13 @@ export class CupoPage implements OnInit {
 
   ngOnInit(): void {
     void this.cargar();
+    // Solo sugiere nombres: sin la lista, el municipio se escribe a mano.
+    cargarMunicipios().then((m) => this.municipios.set(m), () => undefined);
   }
 
   async cargar(): Promise<void> {
     try {
-      await this.cupo.cargar();
+      await Promise.all([this.cupo.cargar(), this.gasto.cargarProveedores(), this.gasto.cargarAlertas()]);
       this.errorCarga.set('');
     } catch (err) {
       this.errorCarga.set(`No se pudo leer el cupo: ${apiError(err)}.`);
@@ -114,6 +136,21 @@ export class CupoPage implements OnInit {
     return Math.max(0, r.asignado + this.valorBorrador() - r.tope);
   }
 
+  /** Ítems de la Tienda Virtual parecidos a lo escrito. Es una ayuda: si falla, se sigue escribiendo a mano. */
+  sugerir(texto: string): void {
+    this.itemEscrito.set(texto.trim().toLowerCase());
+    clearTimeout(this.espera);
+    if (texto.trim().length < 3) {
+      return;
+    }
+    this.espera = setTimeout(async () => {
+      const precios = await this.cupo.precios(texto.trim()).catch(() => []);
+      if (texto.trim().toLowerCase() === this.itemEscrito()) {
+        this.sugerencias.set(precios);
+      }
+    }, 300);
+  }
+
   nombreActor(id: number): string {
     return this.actores().find((a) => a.id === id)?.nombre ?? `Actor ${id}`;
   }
@@ -122,13 +159,24 @@ export class CupoPage implements OnInit {
     return this.rubro(id)?.nombre ?? `Rubro ${id}`;
   }
 
-  motivo(a: Asignacion): string {
-    return a.regla === 'C2' ? 'al actor' : 'al rubro';
+  /** Por qué no se aceptó, o null si no hay nada que explicar. */
+  motivo(a: Asignacion): string | null {
+    if (a.estado === 'revision') {
+      return 'Tiene alertas y no usa cupo';
+    }
+    switch (a.regla) {
+      case 'P1': return 'El proveedor no está aprobado';
+      case 'P2': return `Supera en ${pesos(a.faltante)} el máximo del proveedor`;
+      case 'C1': return `Le faltaban ${pesos(a.faltante)} al rubro`;
+      case 'C2': return `Le faltaban ${pesos(a.faltante)} al actor`;
+      default: return null;
+    }
   }
 
   escribir(evento: Event): void {
     this.borrador.set(campos(evento));
     this.aceptada.set('');
+    this.enRevision.set('');
     this.bloqueo.set(null);
     this.errorAsignar.set('');
   }
@@ -141,6 +189,7 @@ export class CupoPage implements OnInit {
     const precioUnitario = aPesos(datos['precioUnitario']);
     const rubro = this.rubro(Number(datos['rubroId']));
     this.aceptada.set('');
+    this.enRevision.set('');
     this.bloqueo.set(null);
     this.errorAsignar.set('');
     if (!cantidad || !precioUnitario || !rubro) {
@@ -151,19 +200,23 @@ export class CupoPage implements OnInit {
     this.enviando.set(true);
     try {
       const nueva = await this.cupo.enviar<Asignacion>('/asignaciones', {
-        ...datos, actorId, rubroId: rubro.id, cantidad, precioUnitario,
+        ...datos, actorId, rubroId: rubro.id, proveedorId: Number(datos['proveedorId']), cantidad, precioUnitario,
       });
       formulario.reset();
       this.borrador.set({});
       await this.cargar();
+      if (nueva.estado === 'revision') {
+        this.enRevision.set(`La asignación ${nueva.id} quedó en revisión. No usa cupo hasta que el revisor resuelva sus alertas.`);
+        return;
+      }
       this.aceptada.set(
         `Asignación ${nueva.id} aceptada por ${pesos(nueva.valor)}. A ${rubro.nombre} le quedan ${pesos(this.rubro(rubro.id)?.disponible ?? 0)}.`,
       );
     } catch (err) {
       const { regla, faltante } = (err as { error?: { regla?: string; faltante?: number } }).error ?? {};
-      if (regla && faltante) {
+      if (regla) {
         await this.cargar();
-        this.bloqueo.set({ regla, faltante, rubro, actorId });
+        this.bloqueo.set({ regla, faltante: faltante ?? 0, rubro, actorId });
       } else {
         this.errorAsignar.set(`No se asignó: ${apiError(err)}.`);
       }
@@ -232,7 +285,7 @@ export class CupoPage implements OnInit {
           return null;
         }
         return dialogo.tipo === 'rubro'
-          ? { ruta: '/rubros', cuerpo: { nombre: datos['nombre'], porcentajePb: puntosPb } }
+          ? { ruta: '/rubros', cuerpo: { nombre: datos['nombre'], porcentajePb: puntosPb, ciiu: datos['ciiu'] } }
           : {
               ruta: '/rubros/mover-puntos',
               cuerpo: { origenId, destinoId: Number(datos['destinoId']) || null, puntosPb, motivo: datos['motivo'] },
@@ -244,8 +297,4 @@ export class CupoPage implements OnInit {
   private rubro(id: number): Rubro | undefined {
     return this.cuadre()?.rubros.find((r) => r.id === id);
   }
-}
-
-function campos(evento: Event): Campos {
-  return Object.fromEntries(new FormData(evento.currentTarget as HTMLFormElement)) as Campos;
 }
