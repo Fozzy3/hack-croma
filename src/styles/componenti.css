@@ -202,26 +202,3 @@ a.cornice:hover img, .cornice--viva:hover img { transform: scale(1.045); }
 
 /* --- Piede · pie de página ------------------------------------------------- */
 .piede { padding-block: var(--spazio-6) var(--spazio-4); border-top: var(--bordo-sottile); font-size: var(--testo-s); color: var(--colore-testo-tenue); }
-
-/* --- Cursore · cursor personalizado --------------------------------------- */
-.cursore {
-  position: fixed;
-  top: 0; left: 0;
-  z-index: var(--livello-cursore);
-  width: 34px; height: 34px;
-  margin: -17px 0 0 -17px;
-  border: 1px solid var(--colore-accento);
-  border-radius: 50%;
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-capitali);
-  font-size: 0.6rem;
-  letter-spacing: 0.15em;
-  color: var(--colore-fondo);
-  transition: width var(--moto-medio) var(--curva-sfumato), height var(--moto-medio) var(--curva-sfumato), margin var(--moto-medio) var(--curva-sfumato), background var(--moto-medio), opacity var(--moto-breve);
-  opacity: 0;
-}
-.cursore.is-attivo { opacity: 1; }
-.cursore.is-grande { width: 92px; height: 92px; margin: -46px 0 0 -46px; background: var(--colore-accento); }
-@media (hover: none), (pointer: coarse) { .cursore { display: none; } }

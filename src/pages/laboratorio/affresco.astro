@@ -45,7 +45,7 @@ const v = obra('venere');
 </Esperimento>
 
 <style>
-  .affresco { position: relative; overflow: hidden; background: var(--colore-fondo-alzato); cursor: crosshair; touch-action: none; }
+  .affresco { position: relative; overflow: hidden; background: var(--colore-fondo-alzato); touch-action: none; }
   .affresco__riserva { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity var(--moto-lento); }
   .affresco :global(.affresco__tela) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity var(--moto-solenne) var(--curva-sfumato); }
   .affresco:global(.is-pronto) :global(.affresco__tela) { opacity: 1; }

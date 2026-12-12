@@ -6,7 +6,6 @@
  *     data-rivela="sinistra"   → igual, entrando desde la izquierda
  *     data-dividi              → título que entra línea a línea con máscara
  *     data-parallasse="0.2"    → desplazamiento relativo al scroll
- *     data-cursore="Ver"       → el cursor crece y muestra el texto
  * - Respeta prefers-reduced-motion.
  */
 import Lenis from 'lenis';
@@ -78,27 +77,10 @@ function parallasse() {
   });
 }
 
-function cursore() {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const c = document.createElement('div');
-  c.className = 'cursore';
-  c.setAttribute('aria-hidden', 'true');
-  document.body.append(c);
-  const x = gsap.quickTo(c, 'x', { duration: 0.45, ease: 'power3' });
-  const y = gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' });
-  window.addEventListener('pointermove', (e) => { c.classList.add('is-attivo'); x(e.clientX); y(e.clientY); });
-  document.addEventListener('pointerleave', () => c.classList.remove('is-attivo'));
-  document.querySelectorAll<HTMLElement>('[data-cursore]').forEach((el) => {
-    el.addEventListener('pointerenter', () => { c.textContent = el.dataset.cursore ?? ''; c.classList.add('is-grande'); });
-    el.addEventListener('pointerleave', () => { c.textContent = ''; c.classList.remove('is-grande'); });
-  });
-}
-
 export function avviaMoto() {
   if (motoRidotto) return;
   avviaScroll();
   rivela();
   dividi();
   parallasse();
-  cursore();
 }

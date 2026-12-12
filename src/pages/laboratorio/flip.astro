@@ -8,7 +8,7 @@ const sala = obras.filter((o) => o.id !== 'citta-ideale').slice(0, 8);
     <ul class="sala">
       {sala.map((o, i) => (
         <li class="sala__posto" data-id={o.id}>
-          <button class="sala__opera cornice cornice--viva" type="button" data-flip-id={o.id} data-cursore="Abrir" aria-label={`Abrir ${o.titulo}`}>
+          <button class="sala__opera cornice cornice--viva" type="button" data-flip-id={o.id} aria-label={`Abrir ${o.titulo}`}>
             <img src={o.src} alt="" loading="lazy" style={`object-position: ${o.foco.x}% ${o.foco.y}%`} />
           </button>
           <span class="sala__didascalia t-capitali t-muto">{String(i + 1).padStart(2, '0')} · {o.titulo}</span>

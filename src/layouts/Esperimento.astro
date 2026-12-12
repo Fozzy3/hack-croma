@@ -25,7 +25,7 @@ const prossimo = esperimenti[(i + 1) % esperimenti.length];
   <slot />
 
   <nav class="contenitore esp-prossimo" aria-label="Siguiente experimento">
-    <a href={`/laboratorio/${prossimo.slug}`} class="esp-prossimo__link" data-cursore="Ir">
+    <a href={`/laboratorio/${prossimo.slug}`} class="esp-prossimo__link">
       <span class="t-capitali t-muto">Siguiente · {prossimo.numero}</span>
       <span class="t-display esp-prossimo__titolo">{prossimo.titolo} <span class="freccia">→</span></span>
     </a>

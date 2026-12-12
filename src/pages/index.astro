@@ -14,7 +14,7 @@ const principi = [
 <Base titolo="Inicio">
   <!-- I · Hero -->
   <section class="eroe vignetta">
-    <div class="eroe__quadro" data-cursore="Leonardo">
+    <div class="eroe__quadro">
       <img src={gioconda.src} alt={`${gioconda.titulo}, ${gioconda.autor}`} width={gioconda.ancho} height={gioconda.alto} data-parallasse="0.25" fetchpriority="high" />
     </div>
     <div class="contenitore eroe__testo">
@@ -59,7 +59,7 @@ const principi = [
         <p class="t-tenue t-misura">Desplázate: el scroll vertical se convierte en un recorrido horizontal por la sala.</p>
       </div>
       {galleria.map((o, i) => (
-        <figure class="galleria__opera" data-cursore="Ver">
+        <figure class="galleria__opera">
           <a class="cornice cornice--sfumata" href={o.fuente} rel="noopener" style={`aspect-ratio:${o.ancho}/${o.alto}`}>
             <img src={o.src} alt={`${o.titulo}, ${o.autor}`} width={o.ancho} height={o.alto} loading="lazy" />
           </a>

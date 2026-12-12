@@ -19,7 +19,7 @@ import { obra } from '../../data/obras';
         const o = obra(e.opera);
         return (
           <li data-rivela>
-            <a class="lab-voce" href={`/laboratorio/${e.slug}`} data-cursore="Abrir">
+            <a class="lab-voce" href={`/laboratorio/${e.slug}`}>
               <span class="numero-romano">{e.numero}</span>
               <span class="lab-voce__titolo t-display">{e.titolo}</span>
               <span class="lab-voce__sotto t-tenue">{e.sottotitolo}</span>
