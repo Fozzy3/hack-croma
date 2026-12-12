@@ -17,6 +17,7 @@ const fragment = /* glsl */ `#version 300 es
   uniform vec2 uRes;
   uniform float uTime;
   uniform float uOrizzonte;
+  uniform float uIntro;
   in vec2 vUv;
   out vec4 colore;
 
@@ -30,24 +31,34 @@ const fragment = /* glsl */ `#version 300 es
     vec2 p = vUv;
     float aspetto = uRes.x / uRes.y;
     float dy = p.y - uOrizzonte;
-    float lato = sign(dy);                 // suelo (-) o bóveda (+)
+    float lato = sign(dy);                                  // suelo (-) o bóveda (+)
     float h = max(abs(dy), 0.0015);
     float z = (lato < 0.0 ? 0.32 : 0.42) / h;               // profundidad
-    float x = (p.x - 0.5) * aspetto * z;                   // ancho en el mundo
+    float x = (p.x - 0.5) * aspetto * z;                    // ancho en el mundo
 
-    // líneas que fugan (longitudinales) y transversales que avanzan
+    // Intro: la cámara entra rápido y frena (uIntro 0 → 1)
+    float viaje = uTime * 0.12 + (1.0 - uIntro) * (1.0 - uIntro) * 6.0;
     float fuga = linea(x * 1.6 + 0.5, 1.2);
-    float trasversale = linea(z * 0.9 - uTime * 0.12, 1.2);
-    float l = max(fuga, trasversale);
+    float trasversale = linea(z * 0.9 - viaje, 1.2);
 
-    // se apaga hacia el horizonte y hacia los bordes
+    // Las líneas nacen en el punto de fuga y se abren hacia los bordes
+    vec2 d = (p - vec2(0.5, uOrizzonte)) * vec2(aspetto, 1.0);
+    float apertura = smoothstep(uIntro * 1.4, uIntro * 1.4 - 0.25, length(d));
+
     float nebbia = smoothstep(0.0, 0.32, h) * (1.0 - smoothstep(0.35, 0.75, abs(p.x - 0.5)) * 0.5);
-    float i = l * nebbia * (lato < 0.0 ? 0.34 : 0.18);
+    vec3 cSuolo = vec3(0.88, 0.70, 0.35);   // ocre
+    vec3 cVolta = vec3(0.55, 0.71, 0.85);   // lapislázuli claro
+    vec3 tinta = lato < 0.0 ? cSuolo : cVolta;
+    float i = max(fuga, trasversale) * nebbia * (lato < 0.0 ? 0.42 : 0.26) * apertura;
 
-    // horizonte: una sola línea, más clara
-    i += (1.0 - smoothstep(0.0, 1.5 / uRes.y, abs(dy))) * 0.28;
+    // Horizonte en bermellón y un halo cálido en el punto de fuga
+    float orizzonte = (1.0 - smoothstep(0.0, 1.5 / uRes.y, abs(dy))) * smoothstep(0.0, 0.6, uIntro);
+    float alone = exp(-length(d) * 3.2) * (0.16 + (1.0 - uIntro) * 0.5);
 
-    vec3 c = mix(vec3(0.055), vec3(0.62, 0.67, 0.72), i);
+    vec3 c = vec3(0.055);
+    c = mix(c, tinta, i);
+    c = mix(c, vec3(0.80, 0.26, 0.16), orizzonte * 0.7);
+    c += vec3(0.70, 0.33, 0.15) * alone;
     colore = vec4(c, 1.0);
   }
 `;
@@ -67,7 +78,7 @@ export function avviaProspettiva(contenitore: HTMLElement): () => void {
 
   const program = new Program(gl, {
     vertex, fragment,
-    uniforms: { uRes: { value: [1, 1] }, uTime: { value: 0 }, uOrizzonte: { value: 0.56 } },
+    uniforms: { uRes: { value: [1, 1] }, uTime: { value: 0 }, uOrizzonte: { value: 0.56 }, uIntro: { value: fermo ? 1 : 0 } },
   });
   const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
 
@@ -85,9 +96,11 @@ export function avviaProspettiva(contenitore: HTMLElement): () => void {
   const t0 = performance.now();
   const ciclo = (t: number) => {
     raf = requestAnimationFrame(ciclo);
-    if (t - ultimo < 33) return;
+    if (t - ultimo < (t - t0 < 2600 ? 16 : 33)) return; // 60 fps durante la intro
     ultimo = t;
-    program.uniforms.uTime.value = (t - t0) / 1000;
+    const sec = (t - t0) / 1000;
+    program.uniforms.uTime.value = sec;
+    program.uniforms.uIntro.value = 1 - Math.pow(1 - Math.min(sec / 2.4, 1), 3);
     renderer.render({ scene: mesh });
   };
   if (fermo) renderer.render({ scene: mesh });
