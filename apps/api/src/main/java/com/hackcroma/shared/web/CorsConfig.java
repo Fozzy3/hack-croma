@@ -1,28 +1,36 @@
 package com.hackcroma.shared.web;
 
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.core.Ordered;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 /**
- * El front vive en otro dominio (Cloudflare Pages) que el back (api.*), así que
- * sin esto el browser bloquea cada fetch. Los orígenes vienen del .env para no
- * recompilar al cambiar de dominio.
+ * El front vive en otro dominio que el back (api.*), así que sin esto el browser
+ * bloquea cada fetch. Los orígenes vienen del .env para no recompilar al cambiar de
+ * dominio. Va como filtro, antes que los demás: si no, sus errores (401, 413, 429)
+ * salen sin CORS y la página solo ve «no se pudo contactar la API».
  */
 @Configuration
-public class CorsConfig implements WebMvcConfigurer {
+public class CorsConfig {
 
-    private final String[] origins;
-
-    public CorsConfig(@Value("${app.cors-origins}") String csv) {
-        this.origins = csv.split("\\s*,\\s*");
-    }
-
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                .allowedOrigins(origins)
-                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS");
+    @Bean
+    FilterRegistrationBean<CorsFilter> cors(@Value("${app.cors-origins}") String csv) {
+        CorsConfiguration reglas = new CorsConfiguration();
+        reglas.setAllowedOrigins(List.of(csv.split("\\s*,\\s*")));
+        reglas.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        reglas.addAllowedHeader("*");
+        reglas.setExposedHeaders(List.of("Retry-After", "Idempotent-Replayed"));
+        reglas.setMaxAge(1800L);
+        UrlBasedCorsConfigurationSource rutas = new UrlBasedCorsConfigurationSource();
+        rutas.registerCorsConfiguration("/**", reglas);
+        FilterRegistrationBean<CorsFilter> filtro = new FilterRegistrationBean<>(new CorsFilter(rutas));
+        filtro.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
+        return filtro;
     }
 }

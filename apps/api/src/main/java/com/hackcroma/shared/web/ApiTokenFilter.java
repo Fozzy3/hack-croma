@@ -9,8 +9,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -25,10 +25,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * OJO con qué protege esto: un token que viaja en un front público NO es un
  * secreto, cualquiera lo lee en el devtools. Sirve para que no te encuentre un
  * bot y te queme los créditos, no para autenticar usuarios. Para eso hace falta
- * login de verdad; y para el abuso desde el browser, el rate limit por IP que
- * está en las labels de Traefik.
+ * login de verdad; y para el abuso, el límite por IP de LimitesFilter.
  */
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE + 30)
 public class ApiTokenFilter extends OncePerRequestFilter {
 
     private static final String HEADER = "X-Api-Token";
@@ -59,8 +59,6 @@ public class ApiTokenFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write("{\"error\":\"falta o no coincide el header " + HEADER + "\"}");
+        CodigoError.TOKEN_INVALIDO.escribir(response, "falta o no coincide el header " + HEADER);
     }
 }

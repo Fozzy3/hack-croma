@@ -1,0 +1,58 @@
+# API: reintentos, errores, límites y salud
+
+Para quien la consume: la página, la extensión o un monitor.
+
+## Reintentos sin duplicar
+
+Cualquier `POST`, menos los de `/ai`, acepta `Idempotency-Key` (de 8 a 100 letras, números o guiones). Con la misma llave y los mismos datos la operación se hace **una vez**: el reintento recibe la respuesta original y el encabezado `Idempotent-Replayed: true`. Sin la llave, un doble clic en «Asignar» crea dos contratos.
+
+**Falta en el front:** generar la llave una vez por intento, con `crypto.randomUUID()`, y conservarla si se reintenta por una falla de red. Si la persona cambia algún dato, va una llave nueva.
+
+| Respuesta | Qué significa |
+|---|---|
+| 409 `operacion_en_curso` | La primera petición no ha terminado, o la API se cayó a mitad. Hay que mirar si quedó registrada antes de repetirla con otra llave. |
+| 422 `llave_reutilizada` | Esa llave ya se usó con otros datos. |
+
+Los bloqueos por regla también se repiten igual. Una falla 5xx suelta la llave: se puede reintentar con la misma.
+
+## Errores
+
+```json
+{
+  "error": "El rubro no tiene cupo suficiente",
+  "codigo": "tope_excedido",
+  "details": { "regla": "C1", "faltante": 30000000 },
+  "regla": "C1",
+  "faltante": 30000000
+}
+```
+
+- Se decide por `codigo`. El texto de `error` es para mostrar y puede cambiar.
+- `details` solo viene cuando una regla bloquea. `regla` y `faltante` siguen también sueltos para no romper la página actual.
+- El catálogo completo está en `/v3/api-docs` (esquema `Error`) y en Swagger. Sale de `CodigoError.java`, así que no se desactualiza.
+
+## Límites
+
+| Límite | Valor | Respuesta |
+|---|---|---|
+| Tamaño del cuerpo | 1 MB | 413 `peticion_muy_grande` |
+| Escrituras por IP | 120 por minuto (`LIMITE_ESCRITURAS`) | 429 `demasiadas_peticiones` |
+| `/ai` por IP | 20 por minuto (`LIMITE_IA`) | 429 `demasiadas_peticiones` |
+
+El 429 trae `Retry-After` con los segundos de espera. Quienes comparten una red, como el wifi del evento, comparten también el límite.
+
+## Salud
+
+`GET /health` responde el estado general y, en `components`, el de cada servicio con lo que tardó en milisegundos:
+
+| Componente | Si falla |
+|---|---|
+| `postgres` | `DOWN`, con HTTP 503: no se puede trabajar |
+| `analisis` (el warehouse) | `DEGRADADO`, con HTTP 200: lo demás sigue y los contratos quedan en revisión |
+| `ia` | `DEGRADADO`, con HTTP 200 |
+
+`UNKNOWN` quiere decir que el servicio no está configurado. El resultado se guarda diez segundos. ClickHouse no aparece porque la API no se conecta a él. `GET /health/readiness` solo mira Postgres: es el que usa el despliegue.
+
+## Pruebas de carga
+
+`make carga` lanza 500 asignaciones, 50 a la vez, contra un rubro donde caben 100. Comprueba que entren exactamente 100, que el tope nunca se pase y que la auditoría siga íntegra. Deja datos, así que no se corre sobre la base de la demo.
