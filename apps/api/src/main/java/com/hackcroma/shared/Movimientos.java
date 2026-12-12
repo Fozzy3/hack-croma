@@ -56,7 +56,7 @@ public class Movimientos implements EstadoActual {
                 SELECT COALESCE(left(encode(sha256(convert_to(string_agg(fila, E'\\n' ORDER BY tabla, id), 'UTF8')), 'hex'), 32), 'vacío')
                 FROM (
                     SELECT 1 AS tabla, id, row(id, nombre, tipo)::text AS fila FROM actor
-                    UNION ALL SELECT 2, id, row(id, actor_id, valor, respaldo, vigente)::text FROM compromiso
+                    UNION ALL SELECT 2, id, row(id, actor_id, valor, respaldo, vigente, verificado)::text FROM compromiso
                     UNION ALL SELECT 3, id, row(id, nombre, porcentaje_pb, ciiu)::text FROM rubro
                     UNION ALL SELECT 4, id, row(id, nit, razon_social, fecha_creacion, ciiu, direccion, contratos_previos,
                                                 beneficiarios, antecedentes, inscrito_en, monto_maximo, estado)::text FROM proveedor

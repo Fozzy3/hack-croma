@@ -15,6 +15,7 @@ import com.hackcroma.facturas.application.FacturaService;
 import com.hackcroma.facturas.domain.Factura;
 import com.hackcroma.facturas.domain.SolicitudFactura;
 import com.hackcroma.facturas.domain.SolicitudRecibido;
+import com.hackcroma.llamadas.application.LlamadaService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 /** R5 y las alertas de R6 que actúan antes de pagar. */
 class FacturaTest extends BaseDePrueba {
 
-    private static final LocalDate DIA = LocalDate.of(2026, 3, 1);
+    private static final LocalDate DIA = LocalDate.of(2026, 8, 20);
 
     @Autowired
     private FacturaService facturas;
@@ -35,6 +36,9 @@ class FacturaTest extends BaseDePrueba {
 
     @Autowired
     private LedgerService ledger;
+
+    @Autowired
+    private LlamadaService llamadas;
 
     private long contrato;
 
@@ -60,6 +64,7 @@ class FacturaTest extends BaseDePrueba {
         facturas.recibir(f.id(), recibido(30), "actor");
         assertThat(buscarFactura(f.id()).pendientes()).as("recibido parcial").hasSize(1);
         facturas.recibir(f.id(), recibido(10), "actor");
+        llamar(f.id());
         assertThat(facturas.pagar(f.id(), ROL).estado()).isEqualTo("pagada");
 
         registrar("F-2", 2, DIA.plusMonths(1), 10);
@@ -113,6 +118,7 @@ class FacturaTest extends BaseDePrueba {
         assertThatThrownBy(() -> facturas.pagar(parecida.id(), ROL)).isInstanceOf(ReglaIncumplida.class);
 
         alertas.resolver(abiertas().getFirst().id(), true, "Son dos entregas con remisión distinta", "revisor");
+        llamar(parecida.id());
         assertThat(facturas.pagar(parecida.id(), ROL).estado()).isEqualTo("pagada");
         registrar("F-3", 3, DIA.plusDays(15), 20);
         assertThat(abiertas()).as("a los ocho días ya no").isEmpty();
@@ -151,6 +157,30 @@ class FacturaTest extends BaseDePrueba {
     void elPrecioDeLaFacturaSeComparaConElContratoYLaReferencia() {
         facturas.registrar(new SolicitudFactura(contrato, "999000001", "F-1", cufe(1), DIA, 1, M + 1, null, null), ROL);
         assertThat(abiertas()).extracting(Alerta::tipo).containsExactly("sobreprecio");
+    }
+
+    @Test
+    void unaFacturaAnteriorALaEmergenciaRetieneElPago() {
+        registrar("F-1", 1, LocalDate.of(2026, 8, 10), 1);
+        assertThat(abiertas()).isEmpty();
+        Factura vieja = registrar("F-2", 2, LocalDate.of(2019, 1, 1), 10);
+        assertThat(abiertas()).extracting(Alerta::tipo).containsExactly("fecha_anterior");
+        assertThat(buscarFactura(vieja.id()).nivel()).isEqualTo("rojo");
+    }
+
+    @Test
+    void unContratoFacturadoNoSeAnulaHastaRechazarLaFactura() {
+        Factura f = registrar("F-1", 1, LocalDate.of(2019, 1, 1), 10);
+        assertThatThrownBy(() -> cupo.anular(contrato, "x", ROL)).isInstanceOf(IllegalArgumentException.class);
+        alertas.resolver(abiertas().getFirst().id(), false, "No es de la emergencia", "revisor");
+        assertThat(buscarFactura(f.id()).estado()).isEqualTo("rechazada");
+        cupo.anular(contrato, "El proveedor no cumple", ROL);
+        assertThat(cupo.cuadre().rubros().getFirst().asignado()).isZero();
+    }
+
+    private void llamar(long factura) {
+        llamadas.lanzar(factura, ROL);
+        llamadas.responder(llamadas.entrante().orElseThrow().id(), "si");
     }
 
     private Factura registrar(String numero, int cufe, LocalDate fecha, long millones) {

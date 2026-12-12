@@ -32,6 +32,7 @@ public enum CodigoError {
     SALDO_INSUFICIENTE(409, "C2: el actor no tiene saldo en lo que comprometió"),
     PUNTOS_INSUFICIENTES(409, "C3: no hay puntos para mover o repartir"),
     TOPE_BAJO_LO_ASIGNADO(409, "C7: el rubro quedaría por debajo de lo ya asignado"),
+    COMPROMISO_CONTRATADO(409, "C10: el actor ya contrató parte de lo que quiere retirar"),
     PROVEEDOR_NO_VALIDADO(409, "P1: el proveedor no está aprobado"),
     MAXIMO_DEL_PROVEEDOR(409, "P2: el proveedor supera su monto máximo"),
     FACTURA_DUPLICADA(409, "F1: el CUFE ya está registrado"),

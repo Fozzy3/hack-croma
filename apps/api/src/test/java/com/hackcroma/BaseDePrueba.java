@@ -47,12 +47,19 @@ public abstract class BaseDePrueba {
                 TRUNCATE llamada, alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries
                 RESTART IDENTITY CASCADE""");
         jdbc.update("UPDATE emergencia SET fecha_corte = '2999-12-31', maximo_tardio = ?", 100 * M);
-        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.empty());
+        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(M));
         estado = cupo.crearActor("Entidad de prueba", "publico", ROL);
-        cupo.comprometer(estado, 1_000 * M, "CDP de prueba", ROL);
+        comprometer(estado, 1_000);
         agua = cupo.crearRubro("Agua", 3000, "", ROL);
         cupo.crearRubro("Albergue", 6000, "", ROL);
         proveedor = proveedores.inscribir(solicitud("999000001", "Calle 1"), ROL).id();
+    }
+
+    /** Un compromiso ya verificado: solo esos mueven los topes. */
+    protected long comprometer(long actor, long millones) {
+        long id = cupo.comprometer(actor, millones * M, "CDP de prueba", ROL);
+        cupo.verificar(id, ROL);
+        return id;
     }
 
     /** Una empresa sin nada que revisar. */

@@ -47,7 +47,7 @@ public class LlamadaService {
     public void lanzar(long facturaId, String rol) {
         movimientos.bloquear();
         Factura f = facturas.buscar(facturaId);
-        if (!f.estado().equals("registrada") || !f.pendientes().isEmpty()) {
+        if (!f.estado().equals("registrada") || f.recibida() < f.cantidad() || f.nivel().equals("rojo")) {
             throw new IllegalArgumentException("se llama cuando la factura ya tiene el recibido completo y no tiene alertas");
         }
         if (jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM llamada WHERE factura_id = ?)", Boolean.class, facturaId)) {
@@ -78,6 +78,21 @@ public class LlamadaService {
         if (!RESPUESTAS.get(respuesta).isEmpty()) {
             movimientos.alertar("factura", factura, "beneficiario_no_recibio", RESPUESTAS.get(respuesta), rol);
         }
+    }
+
+    /** La salida cuando nadie contesta: no se aprueba ni se rechaza sola, la decide el revisor. */
+    @Transactional
+    public void cerrar(long facturaId, String rol) {
+        movimientos.bloquear();
+        int sinContestar = jdbc.update("""
+                UPDATE llamada SET respuesta = 'no_contesta', respondida_en = now() WHERE factura_id = ? AND respuesta IS NULL
+                """, facturaId);
+        if (sinContestar == 0) {
+            throw new IllegalArgumentException("no hay llamadas sin contestar en esa factura");
+        }
+        movimientos.sellar(rol, "llamadas cerradas | factura #%d | %d sin contestar".formatted(facturaId, sinContestar));
+        movimientos.alertar("factura", facturaId, "sin_respuesta",
+                "%d beneficiario(s) no contestaron; no se confirmó la entrega.".formatted(sinContestar), rol);
     }
 
     public List<Llamada> listar() {

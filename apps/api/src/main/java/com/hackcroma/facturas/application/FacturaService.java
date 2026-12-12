@@ -24,12 +24,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class FacturaService {
 
+    private static final String FALTA_LLAMAR = "Falta llamar a los beneficiarios";
+
     private final JdbcTemplate jdbc;
     private final Movimientos movimientos;
+    private final CupoService cupo;
 
-    public FacturaService(JdbcTemplate jdbc, Movimientos movimientos) {
+    public FacturaService(JdbcTemplate jdbc, Movimientos movimientos, CupoService cupo) {
         this.jdbc = jdbc;
         this.movimientos = movimientos;
+        this.cupo = cupo;
     }
 
     /** No lanza excepción si se bloquea: el intento se guarda y se sella como evidencia. */
@@ -105,7 +109,11 @@ public class FacturaService {
                     .collect(Collectors.joining("; ")), 0);
         }
         jdbc.update("UPDATE factura SET estado = 'pagada' WHERE id = ?", id);
-        movimientos.sellar(rol, "factura #%d pagada | asignación #%d | total %d".formatted(id, f.asignacionId(), f.total()));
+        // Un contrato ya asignado se honra aunque su rubro pase del tope (C5); queda dicho en la auditoría.
+        long rubro = contrato(f.asignacionId()).rubroId();
+        long excedente = cupo.cuadre().rubros().stream().filter(r -> r.id() == rubro).findFirst().orElseThrow().excedente();
+        movimientos.sellar(rol, "factura #%d pagada | asignación #%d | total %d%s".formatted(id, f.asignacionId(), f.total(),
+                excedente > 0 ? " | rubro #%d excedido en %d".formatted(rubro, excedente) : ""));
         return buscar(id);
     }
 
@@ -144,6 +152,10 @@ public class FacturaService {
             lista.add(new String[] {"sobreprecio", "Precio unitario de %s; la mediana de referencia es %s."
                     .formatted(pesos(s.precioUnitario()), pesos(c.referencia()))});
         }
+        LocalDate inicio = jdbc.queryForObject("SELECT fecha_inicio FROM emergencia WHERE id = 1", LocalDate.class);
+        if (fecha.isBefore(inicio)) {
+            lista.add(new String[] {"fecha_anterior", "La factura es del %s; la emergencia empezó el %s.".formatted(fecha, inicio)});
+        }
         if (s.maquinas() != null && s.cantidad() > 24L * s.maquinas() * s.dias()) {
             lista.add(new String[] {"cantidad_imposible", "Cobra %d horas; %d máquina(s) en %d día(s) suman máximo %d."
                     .formatted(s.cantidad(), s.maquinas(), s.dias(), 24L * s.maquinas() * s.dias())});
@@ -157,14 +169,14 @@ public class FacturaService {
                 WHERE asignacion_id = ? AND estado IN ('registrada', 'pagada')""", Long.class, asignacionId);
     }
 
-    private record Contrato(long id, long valor, long precio, Long referencia, String rol, long proveedorId, String nit) {
+    private record Contrato(long id, long rubroId, long valor, long precio, Long referencia, String rol, long proveedorId, String nit) {
     }
 
     private Contrato contrato(long id) {
         return jdbc.query("""
                 SELECT a.*, p.nit FROM asignacion a JOIN proveedor p ON p.id = a.proveedor_id
                 WHERE a.id = ? AND a.estado = 'aceptada'
-                """, (rs, n) -> new Contrato(id, rs.getLong("valor"), rs.getLong("precio_unitario"),
+                """, (rs, n) -> new Contrato(id, rs.getLong("rubro_id"), rs.getLong("valor"), rs.getLong("precio_unitario"),
                 rs.getObject("precio_referencia", Long.class), rs.getString("rol"), rs.getLong("proveedor_id"), rs.getString("nit")), id)
                 .stream().findFirst().orElseThrow(() -> new IllegalArgumentException("no hay un contrato aceptado con ese id"));
     }
@@ -191,7 +203,8 @@ public class FacturaService {
         return jdbc.query("""
                 SELECT f.*, a.rol AS pidio, (now()::date - f.creada_en::date) AS espera,
                        COALESCE((SELECT sum(r.cantidad) FROM recibido r WHERE r.factura_id = f.id), 0)::bigint AS recibida,
-                       (SELECT count(*) FROM llamada l WHERE l.factura_id = f.id AND l.respuesta IS NULL) AS sin_contestar
+                       (SELECT count(*) FROM llamada l WHERE l.factura_id = f.id AND l.respuesta IS NULL) AS sin_contestar,
+                       EXISTS (SELECT 1 FROM llamada l WHERE l.factura_id = f.id) AS llamada
                 FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
                 """ + filtro, (rs, n) -> {
                     long id = rs.getLong("id");
@@ -206,6 +219,10 @@ public class FacturaService {
                         if (rs.getLong("sin_contestar") > 0) {
                             pendientes.add(new Pendiente("Falta que conteste %d beneficiario".formatted(rs.getLong("sin_contestar")),
                                     "la llamada en curso", rs.getInt("espera")));
+                        }
+                        // De último: se llama cuando lo demás ya está en regla.
+                        if (pendientes.isEmpty() && !rs.getBoolean("llamada")) {
+                            pendientes.add(new Pendiente(FALTA_LLAMAR, "coordinador", rs.getInt("espera")));
                         }
                     }
                     return new Factura(id, rs.getLong("asignacion_id"), rs.getString("numero"), rs.getString("cufe"),

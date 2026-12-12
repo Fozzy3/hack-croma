@@ -7,6 +7,7 @@ import com.hackcroma.cupo.domain.ReglaIncumplida;
 import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.shared.Movimientos;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
@@ -50,6 +51,7 @@ public class CupoService {
         return id;
     }
 
+    /** Queda pendiente: no mueve los topes hasta que quien coordina verifique el respaldo. */
     @Transactional
     public long comprometer(long actorId, long valor, String respaldo, String rol) {
         movimientos.bloquear();
@@ -60,21 +62,49 @@ public class CupoService {
         }
         long id = movimientos.insertar(null, "INSERT INTO compromiso (actor_id, valor, respaldo) VALUES (?, ?, ?) RETURNING id",
                 actorId, valor, texto(respaldo, "el documento de respaldo"));
-        movimientos.sellar(rol, "compromiso #%d | actor #%d | total %d -> %d".formatted(id, actorId, antes, antes + valor));
+        movimientos.sellar(rol, "compromiso #%d por verificar | actor #%d | valor %d".formatted(id, actorId, valor));
         return id;
     }
 
-    /** Baja el total aunque algún rubro quede por encima de su tope: lo ya asignado se respeta (C5). */
     @Transactional
-    public void retirar(long compromisoId, String motivo, String rol) {
+    public void verificar(long compromisoId, String rol) {
+        if (!"coordinador".equals(rol)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo quien coordina verifica un compromiso");
+        }
+        movimientos.bloquear();
+        long antes = total();
+        if (compromiso(compromisoId).verificado()) {
+            throw new IllegalArgumentException("ese compromiso ya está verificado");
+        }
+        jdbc.update("UPDATE compromiso SET verificado = true WHERE id = ?", compromisoId);
+        movimientos.sellar(rol, "compromiso #%d verificado | total %d -> %d".formatted(compromisoId, antes, total()));
+    }
+
+    /**
+     * `valor` null retira todo. Lo que el actor ya contrató no se retira (C10). El total baja
+     * aunque algún rubro quede por encima de su tope: lo ya asignado se respeta (C5).
+     */
+    @Transactional
+    public void retirar(long compromisoId, Long valor, String motivo, String rol) {
         movimientos.bloquear();
         long antes = total();
         String razon = texto(motivo, "el motivo");
-        if (jdbc.update("UPDATE compromiso SET vigente = false WHERE id = ? AND vigente", compromisoId) == 0) {
-            throw new IllegalArgumentException("no hay un compromiso vigente con ese id");
+        Compromiso c = compromiso(compromisoId);
+        long retira = valor == null ? c.valor() : valor;
+        if (retira <= 0 || retira > c.valor()) {
+            throw new IllegalArgumentException("el valor a retirar va de 1 a %d".formatted(c.valor()));
         }
-        movimientos.sellar(rol, "compromiso #%d retirado | total %d -> %d | motivo: %s"
-                .formatted(compromisoId, antes, total(), razon));
+        long contratado = c.verificado() ? retira - saldoActor(c.actorId()) : 0;
+        if (contratado > 0) {
+            throw new ReglaIncumplida("C10", "El actor ya contrató parte de ese dinero", contratado);
+        }
+        if (retira == c.valor()) {
+            jdbc.update("UPDATE compromiso SET vigente = false WHERE id = ?", compromisoId);
+        } else {
+            jdbc.update("UPDATE compromiso SET valor = valor - ? WHERE id = ?", retira, compromisoId);
+        }
+        movimientos.sellar(rol, "compromiso #%d | retiro de %d, quedan %d | total %d -> %d | motivo: %s"
+                .formatted(compromisoId, retira, c.valor() - retira, antes, total(), razon));
     }
 
     /** `ciiu` son las divisiones de actividad que corresponden al rubro, por ejemplo "36,42". Vacío no compara. */
@@ -141,18 +171,20 @@ public class CupoService {
         String unidad = texto(s.unidad(), "la unidad");
         // Antes del bloqueo: es otra base, y si tarda no puede frenar los demás movimientos.
         Long referencia = null;
-        String tipo = null;
-        String evidencia = null;
+        Map<String, String> senales = new LinkedHashMap<>();
         try {
             PreciosReferencia consulta = precios.getIfAvailable();
             referencia = consulta == null ? null : consulta.mediana(item, unidad).orElse(null);
+            if (referencia == null) {
+                senales.put("sin_referencia", "No hay precio de referencia para «%s» por %s; se pide a %s."
+                        .formatted(item, unidad, pesos(s.precioUnitario())));
+            }
         } catch (RuntimeException e) {
-            tipo = "precio_sin_verificar";
-            evidencia = "No se pudo consultar el precio de referencia de «%s».".formatted(item);
+            senales.put("precio_sin_verificar", "No se pudo consultar el precio de referencia de «%s».".formatted(item));
         }
         if (haySobreprecio(s.precioUnitario(), referencia)) {
-            tipo = "sobreprecio";
-            evidencia = "Precio unitario de %s; la mediana de referencia es %s.".formatted(pesos(s.precioUnitario()), pesos(referencia));
+            senales.put("sobreprecio", "Precio unitario de %s; la mediana de referencia es %s."
+                    .formatted(pesos(s.precioUnitario()), pesos(referencia)));
         }
 
         movimientos.bloquear();
@@ -166,10 +198,12 @@ public class CupoService {
                 : new Fallo("P1", 0);
 
         String ciiu = (String) proveedor.get("ciiu");
-        boolean otraActividad = fallo == null && !rubro.ciiu().isEmpty()
-                && !List.of(rubro.ciiu().split(",")).contains(ciiu.substring(0, 2));
+        if (!rubro.ciiu().isEmpty() && !List.of(rubro.ciiu().split(",")).contains(ciiu.substring(0, 2))) {
+            senales.put("actividad_distinta", "La actividad CIIU %s del proveedor no corresponde al rubro %s (%s)."
+                    .formatted(ciiu, rubro.nombre(), rubro.ciiu()));
+        }
 
-        String estado = fallo != null ? "bloqueada" : tipo != null || otraActividad ? "revision" : "aceptada";
+        String estado = fallo != null ? "bloqueada" : senales.isEmpty() ? "aceptada" : "revision";
         long id = movimientos.insertar(null, """
                 INSERT INTO asignacion (actor_id, rubro_id, proveedor_id, proveedor, municipio, item, unidad, cantidad,
                                         precio_unitario, valor, acto, precio_referencia, rol, estado, regla, faltante)
@@ -181,14 +215,25 @@ public class CupoService {
         movimientos.sellar(rol, "asignación #%d %s | actor #%d | rubro #%d | proveedor #%d | valor %d%s".formatted(id,
                 estado.equals("revision") ? "en revisión" : estado, s.actorId(), s.rubroId(), s.proveedorId(), valor,
                 fallo == null ? "" : " | regla %s | faltan %d".formatted(fallo.regla(), fallo.faltante())));
-        if (fallo == null && tipo != null) {
-            movimientos.alertar("asignacion", id, tipo, evidencia, rol);
-        }
-        if (otraActividad) {
-            movimientos.alertar("asignacion", id, "actividad_distinta",
-                    "La actividad CIIU %s del proveedor no corresponde al rubro %s (%s).".formatted(ciiu, rubro.nombre(), rubro.ciiu()), rol);
+        if (fallo == null) {
+            senales.forEach((tipo, evidencia) -> movimientos.alertar("asignacion", id, tipo, evidencia, rol));
         }
         return asignacion(id);
+    }
+
+    // ponytail: solo contratos sin facturas; liquidar el saldo de uno a medias cuando haga falta.
+    @Transactional
+    public void anular(long id, String motivo, String rol) {
+        movimientos.bloquear();
+        String razon = texto(motivo, "el motivo");
+        int filas = jdbc.update("""
+                UPDATE asignacion a SET estado = 'anulada' WHERE id = ? AND estado = 'aceptada'
+                  AND NOT EXISTS (SELECT 1 FROM factura f WHERE f.asignacion_id = a.id AND f.estado IN ('registrada', 'pagada'))
+                """, id);
+        if (filas == 0) {
+            throw new IllegalArgumentException("solo se anula un contrato aceptado y sin facturas");
+        }
+        movimientos.sellar(rol, "asignación #%d anulada | motivo: %s".formatted(id, razon));
     }
 
     /** Acepta una asignación que estaba en revisión. Los topes pudieron cambiar: se evalúan otra vez. */
@@ -257,7 +302,7 @@ public class CupoService {
                                  WHERE a.rubro_id = r.id AND f.estado IN ('registrada', 'pagada')), 0) AS facturado,
                        COALESCE((SELECT sum(f.total) FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
                                  WHERE a.rubro_id = r.id AND f.estado = 'pagada'), 0) AS pagado
-                FROM (SELECT COALESCE(sum(valor), 0)::bigint AS total FROM compromiso WHERE vigente) t
+                FROM (SELECT COALESCE(sum(valor), 0)::bigint AS total FROM compromiso WHERE vigente AND verificado) t
                 LEFT JOIN rubro r ON true
                 ORDER BY r.id
                 """, (rs, n) -> {
@@ -273,14 +318,14 @@ public class CupoService {
     public List<Map<String, Object>> actores() {
         return jdbc.queryForList("""
                 SELECT a.id, a.nombre, a.tipo,
-                       COALESCE((SELECT sum(c.valor) FROM compromiso c WHERE c.actor_id = a.id AND c.vigente), 0)::bigint AS comprometido,
+                       COALESCE((SELECT sum(c.valor) FROM compromiso c WHERE c.actor_id = a.id AND c.vigente AND c.verificado), 0)::bigint AS comprometido,
                        COALESCE((SELECT sum(s.valor) FROM asignacion s WHERE s.actor_id = a.id AND s.estado = 'aceptada'), 0)::bigint AS asignado
                 FROM actor a ORDER BY a.id
                 """);
     }
 
     public List<Map<String, Object>> compromisos() {
-        return jdbc.queryForList("SELECT id, actor_id AS \"actorId\", valor, respaldo, vigente FROM compromiso ORDER BY id DESC");
+        return jdbc.queryForList("SELECT id, actor_id AS \"actorId\", valor, respaldo, vigente, verificado FROM compromiso ORDER BY id DESC");
     }
 
     public List<Asignacion> asignaciones() {
@@ -299,13 +344,22 @@ public class CupoService {
                 rs.getString("estado"), rs.getString("regla"), rs.getLong("faltante"));
     }
 
+    private record Compromiso(long actorId, long valor, boolean verificado) {
+    }
+
+    private Compromiso compromiso(long id) {
+        return jdbc.query("SELECT actor_id, valor, verificado FROM compromiso WHERE id = ? AND vigente",
+                (rs, n) -> new Compromiso(rs.getLong("actor_id"), rs.getLong("valor"), rs.getBoolean("verificado")), id)
+                .stream().findFirst().orElseThrow(() -> new IllegalArgumentException("no hay un compromiso vigente con ese id"));
+    }
+
     private long total() {
-        return jdbc.queryForObject("SELECT COALESCE(sum(valor), 0)::bigint FROM compromiso WHERE vigente", Long.class);
+        return jdbc.queryForObject("SELECT COALESCE(sum(valor), 0)::bigint FROM compromiso WHERE vigente AND verificado", Long.class);
     }
 
     private long saldoActor(long actorId) {
         return jdbc.queryForObject("""
-                SELECT COALESCE((SELECT sum(valor) FROM compromiso WHERE actor_id = ? AND vigente), 0)::bigint
+                SELECT COALESCE((SELECT sum(valor) FROM compromiso WHERE actor_id = ? AND vigente AND verificado), 0)::bigint
                      - COALESCE((SELECT sum(valor) FROM asignacion WHERE actor_id = ? AND estado = 'aceptada'), 0)::bigint
                 """, Long.class, actorId, actorId);
     }
