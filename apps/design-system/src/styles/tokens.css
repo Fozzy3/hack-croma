@@ -33,22 +33,23 @@
   /* ------------------------------------------------------------------------
      2. Colores semánticos · tema por defecto «Notte» (claroscuro)
      ------------------------------------------------------------------------ */
-  --colore-fondo: var(--pigmento-nero-avorio);
-  --colore-fondo-alzato: var(--pigmento-nero-fumo);
-  --colore-superficie: var(--pigmento-terra-ombra);
-  --colore-superficie-alta: var(--pigmento-terra-bruciata);
-  --colore-testo: var(--pigmento-biacca);
-  --colore-testo-tenue: color-mix(in oklab, var(--pigmento-biacca) 68%, var(--pigmento-nero-avorio));
-  --colore-testo-muto: color-mix(in oklab, var(--pigmento-biacca) 58%, var(--pigmento-nero-avorio)); /* 5.0:1 */
-  --colore-linea: color-mix(in oklab, var(--pigmento-biacca) 14%, transparent);
-  --colore-linea-forte: color-mix(in oklab, var(--pigmento-biacca) 45%, transparent); /* bordes de controles ≥ 3:1 */
-  --colore-accento: var(--pigmento-oro);
-  --colore-accento-chiaro: var(--pigmento-oro-chiaro);
-  --colore-interazione: var(--pigmento-azzurrite-chiara);
-  --colore-focus: var(--pigmento-oro-chiaro);
-  --colore-successo: var(--pigmento-verderame-chiaro);
-  --colore-errore: var(--pigmento-cinabro-chiaro);
-  --colore-velo: color-mix(in oklab, var(--pigmento-nero-avorio) 72%, transparent);
+  /* Monolito: papel, tinta y un acento de pigmento */
+  --colore-fondo: #f5f5f2;
+  --colore-fondo-alzato: #ffffff;
+  --colore-superficie: #eeeeea;
+  --colore-superficie-alta: #e2e2de;
+  --colore-testo: #17191b;
+  --colore-testo-tenue: #3d434a;
+  --colore-testo-muto: #5b636b;
+  --colore-linea: #d9dde0;
+  --colore-linea-forte: #0e0e0e;
+  --colore-accento: var(--pigmento-lapislazzuli);
+  --colore-accento-chiaro: var(--pigmento-lapislazzuli);
+  --colore-interazione: var(--pigmento-lapislazzuli);
+  --colore-focus: var(--pigmento-lapislazzuli);
+  --colore-successo: #2f6b4f;
+  --colore-errore: #a4332b;
+  --colore-velo: rgb(245 245 242 / 0.85);
 
   /* ------------------------------------------------------------------------
      3. Proporción áurea · φ = 1.618
@@ -73,9 +74,10 @@
   /* ------------------------------------------------------------------------
      4. Tipografía
      ------------------------------------------------------------------------ */
-  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', 'EB Garamond', Garamond, 'Times New Roman', serif;
-  --font-capitali: 'Cinzel', 'Trajan Pro', 'Cormorant Garamond Variable', serif;
-  --font-testo: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-capitali: 'JetBrains Mono', ui-monospace, monospace;
+  --font-testo: 'IBM Plex Sans', system-ui, sans-serif;
 
   /* Escala áurea fluida: cada paso ≈ ×1.272 (√φ) entre mínimo y máximo */
   --testo-xs: clamp(0.72rem, 0.70rem + 0.10vw, 0.79rem);
@@ -88,17 +90,17 @@
   --testo-4xl: clamp(3.33rem, 1.90rem + 7.00vw, 8.47rem);
   --testo-monumentale: clamp(4.24rem, 1.50rem + 13.5vw, 13.7rem);
 
-  --peso-leggero: 300;
+  --peso-leggero: 600;
   --peso-normale: 400;
   --peso-medio: 500;
   --peso-forte: 600;
 
   --interlinea-stretta: 0.95;
-  --interlinea-titolo: 1.08;
+  --interlinea-titolo: 1.05;
   --interlinea-testo: 1.618;
 
-  --spaziatura-capitali: 0.22em;
-  --spaziatura-titolo: -0.015em;
+  --spaziatura-capitali: 0.06em;
+  --spaziatura-titolo: -0.035em;
 
   --misura: 62ch; /* largo ideal de línea */
 
@@ -115,7 +117,8 @@
      ------------------------------------------------------------------------ */
   --raggio-0: 0;
   --raggio-1: 2px;
-  --raggio-arco: 999px 999px 0 0; /* arco de medio punto, ventanas renacentistas */
+  --raggio-arco: 999px 999px 0 0;
+  --ombra-piatta: 8px 8px 0 #0e0e0e; /* arco de medio punto, ventanas renacentistas */
   --raggio-pieno: 999px;
   --bordo-sottile: 1px solid var(--colore-linea);
   --bordo-forte: 1px solid var(--colore-linea-forte);
@@ -125,8 +128,8 @@
      7. Luz y sombra (claroscuro)
      ------------------------------------------------------------------------ */
   --luce-bassa: 0 1px 2px rgb(0 0 0 / 0.4);
-  --luce-media: 0 12px 32px -12px rgb(0 0 0 / 0.6);
-  --luce-alta: 0 40px 80px -24px rgb(0 0 0 / 0.75);
+  --luce-media: 4px 4px 0 #0e0e0e;
+  --luce-alta: 8px 8px 0 #0e0e0e;
   --luce-oro: 0 0 0 1px var(--colore-accento), 0 0 32px -6px color-mix(in oklab, var(--pigmento-oro) 45%, transparent);
   --vignetta: radial-gradient(ellipse at center, transparent 40%, rgb(0 0 0 / 0.65) 100%);
 
@@ -152,31 +155,30 @@
   --livello-velo: 500;
   --livello-sopra: 1000;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* Tema claro «Carta»: el boceto sobre papel, como un cuaderno de Leonardo */
-[data-tema='carta'] {
-  --colore-fondo: var(--pigmento-carta);
-  --colore-fondo-alzato: color-mix(in oklab, var(--pigmento-carta) 70%, var(--pigmento-biacca));
-  --colore-superficie: var(--pigmento-pergamena);
-  --colore-superficie-alta: color-mix(in oklab, var(--pigmento-pergamena) 80%, var(--pigmento-ocra));
-  --colore-testo: var(--pigmento-terra-ombra);
-  --colore-testo-tenue: color-mix(in oklab, var(--pigmento-terra-ombra) 72%, var(--pigmento-carta));
-  --colore-testo-muto: color-mix(in oklab, var(--pigmento-terra-ombra) 65%, var(--pigmento-carta)); /* 4.7:1 */
-  --colore-linea: color-mix(in oklab, var(--pigmento-bistro) 22%, transparent);
-  --colore-linea-forte: color-mix(in oklab, var(--pigmento-bistro) 70%, transparent);
-  --colore-accento: color-mix(in oklab, var(--pigmento-oro) 40%, var(--pigmento-terra-bruciata)); /* 5.1:1 */
-  --colore-accento-chiaro: color-mix(in oklab, var(--pigmento-oro) 50%, var(--pigmento-terra-bruciata)); /* solo texto grande */
-  --colore-successo: color-mix(in oklab, var(--pigmento-verderame) 70%, var(--pigmento-terra-ombra));
-  --colore-errore: var(--pigmento-cinabro);
-  --colore-interazione: var(--pigmento-lapislazzuli);
-  --colore-focus: var(--pigmento-lapislazzuli);
-  --colore-velo: color-mix(in oklab, var(--pigmento-carta) 80%, transparent);
-  --luce-media: 0 12px 32px -16px rgb(59 47 37 / 0.35);
-  --luce-alta: 0 40px 80px -32px rgb(59 47 37 / 0.45);
-  --vignetta: radial-gradient(ellipse at center, transparent 50%, rgb(90 74 59 / 0.25) 100%);
-  color-scheme: light;
+/* Tema oscuro «Notte»: tinta de Monolito con acento en ocre */
+[data-tema='notte'] {
+  --colore-fondo: #0e0e0e;
+  --colore-fondo-alzato: #14171a;
+  --colore-superficie: #1a1f24;
+  --colore-superficie-alta: #262c32;
+  --colore-testo: #ffffff;
+  --colore-testo-tenue: #d6dbe0;
+  --colore-testo-muto: #8b949e;
+  --colore-linea: #262c32;
+  --colore-linea-forte: #5b636b;
+  --colore-accento: #e0b35a;
+  --colore-accento-chiaro: #e0b35a;
+  --colore-interazione: #8db4d9;
+  --colore-focus: #8db4d9;
+  --colore-successo: #6fbf96;
+  --colore-errore: #f28b82;
+  --colore-velo: rgb(14 14 14 / 0.85);
+  --luce-media: 4px 4px 0 #e0b35a;
+  --luce-alta: 8px 8px 0 #e0b35a;
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
