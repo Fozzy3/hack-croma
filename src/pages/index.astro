@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Galleria from '../components/Galleria.astro';
 import { obra, obras } from '../data/obras';
 
 const gioconda = obra('gioconda');
@@ -50,27 +51,14 @@ const principi = [
     </div>
   </section>
 
-  <!-- III · Galería horizontal fijada -->
-  <section class="galleria" aria-label="Obras">
-    <div class="galleria__binario">
-      <div class="galleria__titolo">
-        <span class="numero-romano">III</span>
-        <h2>La <em>galleria</em></h2>
-        <p class="t-tenue t-misura">Desplázate: el scroll vertical se convierte en un recorrido horizontal por la sala.</p>
-      </div>
-      {galleria.map((o, i) => (
-        <figure class="galleria__opera">
-          <a class="cornice cornice--sfumata" href={o.fuente} rel="noopener" style={`aspect-ratio:${o.ancho}/${o.alto}`}>
-            <img src={o.src} alt={`${o.titulo}, ${o.autor}`} width={o.ancho} height={o.alto} loading="lazy" />
-          </a>
-          <figcaption class="cartellino">
-            <span class="cartellino__numero">N.º {String(i + 1).padStart(2, '0')}</span>
-            <span class="cartellino__titolo">{o.titulo}</span>
-            <span class="cartellino__autore">{o.autor}, {o.anio}</span>
-          </figcaption>
-        </figure>
-      ))}
+  <!-- III · Galería (componente Flip del sistema) -->
+  <section class="sezione contenitore pila">
+    <div class="pila galleria-intro">
+      <span class="numero-romano" data-rivela>III</span>
+      <h2 data-dividi>La <em>galleria</em></h2>
+      <p class="t-tenue t-misura" data-rivela>Abre una obra: viaja desde la sala hasta su ficha y regresa a su lugar.</p>
     </div>
+    <Galleria opere={galleria} parallasse={0.15} />
   </section>
 
   <!-- IV · Cierre -->
@@ -121,47 +109,10 @@ const principi = [
     .principi__intro, .principi__lista { grid-column: 1 / -1; position: static; }
   }
 
-  .galleria { overflow: hidden; }
-  .galleria__binario {
-    display: flex;
-    align-items: center;
-    gap: var(--spazio-7);
-    height: 100svh;
-    padding-inline: var(--griglia-margine);
-    width: max-content;
-  }
-  .galleria__titolo { width: min(32rem, 80vw); display: grid; gap: var(--spazio-3); flex-shrink: 0; }
-  .galleria__opera { height: 62svh; display: grid; grid-template-rows: 1fr auto; gap: var(--spazio-3); flex-shrink: 0; }
-  .galleria__opera .cornice { height: 100%; width: auto; }
-  .galleria__opera:nth-child(even) { align-self: start; margin-top: 12svh; }
-  .galleria__opera:nth-child(odd):not(:first-child) { align-self: end; margin-bottom: 8svh; }
+  .galleria-intro { margin-bottom: var(--spazio-5); }
 
   .chiusura { display: grid; justify-items: center; gap: var(--spazio-6); text-align: center; }
   .chiusura .ornamento { width: min(100%, 28rem); }
   .chiusura blockquote { display: grid; justify-items: center; }
   .chiusura__citazione { font-size: var(--testo-3xl); max-width: 18ch; font-style: italic; }
 </style>
-
-<script>
-  import { gsap, motoRidotto } from '../scripts/moto';
-
-  // Galería horizontal: el scroll vertical desplaza el carril
-  const binario = document.querySelector<HTMLElement>('.galleria__binario');
-  if (binario && !motoRidotto) {
-    const distanza = () => binario.scrollWidth - window.innerWidth;
-    gsap.to(binario, {
-      x: () => -distanza(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.galleria',
-        start: 'top top',
-        end: () => `+=${distanza()}`,
-        pin: true,
-        scrub: 1,
-        invalidateOnRefresh: true,
-      },
-    });
-  } else if (binario) {
-    binario.parentElement!.style.overflowX = 'auto';
-  }
-</script>
