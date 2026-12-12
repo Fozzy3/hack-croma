@@ -1,0 +1,69 @@
+// Dispara asignaciones simultáneas contra un mismo rubro: el tope nunca se pasa (C8).
+// Se corre con `make carga`. Deja datos en la base: no usar la de la demo.
+import http from 'k6/http';
+import { check } from 'k6';
+import exec from 'k6/execution';
+
+const API = __ENV.API || 'http://localhost:8080';
+const CABEN = 100;
+const VALOR = 1000000;
+
+export const options = {
+  scenarios: { pico: { executor: 'shared-iterations', vus: 50, iterations: 500, maxDuration: '2m' } },
+  thresholds: {
+    checks: ['rate==1'],
+    // Igual al lock_timeout de la API: más que eso y alguien habría recibido un 503.
+    'http_req_duration{paso:asignar}': ['p(95)<5000'],
+  },
+};
+
+// Un 409 es la respuesta correcta cuando ya no cabe.
+http.setResponseCallback(http.expectedStatuses(200, 201, 204, 409));
+
+function enviar(ruta, cuerpo, paso = 'preparar') {
+  return http.post(API + ruta, JSON.stringify(cuerpo), {
+    headers: { 'Content-Type': 'application/json', 'X-Rol': 'coordinador' },
+    tags: { paso },
+  });
+}
+
+const rubro = (id) => http.get(`${API}/cuadre`).json('rubros').find((r) => r.id === id);
+const ultimo = (ruta) => Math.max(...http.get(API + ruta).json().map((x) => x.id));
+
+export function setup() {
+  const marca = Date.now();
+  enviar('/actores', { nombre: `Carga ${marca}`, tipo: 'publico' });
+  const actor = ultimo('/actores');
+  enviar('/compromisos', { actorId: actor, valor: CABEN * VALOR * 10, respaldo: 'Prueba de carga' });
+  const cuadre = http.get(`${API}/cuadre`).json();
+  // Los puntos que dejan cupo para unas cien asignaciones, sea cual sea el total.
+  const puntos = Math.min(cuadre.reservaPb, Math.ceil((CABEN * VALOR * 10000) / cuadre.total));
+  enviar('/rubros', { nombre: `Carga ${marca}`, porcentajePb: puntos, ciiu: '' });
+  const id = http.get(`${API}/cuadre`).json('rubros').find((r) => r.nombre === `Carga ${marca}`)?.id;
+  const proveedor = enviar('/proveedores', {
+    nit: `9${String(marca).slice(-8)}`, razonSocial: `Carga ${marca}`, fechaCreacion: '2015-01-01', ciiu: '3600',
+    direccion: `Carga ${marca}`, contratosPrevios: 5, beneficiarios: true, antecedentes: false,
+  }).json();
+  if (!id || proveedor.estado !== 'aprobado') exec.test.abort(`no se pudo preparar: rubro ${id}, ${JSON.stringify(proveedor)}`);
+  return { actor, rubro: id, proveedor: proveedor.id, caben: Math.floor(rubro(id).tope / VALOR) };
+}
+
+export default function (d) {
+  const r = enviar('/asignaciones', {
+    actorId: d.actor, rubroId: d.rubro, proveedorId: d.proveedor, municipio: 'Pereira', item: 'Carga', unidad: 'unidad',
+    cantidad: 1, precioUnitario: VALOR, acto: 'Prueba de carga',
+  }, 'asignar');
+  check(r, {
+    'aceptada, o bloqueada por el tope': (x) => x.status === 201 || (x.status === 409 && x.json('codigo') === 'tope_excedido'),
+  });
+}
+
+export function teardown(d) {
+  const r = rubro(d.rubro);
+  console.log(`caben ${d.caben}; asignado ${r.asignado} de un tope de ${r.tope}`);
+  check(r, {
+    'nunca pasa el tope': (x) => x.asignado <= x.tope,
+    'se aceptan exactamente las que caben': (x) => x.asignado === d.caben * VALOR,
+  });
+  check(http.get(`${API}/ledger/verify`), { 'la auditoría sigue íntegra': (x) => x.json('valid') === true });
+}

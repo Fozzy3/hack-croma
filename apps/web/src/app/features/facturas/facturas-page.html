@@ -42,12 +42,20 @@
                   }
                 </ul>
               }
+              @if (beneficiarios(f); as texto) {
+                <p class="muted" role="status">{{ texto }}</p>
+              }
             </div>
             @if (f.estado === 'registrada') {
               <div class="row">
                 @if (f.recibida < f.cantidad) {
                   <button type="button" class="ghost" [attr.aria-label]="'Registrar recibido de la factura ' + f.numero"
                           (click)="abrirRecibido(f)">Registrar recibido</button>
+                }
+                @if (!f.pendientes.length && !beneficiarios(f)) {
+                  <button type="button" class="ghost" [disabled]="enviando()"
+                          [attr.aria-label]="'Llamar a beneficiarios de la factura ' + f.numero"
+                          (click)="llamar(f)">Llamar a beneficiarios</button>
                 }
                 @if (!f.pendientes.length) {
                   <button type="button" [disabled]="enviando()" [attr.aria-label]="'Registrar pago de la factura ' + f.numero"

@@ -177,7 +177,7 @@ public class FacturaService {
         return f;
     }
 
-    private Factura buscar(long id) {
+    public Factura buscar(long id) {
         return consultar("WHERE f.id = ?", id).stream().findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("no existe la factura " + id));
     }
@@ -190,7 +190,8 @@ public class FacturaService {
                         a -> new Pendiente("Alerta: " + a.get("evidencia"), "revisor", (Integer) a.get("dias")), Collectors.toList())));
         return jdbc.query("""
                 SELECT f.*, a.rol AS pidio, (now()::date - f.creada_en::date) AS espera,
-                       COALESCE((SELECT sum(r.cantidad) FROM recibido r WHERE r.factura_id = f.id), 0)::bigint AS recibida
+                       COALESCE((SELECT sum(r.cantidad) FROM recibido r WHERE r.factura_id = f.id), 0)::bigint AS recibida,
+                       (SELECT count(*) FROM llamada l WHERE l.factura_id = f.id AND l.respuesta IS NULL) AS sin_contestar
                 FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
                 """ + filtro, (rs, n) -> {
                     long id = rs.getLong("id");
@@ -201,6 +202,10 @@ public class FacturaService {
                         if (falta > 0) {
                             pendientes.add(new Pendiente("Falta el recibido de %d de %d".formatted(falta, rs.getLong("cantidad")),
                                     "un rol distinto de " + rs.getString("pidio"), rs.getInt("espera")));
+                        }
+                        if (rs.getLong("sin_contestar") > 0) {
+                            pendientes.add(new Pendiente("Falta que conteste %d beneficiario".formatted(rs.getLong("sin_contestar")),
+                                    "la llamada en curso", rs.getInt("espera")));
                         }
                     }
                     return new Factura(id, rs.getLong("asignacion_id"), rs.getString("numero"), rs.getString("cufe"),

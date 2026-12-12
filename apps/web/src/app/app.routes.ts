@@ -46,5 +46,10 @@ export const routes: Routes = [
     title: 'Geovisor',
     loadComponent: () => import('./features/geo/geo-page').then((m) => m.GeoPage),
   },
+  {
+    path: 'llamada',
+    title: 'Llamada al beneficiario',
+    loadComponent: () => import('./features/llamada/llamada-page').then((m) => m.LlamadaPage),
+  },
   { path: '**', redirectTo: 'cupo' },
 ];
