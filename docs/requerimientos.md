@@ -85,7 +85,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 
 ### R5. Factura y recibido
 - Cada factura tiene un nivel, con color, ícono y texto: **rojo** si está bloqueada, rechazada o con una alerta abierta; **amarillo** si falta el recibido; **verde** si está lista para pagar o pagada. Lo calcula el back (`nivel`).
-- **Hecho** en `/facturas`, menos la IA. Con la factura electrónica en XML los datos se leen sin IA; la IA queda para PDF o fotos.
+- **Hecho** en `/facturas`. El XML se lee sin IA; el PDF con texto, con IA, y una persona confirma. No lee fotos ni PDF escaneados: esos datos se llenan a mano.
 - Se bloquea si el CUFE ya existe (F1), si supera lo que queda del contrato (F2) o si el NIT no es el del proveedor (F3). El recibido no lo registra el rol que pidió el gasto (F4) y no se paga con pendientes (F5).
 - Al cargar una factura en PDF, la IA extrae NIT, número, CUFE, fecha, ítem, cantidad, precio unitario y total. Una persona confirma los datos.
 - Si la IA falla, los campos se llenan a mano.
@@ -229,7 +229,7 @@ Los contratos de SECOP y los precios de referencia están en el data warehouse d
 | `GET /rubros` · `POST /rubros` · `POST /rubros/mover-puntos` | R2 |
 | `POST /proveedores` · `GET /proveedores` · `GET` y `POST /proveedores/politica` | R3 |
 | `POST /asignaciones` | R4. Si una regla la bloquea, responde 409 con `{regla, mensaje, faltante}` |
-| `POST /facturas/extraer` (falta) · `GET /facturas` · `POST /facturas` · `POST /facturas/{id}/recibido` · `POST /facturas/{id}/pagar` | R5 |
+| `POST /ai/facturas` (PDF) · `GET /facturas` · `POST /facturas` · `POST /facturas/{id}/recibido` · `POST /facturas/{id}/pagar` | R5 |
 | `GET /alertas` · `POST /alertas/{id}/liberar` · `POST /alertas/{id}/confirmar` | R6 |
 | `GET /cuadre` | R7 |
 | `GET /ledger` · `GET /ledger/verify` | R8 (ya funciona) |
