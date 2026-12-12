@@ -33,6 +33,14 @@ const funzioni = [
   { titolo: 'Sobre SECOP, sin salir', testo: 'Una extensión muestra el análisis del contrato al lado de la página de SECOP II, de solo lectura.' },
 ];
 const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cumple', 'las', 'reglas.'] };
+const pigmentiCifre = [
+  { v: 'var(--p-ultramar)', n: 'Lapislázuli' },
+  { v: 'var(--p-cinabro)', n: 'Bermellón' },
+  { v: 'var(--p-ocra)', n: 'Ocre' },
+  { v: 'var(--p-verde)', n: 'Cardenillo' },
+];
+const pigmentiFunz = ['var(--p-ultramar)', 'var(--p-cinabro)', 'var(--p-verde)', 'var(--p-ocra)', 'var(--p-terra)', 'var(--p-ultramar)'];
 ---
 <!doctype html>
 <html lang="es">
@@ -71,13 +79,16 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       <section class="eroe su-nero" id="inicio">
         <div class="eroe__fondo" data-prospettiva></div>
         <div class="wrap eroe__in">
-          <p class="eyebrow">Reto PNUD · SIGOB / GovTech Hackathon 2026</p>
-          <h1 class="eroe__titolo">Ningún peso avanza <em class="s">si no cumple las reglas.</em></h1>
-          <p class="eroe__lead">
+          <p class="eyebrow intro" style="--d: 0.2s">Reto PNUD · SIGOB / GovTech Hackathon 2026</p>
+          <h1 class="eroe__titolo" aria-label="Ningún peso avanza si no cumple las reglas.">
+            {titolo.piano.map((w, k) => <Fragment>{k > 0 && ' '}<span class="parola" aria-hidden="true"><span style={`--d: ${0.45 + k * 0.08}s`}>{w}</span></span></Fragment>)}
+            {' '}<em class="s">{titolo.corsivo.map((w, k) => <Fragment>{k > 0 && ' '}<span class="parola" aria-hidden="true"><span style={`--d: ${0.75 + k * 0.08}s`}>{w}</span></span></Fragment>)}</em>
+          </h1>
+          <p class="eroe__lead intro" style="--d: 1.25s">
             Control previo del gasto de la emergencia. Proveedores, topes por rubro y facturas se validan antes de asignar
             y antes de pagar, como apoyo al ordenador del gasto y al supervisor.
           </p>
-          <div class="eroe__azioni">
+          <div class="eroe__azioni intro" style="--d: 1.4s">
             <a class="btn" href={APP}>Ver el tablero <span aria-hidden="true">→</span></a>
             <a class="btn out" href="#como">Cómo funciona</a>
           </div>
@@ -92,9 +103,9 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
           <h2 id="cifre-t" class="h2">El gasto existe. <em class="s">Falta cruzarlo.</em></h2>
         </div>
         <dl class="celdas cifre">
-          {cifre.map((c) => (
-            <div class="cifra" data-entra>
-              <dt class="eyebrow">{c.e}</dt>
+          {cifre.map((c, k) => (
+            <div class="cifra" data-entra style={`--pig: ${pigmentiCifre[k].v}`}>
+              <dt class="eyebrow">{c.e} <span class="cifra__pig">· {pigmentiCifre[k].n}</span></dt>
               <dd class="cifra__v">{c.v}</dd>
               <dd class="cifra__d">{c.d}</dd>
             </div>
@@ -122,12 +133,12 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       </section>
 
       <!-- IV · Cómo funciona -->
-      <section class="blocco come" id="como" aria-labelledby="come-t">
+      <section class="blocco come su-colore" id="como" aria-labelledby="come-t">
         <div class="wrap">
           <div class="testa">
             <p class="eyebrow">IV · Cómo funciona</p>
             <h2 id="come-t" class="h2">El tope se mueve <em class="s">con el dinero.</em></h2>
-            <p class="muted">Tope del rubro = porcentaje × presupuesto comprometido. Una asignación pasa solo si cabe. Agua tiene el 30 %.</p>
+            <p class="come__nota">Tope del rubro = porcentaje × presupuesto comprometido. Una asignación pasa solo si cabe. Agua tiene el 30 %.</p>
           </div>
 
           <div class="esempio" data-esempio data-passi={JSON.stringify(passi)}>
@@ -184,8 +195,8 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
         </div>
         <ul class="celdas funzioni">
           {funzioni.map((f, i) => (
-            <li class="funzione" data-entra>
-              <span class="eyebrow">{romano[i]}</span>
+            <li class="funzione" data-entra style={`--pig: ${pigmentiFunz[i]}`}>
+              <span class="funzione__n">{romano[i]}</span>
               <h3>{f.titolo}</h3>
               <p class="muted">{f.testo}</p>
             </li>
@@ -194,7 +205,7 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       </section>
 
       <!-- VI · Partida doble -->
-      <section class="partida su-nero" id="partida">
+      <section class="partida su-colore" id="partida">
         <div class="wrap partida__in">
           <figure class="partida__quadro">
             <div class="arco arco--nero">
@@ -215,13 +226,13 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       </section>
 
       <!-- VII · Cierre -->
-      <section class="wrap blocco chiusura">
+      <section class="chiusura su-colore"><div class="wrap blocco chiusura__in">
         <figure class="arco chiusura__arco" aria-hidden="true">
           <img src={citta.src} alt="" loading="lazy" style="object-position: 50% 60%" />
         </figure>
         <h2 class="h2">Validar antes, <em class="s">no explicar después.</em></h2>
         <a class="btn" href={APP}>Ver el tablero <span aria-hidden="true">→</span></a>
-      </section>
+      </div></section>
     </main>
 
     <footer class="piede su-nero">
@@ -262,13 +273,25 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   .eroe__fondo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--m-ink) 8%, rgb(14 14 14 / 0.55) 45%, rgb(14 14 14 / 0) 75%); }
   .eroe__in { display: grid; gap: 24px; padding-block: 160px 96px; }
   .eroe__titolo { font-size: clamp(44px, 6.4vw, 84px); letter-spacing: -0.04em; max-width: 14ch; }
+  .eroe__titolo em { color: var(--p-ocra-chiaro); }
+  .parola { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .parola > span { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .parola > span { transform: translateY(105%) rotate(4deg); transform-origin: 0 100%; animation: sale 1s cubic-bezier(0.2, 0.85, 0.15, 1) var(--d) forwards; }
+    .intro { opacity: 0; transform: translateY(16px); animation: entra 0.8s cubic-bezier(0.2, 0.85, 0.15, 1) var(--d) forwards; }
+    .barra { transform: translateY(-100%); animation: baja 0.7s cubic-bezier(0.2, 0.85, 0.15, 1) 1.5s forwards; }
+  }
+  @keyframes sale { to { transform: none; } }
+  @keyframes entra { to { opacity: 1; transform: none; } }
+  @keyframes baja { to { transform: none; } }
   .eroe__lead { max-width: 56ch; font-size: 18px; color: var(--m-ink-text); }
   .eroe__azioni { display: flex; flex-wrap: wrap; gap: 12px; }
   .eroe__nota { position: absolute; bottom: 24px; left: 0; right: 0; text-align: right; }
 
   /* Cifras */
   .cifre { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .cifra { display: grid; gap: 6px; padding: 24px; }
+  .cifra { display: grid; gap: 6px; padding: 24px; box-shadow: inset 0 6px 0 var(--pig); }
+  .cifra__pig { color: var(--m-outline); }
   .cifra__v { font: 600 clamp(28px, 3.2vw, 44px)/1.05 var(--m-sans); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .cifra__d { color: var(--m-muted); font-size: 14px; }
   .cifre + .fonte { margin-top: 16px; }
@@ -276,22 +299,28 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
   /* Caso */
   .caso { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; border-top: 1px solid var(--m-ink); }
-  .caso__n { font: 600 clamp(140px, 22vw, 300px)/0.8 var(--m-sans); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+  .caso__n { font: 600 clamp(140px, 22vw, 300px)/0.8 var(--m-sans); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; color: var(--p-cinabro); }
   .caso__t { display: grid; gap: 20px; max-width: 640px; }
   @media (max-width: 860px) { .caso { grid-template-columns: 1fr; } }
 
   /* Ejemplo */
-  .come { background: var(--m-surface); border-block: 1px solid var(--m-ink); }
+  .come { background: var(--p-ultramar); }
+  .come .h2 em { color: var(--p-ocra-chiaro); }
+  .come__nota { color: rgb(255 255 255 / 0.8); }
+  .come .scheda { color: var(--m-text); box-shadow: 10px 10px 0 var(--p-ocra); border-color: var(--m-ink); }
+  .come .scheda .btn { background: var(--m-ink); color: var(--m-on-ink); border-color: var(--m-ink); }
+  .come .scheda .btn.out { background: transparent; color: var(--m-ink); border-color: var(--m-ink); }
+  .come .scheda .eyebrow { color: var(--m-muted); }
   .esempio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: start; }
-  .passi { list-style: none; padding: 0; border-top: 1px solid var(--m-ink); }
+  .passi { list-style: none; padding: 0; border-top: 1px solid rgb(255 255 255 / 0.5); }
   .passo {
     width: 100%; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline;
-    padding: 14px 12px; border: 0; border-bottom: 1px solid var(--m-line); background: none;
-    font: 400 15px/1.4 var(--m-sans); color: var(--m-muted); text-align: left; cursor: pointer;
+    padding: 14px 12px; border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.18); background: none;
+    font: 400 15px/1.4 var(--m-sans); color: rgb(255 255 255 / 0.78); text-align: left; cursor: pointer;
   }
-  .passo:hover { color: var(--m-text); background: var(--m-paper); }
-  .passo[aria-pressed='true'] { color: var(--m-text); background: var(--m-paper); box-shadow: inset 3px 0 0 var(--m-ink); font-weight: 500; }
-  .passo__n { font: 500 12px/1 var(--m-mono); color: var(--m-muted); }
+  .passo:hover { color: var(--m-on-ink); background: rgb(255 255 255 / 0.06); }
+  .passo[aria-pressed='true'] { color: var(--m-on-ink); background: rgb(255 255 255 / 0.1); box-shadow: inset 3px 0 0 var(--p-ocra-chiaro); font-weight: 500; }
+  .passo__n { font: 500 12px/1 var(--m-mono); color: var(--p-ocra-chiaro); }
 
   .scheda { position: sticky; top: calc(var(--m-bar) + 24px); display: grid; gap: 20px; padding: 28px; background: var(--m-surface); border: 1px solid var(--m-ink); box-shadow: var(--m-shadow); }
   .scheda__testa { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -317,7 +346,11 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
   /* Funciones */
   .funzioni { list-style: none; padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .funzione { display: grid; gap: 10px; align-content: start; padding: 28px; }
+  .funzione { display: grid; gap: 10px; align-content: start; padding: 28px; position: relative; transition: background 200ms ease, color 200ms ease; }
+  .funzione__n { display: grid; place-items: center; width: 36px; height: 36px; background: var(--pig); color: var(--m-on-ink); font: 500 12px/1 var(--m-mono); }
+  .funzione:hover { background: var(--pig); color: var(--m-on-ink); }
+  .funzione:hover .muted { color: rgb(255 255 255 / 0.85); }
+  .funzione:hover .funzione__n { background: var(--m-on-ink); color: var(--pig); }
   .funzione h3 { font-size: 22px; letter-spacing: -0.02em; }
   @media (max-width: 960px) { .funzioni { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .funzioni { grid-template-columns: 1fr; } }
@@ -325,16 +358,20 @@ const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   @media (max-width: 600px) { .testa__arco { display: none; } }
 
   /* Partida doble */
-  .partida { padding-block: clamp(72px, 10vw, 128px); }
+  .partida { padding-block: clamp(72px, 10vw, 128px); background: var(--p-verde); }
+  .partida .h2 em { color: var(--p-ocra-chiaro); }
   .partida__in { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 64px; align-items: center; }
   .partida__quadro { display: grid; gap: 12px; }
-  .arco--nero { border-color: var(--m-ink-line); aspect-ratio: 4 / 5; background: #1a1f24; }
+  .arco--nero { border: 0; aspect-ratio: 4 / 5; background: #1a1f24; box-shadow: 10px 10px 0 var(--m-ink); }
   .partida__t { display: grid; gap: 20px; }
-  .partida__t p:not(.eyebrow) { color: var(--m-ink-text); }
+  .partida__t p:not(.eyebrow) { color: rgb(255 255 255 / 0.88); }
+  .partida__quadro figcaption { color: rgb(255 255 255 / 0.72); }
   @media (max-width: 860px) { .partida__in { grid-template-columns: 1fr; } }
 
   /* Cierre */
-  .chiusura { display: grid; justify-items: center; text-align: center; gap: 28px; }
+  .chiusura { background: var(--p-cinabro); }
+  .chiusura__in { display: grid; justify-items: center; text-align: center; gap: 28px; }
+  .chiusura .arco { border: 0; box-shadow: 10px 10px 0 var(--m-ink); }
   .chiusura__arco { width: min(320px, 70vw); aspect-ratio: 1 / 1.1; }
   .chiusura .h2 { max-width: 16ch; }
 
