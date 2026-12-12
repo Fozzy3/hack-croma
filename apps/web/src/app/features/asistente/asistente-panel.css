@@ -1,0 +1,99 @@
+/* Botón fijo: negro con el punto azul de «aquí hay algo para ti», como el menú. */
+.lanzador {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 15;
+  display: flex; align-items: center; gap: .55rem; min-height: 3rem; padding: .6rem 1.1rem .6rem .9rem;
+  font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em;
+  background: var(--ink); box-shadow: 0 0 0 1px #5b636b, 0 8px 24px rgb(14 14 14 / .22);
+}
+.lanzador svg { width: 1.25rem; height: 1.25rem; color: #8db4d9; }
+.lanzador:focus-visible { outline-color: #8db4d9; }
+
+/* Cajón: un dialog modal pegado a la derecha. El navegador atrapa el foco y devuelve el foco al cerrar. */
+.cajon {
+  position: fixed; inset: 0 0 0 auto; width: min(28rem, 100vw); max-width: 100vw;
+  height: 100dvh; max-height: 100dvh; margin: 0; padding: 0;
+  border: 0; border-left: 1px solid var(--ink); border-radius: 0;
+}
+.cajon::backdrop { background: rgb(14 14 14 / .45); }
+.marco { display: flex; flex-direction: column; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cajon[open] { animation: entra 320ms var(--curva); }
+  .cajon[open]::backdrop { animation: aclara 320ms ease; }
+}
+@keyframes entra { from { transform: translateX(100%); } }
+@keyframes aclara { from { opacity: 0; } }
+
+.cabeza {
+  display: flex; align-items: center; gap: .5rem; padding: 1rem 1rem 1rem 1.25rem;
+  background: var(--ink); color: #fff; border-bottom: 3px solid #8db4d9;
+}
+.cabeza p { margin: 0; }
+.etiqueta { font: 500 .6875rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #8db4d9; }
+.titulo { font-weight: 600; font-size: 1.0625rem; letter-spacing: -.01em; }
+.icono {
+  display: grid; place-items: center; width: 2.5rem; padding: 0;
+  background: transparent; box-shadow: inset 0 0 0 1px #5b636b;
+}
+.icono svg { width: 1.1rem; height: 1.1rem; }
+.cabeza :focus-visible { outline-color: #8db4d9; }
+
+.chat { flex: 1; overflow-y: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.chat:focus-visible { outline-offset: -2px; }
+.inicio { color: var(--muted); font-size: .875rem; }
+.sugerencias { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.sugerencias button { width: 100%; text-align: left; font-weight: 400; font-size: .875rem; }
+
+.msg { max-width: 92%; font-size: .9375rem; overflow-wrap: anywhere; }
+.msg p, .msg ul, .msg ol { margin: 0 0 .5rem; }
+.msg > :last-child { margin-bottom: 0; }
+.msg ul, .msg ol { padding-left: 1.2rem; }
+.msg li + li { margin-top: .2rem; }
+.quien { font: 500 .6875rem/1.3 var(--mono) !important; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .3rem !important; }
+.msg:not(.persona) { padding-left: .85rem; border-left: 2px solid var(--ink); }
+.msg.persona { align-self: flex-end; padding: .6rem .8rem; background: var(--ink); color: #fff; }
+.msg.persona .quien { color: #8db4d9; }
+
+/* Bloqueado: sobrio, sin color de alarma. Dice qué pasó en palabras. */
+.msg.bloqueado { border-left: 2px dashed var(--control); color: var(--muted); }
+.bloqueo { display: flex; align-items: center; gap: .4rem; font: 500 .75rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
+.bloqueo svg { width: .95rem; height: .95rem; }
+.motivo { font-size: var(--t-small); padding: .5rem .65rem; background: var(--hover); }
+
+.escribiendo { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--muted); font-size: var(--t-small); }
+.puntos { display: inline-flex; gap: .25rem; }
+.puntos i { width: .4rem; height: .4rem; background: var(--ink); animation: punto 1s ease-in-out infinite; }
+.puntos i:nth-child(2) { animation-delay: .15s; }
+.puntos i:nth-child(3) { animation-delay: .3s; }
+@keyframes punto { 50% { opacity: .2; } }
+
+.pie { padding: .9rem 1.25rem 1.25rem; border-top: 1px solid var(--line); display: grid; gap: .6rem; }
+.pie .notice { margin: 0; }
+.entrada { display: grid; gap: .6rem; }
+.entrada textarea { min-height: 3.25rem; max-height: 10rem; font: inherit; font-size: .9375rem; resize: none; }
+.entrada .row { justify-content: space-between; }
+.hablar { display: flex; align-items: center; gap: .45rem; }
+.hablar svg { width: 1.05rem; height: 1.05rem; }
+
+/* Modo voz: negro con la onda en el azul de acento. */
+.voz { display: grid; gap: .5rem; padding: 1rem; background: var(--ink); color: #fff; }
+.voz-cabeza { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.voz-estado { margin: 0; font-weight: 500; }
+.motor {
+  padding: .2rem .45rem; font: 500 .625rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em;
+  color: #8db4d9; border: 1px solid #5b636b;
+}
+.onda { height: 4.5rem; }
+.parcial { min-height: 1.4em; margin: 0; color: #b7bec5; font-size: var(--t-small); font-style: italic; }
+.voz .acciones { gap: .5rem; }
+.voz button { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px #5b636b; }
+.voz .terminar { background: #fff; color: var(--ink); box-shadow: none; }
+.voz .terminar:hover:not(:disabled) { background: #dfe3e6; }
+.voz :focus-visible { outline-color: #8db4d9; }
+
+@media (max-width: 560px) {
+  .lanzador { right: .75rem; bottom: .75rem; }
+  .cajon { width: 100vw; border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .puntos i { animation: none; }
+}
