@@ -109,7 +109,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 
 Las dos últimas salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
 
-**Colusión entre cotizaciones.** `POST /analisis/colusion` compara de a pares las cotizaciones de una misma compra. Umbrales **(propuestos)**:
+**Colusión entre cotizaciones.** `POST /analisis/colusion` compara de a pares las cotizaciones de una misma compra. Guía para la pantalla: [front-colusion.md](front-colusion.md). Umbrales **(propuestos)**:
 
 | Señal | Se activa cuando |
 |---|---|
