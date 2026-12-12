@@ -23,6 +23,8 @@
             ],
             "styles": [
               "node_modules/@fontsource-variable/geist/index.css",
+              "node_modules/@fontsource-variable/cormorant-garamond/wght.css",
+              "node_modules/@fontsource/cinzel/latin-600.css",
               "node_modules/leaflet/dist/leaflet.css",
               "src/styles.css"
             ],
