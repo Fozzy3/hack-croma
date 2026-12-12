@@ -1,5 +1,5 @@
 /**
- * CROMA · Capa de movimiento compartida.
+ * FIORINO · Capa de movimiento compartida.
  * - Lenis: scroll suave, sincronizado con GSAP ScrollTrigger.
  * - Atributos declarativos:
  *     data-rivela              → aparece desde el sfumato (blur + opacidad)

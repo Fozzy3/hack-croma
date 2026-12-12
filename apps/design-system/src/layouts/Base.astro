@@ -13,7 +13,7 @@ interface Props {
   /** Desactiva la capa de movimiento compartida (para experimentos aislados) */
   senzaMoto?: boolean;
 }
-const { titolo, descrizione = 'Croma · sistema de diseño renacentista', senzaMoto = false } = Astro.props;
+const { titolo, descrizione = 'Fiorino · sistema de diseño renacentista', senzaMoto = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="es">
@@ -23,10 +23,10 @@ const { titolo, descrizione = 'Croma · sistema de diseño renacentista', senzaM
     <meta name="description" content={descrizione} />
     <meta name="theme-color" content="#0e0c0a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{titolo} · Croma</title>
+    <title>{titolo} · Fiorino</title>
     <script is:inline>
       document.documentElement.classList.add('js');
-      const t = localStorage.getItem('croma-tema');
+      const t = localStorage.getItem('fiorino-tema');
       if (t) document.documentElement.dataset.tema = t;
     </script>
   </head>

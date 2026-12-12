@@ -1,5 +1,5 @@
 /**
- * CROMA · Affresco: velo de sfumato sobre la obra (OGL).
+ * FIORINO · Affresco: velo de sfumato sobre la obra (OGL).
  * - El velo es ruido fractal con dominio deformado (domain warping, Inigo Quilez):
  *   f(p + 4·fbm(p + 4·fbm(p))). Deriva muy despacio, como humo.
  * - El cursor disipa el velo. Lo disipado vive en una máscara persistente

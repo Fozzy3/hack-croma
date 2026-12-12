@@ -1,8 +1,11 @@
-# Croma
+# Fiorino
 
 Sistema de diseño de inspiración renacentista. Es sobrio, inmersivo y libre: Astro, CSS puro, tipografías OFL y obras de dominio público.
 
+El florín (*fiorino*) era la moneda de oro de Florencia. Luca Pacioli publicó en 1494 la contabilidad por partida doble y en 1509 *De divina proportione*, ilustrado por Leonardo: cuentas claras y proporción, lo mismo que pide el control del gasto.
+
 ```bash
+cd apps/design-system
 npm install
 npm run dev      # http://localhost:4321
 npm run build
