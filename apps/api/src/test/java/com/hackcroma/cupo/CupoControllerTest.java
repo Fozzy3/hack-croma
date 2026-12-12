@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class CupoControllerTest {
 
     private static final String COMPLETA = """
-            {"actorId":1,"rubroId":1,"proveedor":"P","municipio":"M","item":"I","cantidad":1,"precioUnitario":50,"acto":"A"}
+            {"actorId":1,"rubroId":1,"proveedorId":1,"municipio":"M","item":"I","unidad":"unidad","cantidad":1,"precioUnitario":50,"acto":"A"}
             """;
 
     private final CupoService cupo = mock(CupoService.class);
@@ -32,7 +32,8 @@ class CupoControllerTest {
     @Test
     void elBloqueoDiceQueReglaFalloYCuantoFalta() throws Exception {
         when(cupo.asignar(any(), anyString()))
-                .thenReturn(new Asignacion(1, 1, 1, "P", "M", "I", 1, 50, 50, "A", "C1", 30));
+                .thenReturn(new Asignacion(1, 1, 1, 1L, "P", "M", "I", "unidad", 1, 50, 50, "A", null, "actor",
+                        "bloqueada", "C1", 30));
 
         mvc.perform(asignacion(COMPLETA).header("X-Rol", "actor"))
                 .andExpect(status().isConflict())

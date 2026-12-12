@@ -8,8 +8,6 @@ import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -71,7 +69,7 @@ public class CupoController {
     @PostMapping("/rubros")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Long> crearRubro(@RequestBody NuevoRubro r, @RequestHeader(ROL) String rol) {
-        return Map.of("id", cupo.crearRubro(r.nombre(), r.porcentajePb(), rol));
+        return Map.of("id", cupo.crearRubro(r.nombre(), r.porcentajePb(), r.ciiu(), rol));
     }
 
     @PostMapping("/rubros/mover-puntos")
@@ -80,27 +78,15 @@ public class CupoController {
         return cupo.cuadre();
     }
 
+    /** 201 si se aceptó o quedó en revisión (lo dice `estado`); 409 si una regla la bloqueó. */
     @PostMapping("/asignaciones")
-    public ResponseEntity<Object> asignar(@RequestBody SolicitudAsignacion s, @RequestHeader(ROL) String rol) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public Asignacion asignar(@RequestBody SolicitudAsignacion s, @RequestHeader(ROL) String rol) {
         Asignacion a = cupo.asignar(s, rol);
-        if (a.activa()) {
-            return ResponseEntity.status(HttpStatus.CREATED).body(a);
+        if (a.regla() == null) {
+            return a;
         }
-        String mensaje = "C2".equals(a.regla())
-                ? "El actor no tiene saldo suficiente en lo que comprometió"
-                : "El rubro no tiene cupo suficiente";
-        return bloqueo(a.regla(), mensaje, a.faltante());
-    }
-
-    @ExceptionHandler(ReglaIncumplida.class)
-    ResponseEntity<Object> regla(ReglaIncumplida e) {
-        return bloqueo(e.regla(), e.getMessage(), e.faltante());
-    }
-
-    /** `error` es el formato común de la API; lo demás es para explicar el bloqueo. */
-    private static ResponseEntity<Object> bloqueo(String regla, String mensaje, long faltante) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("error", mensaje, "regla", regla, "faltante", faltante));
+        throw new ReglaIncumplida(a.regla(), CupoService.mensaje(a.regla()), a.faltante());
     }
 
     public record NuevoActor(String nombre, String tipo) {
@@ -109,7 +95,7 @@ public class CupoController {
     public record NuevoCompromiso(long actorId, long valor, String respaldo) {
     }
 
-    public record NuevoRubro(String nombre, int porcentajePb) {
+    public record NuevoRubro(String nombre, int porcentajePb, String ciiu) {
     }
 
     public record MoverPuntos(Long origenId, Long destinoId, int puntosPb, String motivo) {

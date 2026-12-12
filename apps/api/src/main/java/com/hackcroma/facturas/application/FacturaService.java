@@ -1,0 +1,210 @@
+package com.hackcroma.facturas.application;
+
+import static com.hackcroma.shared.Movimientos.pesos;
+import static com.hackcroma.shared.Movimientos.texto;
+
+import com.hackcroma.cupo.application.CupoService;
+import com.hackcroma.cupo.domain.ReglaIncumplida;
+import com.hackcroma.facturas.domain.Factura;
+import com.hackcroma.facturas.domain.Factura.Pendiente;
+import com.hackcroma.facturas.domain.SolicitudFactura;
+import com.hackcroma.facturas.domain.SolicitudRecibido;
+import com.hackcroma.proveedores.domain.Nit;
+import com.hackcroma.shared.Movimientos;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Factura, recibido y pago (R5). Nada se paga con un pendiente abierto. */
+@Service
+public class FacturaService {
+
+    private final JdbcTemplate jdbc;
+    private final Movimientos movimientos;
+
+    public FacturaService(JdbcTemplate jdbc, Movimientos movimientos) {
+        this.jdbc = jdbc;
+        this.movimientos = movimientos;
+    }
+
+    /** No lanza excepción si se bloquea: el intento se guarda y se sella como evidencia. */
+    @Transactional
+    public Factura registrar(SolicitudFactura s, String rol) {
+        movimientos.bloquear();
+        Contrato c = contrato(s.asignacionId());
+        String nit = Nit.normalizar(s.nit());
+        String numero = texto(s.numero(), "el número de la factura");
+        String cufe = texto(s.cufe(), "el CUFE").toLowerCase(java.util.Locale.ROOT);
+        if (!cufe.matches("[0-9a-f]{96}")) {
+            throw new IllegalArgumentException("el CUFE tiene 96 caracteres, entre números y letras de la a a la f");
+        }
+        LocalDate fecha = Movimientos.pasada(s.fecha(), "la fecha de la factura");
+        long total = Movimientos.multiplicar(s.cantidad(), s.precioUnitario());
+        if ((s.maquinas() == null) != (s.dias() == null) || s.maquinas() != null && (s.maquinas() <= 0 || s.dias() <= 0)) {
+            throw new IllegalArgumentException("las horas de maquinaria necesitan máquinas y días mayores que cero");
+        }
+
+        String regla = null;
+        long faltante = 0;
+        long excede = facturado(c.id()) + total - c.valor();
+        if (jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM factura WHERE cufe = ? AND regla IS NULL)", Boolean.class, cufe)) {
+            regla = "F1";
+        } else if (!nit.equals(c.nit())) {
+            regla = "F3";
+        } else if (excede > 0) {
+            regla = "F2";
+            faltante = excede;
+        }
+        // Se buscan antes de insertar, para que la factura no se compare consigo misma.
+        List<String[]> alertas = regla == null ? alertas(s, c, numero, fecha, total) : List.of();
+
+        long id = movimientos.insertar(null, """
+                INSERT INTO factura (asignacion_id, numero, cufe, fecha, cantidad, precio_unitario, total, maquinas, dias,
+                                     estado, regla, faltante)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                """, c.id(), numero, cufe, fecha, s.cantidad(), s.precioUnitario(), total, s.maquinas(), s.dias(),
+                regla == null ? "registrada" : "bloqueada", regla, faltante);
+        movimientos.sellar(rol, "factura #%d %s | asignación #%d | total %d | CUFE %s…%s".formatted(id,
+                regla == null ? "registrada" : "bloqueada", c.id(), total, cufe.substring(0, 12),
+                regla == null ? "" : " | regla " + regla));
+        alertas.forEach(a -> movimientos.alertar("factura", id, a[0], a[1], rol));
+        return buscar(id);
+    }
+
+    @Transactional
+    public Factura recibir(long facturaId, SolicitudRecibido s, String rol) {
+        movimientos.bloquear();
+        Factura f = registrada(facturaId);
+        Contrato c = contrato(f.asignacionId());
+        if (c.rol().equals(rol)) {
+            throw new ReglaIncumplida("F4", "El recibido lo confirma alguien distinto de quien pidió el gasto (%s)".formatted(rol), 0);
+        }
+        if (s.cantidad() <= 0 || s.cantidad() > f.cantidad() - f.recibida()) {
+            throw new IllegalArgumentException("la cantidad recibida va de 1 a %d".formatted(f.cantidad() - f.recibida()));
+        }
+        long id = movimientos.insertar(null, """
+                INSERT INTO recibido (factura_id, recibe, fecha, cantidad, soporte, rol) VALUES (?, ?, ?, ?, ?, ?) RETURNING id
+                """, facturaId, texto(s.recibe(), "quién recibe"), Movimientos.pasada(s.fecha(), "la fecha del recibido"),
+                s.cantidad(), texto(s.soporte(), "el soporte"), texto(rol, "el rol"));
+        movimientos.sellar(rol, "recibido #%d | factura #%d | cantidad %d de %d".formatted(id, facturaId, s.cantidad(), f.cantidad()));
+        return buscar(facturaId);
+    }
+
+    /** Registra el pago; el giro lo hace la entidad en su propio sistema. */
+    @Transactional
+    public Factura pagar(long id, String rol) {
+        movimientos.bloquear();
+        Factura f = registrada(id);
+        if (!f.pendientes().isEmpty()) {
+            throw new ReglaIncumplida("F5", "Pago frenado: " + f.pendientes().stream().map(Pendiente::motivo)
+                    .collect(Collectors.joining("; ")), 0);
+        }
+        jdbc.update("UPDATE factura SET estado = 'pagada' WHERE id = ?", id);
+        movimientos.sellar(rol, "factura #%d pagada | asignación #%d | total %d".formatted(id, f.asignacionId(), f.total()));
+        return buscar(id);
+    }
+
+    public List<Factura> listar() {
+        return consultar("ORDER BY f.id DESC LIMIT 500");
+    }
+
+    public static String mensaje(String regla) {
+        return switch (regla) {
+            case "F1" -> "Ese CUFE ya está registrado: la factura es duplicada";
+            case "F3" -> "El NIT de la factura no es el del proveedor del contrato";
+            default -> "La factura supera lo que queda del contrato";
+        };
+    }
+
+    private List<String[]> alertas(SolicitudFactura s, Contrato c, String numero, LocalDate fecha, long total) {
+        List<String[]> lista = new ArrayList<>();
+        List<Map<String, Object>> parecidas = jdbc.queryForList("""
+                SELECT f.numero, f.fecha FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
+                WHERE a.proveedor_id = ? AND f.estado IN ('registrada', 'pagada')
+                  AND (lower(f.numero) = lower(?) OR (f.total = ? AND abs(f.fecha - ?::date) <= 7))
+                ORDER BY f.id LIMIT 1
+                """, c.proveedorId(), numero, total, fecha);
+        if (!parecidas.isEmpty()) {
+            Object otra = parecidas.getFirst().get("numero");
+            lista.add(new String[] {"posible_duplicada", numero.equalsIgnoreCase(otra.toString())
+                    ? "El proveedor ya tiene una factura con el número %s.".formatted(otra)
+                    : "Mismo proveedor y valor que la factura %s, con siete días o menos de diferencia.".formatted(otra)});
+        }
+        if (s.precioUnitario() > c.precio()) {
+            lista.add(new String[] {"sobreprecio", "Precio unitario de %s; el contrato lo fijó en %s."
+                    .formatted(pesos(s.precioUnitario()), pesos(c.precio()))});
+        } else if (CupoService.haySobreprecio(s.precioUnitario(), c.referencia())) {
+            lista.add(new String[] {"sobreprecio", "Precio unitario de %s; la mediana de referencia es %s."
+                    .formatted(pesos(s.precioUnitario()), pesos(c.referencia()))});
+        }
+        if (s.maquinas() != null && s.cantidad() > 24L * s.maquinas() * s.dias()) {
+            lista.add(new String[] {"cantidad_imposible", "Cobra %d horas; %d máquina(s) en %d día(s) suman máximo %d."
+                    .formatted(s.cantidad(), s.maquinas(), s.dias(), 24L * s.maquinas() * s.dias())});
+        }
+        return lista;
+    }
+
+    private long facturado(long asignacionId) {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(sum(total), 0)::bigint FROM factura
+                WHERE asignacion_id = ? AND estado IN ('registrada', 'pagada')""", Long.class, asignacionId);
+    }
+
+    private record Contrato(long id, long valor, long precio, Long referencia, String rol, long proveedorId, String nit) {
+    }
+
+    private Contrato contrato(long id) {
+        return jdbc.query("""
+                SELECT a.*, p.nit FROM asignacion a JOIN proveedor p ON p.id = a.proveedor_id
+                WHERE a.id = ? AND a.estado = 'aceptada'
+                """, (rs, n) -> new Contrato(id, rs.getLong("valor"), rs.getLong("precio_unitario"),
+                rs.getObject("precio_referencia", Long.class), rs.getString("rol"), rs.getLong("proveedor_id"), rs.getString("nit")), id)
+                .stream().findFirst().orElseThrow(() -> new IllegalArgumentException("no hay un contrato aceptado con ese id"));
+    }
+
+    private Factura registrada(long id) {
+        Factura f = buscar(id);
+        if (!f.estado().equals("registrada")) {
+            throw new IllegalArgumentException("la factura está " + f.estado());
+        }
+        return f;
+    }
+
+    private Factura buscar(long id) {
+        return consultar("WHERE f.id = ?", id).stream().findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("no existe la factura " + id));
+    }
+
+    private List<Factura> consultar(String filtro, Object... args) {
+        Map<Long, List<Pendiente>> abiertas = jdbc.queryForList("""
+                SELECT factura_id, evidencia, (now()::date - creada_en::date) AS dias FROM alerta
+                WHERE estado = 'abierta' AND factura_id IS NOT NULL ORDER BY id
+                """).stream().collect(Collectors.groupingBy(a -> (Long) a.get("factura_id"), Collectors.mapping(
+                        a -> new Pendiente("Alerta: " + a.get("evidencia"), "revisor", (Integer) a.get("dias")), Collectors.toList())));
+        return jdbc.query("""
+                SELECT f.*, a.rol AS pidio, (now()::date - f.creada_en::date) AS espera,
+                       COALESCE((SELECT sum(r.cantidad) FROM recibido r WHERE r.factura_id = f.id), 0)::bigint AS recibida
+                FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
+                """ + filtro, (rs, n) -> {
+                    long id = rs.getLong("id");
+                    long falta = rs.getLong("cantidad") - rs.getLong("recibida");
+                    List<Pendiente> pendientes = new ArrayList<>();
+                    if (rs.getString("estado").equals("registrada")) {
+                        pendientes.addAll(abiertas.getOrDefault(id, List.of()));
+                        if (falta > 0) {
+                            pendientes.add(new Pendiente("Falta el recibido de %d de %d".formatted(falta, rs.getLong("cantidad")),
+                                    "un rol distinto de " + rs.getString("pidio"), rs.getInt("espera")));
+                        }
+                    }
+                    return new Factura(id, rs.getLong("asignacion_id"), rs.getString("numero"), rs.getString("cufe"),
+                            rs.getObject("fecha", LocalDate.class), rs.getLong("cantidad"), rs.getLong("precio_unitario"),
+                            rs.getLong("total"), rs.getString("estado"), rs.getString("regla"), rs.getLong("faltante"),
+                            rs.getLong("recibida"), pendientes);
+                }, args);
+    }
+}

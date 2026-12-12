@@ -1,0 +1,71 @@
+package com.hackcroma;
+
+import com.hackcroma.cupo.application.CupoService;
+import com.hackcroma.cupo.domain.Asignacion;
+import com.hackcroma.cupo.domain.SolicitudAsignacion;
+import com.hackcroma.cupo.domain.PreciosReferencia;
+import com.hackcroma.proveedores.application.ProveedorService;
+import com.hackcroma.proveedores.domain.Proveedor;
+import com.hackcroma.proveedores.domain.SolicitudProveedor;
+import java.time.LocalDate;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+/** $1.000 M comprometidos, 30 % para Agua y un proveedor aprobado. */
+@SpringBootTest
+public abstract class BaseDePrueba {
+
+    protected static final long M = 1_000_000;
+    protected static final String ROL = "coordinador";
+
+    @Autowired
+    protected CupoService cupo;
+
+    @Autowired
+    protected ProveedorService proveedores;
+
+    @Autowired
+    protected JdbcTemplate jdbc;
+
+    @MockitoBean
+    protected PreciosReferencia precios;
+
+    protected long estado;
+    protected long agua;
+    protected long proveedor;
+
+    @BeforeEach
+    void escenario() {
+        jdbc.execute("""
+                TRUNCATE alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries
+                RESTART IDENTITY CASCADE""");
+        jdbc.update("UPDATE emergencia SET fecha_corte = '2999-12-31', maximo_tardio = ?", 100 * M);
+        when(precios.mediana(anyString(), anyString())).thenReturn(Optional.empty());
+        estado = cupo.crearActor("Entidad de prueba", "publico", ROL);
+        cupo.comprometer(estado, 1_000 * M, "CDP de prueba", ROL);
+        agua = cupo.crearRubro("Agua", 3000, "", ROL);
+        cupo.crearRubro("Albergue", 6000, "", ROL);
+        proveedor = proveedores.inscribir(solicitud("999000001", "Calle 1"), ROL).id();
+    }
+
+    /** Una empresa sin nada que revisar. */
+    protected static SolicitudProveedor solicitud(String nit, String direccion) {
+        return new SolicitudProveedor(nit, "Empresa " + nit, LocalDate.of(2015, 1, 1), "3600", direccion, 4, true, false);
+    }
+
+    protected Asignacion asignar(long proveedorId, long cantidad, long precio) {
+        return cupo.asignar(new SolicitudAsignacion(estado, agua, proveedorId, "Pereira, Risaralda", "Agua en bloque",
+                "unidad", cantidad, precio, "Resolución de prueba 001"), ROL);
+    }
+
+    protected Proveedor buscar(long id) {
+        return proveedores.listar().stream().filter(p -> p.id() == id).findFirst().orElseThrow();
+    }
+}

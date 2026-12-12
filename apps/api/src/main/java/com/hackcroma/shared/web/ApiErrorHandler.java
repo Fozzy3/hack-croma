@@ -1,5 +1,6 @@
 package com.hackcroma.shared.web;
 
+import com.hackcroma.cupo.domain.ReglaIncumplida;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,13 @@ public class ApiErrorHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
         return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    }
+
+    /** `error` es el formato común; `regla` y `faltante` explican el bloqueo. */
+    @ExceptionHandler(ReglaIncumplida.class)
+    public ResponseEntity<Map<String, Object>> regla(ReglaIncumplida e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", e.getMessage(), "regla", e.regla(), "faltante", e.faltante()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

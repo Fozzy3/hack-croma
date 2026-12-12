@@ -3,7 +3,8 @@ package com.hackcroma.cupo.domain;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** Un rubro con su tope ya calculado sobre el total comprometido. */
-public record Rubro(long id, String nombre, int porcentajePb, long tope, long asignado) {
+public record Rubro(long id, String nombre, int porcentajePb, String ciiu, long tope, long asignado, long facturado,
+                    long pagado) {
 
     public static final int CIEN_POR_CIENTO = 10_000;
 
