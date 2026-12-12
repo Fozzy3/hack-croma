@@ -3,7 +3,6 @@ import '../styles/monolito.css';
 import { obra } from '../data/obras';
 
 const APP = import.meta.env.DEV ? 'http://localhost:4200/cupo' : '/cupo';
-const prova = import.meta.env.DEV;
 const pacioli = obra('pacioli');
 const citta = obra('citta-ideale');
 const atene = obra('atene');
@@ -267,12 +266,10 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
         <p class="eyebrow">Hecho en el Claustro de la Universidad del Rosario, Bogotá · Datos abiertos de datos.gov.co · Obras de dominio público</p>
       </div>
     </footer>
-    {prova && (
-      <nav class="scelta-banner" hidden aria-label="Banner de prueba">
-        <span class="eyebrow">Banner</span>
-        {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
-      </nav>
-    )}
+    <nav class="scelta-banner" hidden aria-label="Banner de prueba">
+      <span class="eyebrow">Banner</span>
+      {banners.map((b) => <button type="button" data-scegli={b.id}>{b.nome}</button>)}
+    </nav>
   </body>
 </html>
 
@@ -512,7 +509,8 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
   html.classList.add('js');
   const pedido = new URLSearchParams(location.search).get('banner');
   // El selector es para probar: solo aparece si la dirección trae ?banner=
-  document.querySelector<HTMLElement>('.scelta-banner')!.hidden = pedido === null;
+  const selettore = document.querySelector<HTMLElement>('.scelta-banner');
+  if (selettore) selettore.hidden = pedido === null;
   const scelto = pedido || localStorage.getItem('cupo-banner');
   if (scelto && ['prospettiva', 'arco', 'flusso', 'chiostro', 'sfumato', 'geometria'].includes(scelto)) html.dataset.banner = scelto;
   const fondo = document.querySelector<HTMLElement>('[data-prospettiva]');
