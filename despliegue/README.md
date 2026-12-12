@@ -2,7 +2,7 @@
 
 Caddy recibe el tráfico, saca los certificados y sirve el front; la API y Postgres quedan en la red interna. ClickHouse no va: la API no lo usa.
 
-> **Antes de abrirlo al público:** el rol (coordinador, actor o revisor) se elige en pantalla y no hay inicio de sesión. Cualquiera con la dirección puede registrar movimientos. Úsalo solo con datos ficticios.
+> **Antes de abrirlo al público:** se entra con Google o con «Probar la demo», pero el rol (coordinador, actor o revisor) se elige en pantalla. Cualquiera que entre puede registrar movimientos. Úsalo solo con datos ficticios.
 
 ## Qué hace falta
 
@@ -17,7 +17,7 @@ Caddy recibe el tráfico, saca los certificados y sirve el front; la API y Postg
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-El workflow `release` construye las imágenes `api`, `web` y `db`, las publica en GHCR con su SBOM y las firma. La primera vez GitHub las crea privadas: hay que hacerlas públicas en *Packages* o iniciar sesión en la VM con `docker login ghcr.io`.
+El workflow `release` construye las imágenes `api`, `web`, `db` y `demo`, las publica en GHCR con su SBOM y las firma. La primera vez GitHub las crea privadas: hay que hacerlas públicas en *Packages* o iniciar sesión en la VM con `docker login ghcr.io`.
 
 Sin el workflow, las imágenes se construyen a mano desde la raíz del repo:
 
@@ -46,7 +46,10 @@ En el `.env` se llenan al menos:
 | `DOMINIO` | Sin `https://` ni `www` |
 | `VERSION` | La del tag, sin la `v` |
 | `POSTGRES_PASSWORD` | `openssl rand -hex 24`. Se fija al crear la base; cambiarla después aquí no la cambia en Postgres. |
-| `API_TOKEN` | `openssl rand -hex 24`. Protege `/ai/**` y las escrituras de `/geo`. |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Cliente OAuth de tipo aplicación web, con `https://<DOMINIO>/oauth2/callback` como redirección |
+| `OAUTH2_PROXY_COOKIE_SECRET` | `openssl rand -base64 32 \| tr -- '+/' '-_'` |
+| `API_TOKEN` | Vacío: el navegador no lo manda y Caddy ya exige sesión |
+| `LLAMADAS_ELEVENLABS`, `ELEVENLABS_AGENT_ID` | Opcionales: sin ellas habla la voz del celular ([detalle](../docs/llamada.md)) |
 | `ANALISIS_DB_*`, `DEEPINFRA_API_KEY` | Opcionales: sin ellas esos módulos responden 503 |
 
 ## 3. Verificar la firma (opcional)
