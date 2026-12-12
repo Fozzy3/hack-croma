@@ -1,0 +1,123 @@
+---
+import Esperimento from '../../layouts/Esperimento.astro';
+import { obras } from '../../data/obras';
+
+const PASSO = 900; // distancia en px entre obras sobre el eje Z
+const sala = obras.filter((o) => o.id !== 'citta-ideale');
+---
+<Esperimento slug="prospettiva">
+  <section class="corridoio" style={`--passo: ${PASSO}px; --n: ${sala.length}`}>
+    <div class="corridoio__camera">
+      <div class="corridoio__mondo">
+        <div class="pavimento" aria-hidden="true"></div>
+        {sala.map((o, i) => (
+          <figure
+            class="quadro"
+            data-z={-i * PASSO - 600}
+            style={`--x: ${i % 2 === 0 ? -1 : 1}; --z: ${-i * PASSO - 600}px; aspect-ratio: ${o.ancho}/${o.alto}; --h: ${o.alto > o.ancho ? 46 : 32}vh`}
+          >
+            <img src={o.src} alt={`${o.titulo}, ${o.autor}`} loading={i < 3 ? 'eager' : 'lazy'} />
+            <figcaption class="t-capitali">{o.titulo}</figcaption>
+          </figure>
+        ))}
+        <p class="fuga t-monumentale" data-z={-sala.length * PASSO - 600} style={`--z: ${-sala.length * PASSO - 600}px`}>
+          Il punto <em>di fuga</em>
+        </p>
+      </div>
+    </div>
+    <div class="mirino" aria-hidden="true"></div>
+  </section>
+
+  <section class="sezione contenitore pila">
+    <h2 data-dividi>Brunelleschi, <em>en CSS</em></h2>
+    <p class="t-tenue t-misura" data-rivela>
+      Un contenedor con <code>perspective</code> y un mundo con <code>transform-style: preserve-3d</code>. Cada obra vive en su
+      coordenada Z; el scroll traslada el mundo hacia la cámara. El suelo es un plano girado 90° con un patrón de líneas,
+      y las obras que quedan detrás de la cámara se desvanecen. Sin WebGL: solo transformaciones que acelera la GPU.
+    </p>
+  </section>
+</Esperimento>
+
+<style>
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; color: var(--colore-accento-chiaro); }
+  .corridoio { position: relative; height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, var(--colore-superficie) 0%, var(--colore-fondo) 65%); }
+  .corridoio__camera { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 45%; }
+  .corridoio__mondo { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; will-change: transform; }
+
+  .pavimento {
+    position: absolute;
+    left: -100vw; top: 30vh;
+    width: 200vw;
+    height: calc(var(--passo) * (var(--n) + 2));
+    transform-origin: 50% 0;
+    transform: rotateX(-90deg) translateZ(0);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(12.5vw - 1px), var(--colore-linea) calc(12.5vw - 1px) 12.5vw),
+      repeating-linear-gradient(0deg, transparent 0 calc(300px - 1px), var(--colore-linea) calc(300px - 1px) 300px);
+    mask-image: linear-gradient(0deg, transparent, #000 20%, #000 80%, transparent);
+  }
+
+  .quadro {
+    position: absolute;
+    height: var(--h);
+    left: 0; top: 0;
+    transform: translate(-50%, -55%) translate3d(calc(var(--x) * 24vw), 0, var(--z)) rotateY(calc(var(--x) * -18deg));
+    box-shadow: var(--luce-alta);
+    display: grid;
+  }
+  .quadro img { height: 100%; width: 100%; object-fit: cover; outline: 1px solid var(--colore-accento); outline-offset: 10px; }
+  .quadro figcaption { position: absolute; top: calc(100% + 1.4rem); left: 0; right: 0; text-align: center; color: var(--colore-testo-tenue); white-space: nowrap; }
+
+  .fuga {
+    position: absolute; left: 0; top: 0; white-space: nowrap;
+    transform: translate(-50%, -60%) translateZ(var(--z));
+    color: var(--colore-testo);
+  }
+  .mirino { position: absolute; left: 50%; top: 45%; width: 9px; aspect-ratio: 1; border: var(--bordo-oro); rotate: 45deg; translate: -50% -50%; opacity: 0.6; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .corridoio { height: auto; }
+    .corridoio__camera, .corridoio__mondo { position: static; perspective: none; transform: none; }
+    .quadro, .fuga { position: static; transform: none; margin: var(--spazio-5) auto; }
+    .pavimento, .mirino { display: none; }
+  }
+</style>
+
+<script>
+  import { gsap, motoRidotto } from '../../scripts/moto';
+
+  if (!motoRidotto) {
+    const mondo = document.querySelector<HTMLElement>('.corridoio__mondo')!;
+    const elementi = [...document.querySelectorAll<HTMLElement>('[data-z]')];
+    const profonditaMax = Math.abs(Math.min(...elementi.map((e) => Number(e.dataset.z)))) - 700;
+    const camera = { z: 0 };
+
+    const aggiorna = () => {
+      mondo.style.transform = `translateZ(${camera.z}px)`;
+      // niebla lejana y desvanecido al pasar junto a la cámara
+      for (const el of elementi) {
+        const d = Number(el.dataset.z) + camera.z; // 0 = plano de la pantalla
+        const vicino = gsap.utils.clamp(0, 1, (150 - d) / 450);
+        const lontano = gsap.utils.clamp(0.08, 1, 1 + (d + 600) / 3200);
+        el.style.opacity = String(Math.min(vicino, lontano));
+        el.style.visibility = d > 150 ? 'hidden' : 'visible';
+      }
+    };
+    aggiorna();
+
+    gsap.to(camera, {
+      z: profonditaMax,
+      ease: 'none',
+      onUpdate: aggiorna,
+      scrollTrigger: { trigger: '.corridoio', start: 'top top', end: () => `+=${profonditaMax * 0.9}`, pin: true, scrub: 1.4 },
+    });
+
+    // la cámara gira levemente con el cursor, como la cabeza del visitante
+    const cam = document.querySelector<HTMLElement>('.corridoio__camera')!;
+    window.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      gsap.to(cam, { perspectiveOrigin: `${50 + nx * 14}% ${45 + ny * 10}%`, duration: 1.2, ease: 'power3' });
+    });
+  }
+</script>
