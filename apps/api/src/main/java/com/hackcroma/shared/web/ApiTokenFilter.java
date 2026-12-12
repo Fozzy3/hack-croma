@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Token compartido para los endpoints que gastan plata (todo `/ai`) o que
- * escriben en el mapa (`/geo` con POST, PUT, PATCH o DELETE).
+ * Token compartido para lo que gasta créditos (todo `/ai`) y para toda escritura
+ * (POST, PUT, PATCH o DELETE).
  *
  * Apagado por defecto: sin `API_TOKEN` en el .env no filtra nada, que es lo que
  * querés en local y en una demo abierta. Con token, esos endpoints piden el
@@ -46,9 +46,7 @@ public class ApiTokenFilter extends OncePerRequestFilter {
             return true;   // sin token configurado, o preflight de CORS: pasa
         }
         String path = request.getRequestURI();
-        boolean cuestaPlata = path.startsWith("/ai");
-        boolean escribeElMapa = path.startsWith("/geo") && ESCRITURAS.contains(request.getMethod());
-        return !(cuestaPlata || escribeElMapa);
+        return !(path.startsWith("/ai") || ESCRITURAS.contains(request.getMethod()));
     }
 
     @Override

@@ -22,13 +22,14 @@ class ApiTokenFilterTest {
     }
 
     @Test
-    void protegeAiYLasEscriturasDeGeo() throws Exception {
+    void protegeAiYTodasLasEscrituras() throws Exception {
         ApiTokenFilter filtro = new ApiTokenFilter(TOKEN);
 
         assertThat(status(filtro, "POST", "/ai/ask", null)).isEqualTo(401);
         assertThat(status(filtro, "GET", "/ai/status", null)).isEqualTo(401);
         assertThat(status(filtro, "DELETE", "/geo/features/1", null)).isEqualTo(401);
         assertThat(status(filtro, "POST", "/geo/features", "otro-token")).isEqualTo(401);
+        assertThat(status(filtro, "POST", "/asignaciones", null)).isEqualTo(401);
     }
 
     @Test
@@ -37,7 +38,7 @@ class ApiTokenFilterTest {
 
         // Lectura del mapa, cadena y health siguen abiertos.
         assertThat(status(filtro, "GET", "/geo/features", null)).isEqualTo(200);
-        assertThat(status(filtro, "POST", "/ledger", null)).isEqualTo(200);
+        assertThat(status(filtro, "GET", "/cuadre", null)).isEqualTo(200);
         assertThat(status(filtro, "GET", "/health", null)).isEqualTo(200);
         // El preflight de CORS no lleva headers propios: bloquearlo rompe el front.
         assertThat(status(filtro, "OPTIONS", "/ai/chat", null)).isEqualTo(200);
