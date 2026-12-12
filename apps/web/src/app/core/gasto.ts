@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 
 import { Api } from './api';
 
-/** Lo que dijo la fuente al inscribirlo. `fuente` es «SECOP y RUES» o «simulado» (empresas ficticias). */
+/** Lo que dijo la fuente al inscribirlo. `fuente` es «SECOP y RUES», «SECOP» (sin matrícula) o «simulado» (empresas ficticias). */
 export interface Verificacion {
   fuente: string;
   contratos: number;

@@ -21,7 +21,7 @@
             <table>
               <thead>
                 <tr><th scope="col">Empresa</th><th scope="col">Estado</th>
-                  <th scope="col">Verificado en SECOP y RUES</th><th scope="col" class="num">Contratado</th></tr>
+                  <th scope="col">Verificado</th><th scope="col" class="num">Contratado</th></tr>
               </thead>
               <tbody>
                 @for (p of proveedores(); track p.id) {
@@ -37,8 +37,8 @@
                       @if (p.verificacion; as v) {
                         {{ v.contratos }} {{ v.contratos === 1 ? 'contrato' : 'contratos' }}
                         <small>Declaró {{ p.contratosPrevios }}</small>
-                        <small>{{ v.matricula ? 'Matrícula del ' + (v.matricula | date: 'dd/MM/yyyy') : 'Sin matrícula en el RUES' }}</small>
-                        <small>{{ v.fuente === 'simulado' ? 'Registro simulado' : 'Datos al ' + (v.corte | date: 'dd/MM/yyyy') }}</small>
+                        <small>{{ v.matricula ? 'Matrícula del ' + (v.matricula | date: 'dd/MM/yyyy') : 'Fecha de creación sin verificar' }}</small>
+                        <small>{{ v.fuente === 'simulado' ? 'Registro simulado' : v.fuente + (v.corte ? ', datos al ' + (v.corte | date: 'dd/MM/yyyy') : '') }}</small>
                       } @else {
                         <span class="bad">Sin verificar</span>
                         <small>Declaró {{ p.contratosPrevios }} contratos</small>
@@ -74,7 +74,7 @@
           <label>Dirección de la empresa <input name="direccion" required maxlength="200" autocomplete="off"></label>
           <label class="marca"><input name="beneficiarios" type="checkbox"> Entregó la declaración de beneficiarios finales</label>
           <label class="marca"><input name="antecedentes" type="checkbox"> Tiene sanciones o inhabilidades vigentes</label>
-          <p class="notice">Al inscribir se comparan los contratos con SECOP y la fecha de creación con el RUES. Las sanciones son declaradas; las multas salen de SECOP.</p>
+          <p class="notice">Al inscribir se comparan los contratos con SECOP. La fecha de creación se compara con el RUES solo si hay dato. Las sanciones son declaradas; las multas salen de SECOP.</p>
           <div role="alert">
             @if (error(); as mensaje) {
               <p class="notice bad">{{ mensaje }}</p>

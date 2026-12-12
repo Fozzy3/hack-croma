@@ -85,7 +85,7 @@ export class GeoPage implements AfterViewInit, OnDestroy {
 
   readonly capas = computed(() => [
     { id: 't-propios', titulo: 'Contratos de la plataforma', ...this.resumir(this.propios()) },
-    { id: 't-secop', titulo: 'Contratos del sismo en SECOP', ...this.resumir(this.publicos()) },
+    { id: 't-secop', titulo: 'Contratos del sismo en SECOP I y II', ...this.resumir(this.publicos()) },
   ]);
 
   private mapa?: L.Map;
