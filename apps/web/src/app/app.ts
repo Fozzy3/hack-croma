@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Api, ROLES, rol } from './core/api';
+import { PERFILES } from './core/perfiles';
 import { LOCAL, Yo, rutaDeSalida, yo } from './core/sesion';
+import { Fumo } from './shared/fumo';
 
 /** Portada pública: en local la sirve el sistema de diseño en :4321. */
 const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
@@ -10,7 +12,7 @@ const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
 /** Cascarón: navegación entre módulos y el outlet donde se cargan. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -19,8 +21,24 @@ export class App {
   readonly rol = rol;
   readonly yo = yo;
 
+  readonly perfil = computed(() => PERFILES[rol()]);
+
+  /**
+   * Sin sesión el interceptor ya está mandando a /ingresar: no se dibuja nada mientras tanto.
+   * Cualquier otro error (la API caída, en local) deja entrar igual.
+   */
   constructor() {
-    inject(Api).get<Yo>('/yo').then((y) => yo.set(y), () => {});
+    inject(Api).get<Yo>('/yo').then(
+      (y) => yo.set(y),
+      (e: { status?: number; error?: { codigo?: string } }) => {
+        if (!(e?.status === 401 && e.error?.codigo === 'sin_sesion')) yo.set({ correo: null, demo: false });
+      },
+    );
+  }
+
+  /** Las pantallas donde el rol elegido tiene algo que hacer llevan una marca en el menú. */
+  actua(ruta: string): boolean {
+    return this.perfil().rutas.some((r) => r.ruta === ruta);
   }
 
   /** Con `<base href="/">` un ancla normal recargaría la portada. */

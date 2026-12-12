@@ -1,6 +1,8 @@
+@if (yo()) {
 <a class="salto" href="#contenido" (click)="saltar($event, contenido)">Ir al contenido</a>
 <div class="shell">
   <aside class="side">
+    <app-fumo />
     <p class="brand">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M4 21V11a8 8 0 0 1 16 0v10"/>
@@ -10,7 +12,7 @@
     </p>
 
     <nav class="nav" aria-label="Principal">
-      <a routerLink="/cupo" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a routerLink="/cupo" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/cupo')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 6h11M3 12h17M3 18h7M18 3v6M14 15v6"/>
@@ -18,7 +20,7 @@
         Cupo
       </a>
 
-      <a routerLink="/proveedores" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a routerLink="/proveedores" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/proveedores')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 21h18M5 21V5l8-2v18M13 9l6 2v10M8 8h2M8 12h2M8 16h2"/>
@@ -26,7 +28,7 @@
         Proveedores
       </a>
 
-      <a routerLink="/facturas" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a routerLink="/facturas" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/facturas')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 3v18l2-1.5L9 21l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V3l-2 1.5L15 3l-2 1.5L11 3 9 4.5ZM9 9h6M9 13h6"/>
@@ -34,7 +36,7 @@
         Facturas y pagos
       </a>
 
-      <a routerLink="/alertas" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a routerLink="/alertas" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/alertas')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 4 2.5 20h19ZM12 10v4M12 17h.01"/>
@@ -42,7 +44,7 @@
         Alertas
       </a>
 
-      <a routerLink="/cadena" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a routerLink="/cadena" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/cadena')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/>
@@ -52,7 +54,7 @@
         Auditoría
       </a>
 
-      <a routerLink="/geo" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a routerLink="/geo" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/geo')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0Z"/>
@@ -84,6 +86,21 @@
   </aside>
 
   <main #contenido tabindex="-1">
+    @for (p of [perfil()]; track rol()) {
+      <section class="perfil" aria-live="polite">
+        <p class="perfil__rol">{{ rol() }}</p>
+        <div>
+          <p class="perfil__titulo">{{ p.titulo }}</p>
+          <p class="perfil__texto">{{ p.resumen }}</p>
+        </div>
+        <nav class="perfil__rutas" aria-label="Lo que hace este rol">
+          @for (r of p.rutas; track r.ruta) {
+            <a [routerLink]="r.ruta">{{ r.nombre }} <span aria-hidden="true">→</span></a>
+          }
+        </nav>
+      </section>
+    }
     <router-outlet />
   </main>
 </div>
+}

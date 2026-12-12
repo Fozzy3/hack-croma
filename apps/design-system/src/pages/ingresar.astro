@@ -85,6 +85,11 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
   document.querySelector<HTMLAnchorElement>('[data-google]')!.href = '/oauth2/start?rd=' + encodeURIComponent(destino);
   document.querySelector<HTMLAnchorElement>('[data-demo]')!.href = '/demo?rd=' + encodeURIComponent(destino);
 
+  // Con sesión (Google o demo) no tiene sentido pedirla otra vez: se entra directo.
+  fetch(`https://api.${location.hostname.replace(/^www\./, '')}/yo`, { credentials: 'include' })
+    .then((r) => { if (r.ok) location.replace(destino); })
+    .catch(() => {});
+
   const fondo = document.querySelector<HTMLElement>('[data-gl]')!;
   avviaBannerGL(fondo, 'sfumato', JSON.parse(fondo.dataset.quadro!));
 </script>
