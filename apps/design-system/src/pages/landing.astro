@@ -34,27 +34,13 @@ const funzioni = [
 ];
 const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cumple', 'las', 'reglas.'] };
-const vitruviano = obra('vitruviano');
 
 // Banners candidatos (se elige con ?banner= o con el selector)
 const banners = [
   { id: 'prospettiva', nome: 'A · Prospettiva', nota: 'Perspectiva · Brunelleschi, c. 1415' },
   { id: 'arco', nome: 'B · Arcada', nota: `${citta.titulo} · ${citta.autor}` },
-  { id: 'registro', nome: 'C · Registro', nota: 'Datos ficticios de la demo' },
-  { id: 'vitruvio', nome: 'D · Vitruvio', nota: `${vitruviano.titulo} · ${vitruviano.autor}, ${vitruviano.anio}` },
 ];
 
-// Movimientos de ejemplo para el banner Registro (ficticios)
-const movimenti = [
-  { rubro: 'Agua', actor: 'Alcaldía Ejemplo', valor: '$220 M', stato: 'ok', testo: 'Aceptada' },
-  { rubro: 'Vivienda', actor: 'Alcaldía Ejemplo', valor: '$180 M', stato: 'ok', testo: 'Aceptada' },
-  { rubro: 'Agua', actor: 'Alcaldía Ejemplo', valor: '$50 M', stato: 'no', testo: 'Bloqueada · C1' },
-  { rubro: 'Salud', actor: 'Fundación Ejemplo', valor: '$36 M', stato: 'rev', testo: 'En revisión' },
-  { rubro: 'Agua', actor: 'Cooperante Ejemplo', valor: '$60 M', stato: 'ok', testo: 'Aceptada' },
-  { rubro: 'Vías', actor: 'Alcaldía Ejemplo', valor: '$12 M', stato: 'no', testo: 'Retenida · CUFE repetido' },
-  { rubro: 'Vivienda', actor: 'Cooperante Ejemplo', valor: '$95 M', stato: 'ok', testo: 'Aceptada' },
-  { rubro: 'Salud', actor: 'Alcaldía Ejemplo', valor: '$140 M', stato: 'no', testo: 'Bloqueada · C1' },
-];
 
 ---
 <!doctype html>
@@ -68,7 +54,8 @@ const movimenti = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       document.documentElement.classList.add('js');
-      const b = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner') || 'prospettiva';
+      const scelto = new URLSearchParams(location.search).get('banner') || localStorage.getItem('cupo-banner');
+      const b = scelto === 'arco' ? 'arco' : 'prospettiva';
       document.documentElement.dataset.banner = b;
     </script>
   </head>
@@ -98,21 +85,17 @@ const movimenti = [
       <section class="eroe su-nero" id="inicio">
         <div class="eroe__fondo b b-prospettiva" data-prospettiva></div>
 
-        <div class="b b-arco" aria-hidden="true">
-          <span class="b-arco__eco b-arco__eco--2"></span>
-          <span class="b-arco__eco b-arco__eco--1"></span>
-          <figure class="b-arco__finestra"><img src={citta.src} alt="" /></figure>
+        <div class="b b-arco" aria-hidden="true" data-arcada>
+          <figure class="b-arco__finestra">
+            <img src={citta.src} alt="" data-strato="-0.6" />
+            <div class="b-arco__corridoio" data-strato="1">
+              {[0, 1, 2, 3, 4].map((k) => <span class="b-arco__eco" style={`--k: ${k}`}></span>)}
+            </div>
+          </figure>
+          <span class="b-arco__ombra" data-strato="0.35"></span>
         </div>
 
-        <div class="b b-registro" aria-hidden="true">
-          <div class="b-registro__testa"><span class="punto"></span> Registro · en vivo</div>
-          <ol class="b-registro__righe" data-registro data-movimenti={JSON.stringify(movimenti)}></ol>
-          <div class="b-registro__piede">Cadena íntegra · bloque <b data-blocco>1.284</b> · <span data-hash>9f3a…c27e</span></div>
-        </div>
 
-        <figure class="b b-vitruvio" aria-hidden="true">
-          <img src={vitruviano.src} alt="" />
-        </figure>
         <div class="wrap eroe__in">
           <p class="eyebrow intro" style="--d: 0.2s">Reto PNUD · SIGOB / GovTech Hackathon 2026</p>
           <h1 class="eroe__titolo" aria-label="Ningún peso avanza si no cumple las reglas.">
@@ -334,81 +317,48 @@ const movimenti = [
   .eroe { --borde: calc(max(0px, (100vw - var(--m-max)) / 2) + var(--m-gutter)); }
   .b { display: none; }
   :global(html[data-banner='prospettiva']) .b-prospettiva,
-  :global(html[data-banner='arco']) .b-arco,
-  :global(html[data-banner='registro']) .b-registro,
-  :global(html[data-banner='vitruvio']) .b-vitruvio { display: block; }
+  :global(html[data-banner='arco']) .b-arco { display: block; }
   :global(html[data-banner='prospettiva']) .eroe__nota [data-nota='prospettiva'],
-  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'],
-  :global(html[data-banner='registro']) .eroe__nota [data-nota='registro'],
-  :global(html[data-banner='vitruvio']) .eroe__nota [data-nota='vitruvio'] { display: inline; }
+  :global(html[data-banner='arco']) .eroe__nota [data-nota='arco'] { display: inline; }
 
-  /* B · Arcada: tres arcos que fugan; el de adelante abre la obra */
+  /* B · Arcada: una ventana en arco que se abre y, dentro, un corredor de
+     arcos que avanza hacia el espectador, como al caminar por el claustro. */
   .b-arco { position: absolute; inset: 0; z-index: -1; }
-  .b-arco__finestra, .b-arco__eco {
-    position: absolute; bottom: 0; border-radius: 999px 999px 0 0;
-    border: 1px solid rgb(255 255 255 / 0.35); border-bottom: 0;
+  .b-arco__finestra {
+    position: absolute; bottom: 0; right: var(--borde);
+    width: min(36vw, 540px); height: min(80svh, 780px); margin: 0;
+    border-radius: 999px 999px 0 0; overflow: hidden; background: #1a1f24;
   }
-  .b-arco__finestra { right: var(--borde); width: min(34vw, 520px); height: min(78svh, 760px); margin: 0; overflow: hidden; background: #1a1f24; }
-  .b-arco__finestra img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-  .b-arco__eco--1 { right: calc(var(--borde) + min(34vw, 520px) * 0.42); width: min(22vw, 330px); height: min(56svh, 540px); border-color: rgb(255 255 255 / 0.22); }
-  .b-arco__eco--2 { right: calc(var(--borde) + min(34vw, 520px) * 0.72); width: min(15vw, 230px); height: min(40svh, 390px); border-color: rgb(255 255 255 / 0.12); }
+  .b-arco__finestra img { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; object-fit: cover; object-position: 50% 55%; }
+  .b-arco__finestra::after { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(0deg, rgb(14 14 14 / 0.55), rgb(14 14 14 / 0) 40%); pointer-events: none; }
+  .b-arco__corridoio { position: absolute; inset: 0; z-index: 1; }
+  .b-arco__eco {
+    position: absolute; left: 50%; bottom: 0; width: 100%; height: 100%;
+    border: 1.5px solid rgb(255 255 255 / 0.8); border-bottom: 0; border-radius: 999px 999px 0 0;
+    transform-origin: 50% 100%; translate: -50% 0; scale: 0.2; opacity: 0;
+  }
+  .b-arco__ombra {
+    position: absolute; bottom: 0; right: calc(var(--borde) - 14px); z-index: -1;
+    width: min(36vw, 540px); height: min(80svh, 780px);
+    border: 1px solid rgb(255 255 255 / 0.25); border-bottom: 0; border-radius: 999px 999px 0 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .b-arco__finestra { animation: apre 1.4s cubic-bezier(0.2, 0.85, 0.15, 1) 0.2s both; }
-    .b-arco__finestra img { animation: avvicina 6s cubic-bezier(0.2, 0.85, 0.15, 1) both; }
-    .b-arco__eco--1 { animation: entra-arco 1s cubic-bezier(0.2, 0.85, 0.15, 1) 0.5s both; }
-    .b-arco__eco--2 { animation: entra-arco 1s cubic-bezier(0.2, 0.85, 0.15, 1) 0.7s both; }
+    .b-arco__finestra img { animation: respira 14s ease-in-out 1.6s infinite alternate; }
+    .b-arco__eco { animation: avanza 7s linear calc(1.2s + var(--k) * -1.4s) infinite; }
+    .b-arco__ombra { animation: entra-arco 1s cubic-bezier(0.2, 0.85, 0.15, 1) 0.9s both; }
   }
+  @media (prefers-reduced-motion: reduce) { .b-arco__eco { opacity: 0.4; scale: calc(0.35 + var(--k) * 0.12); } }
   @keyframes apre { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes avvicina { from { transform: scale(1.18); } }
-  @keyframes entra-arco { from { opacity: 0; transform: translateY(24px); } }
-  @media (max-width: 860px) { .b-arco__eco { display: none; } .b-arco__finestra { opacity: 0.35; } }
-
-  /* C · Registro: movimientos que entran; los bloqueados en bermellón */
-  .b-registro {
-    position: absolute; right: var(--borde); top: 50%; translate: 0 -46%; z-index: 0;
-    width: min(40vw, 560px); padding: 20px 22px;
-    border: 1px solid var(--m-ink-line); background: rgb(20 23 26 / 0.9);
-    font: 400 13px/1.5 var(--m-mono); color: var(--m-ink-text);
-    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  @keyframes respira { from { scale: 1; } to { scale: 1.08; } }
+  @keyframes avanza {
+    0% { scale: 0.18; opacity: 0; }
+    15% { opacity: 0.7; }
+    80% { opacity: 0.35; }
+    100% { scale: 1.12; opacity: 0; }
   }
-  .b-registro__testa, .b-registro__piede { display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; color: var(--m-ink-muted); }
-  .b-registro__piede { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--m-ink-line); }
-  .b-registro__piede b { color: var(--m-on-ink); font-weight: 500; }
-  .punto { width: 7px; height: 7px; border-radius: 50%; background: var(--p-cinabro); animation: batte 1.6s ease-in-out infinite; }
-  @keyframes batte { 50% { opacity: 0.3; } }
-  .b-registro__righe { list-style: none; padding: 0; margin: 12px 0 0; display: grid; }
-  .b-registro__righe :global(li) {
-    display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: baseline;
-    padding: 10px 0; border-top: 1px solid var(--m-ink-line);
-  }
-  .b-registro__righe :global(li:first-child) { animation: riga 600ms cubic-bezier(0.2, 0.85, 0.15, 1) both; }
-  .b-registro__righe :global(.ora) { color: var(--m-ink-muted); }
-  .b-registro__righe :global(.chi) { color: var(--m-on-ink); font-family: var(--m-sans); font-size: 14px; }
-  .b-registro__righe :global(.chi small) { display: block; color: var(--m-ink-muted); font: 400 12px var(--m-mono); }
-  .b-registro__righe :global(.val) { text-align: right; color: var(--m-on-ink); }
-  .b-registro__righe :global(.stato) { grid-column: 2 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .b-registro__righe :global(.stato.ok) { color: var(--m-ink-text); }
-  .b-registro__righe :global(.stato.rev) { color: var(--p-lapis-chiaro); }
-  .b-registro__righe :global(.stato.no) { color: #f08a7a; }
-  .b-registro__righe :global(li.no) { box-shadow: inset 2px 0 0 var(--p-cinabro); padding-left: 10px; }
-  @keyframes riga { from { opacity: 0; transform: translateY(-12px); background: rgb(255 255 255 / 0.06); } }
-  @media (max-width: 960px) { .b-registro { display: none !important; } }
-
-  /* D · Vitruvio: banner claro; un círculo abre el dibujo */
-  :global(html[data-banner='vitruvio']) .eroe { background: var(--m-paper); color: var(--m-text); }
-  :global(html[data-banner='vitruvio']) .eroe .eyebrow { color: var(--m-muted); }
-  :global(html[data-banner='vitruvio']) .eroe__lead { color: var(--m-muted); }
-  :global(html[data-banner='vitruvio']) .eroe__titolo em { color: var(--p-ultramar); }
-  :global(html[data-banner='vitruvio']) .eroe .btn { background: var(--m-ink); color: var(--m-on-ink); border-color: var(--m-ink); }
-  :global(html[data-banner='vitruvio']) .eroe .btn.out { background: transparent; color: var(--m-ink); border-color: var(--m-ink); }
-  :global(html[data-banner='vitruvio']) .barra { background: var(--m-ink); }
-  .b-vitruvio { position: absolute; z-index: -1; right: var(--borde); overflow: hidden; top: 50%; translate: 0 -46%; margin: 0; width: min(36vw, 560px); aspect-ratio: 1471 / 2000; }
-  .b-vitruvio img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); filter: grayscale(1) contrast(1.05) brightness(1.06); mix-blend-mode: multiply; }
-  @media (prefers-reduced-motion: no-preference) {
-    .b-vitruvio img { animation: cerchio 1.8s cubic-bezier(0.2, 0.85, 0.15, 1) 0.2s both; }
-  }
-  @keyframes cerchio { from { clip-path: circle(0% at 50% 46%); } to { clip-path: circle(75% at 50% 46%); } }
-  @media (max-width: 860px) { .b-vitruvio { opacity: 0.25; } }
+  @keyframes entra-arco { from { opacity: 0; translate: 40px 0; } }
+  @media (max-width: 860px) { .b-arco__finestra, .b-arco__ombra { opacity: 0.35; } }
 
   /* Selector temporal de banner */
   .scelta-banner {
@@ -526,45 +476,64 @@ const movimenti = [
     html.dataset.banner = b.dataset.scegli!;
     localStorage.setItem('cupo-banner', b.dataset.scegli!);
     // reinicia las animaciones de entrada del hero
-    document.querySelectorAll<HTMLElement>('.eroe [style*="--d"], .b-arco *, .b-vitruvio img').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    document.querySelectorAll<HTMLElement>('.eroe [style*="--d"], .b-arco *').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
     aggiornaBanner();
+
+  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
+    const testo = document.querySelector<HTMLElement>('.eroe__in')!;
+    const meta = { x: 0, y: 0 }, ora = { x: 0, y: 0 };
+    addEventListener('pointermove', (e) => { meta.x = e.clientX / innerWidth - 0.5; meta.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+    const tic = () => {
+      ora.x += (meta.x - ora.x) * 0.07; ora.y += (meta.y - ora.y) * 0.07;
+      if (html.dataset.banner === 'arco') {
+        for (const el of strati) {
+          const f = Number(el.dataset.strato);
+          el.style.transform = `translate3d(${ora.x * 28 * f}px, ${ora.y * 18 * f}px, 0)`;
+        }
+      }
+      const y = Math.min(scrollY, innerHeight);
+      testo.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
+      testo.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.9)));
+      requestAnimationFrame(tic);
+    };
+    requestAnimationFrame(tic);
+  }
   }));
   aggiornaBanner();
 
-  // Registro en vivo (banner C)
-  const lista = document.querySelector<HTMLOListElement>('[data-registro]');
-  if (lista) {
-    interface Mov { rubro: string; actor: string; valor: string; stato: string; testo: string }
-    const movs: Mov[] = JSON.parse(lista.dataset.movimenti!);
-    const blocco = document.querySelector<HTMLElement>('[data-blocco]')!;
-    const hash = document.querySelector<HTMLElement>('[data-hash]')!;
-    let n = 1284, k = 0, minuti = 9 * 60 + 12;
-    const esadecimale = () => Math.random().toString(16).slice(2, 6);
-    const aggiungi = () => {
-      const m = movs[k++ % movs.length];
-      minuti += 1 + (k % 3);
-      const ora = `${String(Math.floor(minuti / 60) % 24).padStart(2, '0')}:${String(minuti % 60).padStart(2, '0')}`;
-      const li = document.createElement('li');
-      li.className = m.stato;
-      li.innerHTML = `<span class="ora"></span><span class="chi"></span><span class="val"></span><span class="stato ${m.stato}"></span>`;
-      (li.children[0] as HTMLElement).textContent = ora;
-      (li.children[1] as HTMLElement).innerHTML = `${m.rubro}<small></small>`;
-      (li.children[1].querySelector('small') as HTMLElement).textContent = m.actor;
-      (li.children[2] as HTMLElement).textContent = m.valor;
-      (li.children[3] as HTMLElement).textContent = m.testo;
-      lista.prepend(li);
-      while (lista.children.length > 6) lista.lastElementChild!.remove();
-      blocco.textContent = (++n).toLocaleString('es-CO');
-      hash.textContent = `${esadecimale()}…${esadecimale()}`;
+  // Profundidad con el puntero (Arcada) y texto que se aleja con el scroll (ambos)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const strati = [...document.querySelectorAll<HTMLElement>('[data-strato]')];
+    const testo = document.querySelector<HTMLElement>('.eroe__in')!;
+    const meta = { x: 0, y: 0 }, ora = { x: 0, y: 0 };
+    addEventListener('pointermove', (e) => { meta.x = e.clientX / innerWidth - 0.5; meta.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+    const tic = () => {
+      ora.x += (meta.x - ora.x) * 0.07; ora.y += (meta.y - ora.y) * 0.07;
+      if (html.dataset.banner === 'arco') {
+        for (const el of strati) {
+          const f = Number(el.dataset.strato);
+          el.style.transform = `translate3d(${ora.x * 28 * f}px, ${ora.y * 18 * f}px, 0)`;
+        }
+      }
+      const y = Math.min(scrollY, innerHeight);
+      testo.style.transform = `translate3d(0, ${y * -0.18}px, 0)`;
+      testo.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.9)));
+      requestAnimationFrame(tic);
     };
-    for (let i = 0; i < 4; i++) aggiungi();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (html.dataset.banner === 'registro' && !document.hidden) aggiungi(); }, 1800);
+    requestAnimationFrame(tic);
   }
+
 
   // Barra: transparente sobre el hero, negra al bajar
   const barra = document.querySelector<HTMLElement>('[data-barra]')!;
   const eroe = document.querySelector<HTMLElement>('.eroe')!;
-  new IntersectionObserver(([e]) => barra.classList.toggle('solida', !e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(eroe);
+  // Negra en cuanto hay scroll: el texto del hero sube y no debe pasar bajo una barra transparente
+  const aggiornaBarra = () => barra.classList.toggle('solida', scrollY > 24);
+  addEventListener('scroll', aggiornaBarra, { passive: true });
+  aggiornaBarra();
+  void eroe;
 
   // Aparición de bloques
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('dentro'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
