@@ -2,6 +2,10 @@ spring:
   application:
     name: hack-croma-api
 
+  # En local lee el .env de la raíz, si existe. Las variables del sistema mandan sobre él.
+  config:
+    import: optional:file:../../.env[.properties]
+
   datasource:
     # En producción lo inyecta docker-compose. Los defaults son para correr local.
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/hack}

@@ -1,6 +1,6 @@
 # Data warehouse de datos abiertos
 
-El back lo lee directo, en solo lectura, con el módulo `analisis` (`ANALISIS_DB_URL`, `ANALISIS_DB_USER` y `ANALISIS_DB_PASSWORD` en el `.env`). Es otra base: el cupo y los pagos siguen en el Postgres de la app.
+El back lo lee directo, en solo lectura, con el módulo `analisis` (`ANALISIS_DB_URL`, `ANALISIS_DB_USER` y `ANALISIS_DB_PASSWORD` en el `.env`). En local basta un `.env` en la raíz con esas tres líneas: no copies todo `env.example`, que trae valores de producción. Es otra base: el cupo y los pagos siguen en el Postgres de la app.
 
 Es un Postgres 19 en ClickHouse Cloud. Los datos salen de datos.gov.co, descargados completos el 12 de diciembre de 2026, y cada tabla dice su fecha de corte en `core.corte`.
 
