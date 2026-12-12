@@ -30,6 +30,9 @@ class ApiTokenFilterTest {
         assertThat(status(filtro, "DELETE", "/geo/features/1", null)).isEqualTo(401);
         assertThat(status(filtro, "POST", "/geo/features", "otro-token")).isEqualTo(401);
         assertThat(status(filtro, "POST", "/asignaciones", null)).isEqualTo(401);
+        assertThat(status(filtro, "POST", "/asistente", null)).isEqualTo(401);
+        assertThat(status(filtro, "POST", "/asistente/voz/texto", null)).isEqualTo(401);
+        assertThat(status(filtro, "GET", "/asistente/config", null)).isEqualTo(200);
     }
 
     @Test
@@ -44,6 +47,10 @@ class ApiTokenFilterTest {
         assertThat(status(filtro, "OPTIONS", "/ai/chat", null)).isEqualTo(200);
 
         assertThat(status(filtro, "POST", "/ai/ask", TOKEN)).isEqualTo(200);
+        assertThat(status(filtro, "POST", "/asistente", TOKEN)).isEqualTo(200);
+        // Sin API_TOKEN (producción) el bot puede mandarlo o no.
+        assertThat(status(new ApiTokenFilter(""), "POST", "/asistente", TOKEN)).isEqualTo(200);
+        assertThat(status(new ApiTokenFilter(""), "POST", "/asistente", null)).isEqualTo(200);
     }
 
     private static int status(ApiTokenFilter filtro, String metodo, String path, String token) throws Exception {

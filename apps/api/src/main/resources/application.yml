@@ -128,6 +128,19 @@ ai:
     # ~200k caracteres, unas 100 páginas. Más que eso va por partes.
     max-document-chars: ${AI_MAX_DOCUMENT_CHARS:200000}
 
+# ─── Asistente (web, voz y Telegram) ────────────────────────────────────────
+# Usa la key y el adaptador de DeepInfra del módulo IA. Contrato en docs/asistente.md.
+asistente:
+  # Vacío = el mismo modelo del chat.
+  modelo-juez: ${ASISTENTE_MODELO_JUEZ:}
+  modelo-stt: ${ASISTENTE_MODELO_STT:openai/whisper-large-v3-turbo}
+  # Vacío = sin Laya en la cadena del guardrail.
+  laya-url: ${ASISTENTE_LAYA_URL:}
+  # Agente de ElevenLabs del asistente (no el de las llamadas). Solo cuenta con LLAMADAS_ELEVENLABS=true.
+  elevenlabs-agente: ${ASISTENTE_ELEVENLABS_AGENT_ID:}
+  # Turnos de ida y vuelta que se reenvían: pocos, que el estado de la emergencia ya pesa.
+  historial: 4
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html    # la UI
