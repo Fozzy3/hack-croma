@@ -1,0 +1,3 @@
+# docker/postgres: la imagen oficial arranca como root para preparar el volumen y luego
+# baja a `postgres` por su cuenta. Además, solo se usa en desarrollo y en las pruebas.
+DS-0002

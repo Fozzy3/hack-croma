@@ -1,0 +1,36 @@
+# El front busca la API en api.<dominio> (ver src/app/core/api.ts).
+(cabeceras) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+{$DOMINIO} {
+	import cabeceras
+	# Si el front empieza a llamar a otro servicio, hay que agregarlo en connect-src.
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.{$DOMINIO}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	root * /srv
+	encode zstd gzip
+
+	# Angular pone un hash en el nombre: si cambia el contenido, cambia el archivo.
+	@con_hash path_regexp -[A-Z0-9]{8}\.(js|css|woff2?)$
+	header @con_hash Cache-Control "public, max-age=31536000, immutable"
+	@sin_hash not path_regexp -[A-Z0-9]{8}\.(js|css|woff2?)$
+	header @sin_hash Cache-Control no-cache
+
+	try_files {path} /index.html
+	file_server
+}
+
+api.{$DOMINIO} {
+	import cabeceras
+	encode zstd gzip
+	request_body {
+		max_size 5MB
+	}
+	reverse_proxy api:8080
+}
