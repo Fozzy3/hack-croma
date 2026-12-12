@@ -30,7 +30,7 @@ flowchart LR
 
 ## 3. Reglas del cupo (lo que más pesa)
 
-- **Total** = suma de los compromisos vigentes de los actores, con respaldo verificable.
+- **Total** = suma de los compromisos vigentes que quien coordina ya verificó contra su documento de respaldo.
 - **Tope del rubro** = porcentaje del rubro × total.
 - **Disponible** = tope − asignado.
 
@@ -45,6 +45,9 @@ flowchart LR
 | C7 | No se le pueden quitar puntos a un rubro si eso lo deja por debajo de lo ya asignado. **(propuesto)** |
 | C8 | Dos asignaciones simultáneas no pueden usar el mismo saldo. |
 | C9 | Todo cambio guarda quién, cuándo, por qué, valor anterior y valor nuevo. |
+| C10 | Un actor no puede retirar lo que ya contrató: solo su saldo libre, completo o por partes. **(propuesto)** |
+
+Con C10, un rubro puede pasar su tope, pero sus contratos siempre tienen detrás el dinero de quien los pidió. Por eso se pagan, y el excedente queda en la auditoría.
 
 ### Ejemplo, que también sirve como prueba
 
@@ -63,7 +66,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 
 ### R1. Actores y compromisos
 - Registrar un actor (público, privado, ONG o cooperante) y su compromiso con un documento de respaldo.
-- Aumentar o retirar un compromiso recalcula los topes.
+- Un compromiso nuevo queda por verificar y no mueve los topes. Verificarlo o retirarlo los recalcula.
 
 ### R2. Rubros y topes
 - Crear rubros con su porcentaje y mover puntos entre ellos con un motivo.
@@ -81,7 +84,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Solo acepta proveedores aprobados, dentro de su monto máximo y de las reglas C1 y C2.
 - Compara el precio **antes de asignar**. Si hay sobreprecio, queda en revisión y no descuenta cupo hasta que se apruebe. **(propuesto)**
 - Si se bloquea, dice qué regla falló y cuánto falta: P1 (proveedor no aprobado), P2 (supera su máximo), C1 o C2.
-- **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Sin datos, el contrato dice "sin precio de referencia"; si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
+- **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Sin precio de referencia, o si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
 
 ### R5. Factura y recibido
 - Cada factura tiene un nivel, con color, ícono y texto: **rojo** si está bloqueada, rechazada o con una alerta abierta; **amarillo** si falta el recibido; **verde** si está lista para pagar o pagada. Lo calcula el back (`nivel`).
@@ -90,7 +93,8 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Al cargar una factura en PDF, la IA extrae NIT, número, CUFE, fecha, ítem, cantidad, precio unitario y total. Una persona confirma los datos.
 - Si la IA falla, los campos se llenan a mano.
 - El recibido lleva quién recibe, fecha, cantidad y soporte. Lo confirma alguien distinto de quien pidió el gasto. **(propuesto)**
-- Se habilita para pago solo si hay recibido, lo facturado acumulado no supera lo asignado, la cantidad facturada no supera la recibida y no hay alertas abiertas.
+- Se habilita para pago solo si hay recibido, lo facturado acumulado no supera lo asignado, la cantidad facturada no supera la recibida, no hay alertas abiertas y [ya se llamó a los beneficiarios](llamada.md).
+- Un contrato aceptado y sin facturas se puede anular con un motivo: su valor vuelve al cupo.
 - Un pago frenado dice el motivo, quién debe resolverlo y hace cuántos días. **(propuesto)**
 
 ### R6. Alertas
@@ -102,6 +106,9 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 | Sobreprecio | Precio más de 30 % por encima de la mediana de la Tienda Virtual para el mismo ítem y unidad | Asignación a revisión; si aparece en la factura, retiene el pago |
 | Proveedor atípico | Empresa con menos de 6 meses según RUES, sin contratos previos o sin declaración de beneficiarios finales | Proveedor a revisión, antes de asignar |
 | Actividad distinta | El CIIU del proveedor no corresponde al rubro | Asignación a revisión |
+| Sin referencia | No hay precio de referencia para el ítem y la unidad | Asignación a revisión |
+| Factura anterior | Su fecha es anterior al 10 de agosto de 2026 | Retiene el pago |
+| Sin respuesta | Ningún beneficiario contestó la llamada | Retiene el pago |
 | Cantidad imposible | Más de 24 horas por máquina al día | Retiene el pago |
 | Dirección repetida | La dirección ya es de otro proveedor inscrito | El nuevo, a revisión |
 

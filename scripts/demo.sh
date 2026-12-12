@@ -4,8 +4,9 @@
 set -euo pipefail
 API=${API:-http://localhost:8080}
 
+ROL=coordinador
 enviar() {
-  curl -fsS -X POST "$API$1" -H 'Content-Type: application/json' -H 'X-Rol: coordinador' \
+  curl -fsS -X POST "$API$1" -H 'Content-Type: application/json' -H "X-Rol: $ROL" \
     ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} -d "$2" > /dev/null || { echo "falló $1: $2" >&2; exit 1; }
 }
 
@@ -16,9 +17,13 @@ enviar /actores '{"nombre":"Alcaldía Ejemplo","tipo":"publico"}'
 enviar /actores '{"nombre":"Fundación Ejemplo","tipo":"ong"}'
 enviar /actores '{"nombre":"Cooperante Ejemplo","tipo":"cooperante"}'
 ids=($(curl -fsS "$API/actores" | jq '.[].id'))
+ROL=actor
 enviar /compromisos "{\"actorId\":${ids[0]},\"valor\":600000000,\"respaldo\":\"CDP 101 de 2026\"}"
 enviar /compromisos "{\"actorId\":${ids[1]},\"valor\":100000000,\"respaldo\":\"Convenio 12 de 2026\"}"
 enviar /compromisos "{\"actorId\":${ids[2]},\"valor\":300000000,\"respaldo\":\"Carta de donación 7 de 2026\"}"
+# Los topes solo cuentan lo que quien coordina verificó.
+ROL=coordinador
+for id in $(curl -fsS "$API/compromisos" | jq '.[].id'); do enviar "/compromisos/$id/verificar" '{}'; done
 
 enviar /rubros '{"nombre":"Agua","porcentajePb":3000,"ciiu":"36,42"}'
 enviar /rubros '{"nombre":"Vivienda","porcentajePb":3500,"ciiu":"41,43"}'
@@ -46,9 +51,18 @@ asignar() { # actor rubro proveedor municipio ítem cantidad precio acto
     --argjson c "$6" --argjson u "$7" --arg o "$8" \
     '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:$m,item:$i,unidad:"unidad",cantidad:$c,precioUnitario:$u,acto:$o}')"
 }
+# El cooperante no contrata nada: así la demo puede retirar sus $300 M y mostrar un rubro excedido.
+ROL=actor
 asignar "${ids[0]}" "${rubros[0]}" "${proveedores[0]}" 'Pereira, Risaralda' 'Tanques de agua de 2.000 litros' 200 1100000 'Resolución 210 de 2026'
-asignar "${ids[2]}" "${rubros[0]}" "${proveedores[1]}" 'Dosquebradas, Risaralda' 'Filtros de agua familiares' 500 120000 'Resolución 214 de 2026'
+asignar "${ids[0]}" "${rubros[0]}" "${proveedores[1]}" 'Dosquebradas, Risaralda' 'Filtros de agua familiares' 500 120000 'Resolución 214 de 2026'
 asignar "${ids[0]}" "${rubros[1]}" "${proveedores[2]}" 'Pereira, Risaralda' 'Kits de techo para vivienda' 150 1200000 'Resolución 221 de 2026'
 asignar "${ids[1]}" "${rubros[2]}" "${proveedores[3]}" 'Armenia, Quindío' 'Botiquines comunitarios' 80 450000 'Resolución 225 de 2026'
+# Sin precio de referencia, cada contrato espera al revisor.
+ROL=revisor
+for id in $(curl -fsS "$API/alertas" | jq '.[] | select(.estado == "abierta" and .tipo == "sin_referencia") | .id'); do
+  enviar "/alertas/$id/liberar" '{"justificacion":"Precio comparado con tres cotizaciones"}'
+done
+aceptados=$(curl -fsS "$API/asignaciones" | jq '[.[] | select(.estado == "aceptada")] | length')
+[ "$aceptados" = 4 ] || echo "Ojo: quedaron $aceptados de 4 contratos aceptados; revisa las alertas." >&2
 echo 'Listo: $1.000 M comprometidos, cuatro rubros, cinco proveedores y cuatro contratos.'
 echo 'Las facturas de ejemplo para cargar en la página están en docs/demo/.'

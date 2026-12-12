@@ -7,7 +7,7 @@ Con el recibido completo y sin alertas, **Facturas → Llamar a beneficiarios** 
 | Sí | Se puede pagar |
 | No, o recibió menos | Alerta y pago frenado hasta que decida el revisor |
 | No sabe | Queda anotado; no lo frena |
-| No contesta | Sigue esperando y se puede volver a llamar |
+| No contesta | Sigue sonando. Con **No contestan** se cierra la ronda y decide el revisor |
 
 ## Los dos modos
 
@@ -61,4 +61,4 @@ que debe comunicarse con su alcaldía. No hables de otros temas.
 - El repositorio es público: no poner nombres ni teléfonos reales. El nombre ficticio no se guarda ni va a la auditoría, pero en modo prod sí viaja a ElevenLabs.
 - La respuesta la envía el navegador, así que alguien podría falsificarla. Con beneficiarios reales la debe enviar el proveedor de voz desde su servidor, con firma.
 - Chrome puede mandar el audio a Google para transcribirlo.
-- Llamar es opcional por factura: hoy se puede pagar sin llamar.
+- Sin llamada no se paga. Si nadie contesta, el revisor decide con una justificación.
