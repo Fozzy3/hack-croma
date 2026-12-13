@@ -58,13 +58,13 @@ Los borradores van en 720p y pesan menos de 25 MB. Cada versión se avisa en el 
 
 ### Textos obligatorios en pantalla
 
-| Texto | Cuándo | Archivo en `docs/video/rotulos/` |
+| Texto | Cuándo | Archivo en `redes/editables/video-final/insumos/rotulos/` |
 |---|---|---|
 | Empresas y datos ficticios | Siempre que se vea la demo | `aviso-ficticios.png` |
 | SECOP II, consulta del 12 de diciembre de 2026 | Con las cifras 1.215 y 89 % | `aviso-secop.png` |
 | Llamada simulada | Toda la llamada de la escena 06 | `aviso-llamada.png` |
-| Verificación DIAN simulada | Solo si se ve una factura validada por la DIAN | `aviso-dian.png` |
-| Complementa a SECOP, no lo reemplaza | Cierre | Revisa si está en `cierre.png`; si no, créalo |
+| Verificación DIAN simulada | Solo si se ve una factura validada por la DIAN | `docs/video/rotulos/aviso-dian.png` |
+| Complementa a SECOP, no lo reemplaza | Cierre | `cierre.png` |
 
 Abre cada PNG antes de usarlo. Si trae un lema que no está en el guion, haz uno nuevo.
 
@@ -74,7 +74,7 @@ Abre cada PNG antes de usarlo. Si trae un lema que no está en el guion, haz uno
 |---|---|
 | Guion definitivo completo | Anexo A de este documento |
 | Hoja con la que se grabó, por lugares | `redes/editables/rodaje/hoja-de-rodaje.pdf` |
-| Rótulos transparentes de 1920 × 1080 | `docs/video/rotulos/*.png` |
+| **Capturas 4K de KUPO, rótulos y animación de la escena 09, ya hechos** | `redes/editables/video-final/insumos/`. Empieza por su `LEEME.md` |
 | 22 capturas de la aplicación | `docs/video/pantallas/*.webp`. Son de ayer: revisa que coincidan con la aplicación de hoy |
 | Clips del Claustro, sin personas | `redes/editables/material/videos/1080p/` |
 | Video de respaldo con voz, 88 s | `redes/entregables/plan-b/video/kupo-plan-b-con-voz.mp4` |

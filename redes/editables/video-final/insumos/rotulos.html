@@ -1,0 +1,40 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:400;src:url(../../../../apps/design-system/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(../../../../apps/design-system/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;font-family:P;color:#f5f5f2;position:relative}
+.l{display:none;position:absolute;inset:0}.l.v{display:block}
+.cifra{position:absolute;left:110px;bottom:210px;background:#0e0e0e;padding:26px 48px 34px}.cifra b{display:block;font-size:210px;line-height:1;letter-spacing:-.04em}.cifra span{font-size:46px;font-weight:600}
+.aviso{position:absolute;right:60px;top:54px;background:#f5f5f2;color:#0e0e0e;font-size:28px;font-weight:600;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:34px}.logo svg{width:190px;height:190px}.logo b{font-size:200px;line-height:1;letter-spacing:-.04em}
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}.url{font-size:68px;font-weight:600;color:#e0b35a}.comp{position:absolute;bottom:90px;width:100%;text-align:center;font-size:36px}
+.esq{position:absolute;left:110px;bottom:210px;background:#0e0e0e;padding:22px 42px;transform:scale(.6);transform-origin:left bottom}
+#red{background:#0e0e0e}.n{position:absolute;background:#20262b;border:2px solid #4a545d;padding:14px 20px;width:330px;font-size:30px;font-weight:600;line-height:1.2}.n small{display:block;font-size:24px;font-weight:400;color:#c4cbd2}.n.p{border-style:dashed;border-color:#e0b35a}.n.m{background:#f5f5f2;color:#0e0e0e;border:0;font-size:48px;width:420px;padding:38px 30px;text-align:center}.n.m small{color:#3b444c;font-size:27px;margin-top:8px}
+#red svg{position:absolute;inset:0}.h{position:absolute;top:70px;font-size:30px;font-weight:600;color:#e0b35a}.ley{position:absolute;bottom:60px;left:100px;font-size:27px;display:flex;gap:44px}.ley i{display:inline-block;width:46px;height:24px;border:3px solid #8db4d9;vertical-align:-4px;margin-right:12px}.ley i.p{border:3px dashed #e0b35a}
+</style><body>
+<div class="l" id="cifra-contratos"><div class="cifra"><b>1.215</b><span>contratos después del sismo</span></div></div>
+<div class="l" id="cifra-sin-concurso"><div class="cifra"><b>89 %</b><span>del valor, sin concurso</span></div></div>
+<div class="l" id="cifra-intentos"><div class="cifra"><b>5 de 5</b><span>intentos detectados</span></div></div>
+<div class="l" id="cifra-en-juego"><div class="cifra"><b>$178,5 M</b><span>en juego</span></div></div>
+<div class="l" id="cifra-girados"><div class="cifra"><b>$0</b><span>girados</span></div></div>
+<div class="l" id="aviso-ficticios"><div class="aviso">Empresas y datos ficticios</div></div>
+<div class="l" id="aviso-secop"><div class="aviso">SECOP II, consulta del 12 de diciembre de 2026</div></div>
+<div class="l" id="aviso-llamada"><div class="aviso">Llamada simulada · datos ficticios</div></div>
+<div class="l" id="aviso-dramatizacion"><div class="aviso">Dramatización</div></div>
+<div class="l" id="logo"><div class="esq logo">L<b>KUPO</b></div></div>
+<div class="l" id="cierre"><div class="centro"><div class="logo">L<b>KUPO</b></div><div class="url">kupo.lumak.co</div></div><div class="comp">Complementa a SECOP, no lo reemplaza</div></div>
+<div class="l" id="red"></div>
+<script>
+const L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg>';
+document.querySelectorAll('.logo').forEach(e=>e.innerHTML=e.innerHTML.replace('L<b>',L+'<b>'));
+// [x, y, título, detalle, programado, segundo en que aparece]. Estado según el README y docs/simulado.md.
+const M=[750,440], N=[[100,140,'Web','Angular',0,.2],[100,300,'Extensión de Chrome','Sobre SECOP II',0,.45],[100,460,'Agentes de IA','MCP, solo lectura',0,.7],[100,620,'Telegram','Programada',1,.95],
+ [795,790,'PostgreSQL','Datos y auditoría',0,2.6],
+ [1490,140,'SECOP I y II','Datos abiertos',0,3.3],[1490,270,'SIIF, UNGRD y más','Datos abiertos',0,3.5],[1490,400,'IA','DeepInfra',0,3.7],[1490,530,'DIAN por Croma','Programada',1,3.9],[1490,660,'ElevenLabs','Programada',1,4.1]];
+const red=document.getElementById('red'), s=x=>{x=Math.min(1,Math.max(0,x));return 1-(1-x)**3};
+window.pinta=t=>{ let lin='',caj=''; const c=[M[0]+210,M[1]+90], mot=s((t-1.5)/.4);
+ for(const [x,y,a,b,p,d] of N){ const o=s((t-d)/.35); if(o<=0) continue; caj+=`<div class="n ${p?'p':''}" style="left:${x}px;top:${y}px;opacity:${o};transform:translateY(${(1-o)*14}px)">${a}<small>${b}</small></div>`;
+  const ini=x<M[0]?[x+330,y+50]:x>1200?[x,y+50]:[x+165,y], fin=x<M[0]?[M[0],c[1]]:x>1200?[M[0]+420,c[1]]:[c[0],M[1]+170], l=s((t-Math.max(d+.15,1.4))/.5), dx=fin[0]-ini[0],dy=fin[1]-ini[1];
+  if(l>0){ lin+=`<line x1="${ini[0]}" y1="${ini[1]}" x2="${ini[0]+dx*l}" y2="${ini[1]+dy*l}" stroke="${p?'#e0b35a':'#8db4d9'}" stroke-width="4" ${p?'stroke-dasharray="12 12"':''}/>`; if(l>=1&&!p){const q=(t*.8+y/300)%1; lin+=`<circle cx="${ini[0]+dx*q}" cy="${ini[1]+dy*q}" r="8" fill="#f5f5f2"/>`} } }
+ red.innerHTML=`<svg width="1920" height="1080">${lin}</svg><div class="h" style="left:100px">Entradas</div><div class="h" style="left:1490px;opacity:${s((t-3.2)/.3)}">Fuentes y servicios</div>${caj}<div class="n m" style="left:${M[0]}px;top:${M[1]}px;opacity:${mot};transform:scale(${.94+.06*mot})">KUPO<small>Un solo motor de reglas</small></div><div class="ley"><span><i></i>Implementada</span><span><i class="p"></i>Programada, por validar</span></div>`; };
+pinta(5);
+</script></html>
