@@ -10,7 +10,9 @@ import com.hackcroma.blockchain.domain.Verification;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import com.hackcroma.blockchain.domain.BloqueSellado;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +24,12 @@ public class LedgerService {
 
     private final BlockRepository blocks;
     private final ObjectProvider<EstadoActual> estado;
+    private final ApplicationEventPublisher eventos;
 
-    public LedgerService(BlockRepository blocks, ObjectProvider<EstadoActual> estado) {
+    public LedgerService(BlockRepository blocks, ObjectProvider<EstadoActual> estado, ApplicationEventPublisher eventos) {
         this.blocks = blocks;
         this.estado = estado;
+        this.eventos = eventos;
     }
 
     public List<Block> chain() {
@@ -50,7 +54,11 @@ public class LedgerService {
         // verificación falla siempre.
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         Block sealed = new Block(null, content, now, prev, ChainHasher.hash(prev, content, now));
-        return blocks.save(sealed);
+        Block guardado = blocks.save(sealed);
+        // Único punto por donde pasa toda escritura: de aquí sale el aviso en vivo (/vivo), que se envía solo
+        // después del commit. Un rollback (un simulacro, un error) no avisa nada.
+        eventos.publishEvent(new BloqueSellado(guardado.id(), content));
+        return guardado;
     }
 
     /** Una sola foto de la base: si no, un movimiento a mitad de la lectura parecería una adulteración. */

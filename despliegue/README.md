@@ -110,7 +110,21 @@ docker compose run --rm --entrypoint python real -I /real/escenario_sismo.py --a
 
 No repite un CUFE ya registrado. Las facturas quedan con la alerta «ya se cobró en SECOP» (es cierto: SECOP ya las pagó) y esperando el recibido.
 
-Al terminar escribe un resumen (`docker compose logs real`) y se queda en espera. No inventa beneficiarios, llamadas, recibidos ni reportes ciudadanos: esas pantallas empiezan vacías y lo dicen («Aún no hay … reales»).
+Al terminar escribe un resumen (`docker compose logs real`).
+
+**Al día, sin ruido.** Después de la carga (o al arrancar sobre una base que ya tiene actores), el servicio `real` corre cada `SYNC_MINUTOS` (30 por defecto; `0` lo apaga) `escenario_sismo.py --nuevos`, que solo agrega lo nuevo y real de la bodega:
+
+- los contratos del sismo que aparecieron para las entidades ya cargadas (no suma entidades, rubros ni compromisos: un contrato que no cabe queda bloqueado por las reglas, como en la carga inicial);
+- el proveedor de cada contrato nuevo, si está en el RUES (si no, el contrato se omite);
+- las facturas con CUFE de SECOP II de los contratos aceptados, incluidas las de los que un revisor liberó (lo mismo que `--solo-facturas`).
+
+Lo ya registrado se reconoce por el acto (`SECOP II <id>`) y por el CUFE: correrlo dos veces no duplica nada. Deja una línea por pasada, por ejemplo `[real] sincronización: nuevos: contratos bloqueada 2, facturas 3 (14 s)` o `[real] sincronización: sin novedades (omitidos: sin RUES 4) (9 s)`. Solo corre con la API en modo `real` y con bodega; la demo (`api-demo`) nunca se toca. `docker compose stop real` corta la pasada en curso y sale. Para una pasada a mano:
+
+```bash
+docker compose run --rm --entrypoint python real -I /real/escenario_sismo.py --api http://api:8080 --nuevos
+```
+
+Cada escritura entra por la API, se sella en la auditoría y avisa por WebSocket (`/vivo`) a los navegadores abiertos, que se actualizan solos (ver «En vivo» en `docs/api-operacion.md`). No inventa beneficiarios, llamadas, recibidos ni reportes ciudadanos: esas pantallas empiezan vacías y lo dicen («Aún no hay … reales»).
 
 Si la carga falló a medias, no se repite sola. Para empezar de nuevo, con una copia antes:
 

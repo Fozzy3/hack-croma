@@ -29,6 +29,11 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-jpa</artifactId>
     </dependency>
+    <!-- /vivo: avisa a los navegadores qué cambió (sin datos) para que vuelvan a pedir solo eso. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-websocket</artifactId>
+    </dependency>
     <!-- Expone /health, que es lo que miran el healthcheck de Docker y Traefik -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
