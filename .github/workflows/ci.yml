@@ -68,5 +68,48 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
-      - run: node --test src/app/core/*.test.mjs
+      # Todas las pruebas de node del front, no solo las de core/.
+      - run: find src -name '*.test.mjs' -print0 | xargs -0 node --test
       - run: npm run build
+
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/telegram
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Solo biblioteca estándar: basta el Python del runner.
+      - run: python3 -I -m unittest -v
+
+  mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.10.4
+      - run: uv sync --locked
+      - run: uv run python -m unittest -v
+
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: apps/extension
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Manifiesto y sintaxis
+        run: |
+          python3 -c 'import json; json.load(open("manifest.json"))'
+          for f in *.js; do node --check "$f"; done

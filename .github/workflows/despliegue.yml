@@ -1,0 +1,136 @@
+name: despliegue
+
+# Lleva una versión publicada a la VM: baja el compose de ese tag, cambia VERSION en el .env,
+# baja las imágenes firmadas y levanta. Si /health no responde, vuelve a la versión anterior.
+#
+# Corre sola al final de `release` (un tag vX.Y.Z) o a mano con una versión, que sirve para
+# volver atrás. Pide en el repositorio:
+#   secrets  VM_HOST, VM_USUARIO, VM_LLAVE_SSH (privada, solo para esto), VM_HUELLA (línea de known_hosts)
+#   vars     DOMINIO (p. ej. kupo.lumak.co), VM_DIRECTORIO (por defecto /srv/hack)
+# Sin VM_HOST el trabajo se salta y lo dice: el CI sigue verde aunque no haya VM.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+    secrets:
+      VM_HOST:
+        required: false
+      VM_USUARIO:
+        required: false
+      VM_LLAVE_SSH:
+        required: false
+      VM_HUELLA:
+        required: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versión ya publicada, sin la v (p. ej. 0.2.0)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: produccion
+      url: https://${{ vars.DOMINIO }}
+    steps:
+      - name: Revisar la configuración
+        id: revisar
+        env:
+          VERSION: ${{ inputs.version }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+          DOMINIO: ${{ vars.DOMINIO }}
+        run: |
+          VERSION="${VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La versión debe ser X.Y.Z y llegó '$VERSION'"; exit 1
+          fi
+          if [ -z "$VM_HOST" ] || [ -z "$DOMINIO" ]; then
+            echo "::notice::Sin VM_HOST o DOMINIO configurados: no se despliega."
+            echo "listo=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "listo=si" >> "$GITHUB_OUTPUT"
+
+      - name: Llave y huella de la VM
+        if: steps.revisar.outputs.listo == 'si'
+        env:
+          LLAVE: ${{ secrets.VM_LLAVE_SSH }}
+          HUELLA: ${{ secrets.VM_HUELLA }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$LLAVE" > ~/.ssh/vm && chmod 600 ~/.ssh/vm
+          printf '%s\n' "$HUELLA" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+
+      - name: Desplegar
+        if: steps.revisar.outputs.listo == 'si'
+        env:
+          VERSION: ${{ steps.revisar.outputs.version }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USUARIO: ${{ secrets.VM_USUARIO }}
+          DIRECTORIO: ${{ vars.VM_DIRECTORIO || '/srv/hack' }}
+          REPO: ${{ github.repository }}
+        run: |
+          # El script viaja por stdin; versión, repo y carpeta van como argumentos ya validados.
+          ssh -i ~/.ssh/vm -o StrictHostKeyChecking=yes -o BatchMode=yes "$VM_USUARIO@$VM_HOST" \
+            bash -s -- "$VERSION" "$REPO" "$DIRECTORIO" <<'REMOTO'
+          set -euo pipefail
+          VERSION=$1 REPO=$2 DIRECTORIO=$3
+          cd "$DIRECTORIO"
+          ANTERIOR=$(sed -n 's/^VERSION=//p' .env)
+          echo "$ANTERIOR" > .version-anterior
+          cp compose.yml compose.yml.anterior 2>/dev/null || true
+          curl -fsSLo compose.yml "https://raw.githubusercontent.com/$REPO/v$VERSION/despliegue/compose.yml"
+          sed -i "s/^VERSION=.*/VERSION=$VERSION/" .env
+          docker compose pull --quiet
+          docker compose up -d --wait --remove-orphans
+          echo "De $ANTERIOR a $VERSION"
+          REMOTO
+
+      - name: Salud
+        if: steps.revisar.outputs.listo == 'si'
+        id: salud
+        env:
+          DOMINIO: ${{ vars.DOMINIO }}
+        run: |
+          for _ in $(seq 1 20); do
+            if curl -fsS --max-time 5 "https://api.$DOMINIO/health" | grep -q '"status":"UP"'; then
+              echo "La API responde UP"; exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::https://api.$DOMINIO/health no respondió UP"; exit 1
+
+      - name: Volver a la versión anterior
+        if: failure() && steps.revisar.outputs.listo == 'si'
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USUARIO: ${{ secrets.VM_USUARIO }}
+          DIRECTORIO: ${{ vars.VM_DIRECTORIO || '/srv/hack' }}
+        run: |
+          ssh -i ~/.ssh/vm -o StrictHostKeyChecking=yes -o BatchMode=yes "$VM_USUARIO@$VM_HOST" \
+            bash -s -- "$DIRECTORIO" <<'REMOTO'
+          set -euo pipefail
+          cd "$1"
+          ANTERIOR=$(cat .version-anterior)
+          [ -f compose.yml.anterior ] && cp compose.yml.anterior compose.yml
+          sed -i "s/^VERSION=.*/VERSION=$ANTERIOR/" .env
+          docker compose up -d --wait --remove-orphans
+          echo "Se volvió a $ANTERIOR"
+          REMOTO
+
+      - name: Borrar la llave
+        if: always()
+        run: rm -f ~/.ssh/vm

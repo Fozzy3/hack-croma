@@ -108,3 +108,28 @@ docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB
 ```
 
 La copia debe guardarse fuera de la VM.
+
+## Despliegue automático (CD)
+
+Al empujar un tag `vX.Y.Z`, `release` publica las imágenes firmadas y luego `despliegue` las lleva a la VM:
+
+1. Baja `despliegue/compose.yml` de ese tag.
+2. Cambia `VERSION` en el `.env`.
+3. Corre `docker compose pull` y `docker compose up -d --wait`.
+4. Espera a que `https://api.<DOMINIO>/health` responda `UP`.
+
+Si `/health` no responde, vuelve a la versión anterior. Para desplegar o volver atrás a mano: *Actions → despliegue → Run workflow* con la versión (p. ej. `0.2.0`).
+
+Hay que configurarlo una vez en *Settings* del repositorio. Sin `VM_HOST`, el trabajo se salta y lo avisa.
+
+| Dónde | Nombre | Valor |
+|---|---|---|
+| Secret | `VM_HOST` | IP o nombre de la VM |
+| Secret | `VM_USUARIO` | Usuario de SSH con permiso sobre Docker |
+| Secret | `VM_LLAVE_SSH` | Llave privada **solo para esto**. Su pública va en `~/.ssh/authorized_keys` de la VM |
+| Secret | `VM_HUELLA` | La línea de `ssh-keyscan -t ed25519 <VM_HOST>`, verificada a mano |
+| Variable | `DOMINIO` | `kupo.lumak.co` |
+| Variable | `VM_DIRECTORIO` | La carpeta del compose; por defecto `/srv/hack` |
+| Environment | `produccion` | Opcional: con revisores obligatorios, cada despliegue espera aprobación |
+
+Las migraciones de Flyway corren al arrancar la API. Volver a una versión anterior no deshace las migraciones: la versión vieja arranca sobre el esquema nuevo.

@@ -309,3 +309,10 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **k-anonimato:** k = 5 es una propuesta. No cubre `/beneficiarios/entregas`, `/rendicion` ni los textos de las alertas, que llevan conteos exactos.
 - [ ] **Nueva dependencia:** `com.google.zxing:core:3.5.3`. El build de Docker la descarga.
 - [ ] **Migración V28:** solo corrió en bases de prueba y en la base local de desarrollo.
+
+## 27. CI/CD (`.github/workflows/ci.yml`, `release.yml`, `despliegue.yml`)
+
+- [ ] **⚠️ El despliegue automático nunca corrió.** Faltan los secrets `VM_HOST`, `VM_USUARIO`, `VM_LLAVE_SSH` y `VM_HUELLA`, y la variable `DOMINIO` (ver `despliegue/README.md`). Sin ellos el trabajo se salta. Probarlo primero a mano: *Actions → despliegue → Run workflow*.
+- [ ] **Volver atrás no deshace migraciones:** el rollback solo cambia la versión de las imágenes. Si la versión nueva aplicó una migración, la vieja arranca sobre el esquema nuevo.
+- [ ] **Usuario de SSH:** necesita permiso sobre Docker en la VM y escritura en `VM_DIRECTORIO`.
+- [ ] **CI nuevo sin correr:** los trabajos `bot`, `mcp` y `extension`, y las pruebas de node de todo el front, no habían corrido en GitHub antes de este commit.

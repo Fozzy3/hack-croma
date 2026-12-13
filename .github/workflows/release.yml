@@ -68,3 +68,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: gh release create "$TAG" --verify-tag --generate-notes
+
+  desplegar:
+    needs: publicar
+    permissions:
+      contents: read
+    uses: ./.github/workflows/despliegue.yml # zizmor: ignore[self-repository]
+    with:
+      version: ${{ github.ref_name }}
+    secrets:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      VM_USUARIO: ${{ secrets.VM_USUARIO }}
+      VM_LLAVE_SSH: ${{ secrets.VM_LLAVE_SSH }}
+      VM_HUELLA: ${{ secrets.VM_HUELLA }}
