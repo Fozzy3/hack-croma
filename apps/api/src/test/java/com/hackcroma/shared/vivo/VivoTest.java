@@ -61,7 +61,8 @@ class VivoTest extends BaseDePrueba {
         // 20 bloques del área cupo en menos de un intervalo: uno o dos avisos, nunca veinte.
         assertThat(cambios).isNotEmpty().hasSizeLessThanOrEqualTo(2)
                 .allSatisfy(m -> assertThat(m).contains("\"area\":\"cupo\"").doesNotContain("Ráfaga"));
-        assertThat(cambios.getLast()).doesNotContain("\"id\"");   // varios registros: sin id
+        // El aviso que juntó varios registros va sin id. El otro, si lo hay, pudo llevar uno solo y sí lo trae.
+        assertThat(cambios).anySatisfy(m -> assertThat(m).doesNotContain("\"id\""));
     }
 
     @Test
