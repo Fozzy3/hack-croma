@@ -32,6 +32,8 @@ Con datos reales, además, el cargo debe ser el del correo de la sesión y quien
 
 Comparten el coordinador y el supervisor: sellar la cadena, exportar el expediente, rotar un QR y lanzar el agente atacante. Registran entregas el ordenador y el coordinador.
 
+Ciudadanía no es un cargo. Sus rutas (`/ciudadania/**`) no piden `X-Rol`: cada persona se identifica con su sesión o con su clave ([Ciudadanía](ciudadania.md#quién-ve-qué)).
+
 En las tablas, **–** quiere decir que no hay un cargo específico.
 
 ## El flujo del dinero
@@ -40,6 +42,7 @@ En las tablas, **–** quiere decir que no hay un cargo específico.
 
 | Endpoint | Cargo | Qué hace |
 |---|---|---|
+| `GET /metricas/reto` | – | La métrica de éxito del reto: el porcentaje de lo facturado que ya tiene proveedor validado, rubro aprobado, factura y recibido completo. Trae `porcentaje` (nulo sin facturas), `conSoportes`, `facturado`, `pagado` y `pagadoConSoportes`. Se calcula en cada consulta |
 | `GET /cuadre` | – | Total, reserva y, por rubro: tope, asignado, facturado y pagado |
 | `GET /cupo/cuadre?fecha=` | – | El cuadre como estaba en esa fecha. `exacto: false` si no hay historia completa |
 | `GET /actores` | – | Actores, con lo comprometido y lo asignado |
@@ -105,11 +108,11 @@ El CUFE tiene 96 caracteres hexadecimales. `maquinas` y `dias` van juntos y solo
 | `GET /llamadas` | – | Las últimas 500, con lo esperado solo en las ya contestadas |
 | `POST /facturas/{id}/llamadas` | supervisor | Opcional: `{atributoTipo, atributo}`. Lanza la ronda. 204. Solo en demo |
 | `GET /llamadas/entrante?factura=` | – | La que está sonando; 204 si no hay |
-| `POST /llamadas/{id}/respuesta` | – | `{cantidad, atributo}`, o `{respuesta}` con `si`, `no`, `incompleto` o `no_sabe`. 204 |
+| `POST /llamadas/{id}/respuesta` | – | `{cantidad, atributo}`, o `{respuesta}` con `si`, `no`, `incompleto` o `no_sabe`. 204; con `no` o `incompleto` responde 200 con `{pase}`, de un solo uso, para abrir el caso en `/ciudadania` |
 | `POST /facturas/{id}/llamadas/cerrar` | supervisor | Cierra las que nadie contestó y abre `sin_respuesta`. 204 |
 | `GET /llamadas/{id}/denuncia` | – | Borrador de denuncia y entidad a la que acudir. No se envía |
 | `GET /llamadas/sorteos`, `GET /llamadas/sorteos/{id}` | – | Los últimos 20, o uno |
-| `POST /llamadas/sorteos` | coordinador | Publica el hash de la semilla antes de elegir. 201 |
+| `POST /llamadas/sorteos` | coordinador | Publica el hash de la semilla antes de elegir. 201. Es una recomendación verificable: no lanza llamadas ni impide lanzarlas |
 | `POST /llamadas/sorteos/{id}/revelar` | supervisor | Revela la semilla: cualquiera puede repetir el sorteo |
 
 ### Alertas
@@ -163,6 +166,31 @@ El CUFE tiene 96 caracteres hexadecimales. `maquinas` y `dias` van juntos y solo
 | `POST /entregas/confirmar/{token}` | abierto | `{respuesta, foto, respondente}`. Respuesta: `llego`, `no_llego` o `incompleto`. 201. Una por persona |
 | `GET /entregas/radar` | – | Respuestas por entrega, con `<5` |
 | `GET /entregas/fotos/{id}` | supervisor | Foto sin metadatos |
+
+### Ciudadanía
+
+Para quien recibe la ayuda. Sin `X-Rol`. Quién es lo decide el servidor: con datos reales, el correo de la sesión; en la demo, la clave de `X-Ciudadano`. Una persona nunca ve lo de otra: su caso responde 404.
+
+| Endpoint | Quién | Qué hace |
+|---|---|---|
+| `GET /ciudadania/rutas?urgente=&vencida=&colectivo=` | abierto | Petición, veeduría y tutela con requisitos, plazo, fuentes y la ruta recomendada |
+| `GET /ciudadania/resumen` | abierto | Cuántos casos hay por ruta y en total, con `<5` para conteos de 1 a 4 |
+| `POST /ciudadania/demo` | abierto, solo en demo | Crea una persona de ejemplo con dos ayudas. 201 con su `clave` |
+| `POST /ciudadania/entrar` | abierto | `{pase}`: gasta el pase de una llamada y ata esa entrega a la persona |
+| `POST /ciudadania/persona` | abierto | `{pase}`: pide que le hable una persona. 204 |
+| `GET /ciudadania/yo` | la persona | Sus ayudas, novedades y casos |
+| `DELETE /ciudadania/yo` | la persona | Borra a la persona, sus casos y sus vínculos. 204 |
+| `POST /ciudadania/ayudas` | la persona | `{codigo}`: el código del QR de una entrega. 204 |
+| `POST /ciudadania/novedades` | la persona | `{texto, municipio}`. 201 con un ticket |
+| `POST /ciudadania/casos` | la persona | Abre un caso con borrador. 201 |
+| `GET /ciudadania/casos/{numero}` | la persona | Un caso, con su documento y su historia |
+| `PUT /ciudadania/casos/{numero}` | la persona | Corrige o cambia de camino, mientras no esté presentado |
+| `POST /ciudadania/casos/{numero}/autorizar` | la persona | `{huella}`: SHA-256 del texto leído. 409 si el texto cambió |
+| `POST /ciudadania/casos/{numero}/presentado` | la persona | `{fecha, donde, radicado}` |
+| `POST /ciudadania/casos/{numero}/respondido`, `/cerrar` | la persona | Cambian el estado |
+| `GET /ciudadania/casos/{numero}/documento.pdf` | la persona | El borrador en PDF |
+
+El detalle de cada ruta, los estados y las fuentes legales están en [Ciudadanía](ciudadania.md).
 
 ### Rendición de cuentas
 

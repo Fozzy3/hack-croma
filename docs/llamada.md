@@ -37,6 +37,10 @@ Si el mismo teléfono es el contacto de `LLAMADAS_UMBRAL_FAMILIAS` (3) familias 
 | **Demo** (por defecto) | `false` | La voz del propio celular, gratis y con guion fijo |
 | **Prod** | `true` | ElevenLabs, con conversación libre. Gasta los minutos del plan |
 
+[![Recorrido de la llamada al beneficiario, tal como está programada hoy. Cuando la factura tiene el recibido completo y ninguna alerta abierta, el supervisor lanza una ronda de cinco familias: cuatro respuestas simuladas y una en vivo. La ronda solo existe en la demo. Habla la voz del celular o, si está configurado, ElevenLabs. Se pregunta cuántas unidades llegaron y, si la factura lo trae, la marca o la presentación; nunca se dice lo esperado. Una regla compara la respuesta con la factura, con 10 % de tolerancia. Si cuadra, el veredicto es confirmado y el pago puede seguir. Si no cuadra, se abre una alerta, por beneficiario_no_recibio, entrega_incompleta, atributo_distinto, telefono_compartido o sin_respuesta, y el pago se frena. El supervisor la libera, y el pago puede seguir, o la confirma, y la factura queda rechazada. Si la familia dice que no recibió o recibió menos, se puede preparar un borrador de denuncia con los datos del caso y sin datos de la familia. KUPO nunca lo envía: la persona lo lleva a la Personería, la Contraloría, la Procuraduría o la Fiscalía.](diagramas/llamada-rutas.svg)](diagramas/llamada-rutas.svg)
+
+Fuente editable: [`diagramas/llamada-rutas.json`](diagramas/llamada-rutas.json).
+
 En prod, si ElevenLabs no conecta en 8 segundos, falla o corta apenas empieza, **sigue la voz del celular**. Si tampoco se entiende la respuesta, quedan los botones en pantalla. La bandera cambia la voz, no los datos: las cuatro respuestas simuladas siguen en ambos modos.
 
 ## Usarla desde un celular

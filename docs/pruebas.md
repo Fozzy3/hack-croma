@@ -23,13 +23,15 @@ El workflow `seguridad` corre en cada push, en los pull requests y los lunes: re
 
 | Capa | Pruebas | Qué cubren |
 | --- | --- | --- |
-| API | 87 clases de prueba y unos 418 métodos (412 `@Test` y 6 parametrizados) | Reglas de cada módulo, controladores, cadena de auditoría y sello de tiempo, k-anonimato, filtros de límites y token, cargos, modo de datos, IA y asistente |
-| Web | 23 archivos de pantallas y 22 de lógica, unas 260 pruebas | Pantallas de cupo, contrato, facturas, alertas, llamada, radar y veeduría; utilidades, sesión y seudónimo |
+| API | 92 archivos bajo `src/test` y 437 métodos (431 `@Test` y 6 parametrizados) | Reglas de cada módulo, controladores, cadena de auditoría y sello de tiempo, k-anonimato, filtros de límites y token, cargos, modo de datos, IA y asistente, y Ciudadanía (`CiudadaniaTest` en demo y `CiudadaniaRealTest` con datos reales: cada persona ve solo lo suyo, el caso de otra responde 404) |
+| Web | 24 archivos de pantallas y 23 de lógica, unas 285 pruebas | Pantallas de cupo, contrato, facturas, alertas, llamada, radar, veeduría y ciudadanía; utilidades, sesión y seudónimo |
 | Bot de Telegram | 42 pruebas | El canal del asistente y de los reportes |
 | MCP | 22 pruebas | Arranque, consultas y limpieza de datos |
 | Extensión | Ninguna | Solo se valida el manifiesto y que los `.js` tengan sintaxis correcta |
 
-El README reporta 502 pruebas en la API y 276 en la web en su última corrida. El conteo de arriba no expande los casos de las pruebas parametrizadas, y por eso queda por debajo.
+Son conteos estáticos del código a la fecha de esta página, no resultados de una corrida. El README reporta cifras de su última corrida; no las repetí. Las parametrizadas cuentan una vez, aunque corran varios casos.
+
+Dos reglas recientes tienen prueba propia: F10 retiene solo la factura de la alerta y no frena otro contrato del mismo proveedor (`RadarTest`), y con datos reales la DIAN no se aprueba por defecto (`VerificadorDianBeanTest`).
 
 ## Lo que más importa: el dinero
 
@@ -46,7 +48,8 @@ Esos 97 son huecos reales de las reglas: partir una compra bajo el tope, justifi
 ## Qué no se probó
 
 - **Con familias reales.** La llamada usa cuatro respuestas simuladas y una en vivo. Con datos reales no hay ronda, y por eso hoy no se puede pagar ([Qué es simulado](simulado.md)).
-- **Integraciones en condiciones reales.** La consulta en vivo de la DIAN por Croma está programada, pero no se probó con una factura real. Telegram y ElevenLabs también están programados y falta probarlos. La prueba contra la autoridad de sellado real, `TsaRealTest`, solo corre a mano con `SELLO_TSA_REAL=1`.
+- **Integraciones en condiciones reales.** La consulta en vivo de la DIAN por Croma está programada, pero no se probó con una factura real. Telegram y ElevenLabs también están programados y falta probarlos. La llamada a la autoridad de sellado real (DigiCert por defecto), `TsaRealTest`, solo corre a mano con `SELLO_TSA_REAL=1`.
+- **Ciudadanía con una persona real.** Las pruebas cubren quién ve qué, la autorización con huella y el borrado. No hay prueba de una llamada real que termine en un caso, ni de un caso presentado ante una entidad.
 - **El navegador de punta a punta.** No hay pruebas con un navegador real que recorran la web contra la API en CI. Las pantallas se prueban con el runner de Angular.
 - **La extensión de Chrome.** Solo se comprueba el manifiesto y la sintaxis.
 - **Los umbrales.** Las fases de la urgencia, el 30 % de sobreprecio, el ajuste por distancia y los demás umbrales son propuestas del equipo, sin calibrar con datos reales ([Reglas y alertas](reglas.md#umbrales)).

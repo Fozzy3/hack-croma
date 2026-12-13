@@ -10,7 +10,7 @@ El supervisor comprueba que la ayuda llegó. Confirma el recibido, pregunta a la
 | --- | --- | --- |
 | Confirmar el recibido, por partes si hace falta | Contrato | Quien pidió el contrato no puede (F4) |
 | Lanzar la llamada a las familias y cerrar la ronda con **No contestan** | Contrato | Solo con el recibido completo y sin alertas abiertas |
-| Revelar la semilla del sorteo de a quién llamar | Facturas, «A quién se llama» | El coordinador publica el hash antes |
+| Revelar la semilla del sorteo de a quién llamar | Facturas, «A quién se llama» | El coordinador publica el hash antes. Es una recomendación verificable: no lanza llamadas |
 | Liberar o confirmar una alerta | Alertas | Siempre con motivo y justificación |
 | Rehabilitar un proveedor con menos de 50 puntos de reputación | Proveedores | Vuelve a 50 |
 | Aceptar o descartar los huecos que encontró el agente atacante | Poner a prueba | Cada uno trae una regla propuesta |
