@@ -72,16 +72,11 @@ public class ObservacionService {
             Map.of("regla", "F1 a F9", "que_hace", "Bloquea la factura duplicada, de otro NIT, inexistente o anulada en la DIAN, o mayor que el contrato"),
             Map.of("regla", "Recibido y llamada", "que_hace", "Retiene el pago hasta que alguien confirme la entrega"));
 
-    static final String METODOLOGIA = "Datos abiertos de SECOP I y II en el warehouse (docs/datos.md), solo empresas. "
-            + "Fraccionamiento: tres o más contratos de mínima o menor cuantía firmados el mismo mes, por la misma "
-            + "entidad, con el mismo proveedor y la misma clase UNSPSC (los primeros 6 dígitos; sin código cuentan juntos), "
-            + "desde el 10 de agosto de 2026. El warehouse no trae el umbral de cuantía de cada entidad, así que no se "
-            + "puede decir cuánto le faltó a cada contrato para pasar a otra modalidad: la señal es la repetición. "
-            + "Concentración: índice HHI (0 a 10.000) de lo contratado por proveedor, por entidad en el año "
-            + "(mart.v_concentracion_proveedor) y por municipio de la entidad desde el sismo; solo con " + MIN_PROVEEDORES
-            + " proveedores o más y $1.000 millones o más, y desde " + HHI_ALTO + " (muy concentrado). Una señal no "
-            + "afirma que haya algo irregular: hay razones normales para todas (un solo proveedor en la zona, compras "
-            + "de urgencia, contratos marco).";
+    static final String METODOLOGIA = "Compras repetidas: tres o más contratos de mínima o menor cuantía en un mes, de la misma "
+            + "entidad con el mismo proveedor y la misma clase UNSPSC, desde el 10 de agosto de 2026. SECOP no publica el "
+            + "umbral de cuantía de cada entidad, así que la señal es la repetición. Concentración: índice HHI (0 a 10.000) "
+            + "desde " + HHI_ALTO + ", con " + MIN_PROVEEDORES + " proveedores y $1.000 millones o más; por entidad en el "
+            + "año y por municipio desde el sismo. Solo empresas.";
 
     private final AnalisisDb db;
     private final Map<String, Calculo> cache = new HashMap<>();

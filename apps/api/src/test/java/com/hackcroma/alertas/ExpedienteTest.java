@@ -118,6 +118,8 @@ class ExpedienteTest extends BaseDePrueba {
 
         sinDatosPersonales(texto);
         assertThat(texto).doesNotContain(CORREO, "Persona que recibe");
+        assertThat(mvc.perform(get("/ledger")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("| quien persona:").doesNotContain(CORREO);
         hashEstable(alerta.id(), e);
 
         String md = mvc.perform(get("/alertas/%d/expediente.md".formatted(alerta.id())).header("X-Rol", "coordinador"))

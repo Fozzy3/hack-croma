@@ -104,6 +104,8 @@ class DianCromaTest {
         // Sin expectativas: cualquier llamada HTTP haría fallar la prueba.
         Consulta c = dian.consultar("b".repeat(92) + "e037", "999000001");
         assertThat(c.simulada()).isTrue();
+        assertThat(dian.simulada("999000001")).isTrue();
+        assertThat(dian.simulada("899999061")).isFalse();
         assertThat(c.endosada()).isTrue();
         assertThat(dian.consultar("0".repeat(96), "999000001").estado()).isEqualTo(Estado.NO_EXISTE);
         servidor.verify();

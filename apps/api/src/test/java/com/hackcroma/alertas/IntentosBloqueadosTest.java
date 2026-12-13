@@ -114,6 +114,9 @@ class IntentosBloqueadosTest extends BaseDePrueba {
 
     @Test
     void elContadorSumaUnaVezPorOperacion() throws Exception {
+        // La misma compra, reintentada: otro intento, los mismos pesos.
+        mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(400, M)))
+                .andExpect(status().isConflict());
         mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(400, M)))
                 .andExpect(status().isConflict());
         mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(10, 3 * M)))
@@ -123,12 +126,12 @@ class IntentosBloqueadosTest extends BaseDePrueba {
         intentos.bloqueo("C1", 0, "asignacion", retenida);
 
         mvc.perform(get("/alertas/protegido")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.intentos").value(3))
-                .andExpect(jsonPath("$.bloqueos").value(2))
+                .andExpect(jsonPath("$.intentos").value(4))
+                .andExpect(jsonPath("$.bloqueos").value(3))
                 .andExpect(jsonPath("$.retenciones").value(1))
                 .andExpect(jsonPath("$.pesosProtegidos").value(430 * M))
                 .andExpect(jsonPath("$.porRegla[0].nombre").value("C1"))
-                .andExpect(jsonPath("$.porRegla[0].intentos").value(2))
+                .andExpect(jsonPath("$.porRegla[0].intentos").value(3))
                 .andExpect(jsonPath("$.porRegla[0].pesos").value(430 * M))
                 .andExpect(jsonPath("$.porMunicipio[0].nombre").value("Pereira, Risaralda"))
                 .andExpect(jsonPath("$.porMunicipio[0].pesos").value(430 * M))

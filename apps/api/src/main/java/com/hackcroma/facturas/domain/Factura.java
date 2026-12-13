@@ -7,11 +7,11 @@ import java.util.List;
 /**
  * `estado` es registrada, bloqueada, rechazada o pagada. Una registrada se puede pagar
  * cuando `pendientes` está vacío. `recibida` es la cantidad ya confirmada.
- * `dian` es valida, no_existe o anulada (simulado); `secop`, sin_cobros, cobrada o sin_consultar. Null en las anteriores a V11.
+ * `dian` es valida, no_existe o anulada; `dianSimulada`, si no respondió la DIAN de verdad; `secop`, sin_cobros, cobrada o sin_consultar. Null en las anteriores a V11.
  */
 public record Factura(long id, long asignacionId, String numero, String cufe, LocalDate fecha, long cantidad,
                       long precioUnitario, long total, String estado, String regla, long faltante, long recibida,
-                      List<Pendiente> pendientes, String dian, String secop) {
+                      List<Pendiente> pendientes, String dian, boolean dianSimulada, String secop) {
 
     /** Con esto empieza el motivo de un pendiente que frena: el responsable no basta, el supervisor también llama y recibe. */
     public static final String ALERTA = "Alerta: ";
