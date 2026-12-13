@@ -239,7 +239,14 @@ LEFT JOIN (SELECT doc_proveedor, count(*) n_multas FROM fm GROUP BY 1) m ON m.do
 ORDER = ['fact_contrato', 'fact_proceso', 'fact_fuente', 'fact_factura', 'fact_adicion', 'fact_rubro', 'fact_presupuesto',
          'fact_ejecucion_pgn', 'fact_pago', 'fact_tvec', 'fact_cooperacion', 'fact_emergencia', 'fact_fondo_adaptacion', 'fact_multa', 'dim_entidad', 'dim_proveedor']
 want = sys.argv[1:] or ORDER
-local = os.path.expanduser('~/govtech/data/core_local.duckdb')
+local = os.environ.get('CORE_LOCAL') or os.path.expanduser('~/govtech/data/core_local.duckdb')
+# INCREMENTAL=1: los parquets de P son solo lo que cambió; se reemplazan esas filas en la nube por llave
+# (DELETE + INSERT en una transacción) en lugar de cambiar la tabla entera.
+INCREMENTAL = os.environ.get('INCREMENTAL') == '1'
+DELTA = 'delta' + os.environ.get('DELTA_SUFIJO', '')   # nombre de la tabla temporal: dos corridas a la vez no chocan
+LLAVES = {'fact_contrato': ['id_contrato'], 'fact_proceso': ['id_proceso'],
+          'fact_factura': ['id_contrato', 'numero_factura', 'fecha_factura'],
+          'fact_pago': ['id_contrato', 'numero_factura', 'cufe']}
 L = c  # misma conexión; tablas intermedias en archivo local
 c.execute(f"ATTACH '{local}' AS loc")
 for n in ORDER:
@@ -252,6 +259,20 @@ for n in ORDER:
         c.execute("CREATE OR REPLACE TEMP VIEW fc AS SELECT * FROM loc.fact_contrato")
         c.execute("CREATE OR REPLACE TEMP VIEW fm AS SELECT * FROM loc.fact_multa")
     c.execute(f"CREATE OR REPLACE TABLE loc.{n} AS {sql}")
+    if INCREMENTAL:
+        k = c.execute(f"SELECT count(*) FROM loc.{n}").fetchone()[0]
+        if k:
+            # igualdad simple (con coalesce para los nulos): IS NOT DISTINCT FROM no deja usar el índice ni el hash join
+            # y el DELETE se vuelve un cruce fila por fila contra decenas de millones
+            on = ' AND '.join(f't.{x} = d.{x}' if i == 0 else f"coalesce(t.{x}::text, '''') = coalesce(d.{x}::text, '''')"
+                              for i, x in enumerate(LLAVES[n]))
+            cols = ', '.join(r[0] for r in c.execute(f"DESCRIBE loc.{n}").fetchall())
+            c.execute(f"CALL postgres_execute('pg', 'DROP TABLE IF EXISTS core.{n}__{DELTA}')")
+            c.execute(f"CREATE TABLE pg.core.{n}__{DELTA} AS SELECT * FROM loc.{n}")
+            c.execute(f"CALL postgres_execute('pg', 'BEGIN; DELETE FROM core.{n} t USING core.{n}__{DELTA} d WHERE {on}; "
+                      f"INSERT INTO core.{n} ({cols}) SELECT {cols} FROM core.{n}__{DELTA}; DROP TABLE core.{n}__{DELTA}; COMMIT;')")
+        print(f"{n}: {k} filas al día en {time.time()-t:.0f}s", flush=True)
+        continue
     # se sube a una tabla nueva y se intercambia: la vieja sigue sirviendo mientras sube la nueva
     c.execute(f"CALL postgres_execute('pg', 'DROP TABLE IF EXISTS core.{n}__new')")
     c.execute(f"CREATE TABLE pg.core.{n}__new AS SELECT * FROM loc.{n}")
@@ -259,6 +280,8 @@ for n in ORDER:
     k = c.execute(f"SELECT count(*) FROM loc.{n}").fetchone()[0]
     print(f"{n}: {k} filas en {time.time()-t:.0f}s", flush=True)
 
+if INCREMENTAL:
+    sys.exit(0)
 # fecha de corte: cuántas filas y de cuándo es cada tabla (R10: "cada dato indica su fuente y su fecha de corte")
 import datetime
 rows = []
