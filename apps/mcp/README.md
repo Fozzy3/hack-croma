@@ -16,7 +16,7 @@ Python 3.11 o más, con el SDK oficial `mcp` (2.3.0, fijado en `uv.lock`). Corre
 | `cobertura_ayuda(tipo?)` | `GET /beneficiarios/cobertura` |
 | `reportes_ciudadanos(detalle=false)` | `GET /veeduria/municipios`; con `detalle`, `GET /veeduria/alertas` |
 
-`GET /ledger` no está a propósito: cada bloque lleva el correo de quien hizo el movimiento.
+`GET /ledger` no está a propósito: cada bloque lleva la huella de quien hizo el movimiento.
 
 ## Defensas contra la inyección de instrucciones
 

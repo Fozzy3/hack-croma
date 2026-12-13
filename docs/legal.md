@@ -59,6 +59,7 @@ Leído en la compilación de la Cancillería el 12 de diciembre de 2026. Quien c
 ## Datos personales
 
 - Cargar solo datos de empresas. Nada de cédulas, cuentas bancarias, teléfonos ni correos.
+- La auditoría es pública y no lleva el correo de quien hizo cada movimiento, sino una huella con llave secreta (`persona:…`). En los bloques de antes, el correo sale tapado.
 - Ser público no elimina las obligaciones: quien usa datos sin autorización previa igual debe cumplir la ley (art. 10).
 - Los bloques de la cadena no llevan datos personales, porque no se pueden borrar.
 - El sello de tiempo externo (freetsa.org, fuera de Colombia) solo recibe un SHA-256 de la cabeza de la cadena y la huella del estado: no es un dato personal ni permite reconstruir datos.

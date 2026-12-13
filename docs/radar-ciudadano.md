@@ -4,7 +4,7 @@ La factura dice «recibido», pero en la vereda nadie vio los tanques. La comuni
 
 ## Flujo
 
-1. El funcionario abre `/facturas` y toca «QR para la comunidad» en la factura: sale una hoja para imprimir con el QR y cómo responder. La hoja dice qué se entrega y dónde, no el proveedor ni el valor.
+1. El funcionario abre el contrato y toca «QR para la comunidad»: sale una hoja para imprimir con el QR y cómo responder. La hoja dice qué se entrega y dónde, no el proveedor ni el valor.
 2. La comunidad (la junta, quien recibe) escanea el QR. Abre `https://<dominio>/confirmar/<token>`, sin sesión ni menú, o el bot con `t.me/<bot>?start=<token>`.
 3. Elige la respuesta y, si quiere, una foto. La respuesta se sella en la cadena, solo con su huella.
 4. Con `RADAR_UMBRAL` (3) personas distintas que dicen «no llegó» sobre una entrega cuya factura tiene recibido, se abre la alerta `entrega_fantasma` sobre esa factura. Desde ese momento `POST /facturas/{id}/pagar` responde 409 con la regla **F10** para **cualquier** factura del mismo proveedor, no solo esa.

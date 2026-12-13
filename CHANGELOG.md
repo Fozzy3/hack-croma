@@ -21,6 +21,19 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - Agente atacante en `/ataca`: cada noche cientos de fraudes generados con una semilla corren en simulacros que se revierten; lo que pasa va a una cola con la regla propuesta para el supervisor ([detalle](docs/red-team.md)).
 - Cobertura de pruebas, análisis de seguridad e imágenes firmadas.
 
+- Portada con las etapas del gasto: comprar, entregar, pagar y rendir cuentas. Se elige un contrato y cada etapa dice en qué va.
+- «Ayuda» explica la pantalla abierta, quién hace cada paso y las dudas comunes. La introducción se rehízo.
+- Una página por contrato: factura, recibido, llamada, pago y auditoría en un solo recorrido, con el paso que sigue abierto y el cargo que lo hace. La lista de contratos muestra el avance de cada uno.
+- Cuatro cargos: coordinador, ordenador del gasto, supervisor y tesorero.
+
+### Cambiado
+- Pantallas más cortas, con pestañas y páginas, y sin textos de relleno.
+- El menú pasa de 13 pantallas a 7 entradas. La auditoría se puede ver por contrato.
+- El celular del beneficiario está dentro del contrato y **Llamar** conecta de una vez con el asistente. Ya no hay aviso flotante ni espera.
+- El geovisor ocupa toda la pantalla, la barra de capas sirve de leyenda y cada contrato de SECOP enlaza a su ficha.
+- Los pesos protegidos cuentan una sola vez la misma compra o factura.
+
 ### Seguridad
+- La auditoría pública ya no muestra el correo ni el id de Telegram de quien hizo el movimiento.
 - Cada operación la hace un solo rol: quien pide el gasto no lo paga ni confirma que llegó.
 - Spring Boot 4.1.3 y Angular 22.3.3 corrigen las vulnerabilidades altas y críticas conocidas.
