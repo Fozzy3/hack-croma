@@ -143,12 +143,13 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 13. Máquina del tiempo del sismo (`/contrafactual`, `GET /analisis/contrafactual`)
 
-- [x] **Cifras comprobadas en vivo** el 12 de diciembre de 2026, contra la bodega:
-  - Retenidos: **115 de 1.320** contratos del sismo en SECOP II (8,7 %).
-  - Valor retenido: **$213.016 millones**, el 68,5 % del valor total.
-  - De lo retenido ya se habían pagado **$10.458 millones**.
-  - Tiempo de respuesta en frío: 10 s.
-- [ ] **⚠️ El precio atípico explica 97 de los 115** y es una aproximación: valor del contrato más de 10 veces la mediana de su UNSPSC. **En el pitch, decir "habría quedado retenido para revisión", nunca "sobrecosto".**
+- [x] **Cifras comprobadas en vivo** el 12 de diciembre de 2026, con la bodega completa: 15,6 M contratos, 23,8 M facturas y 23,5 M pagos.
+  - Retenidos: **121 de 1.320** contratos del sismo en SECOP II (9,2 %).
+  - Valor retenido: **$253.614 millones**, el 81,5 % del valor total.
+  - De lo retenido ya se habían pagado **$17.579 millones**.
+  - Tiempo de respuesta: menos de 2 s con la caché de `/analisis/sismo`.
+  - El corte del sismo daba 115 contratos y $213.016 millones. Usar las cifras nuevas.
+- [ ] **⚠️ El precio atípico explica 100 de los 121** y es una aproximación: valor del contrato más de 10 veces la mediana de su UNSPSC. **En el pitch, decir "habría quedado retenido para revisión", nunca "sobrecosto".**
 - [ ] **Tiempo de respuesta:** el límite es de 15 s. `v_direccion_repetida` no está materializada y recorre unas 270 mil filas, así que el primer cálculo en frío podría pasarse.
 - [ ] **El precio atípico es una aproximación:** más de 10 veces la mediana UNSPSC del año, no la regla de la app de +30 % por ítem. Dirección, matrícula y precios se leen como están hoy, no como estaban el día de la firma.
 - [ ] **El monto retenido es el valor total del contrato,** también cuando el control real actuaría sobre una sola factura.
@@ -316,3 +317,9 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Volver atrás no deshace migraciones:** el rollback solo cambia la versión de las imágenes. Si la versión nueva aplicó una migración, la vieja arranca sobre el esquema nuevo.
 - [ ] **Usuario de SSH:** necesita permiso sobre Docker en la VM y escritura en `VM_DIRECTORIO`.
 - [ ] **CI nuevo sin correr:** los trabajos `bot`, `mcp` y `extension`, y las pruebas de node de todo el front, no habían corrido en GitHub antes de este commit.
+
+## 28. Bodega completa (12 de diciembre de 2026, noche)
+
+- [x] **Carga completa sin errores:** `core` tiene el histórico de SECOP I y II (15,6 M contratos) y no hay ningún documento que no sea de empresa en `core.fact_contrato`.
+- [ ] **⚠️ `/analisis/sismo` en frío tarda unos 12 s**, cerca del límite de 15 s de la consulta. Después queda en caché. **Abrirlo una vez antes de la demo para calentarlo.** Si se pasa del límite, subir el timeout o materializar `mart.v_contratos_sismo`.
+- [ ] **`core.corte` volvió a llenarse** con 16 tablas. Ver si la pantalla de la máquina del tiempo ya muestra las fuentes.
