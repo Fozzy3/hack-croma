@@ -2,7 +2,7 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
-## Sin publicar
+## 0.3.0 · 2026-12-13
 
 ### Agregado
 - Cupo por rubro y actor: ningún contrato se acepta si supera el tope.
@@ -46,4 +46,5 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 ### Seguridad
 - La auditoría pública ya no muestra el correo ni el id de Telegram de quien hizo el movimiento.
 - Cada operación la hace un solo rol: quien pide el gasto no lo paga ni confirma que llegó.
+- Cabeceras de seguridad que faltaban, lista blanca en los nombres que se pegan a SQL y filtro más estricto del SVG del QR ([detalle](docs/seguridad-web.md)).
 - Spring Boot 4.1.3 y Angular 22.3.3 corrigen las vulnerabilidades altas y críticas conocidas.
