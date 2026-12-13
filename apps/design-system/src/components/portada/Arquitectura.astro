@@ -1,0 +1,134 @@
+---
+// Mismos nodos y flujos que docs/diagramas/arquitectura.json (salen de despliegue/compose.yml y apps/web/Caddyfile).
+---
+<section class="tramo" id="como-se-hizo" aria-labelledby="hecho-t">
+  <div class="wrap">
+    <h2 class="titular" id="hecho-t">Cómo está hecho</h2>
+    <p class="entrada">El mismo programa corre dos veces, con bases separadas: una real y una de demo.</p>
+
+    <figure class="plano" data-plano>
+      <div class="plano__dibujo" aria-hidden="true">
+        <div class="entradas">
+          <p><b>Navegador</b> Entidades y ciudadanía</p>
+          <p><b>Extensión de Chrome</b> Sobre SECOP II, solo lee</p>
+          <p><b>Agentes de IA</b> Por MCP, solo leen</p>
+        </div>
+        <i class="hilo" style="--n: 0"><s>HTTPS</s></i>
+        <div class="vm">
+          <p class="vm__nombre">Google Cloud, una VM con Docker</p>
+          <div class="nodo proxy"><b>Proxy de entrada</b> Caddy. Termina el TLS.</div>
+          <i class="hilo hilo--1" style="--n: 1"></i>
+          <div class="nodo puerta">
+            <p><b>Web</b> Caddy sirve la portada y la app.</p>
+            <p><b>oauth2-proxy</b> Revisa la sesión de Google.</p>
+          </div>
+          <div class="via via--real">
+            <i class="hilo" style="--n: 2"><s>con Google</s></i>
+            <div class="nodo"><b>API real</b> Rechaza datos inventados.</div>
+            <i class="hilo" style="--n: 3"></i>
+            <div class="nodo"><b>Base real</b> PostgreSQL. SECOP II y RUES.</div>
+          </div>
+          <div class="via via--demo">
+            <i class="hilo" style="--n: 5"><s>con la demo</s></i>
+            <div class="nodo"><b>API demo</b> El mismo programa.</div>
+            <i class="hilo" style="--n: 6"></i>
+            <div class="nodo"><b>Base demo</b> PostgreSQL. Datos ficticios.</div>
+          </div>
+          <div class="registro"><b>Registro verificable</b> En cada base, cada movimiento guarda la huella SHA-256 del anterior.</div>
+        </div>
+      </div>
+      <div class="fuera">
+        <i class="hilo hilo--sale" style="--n: 4" aria-hidden="true"></i>
+        <p><b>Datos abiertos</b> SECOP I y II, RUES, SIIF, Tienda Virtual, UNGRD y APC. Solo lectura.</p>
+        <p><b>Otros servicios</b> Google y OpenStreetMap.</p>
+        <p><b>Solo si se configuran</b> Croma (DIAN, RUES, Procuraduría), DeepInfra, ElevenLabs y Telegram.</p>
+      </div>
+      <figcaption class="sr-only">
+        Diagrama de KUPO en producción. Las personas entran por el navegador; la extensión de Chrome y los agentes de IA consultan la misma API.
+        Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Un proxy Caddy termina el TLS y pasa la petición a otro Caddy,
+        que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google, la petición va a la API de datos reales y a su base;
+        con la demo, va a la API de la demo y a la suya. Las dos API son la misma imagen. En cada base hay un registro verificable: cada movimiento guarda la huella del anterior.
+      </figcaption>
+    </figure>
+
+    <div class="detalle">
+      <div class="decisiones">
+        <p><b>Un solo motor.</b> La web, la extensión, el bot y los agentes usan las mismas reglas.</p>
+        <p><b>La plata se mueve de a uno.</b> Dos contratos a la vez no gastan el mismo saldo.</p>
+        <p><b>La IA nunca decide un pago.</b> Lee facturas y explica alertas.</p>
+      </div>
+      <details class="ficha" open data-ficha><summary>Tecnologías y pruebas</summary><dl>
+        <div><dt>Hecho con</dt><dd>Angular 22, Astro 7, Java 25, Spring Boot 4, PostgreSQL 18, PostGIS, Caddy, Docker Compose y GitHub Actions.</dd></div>
+        <div><dt>Probado con</dt><dd>502 pruebas en la API y 276 en la web. Un agente atacante lanzó 500 intentos de fraude: 231 bloqueados, 172 retenidos y 97 pasaron. Cada hueco quedó con una regla propuesta.</dd></div>
+      </dl></details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .titular { max-width: 18ch; }
+  .entrada { margin-top: 16px; }
+  .plano { margin-top: clamp(20px, 4vw, 56px); }
+  .plano__dibujo { display: grid; grid-template-columns: 190px 72px minmax(0, 1fr); align-items: center; }
+  .entradas { display: grid; gap: 20px; font-size: 14px; line-height: 1.35; color: var(--m-muted); }
+  .entradas b { display: block; font-size: 16px; color: var(--m-text); }
+  .vm {
+    display: grid; grid-template: 'nombre nombre nombre nombre' auto 'proxy h1 puerta real' 1fr 'proxy h1 puerta demo' 1fr '. . . registro' auto / minmax(0, 0.8fr) 36px minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: 20px 0; align-items: center; padding: 24px; background: var(--m-ink); color: #c4cbd2; font-size: 14px; line-height: 1.35;
+  }
+  .vm b, .registro b { display: block; font-size: 16px; color: var(--m-on-ink); }
+  .vm__nombre { grid-area: nombre; font-size: 16px; font-weight: 600; color: var(--oro); }
+  .proxy { grid-area: proxy; }
+  .hilo--1 { grid-area: h1; }
+  .puerta { grid-area: puerta; align-self: stretch; display: grid; align-content: space-evenly; gap: 12px; }
+  .nodo { padding: 14px; background: #20262b; }
+  .via { display: grid; grid-template-columns: 92px minmax(0, 1fr) 32px minmax(0, 1fr); align-items: center; }
+  .via--real { grid-area: real; }
+  .via--demo { grid-area: demo; }
+  .registro { grid-area: registro; margin-left: 92px; padding: 14px; border-top: 2px solid var(--oro); background: #20262b; }
+  .hilo { position: relative; display: block; height: 2px; background: #79838c; font-style: normal; container-type: inline-size; }
+  .hilo s { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; text-decoration: none; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+  .plano__dibujo > .hilo s { color: var(--m-muted); }
+  .hilo::after { content: ''; position: absolute; top: -4px; left: 0; width: 10px; height: 10px; background: var(--oro); opacity: 0; }
+  .plano__dibujo > .hilo::after { background: var(--p-ocra); }
+  .corre .hilo::after { animation: viaja 520ms cubic-bezier(0.77, 0, 0.175, 1) calc(var(--n) * 480ms + 200ms) 1 forwards; }
+  @keyframes viaja { 0% { opacity: 1; transform: none; } 92% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(100cqw - 10px)); } }
+
+  .fuera { position: relative; display: grid; grid-template-columns: 1.1fr 1fr 1.2fr; gap: 32px; margin-left: 262px; padding-top: 48px; font-size: 14px; line-height: 1.4; color: var(--m-muted); }
+  .fuera b { display: block; font-size: 16px; color: var(--m-text); }
+  .hilo--sale { position: absolute; top: 0; left: 24px; width: 2px; height: 36px; container-type: size; }
+  .hilo--sale::after { top: 0; left: -4px; background: var(--p-ocra); }
+  .corre .hilo--sale::after { animation-name: baja; }
+  @keyframes baja { 0% { opacity: 1; transform: none; } 92% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(100cqh - 10px)); } }
+
+  .detalle { display: grid; grid-template-columns: 1fr 1fr; gap: 16px clamp(32px, 6vw, 96px); margin-top: clamp(24px, 5vw, 72px); }
+  .decisiones { display: grid; gap: 16px; align-content: start; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.4; }
+  .decisiones b { display: block; }
+  .ficha dl { display: grid; gap: 20px; }
+  .ficha dt { font-weight: 600; }
+  .ficha summary { padding-block: 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  .ficha[open] summary { margin-bottom: 8px; }
+  @media (min-width: 761px) { .ficha summary { display: none; } }
+  @media (max-width: 760px) { .fuera { grid-template-columns: 1fr; gap: 8px; } .fuera b { display: inline; font-size: 14px; } .decisiones { gap: 12px; } .decisiones b { display: inline; } }
+
+  @media (max-width: 1080px) {
+    .plano__dibujo { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+    .entradas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 13px; }
+    .entradas b { font-size: 14px; line-height: 1.25; }
+    .hilo { width: 2px; height: 24px; margin-inline: auto; container-type: size; }
+    .hilo s { inset: 0 auto 0 12px; display: grid; align-items: center; }
+    .hilo::after { top: 0; left: -4px; }
+    .corre .hilo::after { animation-name: baja; }
+    .vm { grid-template: 'nombre nombre' auto 'proxy proxy' auto 'h1 h1' auto 'puerta puerta' auto 'real demo' auto 'real demo' auto 'real demo' auto 'real demo' auto 'registro registro' auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; padding: 18px; align-items: stretch; }
+    .vm__nombre { margin-bottom: 12px; }
+    .nodo { padding: 10px 12px; }
+    .puerta { gap: 8px; }
+    .vm b, .registro b { font-size: 15px; }
+    .via { grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; align-items: stretch; }
+    .via .hilo:first-child { height: 34px; }
+    .registro { margin: 14px 0 0; }
+    .fuera { margin-left: 0; padding-top: 30px; gap: 14px; }
+    .hilo--sale { left: 50%; height: 24px; }
+    .detalle { grid-template-columns: 1fr; }
+  }
+</style>

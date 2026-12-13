@@ -1,0 +1,19 @@
+/* Portada pública (/). Se apoya en monolito.css y solo la usa landing.astro. */
+:root { --oro: var(--p-ocra-chiaro); --salida: cubic-bezier(0.22, 1, 0.36, 1); }
+.su-nero { background: var(--m-ink); color: var(--m-on-ink); }
+.btn { font-weight: 600; min-height: 48px; }
+.btn:active { transform: scale(0.97); }
+/* La esquina cortada va en el fondo y no en clip-path, que recortaba el contorno del foco. */
+.btn:not(.out) { --fondo: var(--m-ink); clip-path: none; border: 0; background: linear-gradient(315deg, transparent 7px, var(--fondo) 7.5px); }
+.btn:not(.out):hover { --fondo: #2a2d30; background: linear-gradient(315deg, transparent 7px, var(--fondo) 7.5px); }
+.su-nero .btn:not(.out) { --fondo: var(--m-on-ink); }
+.su-nero .btn:not(.out):hover { --fondo: var(--m-ink-text); }
+.enlace { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.enlace:hover { text-decoration-thickness: 2px; }
+.titular { font-size: clamp(32px, 4.4vw, 62px); letter-spacing: -0.035em; line-height: 1.04; }
+.entrada { font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; max-width: 54ch; }
+.su-nero .entrada { color: var(--m-ink-text); }
+.tramo { padding-block: clamp(36px, 9vw, 136px); }
+
+/* El humo: un lienzo transparente sobre la pintura y debajo de los degradados */
+[data-humo] canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; }

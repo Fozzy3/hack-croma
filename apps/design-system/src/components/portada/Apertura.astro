@@ -1,0 +1,52 @@
+---
+// Primera pantalla. La pintura es una <img>; el humo se dibuja encima (scripts/portada.ts).
+import g480 from '../../assets/portada/gioconda-480.avif';
+import g760 from '../../assets/portada/gioconda-760.avif';
+import g1120 from '../../assets/portada/gioconda-1120.avif';
+import gWebp from '../../assets/portada/gioconda-640.webp';
+
+const { demo } = Astro.props;
+---
+<section class="apertura su-nero" id="inicio">
+  <div class="cuadro" data-humo="apertura">
+    <picture>
+      <source type="image/avif" srcset={`${g480.src} 480w, ${g760.src} 760w, ${g1120.src} 1120w`} sizes="(max-width: 900px) 90vw, 64vw" />
+      <img src={gWebp.src} width="1120" height="1252" alt="La Gioconda, de Leonardo da Vinci, entre humo." fetchpriority="high" />
+    </picture>
+  </div>
+  <div class="wrap apertura__texto">
+    <h1>Ningún peso avanza <em class="s">si no cumple las reglas.</em></h1>
+    <p class="entrada">KUPO revisa cada gasto de una emergencia antes de contratar y antes de pagar. Y le pregunta a la familia si la ayuda llegó.</p>
+    <p class="apertura__botones">
+      <a class="btn" href={demo}>Probar KUPO</a>
+      <a class="btn out" href="#como">Ver cómo funciona</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .apertura { position: relative; display: grid; align-items: end; min-height: 100svh; overflow: clip; isolation: isolate; }
+  .cuadro { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 64vw; overflow: clip; }
+  .cuadro img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+  .cuadro picture { position: absolute; inset: 0; }
+  .cuadro::after {
+    content: ''; position: absolute; inset: -1px;
+    background: linear-gradient(180deg, rgb(14 14 14 / 0.62), rgb(14 14 14 / 0.5) 46px, transparent 140px), linear-gradient(90deg, var(--m-ink), rgb(14 14 14 / 0.55) 22%, transparent 48%), linear-gradient(0deg, var(--m-ink), transparent 34%);
+  }
+  .apertura__texto { display: grid; gap: 24px; padding-block: 120px clamp(40px, 8vh, 88px); }
+  h1 { max-width: 12ch; font-size: clamp(42px, 6.2vw, 100px); line-height: 0.98; letter-spacing: -0.045em; }
+  h1 em { color: var(--oro); }
+  .entrada { max-width: 44ch; }
+  .apertura__botones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  @media (max-width: 900px) {
+    .cuadro { width: 100%; height: 66svh; }
+    .cuadro::after { background: linear-gradient(180deg, rgb(14 14 14 / 0.62), rgb(14 14 14 / 0.5) 46px, transparent 140px), linear-gradient(0deg, var(--m-ink) 2%, rgb(14 14 14 / 0.72) 26%, transparent 60%); }
+    .apertura__texto { gap: 16px; padding-bottom: 32px; }
+    h1 { font-size: clamp(38px, 11.4vw, 72px); }
+  }
+  /* La obra sale de la penumbra sin esperar al JS. Nunca se ve nítida para taparse después. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cuadro img { animation: asoma 1.3s var(--salida) backwards; }
+    @keyframes asoma { from { filter: blur(14px) brightness(0.2); } }
+  }
+</style>
