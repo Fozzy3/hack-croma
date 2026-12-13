@@ -3,9 +3,10 @@ spring:
   datasource:
     url: ${TEST_DATABASE_URL:jdbc:postgresql://localhost:5432/hack_test}
     # Spring guarda en caché un contexto por combinación de configuración de prueba, y cada uno abre su propio pool.
-    # Con el pool por defecto (10) se agotan las 100 conexiones de Postgres: «too many clients already».
+    # Con el pool por defecto (10) se agotan las 100 conexiones de Postgres («too many clients already»); sin mínimo
+    # de conexiones ociosas, los contextos que esperan en caché las sueltan.
     hikari:
-      maximum-pool-size: 3
+      maximum-pool-size: 5
       minimum-idle: 0
       idle-timeout: 10000
 
