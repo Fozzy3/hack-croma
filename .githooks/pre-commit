@@ -1,0 +1,9 @@
+#!/bin/sh
+# No deja confirmar un secreto: en el CI ya es tarde, quedó en la historia. Se activa con `make hooks`.
+# Monta el repo en su misma ruta, y su .git aparte, para que sirva también en un worktree.
+set -eu
+raiz=$(git rev-parse --show-toplevel)
+git=$(git rev-parse --path-format=absolute --git-common-dir)
+exec docker run --rm -v "$raiz:$raiz:ro" -v "$git:$git:ro" -w "$raiz" \
+  ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+  git --pre-commit --staged --redact --no-banner --verbose

@@ -39,7 +39,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  secretos:
+    uses: ./.github/workflows/gitleaks.yml # zizmor: ignore[self-repository]
+
   vm:
+    needs: secretos
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

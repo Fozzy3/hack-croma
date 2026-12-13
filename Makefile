@@ -4,10 +4,13 @@ API := http://localhost:8080
 MVN := $(or $(shell command -v mvn),docker run --rm --init --network host -u $(shell id -u):$(shell id -g) -v $(CURDIR):/repo -v $(HOME)/.m2:/m2 -w /repo/apps/api maven:3.9-eclipse-temurin-25-alpine mvn -Dmaven.repo.local=/m2/repository -Duser.home=/tmp)
 
 .DEFAULT_GOAL := help
-.PHONY: help dev web db install test carga demo verify break ai geo reset
+.PHONY: help hooks dev web db install test carga demo verify break ai geo reset
 
 help:  ## muestra esta ayuda
 	@awk 'BEGIN{FS=":.*## "} /^[a-z][a-z-]*:.*## /{printf "  make %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+hooks:  ## gitleaks antes de cada commit (una vez por clon; necesita Docker)
+	git config core.hooksPath .githooks
 
 dev: db  ## base + API en http://localhost:8080 (el front va aparte: make web)
 	cd apps/api && $(MVN) -q spring-boot:run

@@ -9,7 +9,11 @@ permissions:
   contents: read
 
 jobs:
+  secretos:
+    uses: ./.github/workflows/gitleaks.yml # zizmor: ignore[self-repository]
+
   imagenes:
+    needs: secretos # una imagen publicada con un secreto ya no se recoge
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
