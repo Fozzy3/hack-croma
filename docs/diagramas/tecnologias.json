@@ -1,0 +1,58 @@
+{
+  "id": "diagrama-tecnologias",
+  "antetitulo": "Tecnologías",
+  "titulo": "Con qué está hecho KUPO",
+  "subtitulo": "De lo que ve la persona a lo que sostiene el servicio.",
+  "alternativo": "Tecnologías de KUPO por capa. Lo que se ve: Angular 22 con TypeScript, Astro 7 para la portada y Leaflet para el mapa. Otras entradas: extensión de Chrome, bot de Telegram en Python y servidor MCP en Python. La puerta: Caddy 2.11 y oauth2-proxy 7.15 con Google. La API: Java 25, Spring Boot 4.1, WebSocket para los avisos en vivo, PDFBox para leer facturas y ZXing para los códigos QR. Los datos: PostgreSQL 18 con PostGIS y pgvector, Flyway para las migraciones y una bodega aparte con datos abiertos. Solo si está configurado: DeepInfra, ElevenLabs y Croma. La operación: Docker Compose en Google Cloud, GitHub Actions, imágenes firmadas con Cosign y revisión con Trivy y gitleaks.",
+  "fuentes": ["apps/web/package.json", "apps/design-system/package.json", "apps/web/Dockerfile", "apps/api/pom.xml", "apps/api/Dockerfile", "apps/telegram/Dockerfile", "apps/mcp/pyproject.toml", "apps/extension/manifest.json", "docker/postgres/Dockerfile", "despliegue/compose.yml", ".github/workflows", "apps/api/src/main/resources/application.yml"],
+  "capas": [
+    {"id": "capa-vista", "nombre": "Lo que se ve"},
+    {"id": "capa-canales", "nombre": "Otras entradas"},
+    {"id": "capa-puerta", "nombre": "La puerta"},
+    {"id": "capa-api", "nombre": "La API"},
+    {"id": "capa-datos", "nombre": "Los datos"},
+    {"id": "capa-condicional", "nombre": "Solo si está configurado"},
+    {"id": "capa-operacion", "nombre": "La operación"}
+  ],
+  "nodos": [
+    {"id": "tec-angular", "tipo": "pieza", "icono": "angular", "nombre": "Angular 22", "texto": "La aplicación"},
+    {"id": "tec-typescript", "tipo": "pieza", "icono": "typescript", "nombre": "TypeScript 6", "texto": "Su lenguaje"},
+    {"id": "tec-astro", "tipo": "pieza", "icono": "astro", "nombre": "Astro 7", "texto": "La portada"},
+    {"id": "tec-leaflet", "tipo": "pieza", "icono": "mapa", "nombre": "Leaflet", "texto": "El mapa"},
+    {"id": "tec-chrome", "tipo": "pieza", "icono": "chrome", "nombre": "Extensión", "texto": "Sobre SECOP II"},
+    {"id": "tec-mcp", "tipo": "pieza", "icono": "mcp", "nombre": "Servidor MCP", "texto": "Para agentes"},
+    {"id": "tec-python", "tipo": "pieza", "icono": "python", "nombre": "Python 3.13", "texto": "El bot de Telegram y el cargador de datos"},
+    {"id": "tec-caddy", "tipo": "pieza", "icono": "caddy", "nombre": "Caddy 2.11", "texto": "Sirve la web"},
+    {"id": "tec-oauth", "tipo": "pieza", "icono": "oauth", "nombre": "oauth2-proxy", "texto": "Entrar con Google"},
+    {"id": "tec-java", "tipo": "pieza", "icono": "java", "nombre": "Java 25", "texto": "Reglas y permisos"},
+    {"id": "tec-spring", "tipo": "pieza", "icono": "spring", "nombre": "Spring Boot 4.1", "texto": "API y avisos en vivo"},
+    {"id": "tec-pdfbox", "tipo": "pieza", "icono": "pdf", "nombre": "PDFBox", "texto": "Abre las facturas"},
+    {"id": "tec-zxing", "tipo": "pieza", "icono": "qr", "nombre": "ZXing", "texto": "El QR de la entrega"},
+    {"id": "tec-postgres", "tipo": "pieza", "icono": "postgresql", "nombre": "PostgreSQL 18", "texto": "Dinero y registro"},
+    {"id": "tec-flyway", "tipo": "pieza", "icono": "flyway", "nombre": "Flyway", "texto": "Las migraciones"},
+    {"id": "tec-postgis", "tipo": "pieza", "icono": "postgresql", "nombre": "PostGIS 3.6", "texto": "Datos del mapa"},
+    {"id": "tec-pgvector", "tipo": "pieza", "icono": "postgresql", "nombre": "pgvector", "texto": "Busca por sentido"},
+    {"id": "tec-bodega", "tipo": "pieza", "icono": "bodega", "nombre": "Bodega de datos abiertos", "texto": "SECOP, RUES y Tienda Virtual, en otro PostgreSQL de solo lectura"},
+    {"id": "tec-deepinfra", "tipo": "pieza", "icono": "deepinfra", "nombre": "DeepInfra", "texto": "Modelos de IA"},
+    {"id": "tec-elevenlabs", "tipo": "pieza", "icono": "elevenlabs", "nombre": "ElevenLabs", "texto": "La voz"},
+    {"id": "tec-croma", "tipo": "pieza", "icono": "croma", "nombre": "Croma", "texto": "DIAN, RUES y Procuraduría en vivo"},
+    {"id": "tec-docker", "tipo": "pieza", "icono": "docker", "nombre": "Docker", "texto": "Compose, en una VM"},
+    {"id": "tec-gcp", "tipo": "pieza", "icono": "gcp", "nombre": "Google Cloud", "texto": "La máquina virtual"},
+    {"id": "tec-actions", "tipo": "pieza", "icono": "actions", "nombre": "GitHub Actions", "texto": "Prueba y publica"},
+    {"id": "tec-cosign", "tipo": "pieza", "icono": "escudo", "nombre": "Cosign y Trivy", "texto": "Firma y revisión"}
+  ],
+  "cuerpo": [
+    {"capa": "capa-vista", "cuerpo": [{"fila": ["tec-angular", "tec-typescript"], "hueco": 16}, {"fila": ["tec-astro", "tec-leaflet"], "antes": 16, "hueco": 16}]},
+    {"capa": "capa-canales", "antes": 22, "cuerpo": [{"fila": ["tec-chrome", "tec-mcp"], "hueco": 16}, {"fila": ["tec-python"], "antes": 16}]},
+    {"capa": "capa-puerta", "antes": 52, "cuerpo": [{"fila": ["tec-caddy", "tec-oauth"], "hueco": 16}]},
+    {"capa": "capa-api", "antes": 52, "cuerpo": [{"fila": ["tec-java", "tec-spring"], "hueco": 16}, {"fila": ["tec-pdfbox", "tec-zxing"], "antes": 16, "hueco": 16}]},
+    {"capa": "capa-datos", "antes": 52, "cuerpo": [{"fila": ["tec-postgres", "tec-flyway"], "hueco": 16}, {"fila": ["tec-postgis", "tec-pgvector"], "antes": 16, "hueco": 16}, {"fila": ["tec-bodega"], "antes": 16}]},
+    {"capa": "capa-condicional", "antes": 22, "cuerpo": [{"fila": ["tec-deepinfra", "tec-elevenlabs"], "hueco": 16}, {"fila": ["tec-croma"], "antes": 16}]},
+    {"capa": "capa-operacion", "antes": 22, "cuerpo": [{"fila": ["tec-docker", "tec-gcp"], "hueco": 16}, {"fila": ["tec-actions", "tec-cosign"], "antes": 16, "hueco": 16}]}
+  ],
+  "aristas": [
+    {"de": "capa-canales", "a": "capa-puerta"},
+    {"de": "capa-puerta", "a": "capa-api"},
+    {"de": "capa-api", "a": "capa-datos"}
+  ]
+}

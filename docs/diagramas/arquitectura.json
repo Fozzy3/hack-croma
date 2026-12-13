@@ -1,0 +1,87 @@
+{
+  "id": "diagrama-arquitectura",
+  "antetitulo": "Arquitectura",
+  "titulo": "KUPO en producción",
+  "subtitulo": "Una máquina virtual, dos API separadas y un registro que se puede comprobar.",
+  "alternativo": "Arquitectura de KUPO en producción, de arriba hacia abajo. Las personas entran por el navegador; la extensión de Chrome y los agentes MCP consultan la misma API. Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Ahí, un proxy de entrada termina el TLS y pasa la petición a Caddy, que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google la petición va a la API de datos reales; con «Probar la demo» va a la API de la demo. Las dos son la misma imagen con dos bases de PostgreSQL separadas: la real y la de datos ficticios. El bot de Telegram, si está configurado, usa las mismas API. Cada movimiento queda en el registro verificable, una cadena de huellas SHA-256 dentro de cada base. Está programado un sello de tiempo externo cada hora, aún sin comprobar en producción. Las API leen la bodega de datos abiertos y, si están configurados, consultan Croma, DeepInfra y ElevenLabs. El inicio de sesión usa Google y el mapa base viene de OpenStreetMap.",
+  "fuentes": ["despliegue/compose.yml", "despliegue/README.md", "despliegue/desplegar.sh", "apps/web/Caddyfile", "apps/web/Dockerfile", "docker/demo/reiniciar.sh", "docker/real/cargar.py", "docker/postgres/Dockerfile", "apps/api/src/main/resources/application.yml", "shared/Movimientos.java", "blockchain/application/SelloService.java", "shared/croma/ConCroma.java"],
+  "capas": [
+    {"id": "capa-entradas", "nombre": "Quién entra", "descripcion": "Clientes que consultan o usan KUPO."},
+    {"id": "capa-vm", "nombre": "Google Cloud · VM con Docker", "icono": "gcp", "color": "#2a62c9", "relleno": 26, "descripcion": "Todo KUPO corre en contenedores dentro de una sola máquina virtual."},
+    {"id": "capa-api", "nombre": "Una misma API", "icono": "spring", "relleno": 18, "descripcion": "La misma imagen corre dos veces, con modo y base distintos."},
+    {"id": "capa-externos", "nombre": "Servicios externos", "relleno": 26, "descripcion": "Lo que KUPO consulta fuera de la máquina virtual."},
+    {"id": "capa-condicional", "nombre": "Solo si está configurado", "relleno": 18, "texto": "Está programado. Se prende con una clave en la VM.", "descripcion": "Integraciones que dependen de claves del despliegue."}
+  ],
+  "nodos": [
+    {"id": "nodo-personas", "capa": "capa-entradas", "tipo": "persona", "icono": "personas", "rotulo": "Navegador", "nombre": "Entidades y ciudadanía", "texto": "Con cuenta de Google o con «Probar la demo».", "estado": "en producción", "descripcion": "Equipos públicos, veedores y ciudadanos que usan la web desde el navegador."},
+    {"id": "nodo-extension", "capa": "capa-entradas", "icono": "chrome", "nombre": "Extensión de Chrome", "texto": "Sobre SECOP II. Solo lee.", "estado": "se instala a mano", "descripcion": "Muestra el análisis de KUPO encima de una página de SECOP II. Usa la sesión abierta en la web."},
+    {"id": "nodo-agentes", "capa": "capa-entradas", "icono": "mcp", "nombre": "Agentes de IA", "texto": "Por un servidor MCP. Solo leen.", "estado": "se instala a mano", "descripcion": "Un servidor MCP local, en el equipo de quien lo usa, que consulta rutas de lectura de la API."},
+
+    {"id": "nodo-proxy", "capa": "capa-vm", "icono": "candado", "nombre": "Proxy de entrada", "texto": "Caddy. Termina el TLS.", "estado": "en producción", "descripcion": "Recibe el tráfico de los puertos 80 y 443, termina el TLS y lo reenvía al contenedor web."},
+    {"id": "nodo-oauth", "capa": "capa-vm", "icono": "oauth", "nombre": "oauth2-proxy", "texto": "Dice si la sesión de Google vale.", "estado": "en producción", "descripcion": "Guarda la sesión de Google en una cookie cifrada. Caddy le pregunta en cada petición a la API real."},
+    {"id": "nodo-web", "capa": "capa-vm", "icono": "caddy", "nombre": "Web", "texto": "Caddy sirve la portada y la app, y elige a qué API va cada petición.", "estado": "en producción", "descripcion": "Sirve la portada en Astro y la app en Angular. Según la sesión, manda cada petición a la API real o a la de la demo."},
+    {"id": "nodo-bot", "capa": "capa-vm", "tipo": "condicional", "icono": "telegram", "nombre": "Bot de Telegram", "texto": "Si está configurado.", "estado": "si está configurado", "descripcion": "Pregunta los mensajes a Telegram y usa las API por la red interna. Por defecto responde con la demo."},
+    {"id": "nodo-api-real", "capa": "capa-api", "tipo": "persona", "nombre": "API · datos reales", "texto": ["Con sesión de Google.", "Rechaza datos inventados."], "estado": "en producción", "descripcion": "MODO_DATOS=real. Solo escribe quien tiene un cargo asignado; los demás leen."},
+    {"id": "nodo-api-demo", "capa": "capa-api", "tipo": "persona", "nombre": "API · demo", "texto": ["Con «Probar la demo».", "El cargo se elige en pantalla."], "estado": "en producción", "descripcion": "MODO_DATOS=demo. La misma imagen sobre otra base, con datos ficticios."},
+    {"id": "nodo-bd-real", "capa": "capa-vm", "icono": "postgresql", "rotulo": "PostgreSQL", "nombre": "Base real", "texto": "Contratos de SECOP II y proveedores del RUES. Busca lo nuevo cada 30 minutos.", "estado": "en producción", "descripcion": "La llena un cargador, por la API y con las mismas reglas, desde la bodega de datos abiertos."},
+    {"id": "nodo-bd-demo", "capa": "capa-vm", "icono": "postgresql", "rotulo": "PostgreSQL", "nombre": "Base de la demo", "texto": "Datos ficticios. Vuelve a empezar cada 6 horas.", "estado": "en producción", "descripcion": "Otra base en el mismo servidor. Se restaura desde una plantilla; nada de aquí toca la base real."},
+    {"id": "nodo-registro", "capa": "capa-vm", "tipo": "sistema", "icono": "cadena", "rotulo": "Dentro de cada base", "nombre": "Registro verificable", "texto": "Cada movimiento guarda la huella SHA-256 del anterior. Si alguien cambia uno, la cadena deja de cuadrar.", "estado": "en producción", "descripcion": "Cadena de huellas en la misma base y en la misma transacción que el movimiento. No es una red distribuida."},
+
+    {"id": "nodo-sello", "capa": "capa-externos", "tipo": "condicional", "icono": "sello", "rotulo": "Previsto", "nombre": "Sello de tiempo externo", "texto": "freeTSA firmaría la huella cada hora. Programado, sin comprobar en producción.", "estado": "previsto", "descripcion": "Sello RFC 3161 sobre la cabeza de la cadena. Solo sale una huella, ningún dato."},
+    {"id": "nodo-bodega", "capa": "capa-externos", "icono": "bodega", "nombre": "Datos abiertos", "texto": "SECOP, RUES y Tienda Virtual. Solo lectura.", "estado": "en producción", "descripcion": "Bodega propia en PostgreSQL con datos de datos.gov.co: contratos, facturas, proveedores y precios de referencia."},
+    {"id": "nodo-google", "capa": "capa-externos", "icono": "google", "nombre": "Google", "texto": "Inicio de sesión.", "estado": "en producción", "descripcion": "Confirma quién entra, por medio de oauth2-proxy."},
+    {"id": "nodo-mapa", "capa": "capa-externos", "icono": "mapa", "nombre": "OpenStreetMap", "texto": "El mapa base. Lo pide el navegador.", "estado": "en producción", "descripcion": "Las imágenes del mapa. El navegador las pide directo, sin pasar por la API."},
+    {"id": "nodo-croma", "capa": "capa-condicional", "tipo": "condicional", "icono": "croma", "nombre": "Croma", "texto": "DIAN, RUES y Procuraduría en vivo.", "estado": "si está configurado", "descripcion": "Consulta facturas en la DIAN y antecedentes del proveedor. Sin clave, la DIAN es simulada."},
+    {"id": "nodo-deepinfra", "capa": "capa-condicional", "tipo": "condicional", "icono": "deepinfra", "nombre": "DeepInfra", "texto": "Lee facturas y explica alertas. No decide.", "estado": "si está configurado", "descripcion": "Modelos de lenguaje. Antes de enviar, la API tapa correos, teléfonos y cédulas."},
+    {"id": "nodo-elevenlabs", "capa": "capa-condicional", "tipo": "condicional", "icono": "elevenlabs", "nombre": "ElevenLabs", "texto": "La voz de la llamada.", "estado": "si está configurado", "descripcion": "Conversa con la familia desde el navegador. Sin él, habla la voz del celular."},
+    {"id": "nodo-telegram", "capa": "capa-condicional", "tipo": "condicional", "icono": "telegram", "nombre": "Telegram", "texto": "El chat del bot.", "estado": "si está configurado", "descripcion": "El bot le pregunta a Telegram por mensajes nuevos; no abre puertos."}
+  ],
+  "cuerpo": [
+    {"capa": "capa-entradas", "cuerpo": [
+      {"fila": ["nodo-personas"]},
+      {"fila": ["nodo-extension", "nodo-agentes"], "antes": 24}
+    ]},
+    {"capa": "capa-vm", "cuerpo": [
+      {"fila": ["nodo-oauth", "nodo-proxy"]},
+      {"fila": ["nodo-bot", "nodo-web"], "anchos": [1, 2], "antes": 64},
+      {"capa": "capa-api", "cuerpo": [{"fila": ["nodo-api-real", "nodo-api-demo"]}]},
+      {"fila": ["nodo-bd-real", "nodo-bd-demo"], "antes": 78},
+      {"fila": ["nodo-registro"], "antes": 56}
+    ]},
+    {"capa": "capa-externos", "antes": 84, "cuerpo": [
+      {"fila": ["nodo-sello"]},
+      {"fila": ["nodo-bodega", "nodo-google"], "antes": 24},
+      {"fila": ["nodo-mapa"], "antes": 24},
+      {"capa": "capa-condicional", "antes": 28, "cuerpo": [
+        {"fila": ["nodo-croma", "nodo-deepinfra"]},
+        {"fila": ["nodo-elevenlabs", "nodo-telegram"], "antes": 24}
+      ]}
+    ]}
+  ],
+  "aristas": [
+    {"id": "arista-entradas-proxy", "de": "capa-entradas", "a": "nodo-proxy", "x": 530, "ly": 36, "etiqueta": "HTTPS", "descripcion": "Todo entra cifrado, por la web o por la API."},
+    {"de": "nodo-proxy", "a": "nodo-web", "descripcion": "Reenvía los dos dominios: el de la web y el de la API."},
+    {"de": "nodo-web", "a": "nodo-oauth", "tipo": "apoyo", "x": 300, "etiqueta": "¿sesión?", "lado": "izquierda", "descripcion": "Pregunta si la cookie de sesión vale."},
+    {"de": "nodo-web", "a": "nodo-api-real", "x": 318, "ly": 34, "lado": "izquierda", "etiqueta": "con Google", "descripcion": "Con sesión de Google, la petición va a la API real."},
+    {"de": "nodo-web", "a": "nodo-api-demo", "x": 500, "ly": 34, "lado": "derecha", "etiqueta": "con la demo", "descripcion": "Con la cookie de la demo, va a la API de la demo."},
+    {"id": "arista-bot-api", "de": "nodo-bot", "a": "capa-api", "tipo": "apoyo", "x": 120, "descripcion": "Usa las mismas API por la red interna."},
+    {"de": "nodo-api-real", "a": "nodo-bd-real", "descripcion": "Lee y escribe su propia base."},
+    {"de": "nodo-api-demo", "a": "nodo-bd-demo", "descripcion": "Lee y escribe su propia base."},
+    {"de": "nodo-bd-real", "a": "nodo-registro", "descripcion": "Cada movimiento se sella en la misma transacción."},
+    {"de": "nodo-bd-demo", "a": "nodo-registro", "descripcion": "La demo tiene su propia cadena."},
+    {"de": "nodo-registro", "a": "nodo-sello", "tipo": "apoyo", "ly": 62, "etiqueta": "solo sale una huella", "descripcion": "Previsto: la API envía la huella a la autoridad de sellado."},
+    {"id": "arista-api-externos", "de": "capa-api", "a": "capa-externos", "tipo": "apoyo", "carril": 690, "sale": 150, "baja": true, "descripcion": "Las API consultan servicios externos por HTTPS."},
+    {"de": "nodo-oauth", "a": "nodo-google", "dibujada": false, "descripcion": "Confirma la cuenta de quien entra."},
+    {"de": "nodo-personas", "a": "nodo-mapa", "dibujada": false, "descripcion": "El navegador pide el mapa base."},
+    {"de": "nodo-personas", "a": "nodo-elevenlabs", "dibujada": false, "descripcion": "El navegador abre la conversación de voz."},
+    {"de": "nodo-api-real", "a": "nodo-bodega", "dibujada": false, "descripcion": "Lee precios, contratos y proveedores."},
+    {"de": "nodo-api-real", "a": "nodo-croma", "dibujada": false, "descripcion": "Consulta la DIAN, el RUES y la Procuraduría."},
+    {"de": "nodo-api-real", "a": "nodo-deepinfra", "dibujada": false, "descripcion": "Pide la lectura de una factura o la explicación de una alerta."},
+    {"de": "nodo-bot", "a": "nodo-telegram", "dibujada": false, "descripcion": "Pregunta por mensajes nuevos."}
+  ],
+  "leyenda": [
+    ["principal", "Recorrido de una petición"],
+    ["apoyo", "Relación de apoyo"],
+    ["condicional", "Previsto, o solo si está configurado"]
+  ]
+}
