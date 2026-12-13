@@ -44,7 +44,7 @@ Cuerpo: el audio crudo (no multipart), con su tipo en `Content-Type` (`audio/web
 { "ia": true, "voz": { "elevenlabs": true, "agente": "agent_id o null" } }
 ```
 
-`elevenlabs` es `true` solo con `LLAMADAS_ELEVENLABS=true` y `ASISTENTE_ELEVENLABS_AGENT_ID`; `agente` es ese ID. No se usa `ELEVENLABS_AGENT_ID`: ese es el agente de la llamada al beneficiario, con otro personaje y otras herramientas. Sin agente propio, `elevenlabs` es `false` y la web usa la voz del navegador o Whisper. `ia` es `true` con la key de DeepInfra; si el módulo IA está apagado, la ruta sigue respondiendo con `ia: false`. Es una lectura: no pide `X-Api-Token` ni cuenta en el límite de IA. El agente de ElevenLabs no tiene su propio cerebro para esto: usa la herramienta de cliente `consultar_asistente`, que el navegador resuelve llamando a `POST /asistente` con `canal: "voz"`.
+`elevenlabs` es `true` solo con `LLAMADAS_ELEVENLABS=true` y `ASISTENTE_ELEVENLABS_AGENT_ID`; `agente` es ese ID. No se usa `ELEVENLABS_AGENT_ID`: ese es el agente de la llamada al beneficiario, con otro personaje y otras herramientas. Sin agente propio, o si las dos variables tienen el mismo ID, `elevenlabs` es `false` y la web usa la voz del navegador o Whisper. `ia` es `true` con la key de DeepInfra; si el módulo IA está apagado, la ruta sigue respondiendo con `ia: false`. Es una lectura: no pide `X-Api-Token` ni cuenta en el límite de IA. El agente de ElevenLabs no tiene su propio cerebro para esto: usa la herramienta de cliente `consultar_asistente`, que el navegador resuelve llamando a `POST /asistente` con `canal: "voz"`.
 
 ## Identidad
 

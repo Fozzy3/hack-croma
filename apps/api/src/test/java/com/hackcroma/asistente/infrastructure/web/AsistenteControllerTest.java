@@ -171,15 +171,25 @@ class AsistenteControllerTest {
     void laConfigDiceSiHayIaYAgenteDeVoz() throws Exception {
         StaticListableBeanFactory beans = new StaticListableBeanFactory();
         beans.addBean("props", new DeepInfraProperties("k", "u", "c", "e", 1, 0.0));
-        MockMvcBuilders.standaloneSetup(new AsistenteConfigController(beans.getBeanProvider(DeepInfraProperties.class), true, "agent_1"))
+        MockMvcBuilders.standaloneSetup(new AsistenteConfigController(beans.getBeanProvider(DeepInfraProperties.class), true, "agent_1", "agent_2"))
                 .build().perform(get("/asistente/config"))
                 .andExpect(jsonPath("$.ia").value(true))
                 .andExpect(jsonPath("$.voz.elevenlabs").value(true))
                 .andExpect(jsonPath("$.voz.agente").value("agent_1"));
         MockMvcBuilders.standaloneSetup(new AsistenteConfigController(new StaticListableBeanFactory()
-                        .getBeanProvider(DeepInfraProperties.class), false, "agent_1"))
+                        .getBeanProvider(DeepInfraProperties.class), false, "agent_1", "agent_2"))
                 .build().perform(get("/asistente/config"))
                 .andExpect(jsonPath("$.ia").value(false))
+                .andExpect(jsonPath("$.voz.elevenlabs").value(false))
+                .andExpect(jsonPath("$.voz.agente").isEmpty());
+    }
+
+    /** Pasó en producción: con el agente de las llamadas, la voz se cerraba al abrir porque le faltaba el nombre de la familia. */
+    @Test
+    void elAgenteDeLasLlamadasNoSirveDeAsistente() throws Exception {
+        MockMvcBuilders.standaloneSetup(new AsistenteConfigController(new StaticListableBeanFactory()
+                        .getBeanProvider(DeepInfraProperties.class), true, "agent_1", " agent_1 "))
+                .build().perform(get("/asistente/config"))
                 .andExpect(jsonPath("$.voz.elevenlabs").value(false))
                 .andExpect(jsonPath("$.voz.agente").isEmpty());
     }

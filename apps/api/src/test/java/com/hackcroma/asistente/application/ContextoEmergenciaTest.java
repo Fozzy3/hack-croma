@@ -32,6 +32,24 @@ class ContextoEmergenciaTest extends BaseDePrueba {
         assertThat(resumen.length()).isLessThanOrEqualTo(ContextoEmergencia.MAXIMO);
     }
 
+    /** Sin la lista, el asistente decía que no había contratos bloqueados y no sabía quién ganó cuál. */
+    @Test
+    void listaLosContratosYDiceCualesNoSeAceptaron() {
+        asignar(proveedor, 10, 1_000_000);
+        asignar(proveedor, 1_000, 1_000_000);   // no cabe en el rubro
+
+        String resumen = contexto.resumen();
+
+        assertThat(resumen).contains("CONTRATOS: 2 (aceptada 1, bloqueada 1)", "bloqueada, regla C");
+        assertThat(resumen.lines().filter(l -> l.startsWith("- #") && l.contains("Empresa 999000001") && l.contains("$ 10.000.000"))).hasSize(1);
+    }
+
+    @Test
+    void diceCuantoQuedaPorContratarSinConfundirloConLaReserva() {
+        asignar(proveedor, 10, 1_000_000);
+        assertThat(contexto.resumen()).contains("disponible para contratar, sumando los rubros");
+    }
+
     @Test
     void unaFacturaBloqueadaNoFiguraListaParaPagar() {
         long contrato = asignar(proveedor, 10, M).id();
@@ -44,7 +62,7 @@ class ContextoEmergenciaTest extends BaseDePrueba {
 
     @Test
     void recortaEnUnRenglonEntero() {
-        String largo = "renglón de prueba\n".repeat(400);
+        String largo = "renglón de prueba\n".repeat(1000);
         String recortado = ContextoEmergencia.recortar(largo);
         assertThat(recortado.length()).isLessThanOrEqualTo(ContextoEmergencia.MAXIMO);
         assertThat(recortado).endsWith("(recortado: hay más datos que no caben aquí)\n");
