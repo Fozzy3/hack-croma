@@ -431,6 +431,20 @@ class Diagrama:
         return base64.b64encode(b.getvalue()).decode()
 
 
+def cargar(nombre):
+    """Lee la fuente. `"estado": "previsto"` basta para dibujar el nodo punteado, rotularlo y decirlo en el texto alternativo."""
+    d = json.loads((AQUI / f"{nombre}.json").read_text())
+    previstos = [n for n in d["nodos"] if n.get("estado") == "previsto"]
+    for n in previstos:
+        n.update(tipo="condicional", rotulo="Previsto")
+    if previstos:
+        d["alternativo"] += " Previsto, sin comprobar en producción: " + ", ".join(n["nombre"].lower() for n in previstos) + "."
+        for l in d["leyenda"]:
+            if l[0] == "condicional":
+                l[1] = "Previsto, o " + l[1].lower()
+    return d
+
+
 def leame():
     partes = ["""# Diagramas
 
@@ -441,7 +455,7 @@ Salen del código, de `despliegue/compose.yml`, del `Caddyfile` y de los flujos 
 """]
     detalle = []
     for n in ORDEN:
-        d = json.loads((AQUI / f"{n}.json").read_text())
+        d = cargar(n)
         partes.append(f"| [{d['antetitulo']}](#{n}) | [`{n}.svg`]({n}.svg) | [`{n}.json`]({n}.json) |\n")
         detalle.append(f"\n<a id=\"{n}\"></a>\n\n## {d['antetitulo']}\n\n![{d['titulo']}]({n}.svg)\n\n"
                        f"**Texto alternativo.** {d['alternativo']}\n\n**Sale de:** " + ", ".join(f"`{f}`" for f in d["fuentes"]) + ".\n")
@@ -468,6 +482,8 @@ uv run docs/diagramas/generar.py despliegue   # uno solo
 
 **Para animar la arquitectura**, el SVG se pone dentro de la página. Cada nodo, capa y flecha es un elemento con `id` fijo (`nodo-web`, `capa-vm`, `arista-web-api-real`); dentro de cada flecha, la línea es `.linea` y la punta, `.punta`. [`arquitectura.json`](arquitectura.json) es la única fuente: nodos con su `capa`, `estado` y `descripcion`, capas y aristas. Las aristas con `"dibujada": false` son relaciones ciertas que no se dibujan para no llenar el diagrama; no tienen elemento en el SVG. Una arista sin `id` en el JSON usa `arista-<de>-<a>`, sin el prefijo `nodo-`.
 
+**Cuando algo previsto llega a producción**, se cambia `"estado": "previsto"` por `"estado": "en producción"` en su nodo y se genera otra vez. El borde punteado, el rótulo «Previsto», la leyenda y el texto alternativo salen de ahí. Hoy solo está previsto `nodo-sello`.
+
 ## Créditos
 
 Logos de [svgl](https://svgl.app), [devicon](https://devicon.dev) y [gilbarbara/logos](https://github.com/gilbarbara/logos), y el de Caddy, de su sitio; son marcas de sus dueños. Los demás íconos son de [Lucide](https://lucide.dev) (ISC). Letras: IBM Plex Sans y JetBrains Mono (SIL OFL 1.1).
@@ -477,8 +493,7 @@ Logos de [svgl](https://svgl.app), [devicon](https://devicon.dev) y [gilbarbara/
 
 def main():
     for n in sys.argv[1:] or ORDEN:
-        datos = json.loads((AQUI / f"{n}.json").read_text())
-        salida = Diagrama(datos).svg()
+        salida = Diagrama(cargar(n)).svg()
         (AQUI / f"{n}.svg").write_text(salida)
         print(f"{n}.svg  {len(salida) // 1024} KB")
     (AQUI / "README.md").write_text(leame())
