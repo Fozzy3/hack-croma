@@ -74,14 +74,14 @@ interface Sorteo {
             }
           </ul>
         } @else {
-          <p class="small muted">Comprometido; falta que el revisor lo revele.</p>
+          <p class="small muted">Comprometido; falta que el supervisor lo revele.</p>
         }
       }
       <div class="row">
         <button type="button" class="ghost" [disabled]="ocupado()" (click)="sortear()">Sortear (coordinador)</button>
         @if (sorteo(); as s) {
           @if (!s.semilla) {
-            <button type="button" class="ghost" [disabled]="ocupado()" (click)="revelar(s.id)">Revelar (revisor)</button>
+            <button type="button" class="ghost" [disabled]="ocupado()" (click)="revelar(s.id)">Revelar (supervisor)</button>
           }
         }
       </div>

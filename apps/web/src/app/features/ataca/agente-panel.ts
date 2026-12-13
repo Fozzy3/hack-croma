@@ -12,7 +12,7 @@ const VISIBLES = 60;
 
 /**
  * El agente atacante: cada noche (y con el botón, en vivo) genera cientos de fraudes distintos y los corre contra las
- * reglas de verdad en simulacros que se borran. Lo que pasa no se esconde: va a la cola para que el revisor decida la
+ * reglas de verdad en simulacros que se borran. Lo que pasa no se esconde: va a la cola para que el supervisor decida la
  * regla que lo cerraría.
  */
 @Component({

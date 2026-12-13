@@ -1,35 +1,57 @@
-/** Lo que hace cada rol, en el mismo reparto de permisos que RolesConfig en el back. */
+/** Lo que hace cada cargo, en el mismo reparto de permisos que RolesConfig en el back. La norma está en docs/legal.md. */
 export interface Perfil {
+  nombre: string;
+  /** Sus verbos, para elegir el cargo sin adivinar. */
+  hace: string;
   titulo: string;
   resumen: string;
+  norma: string;
   rutas: { ruta: string; nombre: string }[];
 }
 
+/** En el orden en que actúan. La llave es la que viaja en `X-Rol` y queda en la auditoría. */
 export const PERFILES: Record<string, Perfil> = {
   coordinador: {
-    titulo: 'Coordinas la emergencia',
-    resumen: 'Repartes el presupuesto: creas rubros y actores, verificas compromisos, fijas la política de proveedores y autorizas pagos.',
+    nombre: 'Coordinador de la emergencia',
+    hace: 'Reparte el presupuesto',
+    titulo: 'Repartes el presupuesto',
+    resumen: 'Verificas que cada aporte tenga respaldo, fijas cuánto va a cada rubro y las condiciones para los proveedores.',
+    norma: 'Decreto 111 de 1996, art. 71',
     rutas: [
       { ruta: '/cupo', nombre: 'Rubros y compromisos' },
       { ruta: '/proveedores', nombre: 'Política de proveedores' },
-      { ruta: '/facturas', nombre: 'Pagos' },
     ],
   },
-  actor: {
-    titulo: 'Gastas dentro del cupo',
-    resumen: 'Comprometes presupuesto, inscribes proveedores, asignas contratos y registras facturas. Nada pasa si no cumple las reglas.',
+  ordenador: {
+    nombre: 'Ordenador del gasto',
+    hace: 'Contrata y registra facturas',
+    titulo: 'Contratas a nombre de tu entidad',
+    resumen: 'Comprometes el presupuesto, contratas y registras las facturas. No confirmas el recibido ni giras.',
+    norma: 'Decreto 111 de 1996, art. 110',
     rutas: [
       { ruta: '/cupo', nombre: 'Compromisos y contratos' },
       { ruta: '/proveedores', nombre: 'Inscribir proveedores' },
+      { ruta: '/entregas', nombre: 'Registrar entregas' },
       { ruta: '/facturas', nombre: 'Registrar facturas' },
     ],
   },
-  revisor: {
-    titulo: 'Revisas antes del pago',
-    resumen: 'Resuelves las alertas con una justificación y confirmas que lo facturado se recibió. Tu decisión queda en la auditoría.',
+  supervisor: {
+    nombre: 'Supervisor del contrato',
+    hace: 'Confirma lo recibido y resuelve alertas',
+    titulo: 'Compruebas que la ayuda llegó',
+    resumen: 'Confirmas lo recibido, llamas a las familias y resuelves las alertas con una justificación.',
+    norma: 'Ley 1474 de 2011, arts. 83 y 84',
     rutas: [
+      { ruta: '/facturas', nombre: 'Recibidos y llamadas' },
       { ruta: '/alertas', nombre: 'Alertas por resolver' },
-      { ruta: '/facturas', nombre: 'Confirmar recibidos' },
     ],
+  },
+  tesorero: {
+    nombre: 'Tesorero',
+    hace: 'Registra los pagos',
+    titulo: 'Giras lo que ya está comprobado',
+    resumen: 'Registras el pago solo cuando la factura no tiene pendientes. No contratas ni confirmas lo recibido.',
+    norma: 'Decreto 1068 de 2015, art. 2.8.1.7.6',
+    rutas: [{ ruta: '/facturas', nombre: 'Facturas por pagar' }],
   },
 };

@@ -46,7 +46,7 @@ export interface Alerta {
   estado: 'abierta' | 'liberada' | 'confirmada';
   justificacion: string | null;
   creadaEn: string;
-  /** Por qué la decidió el revisor; null si sigue abierta o se cerró en cascada. */
+  /** Por qué la decidió el supervisor; null si sigue abierta o se cerró en cascada. */
   motivo?: string | null;
 }
 

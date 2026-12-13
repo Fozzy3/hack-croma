@@ -22,7 +22,7 @@ const MARCAS: Marca[] = [
   {
     selector: '[data-tour="rol"]',
     titulo: 'Actúas como',
-    texto: () => 'Coordinador, actor o revisor: cada uno puede hacer cosas distintas. '
+    texto: () => 'Son los cargos que pide la ley: quien contrata no confirma que llegó ni gira. '
       + 'Cámbialo aquí para probar cada papel; la auditoría guarda quién hizo qué.',
   },
   {
@@ -38,7 +38,7 @@ const MARCAS: Marca[] = [
   {
     selector: '[data-tour="aviso-llamada"]',
     titulo: 'Aviso de llamada',
-    texto: () => 'Cuando el coordinador llama a los beneficiarios de una factura, sale un aviso arriba. '
+    texto: () => 'Cuando el supervisor llama a los beneficiarios de una factura, sale un aviso arriba. '
       + '«Contestar aquí» abre el celular del beneficiario.',
   },
   {

@@ -23,7 +23,7 @@ import { Reputacion } from '../proveedores/reputacion';
             Cupo máximo de este proveedor para el próximo contrato: <s>{{ pesos(r.base) }}</s>
             <strong>{{ pesos(r.maximo) }}</strong>.
           } @else {
-            No recibe contratos hasta que el revisor lo rehabilite.
+            No recibe contratos hasta que el supervisor lo rehabilite.
           }
           @if (excede()) {
             Este contrato lo pasa en {{ pesos((valor() ?? 0) - r.maximo) }}: se bloqueará con la regla P3.

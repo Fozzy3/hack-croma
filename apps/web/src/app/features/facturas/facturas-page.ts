@@ -94,7 +94,7 @@ export class FacturasPage implements OnInit, OnDestroy {
   estado(f: Factura): string {
     switch (f.estado) {
       case 'pagada': return 'Pagada';
-      case 'rechazada': return 'Rechazada por el revisor';
+      case 'rechazada': return 'Rechazada por el supervisor';
       case 'bloqueada': return `Bloqueada. ${BLOQUEOS[f.regla ?? '']}${f.faltante ? `, por ${pesos(f.faltante)}` : ''}.`;
       default: return f.nivel === 'verde' ? 'Lista para pagar' : f.nivel === 'rojo' ? 'Pago frenado por una alerta'
         : f.recibida < f.cantidad ? 'Falta el recibido' : this.enLlamada(f) ? 'Llamando a los beneficiarios'
@@ -121,7 +121,7 @@ export class FacturasPage implements OnInit, OnDestroy {
     return this.ronda(`/facturas/${factura.id}/llamadas`, 'No se llamó');
   }
 
-  /** Nadie contestó: el pago pasa a decisión del revisor. */
+  /** Nadie contestó: el pago pasa a decisión del supervisor. */
   cerrarLlamadas(factura: Factura): Promise<void> {
     return this.ronda(`/facturas/${factura.id}/llamadas/cerrar`, 'No se cerró la llamada');
   }

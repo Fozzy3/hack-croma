@@ -109,10 +109,10 @@ export const PASOS: Paso[] = [
   {
     id: 'asignar',
     titulo: 'Asignar un contrato',
-    texto: 'El actor pide el gasto. Pasa si cabe en el tope del rubro (C1), en su saldo (C2) y si el proveedor está aprobado (P1). '
+    texto: 'El ordenador del gasto contrata. Pasa si cabe en el tope del rubro (C1), en su saldo (C2) y si el proveedor está aprobado (P1). '
       + 'Sin precio de referencia queda en revisión.',
     ruta: '/cupo',
-    rol: 'actor',
+    rol: 'ordenador',
     foco: () => '[data-tour="asignar"]',
     hacer: async (c) => {
       const { cuadre } = await datosCupo(c);
@@ -127,7 +127,7 @@ export const PASOS: Paso[] = [
       });
       return a.estado === 'aceptada'
         ? 'Tejas de zinc por $8.000.000: aceptado. Cumple tope, saldo y proveedor.'
-        : 'Tejas de zinc por $8.000.000: cumple las reglas, pero no hay precio de referencia. Queda en revisión hasta que el revisor lo libere.';
+        : 'Tejas de zinc por $8.000.000: cumple las reglas, pero no hay precio de referencia. Queda en revisión hasta que el supervisor lo libere.';
     },
   },
   {
@@ -136,7 +136,7 @@ export const PASOS: Paso[] = [
     texto: 'Agua está casi lleno. En la tabla está «Bolsas de agua potable»: pidió más de lo que quedaba y lo bloqueó C1. '
       + 'El intento también queda en la auditoría.',
     ruta: '/cupo',
-    rol: 'actor',
+    rol: 'ordenador',
     foco: () => '[data-tour="contratos"]',
     hacer: async (c) => {
       const { cuadre } = await datosCupo(c);
@@ -160,7 +160,7 @@ export const PASOS: Paso[] = [
     id: 'puntos',
     titulo: 'Mover puntos para desbloquear',
     texto: 'El coordinador puede pasar puntos de la reserva a Agua, con un motivo. Con más tope, el mismo contrato ya pasa: '
-      + 'vuelve a asignarlo como actor.',
+      + 'vuelve a asignarlo como ordenador del gasto.',
     ruta: '/cupo',
     rol: 'coordinador',
     foco: () => '[data-tour="mover-puntos"]',
@@ -180,16 +180,16 @@ export const PASOS: Paso[] = [
     texto: 'Al inscribir, cada proveedor se compara con el RUES y SECOP (simulados aquí). Uno llegó tarde, recién creado y con una '
       + 'dirección repetida; otro declaró 10 contratos y no tiene ninguno.',
     ruta: '/proveedores',
-    rol: 'actor',
+    rol: 'ordenador',
     foco: () => '[data-tour="proveedores"]',
   },
   {
     id: 'alertas',
     titulo: 'Alertas',
     texto: 'Una alerta es un riesgo, no un fraude. «Explicar» pide a la IA que la cuente en palabras simples; '
-      + 'el revisor la libera o la rechaza con una justificación.',
+      + 'el supervisor la libera o la rechaza con una justificación.',
     ruta: '/alertas',
-    rol: 'revisor',
+    rol: 'supervisor',
     foco: () => '[data-tour="alertas"]',
     hacer: async (c) => {
       await c.gasto.cargarAlertas();
@@ -206,7 +206,7 @@ export const PASOS: Paso[] = [
     texto: 'Descarga el XML de tanques y cárgalo en el formulario: llena los datos solos. La DIAN está simulada: '
       + 'un CUFE que termina en 0000 no existe y uno en ffff está anulado.',
     ruta: '/facturas',
-    rol: 'actor',
+    rol: 'ordenador',
     foco: () => '[data-tour="registrar-factura"]',
     descarga: { href: XML_TANQUES, texto: 'Descargar factura-tanques.xml' },
     hacer: async (c) => {
@@ -230,11 +230,11 @@ export const PASOS: Paso[] = [
   },
   {
     id: 'recibido',
-    titulo: 'Recibido por otro rol',
-    texto: 'Quien pidió el gasto no puede confirmar que llegó: lo hace otro rol. Es la separación de funciones. '
-      + 'Como revisor, toca «Registrar recibido».',
+    titulo: 'Recibido por el supervisor',
+    texto: 'Quien contrató no puede confirmar que llegó: lo hace el supervisor del contrato (Ley 1474 de 2011). '
+      + 'Como supervisor, toca «Registrar recibido».',
     ruta: '/facturas',
-    rol: 'revisor',
+    rol: 'supervisor',
     foco: enFactura,
     preparar: async (c) => {
       c.factura = (await facturas(c)).find(sinRecibido)?.id ?? null;
@@ -246,7 +246,7 @@ export const PASOS: Paso[] = [
         recibe: 'Almacén de la Alcaldía', fecha: hoy(), cantidad: f.cantidad - f.recibida, soporte: 'Remisión del tour',
       });
       c.factura = f.id;
-      return `Recibido de la factura ${f.numero} confirmado por el revisor.`;
+      return `Recibido de la factura ${f.numero} confirmado por el supervisor.`;
     },
     listo: async (c) => {
       const f = await seguida(c);
@@ -259,7 +259,7 @@ export const PASOS: Paso[] = [
     texto: 'Antes de pagar se pregunta a quien debía recibir. Cuatro respuestas son simuladas; la quinta suena aquí: '
       + 'toca «Contestar aquí» en el aviso de arriba y responde con la voz o con los botones.',
     ruta: '/facturas',
-    rol: 'coordinador',
+    rol: 'supervisor',
     foco: enFactura,
     preparar: async (c) => {
       const fs = await facturas(c);
@@ -284,10 +284,10 @@ export const PASOS: Paso[] = [
   {
     id: 'pagar',
     titulo: 'Pagar',
-    texto: 'Sin pendientes, el coordinador registra el pago. Si un beneficiario dijo que no recibió, '
-      + 'el pago queda frenado por una alerta para el revisor.',
+    texto: 'Sin pendientes, el tesorero registra el pago. Si un beneficiario dijo que no recibió, '
+      + 'el pago queda frenado por una alerta para el supervisor.',
     ruta: '/facturas',
-    rol: 'coordinador',
+    rol: 'tesorero',
     foco: enFactura,
     preparar: async (c) => {
       const fs = await facturas(c);

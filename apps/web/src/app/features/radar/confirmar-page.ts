@@ -42,7 +42,7 @@ const OPCIONES = [
         @if (recibo(); as r) {
           <p class="notice ok" role="status">
             <strong>Gracias. Recibimos tu respuesta {{ r.ticket }}.</strong>
-            Si varias personas dicen que no llegó, un revisor lo mira antes de que se le pague al proveedor.
+            Si varias personas dicen que no llegó, un supervisor lo mira antes de que se le pague al proveedor.
           </p>
           <p class="muted">{{ r.aviso }}</p>
         } @else {

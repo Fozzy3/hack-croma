@@ -69,8 +69,8 @@ export class AlertasPage implements OnInit {
   readonly precision = this.gasto.precision;
   readonly motivosDe = (liberar: boolean): string[] => (liberar ? AL_LIBERAR : AL_CONFIRMAR);
   readonly rol = rol;
-  /** El expediente para la Contraloría lo exportan el revisor y el coordinador. */
-  readonly puedeExportar = computed(() => rol() === 'revisor' || rol() === 'coordinador');
+  /** El expediente para la Contraloría lo exportan el supervisor y el coordinador. */
+  readonly puedeExportar = computed(() => rol() === 'supervisor' || rol() === 'coordinador');
   readonly exportando = signal<number | null>(null);
   readonly abiertas = computed(() => this.gasto.alertas().filter((a) => a.estado === 'abierta'));
   readonly resueltas = computed(() => this.gasto.alertas().filter((a) => a.estado !== 'abierta'));

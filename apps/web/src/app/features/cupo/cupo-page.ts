@@ -265,11 +265,11 @@ export class CupoPage implements OnInit {
       this.colusion.set(comparacion);
       if (nueva.estado === 'revision' && comparacion?.nivel === 'rojo') {
         this.enRevision.set(`La asignación ${nueva.id} quedó retenida en revisión: las cotizaciones salieron en rojo. `
-          + 'No usa cupo hasta que el revisor resuelva sus alertas.');
+          + 'No usa cupo hasta que el supervisor resuelva sus alertas.');
         return;
       }
       if (nueva.estado === 'revision') {
-        this.enRevision.set(`La asignación ${nueva.id} quedó en revisión. No usa cupo hasta que el revisor resuelva sus alertas.`);
+        this.enRevision.set(`La asignación ${nueva.id} quedó en revisión. No usa cupo hasta que el supervisor resuelva sus alertas.`);
         return;
       }
       this.aceptada.set(

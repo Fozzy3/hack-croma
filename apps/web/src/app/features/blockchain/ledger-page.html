@@ -22,7 +22,7 @@
 <section class="card" aria-labelledby="t-sello">
   <div class="card-head">
     <h2 id="t-sello">Testigo externo</h2>
-    @if (rol() !== 'actor') {
+    @if (rol() === 'coordinador' || rol() === 'supervisor') {
       <button type="button" class="ghost" [disabled]="sellando()" (click)="sellar()">
         {{ sellando() ? 'Sellando…' : 'Sellar ahora' }}
       </button>

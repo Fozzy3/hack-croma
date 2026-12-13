@@ -15,11 +15,11 @@
   <section class="card" aria-labelledby="t-abiertas" data-tour="alertas">
     <div class="card-head"><h2 id="t-abiertas">Por resolver</h2></div>
     @if (abiertas().length) {
-      @if (rol() !== 'revisor') {
-        <p class="notice">Solo el revisor resuelve alertas. Cambia el rol en «Actúas como».</p>
+      @if (rol() !== 'supervisor') {
+        <p class="notice">Solo el supervisor resuelve alertas. Cambia el rol en «Actúas como».</p>
       }
       @if (!puedeExportar()) {
-        <p class="notice">El expediente para la Contraloría lo exportan el revisor o el coordinador.</p>
+        <p class="notice">El expediente para la Contraloría lo exportan el supervisor o el coordinador.</p>
       }
       <ul class="plain">
         @for (a of abiertas(); track a.id) {
@@ -40,9 +40,9 @@
               }
               <button type="button" class="ghost" [disabled]="!puedeExportar() || exportando() === a.id"
                       [attr.aria-label]="'Exportar expediente Contraloría de ' + a.sobre" (click)="exportar(a)">Exportar expediente Contraloría</button>
-              <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Rechazar ' + a.sobre"
+              <button type="button" class="ghost" [disabled]="rol() !== 'supervisor'" [attr.aria-label]="'Rechazar ' + a.sobre"
                       (click)="abrir(a, false)">Rechazar</button>
-              <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Liberar alerta de ' + a.sobre"
+              <button type="button" class="ghost" [disabled]="rol() !== 'supervisor'" [attr.aria-label]="'Liberar alerta de ' + a.sobre"
                       (click)="abrir(a, true)">Liberar</button>
             </div>
           </li>
@@ -57,7 +57,7 @@
   @if (precision().length) {
     <section class="card" aria-labelledby="t-precision">
       <div class="card-head"><h2 id="t-precision">Precisión de cada regla</h2></div>
-      <p class="muted">Calibración humana: de las alertas que el revisor decidió, cuántas confirmó. Una regla con precisión baja
+      <p class="muted">Calibración humana: de las alertas que el supervisor decidió, cuántas confirmó. Una regla con precisión baja
         frena pagos sin razón y hay que ajustarla. No cuentan las cerradas en cascada.</p>
       <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-precision">
         <table>

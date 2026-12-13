@@ -56,7 +56,7 @@ export class EntregasPage implements OnInit {
   readonly resultado = signal<Lote | null>(null);
   readonly demo = signal('');
 
-  readonly puedeRegistrar = computed(() => this.rol() === 'actor' || this.rol() === 'coordinador');
+  readonly puedeRegistrar = computed(() => this.rol() === 'ordenador' || this.rol() === 'coordinador');
 
   ngOnInit(): void {
     void this.cargar();

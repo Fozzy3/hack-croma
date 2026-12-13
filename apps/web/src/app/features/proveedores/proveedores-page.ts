@@ -40,7 +40,7 @@ export class ProveedoresPage implements OnInit {
     const enRevision = this.proveedores().filter((p) => p.estado === 'revision').length;
     return enRevision === 0
       ? 'Solo los proveedores aprobados reciben contratos.'
-      : `${enRevision} en revisión: no ${enRevision === 1 ? 'recibe' : 'reciben'} contratos hasta que el revisor decida.`;
+      : `${enRevision} en revisión: no ${enRevision === 1 ? 'recibe' : 'reciben'} contratos hasta que el supervisor decida.`;
   });
 
   ngOnInit(): void {

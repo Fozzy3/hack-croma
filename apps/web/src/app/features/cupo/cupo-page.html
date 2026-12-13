@@ -235,7 +235,7 @@
               @if (fase(); as f) {
                 <span class="muted small">
                   @if (f.reforzadaMinimo) {
-                    · reforzada: {{ largoJustificacion() }} de {{ f.reforzadaMinimo }} caracteres; si no, pasa por el revisor
+                    · reforzada: {{ largoJustificacion() }} de {{ f.reforzadaMinimo }} caracteres; si no, pasa por el supervisor
                   } @else if (f.exigeJustificacion) {
                     · obligatoria en esta fase
                   } @else {
@@ -250,7 +250,7 @@
             <details class="cotizaciones">
               <summary>Cotizaciones que compitieron (opcional)</summary>
               <p class="ayuda">Se comparan al asignar. En rojo el contrato queda retenido en revisión hasta que decida
-                el revisor; en amarillo pasa con una alerta. <a routerLink="/colusion">Comparar sin asignar</a></p>
+                el supervisor; en amarillo pasa con una alerta. <a routerLink="/colusion">Comparar sin asignar</a></p>
               <app-cotizaciones />
             </details>
 
@@ -326,7 +326,7 @@
                     <p><strong>Día {{ sim.fase.dia }} ({{ sim.fase.nombre }}):</strong>
                       @switch (sim.estado) {
                         @case ('aceptada') { pasaría y usaría cupo. }
-                        @case ('revision') { quedaría en revisión: necesita la firma del revisor. }
+                        @case ('revision') { quedaría en revisión: necesita la firma del supervisor. }
                         @default { se bloquearía por {{ sim.regla }}{{ sim.faltante ? ', faltan ' + pesos(sim.faltante) : '' }}. }
                       }</p>
                     @if (sim.mensaje) {

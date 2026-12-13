@@ -58,8 +58,8 @@
 
     <label class="rol" data-tour="rol">Actúas como
       <select #selector (change)="rol.set(selector.value)">
-        @for (r of roles; track r) {
-          <option [value]="r" [selected]="r === rol()">{{ r }}</option>
+        @for (c of cargos; track c[0]) {
+          <option [value]="c[0]" [attr.data-hace]="c[1].hace" [selected]="c[0] === rol()">{{ c[1].nombre }}</option>
         }
       </select>
     </label>
@@ -80,10 +80,10 @@
   <main #contenido tabindex="-1">
     @for (p of [perfil()]; track rol()) {
       <section class="perfil" aria-live="polite" data-tour="perfil">
-        <p class="perfil__rol">{{ rol() }}</p>
+        <p class="perfil__rol">{{ p.nombre }}</p>
         <div>
           <p class="perfil__titulo">{{ p.titulo }}</p>
-          <p class="perfil__texto">{{ p.resumen }}</p>
+          <p class="perfil__texto">{{ p.resumen }} <span class="perfil__norma">{{ p.norma }}.</span></p>
         </div>
         <nav class="perfil__rutas" aria-label="Lo que hace este rol">
           @for (r of p.rutas; track r.ruta) {

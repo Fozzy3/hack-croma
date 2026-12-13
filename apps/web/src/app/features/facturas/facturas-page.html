@@ -52,22 +52,23 @@
             @if (f.estado === 'registrada') {
               <div class="row">
                 @if (f.recibida < f.cantidad) {
-                  <button type="button" class="ghost" [attr.aria-label]="'Registrar recibido de la factura ' + f.numero"
+                  <button type="button" class="ghost" [disabled]="rol() !== 'supervisor'" [attr.aria-label]="'Registrar recibido de la factura ' + f.numero"
                           (click)="abrirRecibido(f)">Registrar recibido</button>
                 }
                 @if (f.nivel === 'amarillo' && f.recibida >= f.cantidad && !beneficiarios(f)) {
-                  <button type="button" [disabled]="enviando()"
+                  <button type="button" [disabled]="enviando() || rol() !== 'supervisor'"
                           [attr.aria-label]="'Llamar a beneficiarios de la factura ' + f.numero"
                           (click)="llamar(f)">Llamar a beneficiarios</button>
                 }
                 @if (enLlamada(f)) {
-                  <button type="button" class="ghost" [disabled]="enviando()"
+                  <button type="button" class="ghost" [disabled]="enviando() || rol() !== 'supervisor'"
                           [attr.aria-label]="'Nadie contesta la llamada de la factura ' + f.numero"
                           (click)="cerrarLlamadas(f)">No contestan</button>
                 }
                 @if (!f.pendientes.length) {
-                  <button type="button" [disabled]="enviando()" [attr.aria-label]="'Registrar pago de la factura ' + f.numero"
+                  <button type="button" [disabled]="enviando() || rol() !== 'tesorero'" [attr.aria-label]="'Registrar pago de la factura ' + f.numero"
                           (click)="pagar(f)">Registrar pago</button>
+                  @if (rol() !== 'tesorero') { <small class="muted">Lo hace el tesorero.</small> }
                 }
               </div>
             }
@@ -149,9 +150,6 @@
     <h2 id="t-recibido">Registrar recibido</h2>
     @if (recibiendo(); as f) {
       <p>Factura {{ f.numero }}: faltan {{ f.cantidad - f.recibida }} de {{ f.cantidad }}.</p>
-      @if (contrato(f.asignacionId)?.rol === rol()) {
-        <p class="notice bad">El gasto lo pidió el rol {{ rol() }}. El recibido lo confirma otro: cámbialo en «Actúas como».</p>
-      }
     }
     <label>Dependencia que recibe <input name="recibe" required maxlength="200" autocomplete="off"></label>
     <div class="par igual">

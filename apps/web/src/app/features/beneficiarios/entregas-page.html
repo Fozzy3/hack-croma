@@ -15,7 +15,7 @@
   <p class="notice">La cédula no sale de este navegador. Aquí se convierte en un seudónimo (HMAC-SHA256 con la sal compartida)
     y a la API solo viaja ese seudónimo. La sal no se guarda: se escribe cada vez que se abre la página.</p>
   @if (!puedeRegistrar()) {
-    <p class="notice">Las entregas las registra el actor o quien coordina. Cambia el rol en «Actúas como».</p>
+    <p class="notice">Las entregas las registra el ordenador del gasto o quien coordina. Cambia el cargo en «Actúas como».</p>
   }
   <form class="campos" (submit)="registrar($event)">
     <div class="dos">

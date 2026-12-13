@@ -23,7 +23,7 @@ test('con factura y sin recibido sigue en entregar', () => {
 });
 
 test('recibido completo: pagar dice qué falta, con las palabras del back', () => {
-  const pasos = hilo(a(), [f({ recibida: 80, pendientes: [{ motivo: 'Falta llamar', responsable: 'coordinador', dias: 0 }] })], []);
+  const pasos = hilo(a(), [f({ recibida: 80, pendientes: [{ motivo: 'Falta llamar', responsable: 'supervisor', dias: 0 }] })], []);
   assert.deepEqual(pasos.map((p) => p.estado), ['hecho', 'hecho', 'aqui', 'falta']);
   assert.equal(pasos[2].texto, 'Falta llamar');
 });

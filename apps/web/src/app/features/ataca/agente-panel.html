@@ -5,7 +5,7 @@
       <h2 id="t-agente">Agente atacante</h2>
       <p class="muted">Cada noche genera cientos de fraudes distintos (fraccionar compras, sobrecostos, cotizaciones
         calcadas, facturas repetidas, empresas de papel…) y los corre contra las mismas reglas, en simulacros que se
-        borran. Lo que pasa no se esconde: va a la cola para que el revisor decida la regla que lo cierra.</p>
+        borran. Lo que pasa no se esconde: va a la cola para que el supervisor decida la regla que lo cierra.</p>
     </div>
     <button type="button" class="agente__boton" [disabled]="corriendo()" (click)="lanzar()">
       {{ corriendo() ? 'Atacando…' : 'Lanzar ráfaga en vivo (' + rafaga + ')' }}
@@ -71,8 +71,8 @@
   }
 
   <h3>Cola de revisión humana @if (tablero(); as t) {<span class="badge">{{ t.pendientes }} pendientes</span>}</h3>
-  @if (rol() !== 'revisor') {
-    <p class="muted small">Las propuestas las acepta o descarta el rol revisor (arriba, en el selector de rol).</p>
+  @if (rol() !== 'supervisor') {
+    <p class="muted small">Las propuestas las acepta o descarta el supervisor. Cambia el cargo en «Actúas como».</p>
   }
   <ul class="cola">
     @for (p of propuestas(); track p.id) {

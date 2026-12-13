@@ -14,8 +14,8 @@ type Contrato = Pick<Asignacion, 'id' | 'estado' | 'regla'>;
 const COMPRAR: Record<Asignacion['estado'], Paso> = {
   aceptada: { estado: 'hecho', texto: 'Cabe en el cupo y el proveedor pasó', ruta: '/cupo' },
   bloqueada: { estado: 'frenado', texto: 'Bloqueado por una regla', ruta: '/cupo' },
-  revision: { estado: 'frenado', texto: 'El revisor debe decidir', ruta: '/alertas' },
-  rechazada: { estado: 'frenado', texto: 'Rechazado por el revisor', ruta: '/cupo' },
+  revision: { estado: 'frenado', texto: 'El supervisor debe decidir', ruta: '/alertas' },
+  rechazada: { estado: 'frenado', texto: 'Rechazado por el supervisor', ruta: '/cupo' },
   anulada: { estado: 'frenado', texto: 'Contrato anulado', ruta: '/cupo' },
 };
 
@@ -50,8 +50,8 @@ export function hilo(contrato: Contrato, facturas: Factura[], alertas: Alerta[])
   Object.assign(entregar, llego
     ? { estado: 'hecho', texto: 'Recibido completo' }
     : { estado: 'aqui', texto: `Falta confirmar ${f.cantidad - f.recibida} de ${f.cantidad}` });
-  if (alertas.some((a) => a.estado === 'abierta' && a.facturaId === f.id) || f.pendientes.some((p) => p.responsable === 'revisor')) {
-    Object.assign(pagar, { estado: 'frenado', texto: 'Una alerta espera al revisor', ruta: '/alertas' });
+  if (alertas.some((a) => a.estado === 'abierta' && a.facturaId === f.id) || f.pendientes.some((p) => p.motivo.startsWith('Alerta: '))) {
+    Object.assign(pagar, { estado: 'frenado', texto: 'Una alerta espera al supervisor', ruta: '/alertas' });
   } else if (llego) {
     Object.assign(pagar, { estado: 'aqui', texto: f.pendientes[0]?.motivo ?? 'Lista para pagar' });
   }

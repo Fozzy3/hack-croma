@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { Api, ROLES, rol } from './core/api';
+import { Api, rol } from './core/api';
 import { abrirAyuda, abrirTour, alEntrar } from './core/guia';
 import { ETAPAS } from './core/modulos';
 import { PERFILES } from './core/perfiles';
@@ -24,7 +24,7 @@ const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  readonly roles = ROLES;
+  readonly cargos = Object.entries(PERFILES);
   readonly rol = rol;
   readonly etapas = ETAPAS;
   readonly yo = yo;
@@ -71,7 +71,7 @@ export class App {
 
   /** Cierra la sesión (Google o demo) y vuelve a la portada. En local no hay sesión que cerrar. */
   salir(): void {
-    rol.set(ROLES[0]);
+    rol.set('coordinador');
     const destino = LOCAL ? PORTADA : rutaDeSalida(yo());
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.documentElement.classList.add('saliendo');
