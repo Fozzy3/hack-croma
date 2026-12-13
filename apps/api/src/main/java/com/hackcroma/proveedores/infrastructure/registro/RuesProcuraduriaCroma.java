@@ -34,13 +34,13 @@ public class RuesProcuraduriaCroma implements RuesProcuraduria {
     @Override
     public Optional<LocalDate> matricula(String nit) {
         return CromaMapper.matricula(cache.consultar(empresa(nit), "rues",
-                () -> croma.consultar(RUES, Map.of("document_number", nit))));
+                () -> CromaMapper.ruesSinPersonas(croma.consultar(RUES, Map.of("document_number", nit)))));
     }
 
     @Override
     public Optional<FichaRegistro> ficha(String nit) {
         CromaMapper.Rues r = CromaMapper.rues(cache.consultar(empresa(nit), "rues",
-                () -> croma.consultar(RUES, Map.of("document_number", nit))));
+                () -> CromaMapper.ruesSinPersonas(croma.consultar(RUES, Map.of("document_number", nit)))));
         if (!r.encontrada()) {
             return Optional.empty();
         }
@@ -51,7 +51,8 @@ public class RuesProcuraduriaCroma implements RuesProcuraduria {
     @Override
     public int antecedentes(String nit) {
         return CromaMapper.antecedentes(cache.consultar(empresa(nit), "procuraduria",
-                () -> croma.consultar(PROCURADURIA, Map.of("document_number", nit, "document_type", "NIT"))));
+                () -> CromaMapper.antecedentesSinDetalle(
+                        croma.consultar(PROCURADURIA, Map.of("document_number", nit, "document_type", "NIT")))));
     }
 
     /** Una cédula nunca sale del país (ley 1581, art. 26). */

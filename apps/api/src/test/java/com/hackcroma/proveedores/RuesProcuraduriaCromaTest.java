@@ -10,6 +10,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.hackcroma.BaseDePrueba;
 import com.hackcroma.proveedores.domain.Verificacion;
 import com.hackcroma.proveedores.infrastructure.registro.RuesProcuraduriaCroma;
+import com.hackcroma.shared.Huella;
 import com.hackcroma.shared.croma.CromaCache;
 import com.hackcroma.shared.croma.CromaCliente;
 import java.time.LocalDate;
@@ -77,6 +78,35 @@ class RuesProcuraduriaCromaTest extends BaseDePrueba {
                         MediaType.APPLICATION_JSON));
         assertThat(croma.antecedentes("800197268")).isEqualTo(2);
         assertThat(croma.antecedentes("800197268")).as("desde la caché").isEqualTo(2);
+        servidor.verify();
+    }
+
+    @Test
+    void laCacheNoGuardaDatosDePersonas() {
+        servidor.expect(requestTo(BASE + "/co/rues/entity-by-nit/v1")).andRespond(withSuccess("""
+                {"data": {"found": true, "entity": {"name": "ACME SAS", "registration_date": "2026-10-01", "ciiu": "4290",
+                  "commercial_address": "Calle 10 # 5-20", "email": "persona@correo.co",
+                  "legal_representatives": [{"name": "Persona Uno", "document_number": "1.020.304.050"}],
+                  "partners": [{"name": "Socia Dos", "identification": "79111222"}],
+                  "phones": ["601 555 0101 / 3105550202"]}}}""", MediaType.APPLICATION_JSON));
+        servidor.expect(requestTo(BASE + "/co/procuraduria/disciplinary-records/v1")).andRespond(withSuccess("""
+                {"data": {"found": true, "has_records": true, "records": [{"category": "Sanciones", "detail": "Persona Tres"},
+                  {"category": "Inhabilidades"}]}}""", MediaType.APPLICATION_JSON));
+        var enVivo = croma.ficha("900123456");
+        assertThat(croma.antecedentes("900123456")).isEqualTo(2);
+
+        assertThat(String.join(" ", jdbc.queryForList("SELECT respuesta::text FROM croma_consulta", String.class)))
+                .contains("ACME SAS").doesNotContain("Persona", "Socia", "correo", "304.050", "79111222", "555");
+        // Y desde la caché se lee lo mismo que en vivo: las huellas no se vuelven a calcular.
+        assertThat(enVivo).get().satisfies(f -> {
+            assertThat(f.representantes()).containsExactly(Huella.documento("1020304050"));
+            assertThat(f.socios()).containsExactly(Huella.documento("79111222"));
+            assertThat(f.telefonos()).containsExactlyInAnyOrder(Huella.telefono("6015550101"), Huella.telefono("3105550202"));
+            assertThat(f.ciiu()).isEqualTo("4290");
+            assertThat(f.direccion()).isEqualTo("Calle 10 # 5-20");
+        });
+        assertThat(croma.ficha("900123456")).isEqualTo(enVivo);
+        assertThat(croma.antecedentes("900123456")).isEqualTo(2);
         servidor.verify();
     }
 

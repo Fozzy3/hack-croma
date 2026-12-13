@@ -10,6 +10,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Todo lo que se lee de las respuestas de Croma está aquí, para cambiarlo en un solo lugar si el formato cambia.
@@ -19,8 +22,7 @@ import tools.jackson.databind.JsonNode;
  *   <li>DIAN: {@code found}, {@code validations[] {name, result, detail}}, {@code events[] {code, name, description}}.
  *       No hay un campo de estado: la anulación se deduce (supuesto) de una validación o un evento que la mencione.</li>
  *   <li>RUES: {@code found}, {@code entity.registration_date} (fecha de matrícula, aaaa-mm-dd). Para la red de
- *       proveedores, {@link #rues} busca además representantes, socios, teléfonos, CIIU y dirección con nombres
- *       supuestos (NO COMPROBADO: Croma no los documenta).</li>
+ *       proveedores, {@link #rues} lee además representantes y actividad.</li>
  *   <li>Procuraduría: {@code found}, {@code has_records}, {@code records[]}.</li>
  * </ul>
  */
@@ -52,7 +54,7 @@ public final class CromaMapper {
 
     /** Fecha de matrícula en el RUES. Vacío si no está la empresa o no trae fecha. */
     public static Optional<LocalDate> matricula(JsonNode data) {
-        if (!data.path("found").asBoolean(true)) {
+        if (!data.path("found").asBoolean(true) || esPersona(data)) {
             return Optional.empty();
         }
         JsonNode entidad = data.path("entity");
@@ -81,13 +83,12 @@ public final class CromaMapper {
     }
 
     /**
-     * RUES para la red. NO COMPROBADO: la documentación de Croma solo muestra {@code entity.name},
-     * {@code registration_status}, {@code registration_date} y {@code last_renewed_year}. Representantes, socios,
-     * teléfono, CIIU y dirección se buscan con varios nombres posibles (en inglés y en español) y, si no están, quedan
-     * vacíos: la red sigue con lo que haya. Ver la lista de nombres en {@code REPRESENTANTES}, {@code SOCIOS}, etc.
+     * RUES para la red. Comprobado con respuestas reales: representantes en {@code related_parties} (por {@code role}) y
+     * actividad en {@code primary_activity}. Teléfonos y direcciones llegaron vacíos, y el rol de socio no se ha visto.
+     * Lo que falte queda vacío: la red sigue con lo que haya.
      */
     public static Rues rues(JsonNode data) {
-        if (data == null || !data.path("found").asBoolean(true)) {
+        if (data == null || !data.path("found").asBoolean(true) || esPersona(data)) {
             return new Rues(false, null, null, null, null, Set.of(), Set.of(), Set.of());
         }
         JsonNode entidad = data.path("entity");
@@ -97,6 +98,16 @@ public final class CromaMapper {
         JsonNode[] donde = {entidad, data};
         Set<String> representantes = personas(donde, REPRESENTANTES);
         Set<String> socios = personas(donde, SOCIOS);
+        // Los demás roles no cuentan: compartir revisor fiscal no es compartir dueño.
+        for (JsonNode parte : data.path("related_parties")) {
+            String rol = parte.path("role").asString("").toLowerCase(Locale.ROOT);
+            String huella = Huella.documento(parte.path("document_number").asString(""));
+            if (huella != null && rol.contains("representante legal")) {
+                representantes.add(huella);
+            } else if (huella != null && (rol.contains("socio") || rol.contains("accionista"))) {
+                socios.add(huella);
+            }
+        }
         Set<String> telefonos = new TreeSet<>();
         for (JsonNode nodo : nodos(donde, TELEFONOS)) {
             for (String t : textos(nodo, "number", "numero", "value", "phone")) {
@@ -135,16 +146,44 @@ public final class CromaMapper {
         return new Rues(true, razonSocial, matricula(data).orElse(null), ciiu, direccion, representantes, socios, telefonos);
     }
 
-    // Nombres posibles de cada campo del RUES. Supuestos: Croma no los documenta (NO COMPROBADO).
+    /**
+     * Lo único del RUES que se guarda: datos de la empresa y huellas, con la forma que {@link #rues} vuelve a leer. Los
+     * nombres, documentos, teléfonos y cualquier campo que no usamos se quedan por fuera (docs/legal.md).
+     */
+    public static JsonNode ruesSinPersonas(JsonNode data) {
+        Rues r = rues(data);
+        ObjectNode limpio = JsonNodeFactory.instance.objectNode().put("found", r.encontrada());
+        if (r.encontrada()) {
+            ObjectNode entidad = limpio.putObject("entity").put("name", r.razonSocial()).put("ciiu", r.ciiu())
+                    .put("address", r.direccion())
+                    .put("registration_date", r.matricula() == null ? null : r.matricula().toString());
+            ArrayNode representantes = entidad.putArray("legal_representatives");
+            r.representantes().forEach(h -> representantes.addObject().put("document_number", h));
+            ArrayNode socios = entidad.putArray("partners");
+            r.socios().forEach(h -> socios.addObject().put("document_number", h));
+            ArrayNode telefonos = entidad.putArray("phones");
+            r.telefonos().forEach(telefonos::add);
+        }
+        return limpio;
+    }
+
+    /** El RUES busca por número: una cédula igual al NIT trae a una persona que no es la empresa. */
+    private static boolean esPersona(JsonNode data) {
+        String clase = data.path("entity").path("identification_class").asString("");
+        return !clase.isBlank() && !clase.strip().equalsIgnoreCase("NIT");
+    }
+
+    // Nombres posibles de cada campo del RUES. La forma real se vio el 12 de diciembre de 2026: `primary_activity`,
+    // `commercial_*`, `fiscal_*` y, fuera de `entity`, `related_parties`. Los demás nombres son supuestos.
     static final List<String> REPRESENTANTES = List.of("legal_representatives", "legal_representative", "representatives",
             "representantes_legales", "representante_legal", "representantes");
     static final List<String> SOCIOS = List.of("partners", "shareholders", "members", "associates", "socios", "accionistas");
     static final List<String> TELEFONOS = List.of("phones", "phone", "telephone", "telephones", "mobile_phone",
             "commercial_phone", "phone_number", "telefono", "telefonos", "telefono_comercial_1", "telefono_comercial_2",
-            "telefono_comercial_3");
-    static final List<String> CIIU = List.of("ciiu", "ciiu_code", "economic_activity", "main_activity", "economic_activities",
+            "telefono_comercial_3", "commercial_phones", "fiscal_phones");
+    static final List<String> CIIU = List.of("primary_activity", "ciiu", "ciiu_code", "economic_activity", "main_activity", "economic_activities",
             "activities", "actividad_economica", "cod_ciiu_act_econ_pri");
-    static final List<String> DIRECCION = List.of("commercial_address", "address", "business_address", "direccion_comercial",
+    static final List<String> DIRECCION = List.of("commercial_address", "fiscal_address", "address", "business_address", "direccion_comercial",
             "direccion");
     static final List<String> RAZON_SOCIAL = List.of("name", "business_name", "company_name", "razon_social");
     private static final List<String> DOCUMENTO = List.of("document_number", "document", "id_number", "identification",
@@ -222,6 +261,17 @@ public final class CromaMapper {
             return 0;
         }
         return Math.max(1, data.path("records").size());
+    }
+
+    /** Lo único de la Procuraduría que se guarda: cuántos registros hay, sin su contenido. */
+    public static JsonNode antecedentesSinDetalle(JsonNode data) {
+        int cuantos = antecedentes(data);
+        ObjectNode limpio = JsonNodeFactory.instance.objectNode().put("has_records", cuantos > 0);
+        ArrayNode registros = limpio.putArray("records");
+        for (int i = 0; i < cuantos; i++) {
+            registros.addObject();
+        }
+        return limpio;
     }
 
     /** "37", 37 o "037 · Endoso…" quedan en "037". */

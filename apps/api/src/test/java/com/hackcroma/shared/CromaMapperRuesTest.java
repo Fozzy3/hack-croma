@@ -72,4 +72,37 @@ class CromaMapperRuesTest {
         assertThat(r.encontrada()).isFalse();
         assertThat(r.representantes()).isEmpty();
     }
+
+    /** Forma real de la respuesta, vista el 12 de diciembre de 2026, con datos inventados. */
+    @Test
+    void laFormaRealDeCroma() {
+        CromaMapper.Rues r = CromaMapper.rues(json.readTree("""
+                {"found": true, "document_number": "900123456",
+                 "entity": {"nit": "900123456", "identification_class": "NIT", "name": "ACME SAS",
+                            "legal_organization": "SOCIEDAD ANONIMA", "registration_date": "2026-10-01",
+                            "primary_activity": {"code": "4711", "description": "Comercio"},
+                            "ciiu_4": {"code": null, "description": null},
+                            "commercial_address": null, "fiscal_address": "Calle 10 # 5-20",
+                            "commercial_phones": ["6015550101"], "fiscal_phones": ["3105550202"]},
+                 "related_parties": [
+                   {"document_type": null, "document_number": "1020304050", "name": "Persona Uno", "role": "Representante Legal - Principal"},
+                   {"document_type": null, "document_number": "79111222", "name": "Persona Dos", "role": "Socio"},
+                   {"document_type": null, "document_number": "52333444", "name": "Persona Tres", "role": "Revisor Fiscal"}]}"""));
+        assertThat(r.ciiu()).isEqualTo("4711");
+        assertThat(r.direccion()).isEqualTo("Calle 10 # 5-20");
+        assertThat(r.telefonos()).containsExactlyInAnyOrder(Huella.telefono("6015550101"), Huella.telefono("3105550202"));
+        assertThat(r.representantes()).containsExactly(Huella.documento("1020304050"));
+        assertThat(r.socios()).as("compartir revisor fiscal no es compartir dueño").containsExactly(Huella.documento("79111222"));
+    }
+
+    /** El RUES también busca cédulas: el mismo número puede ser de una persona que no tiene que ver con la empresa. */
+    @Test
+    void unaPersonaConElMismoNumeroNoEsLaEmpresa() {
+        var data = json.readTree("""
+                {"found": true, "entity": {"nit": "900123456", "identification_class": "CEDULA DE CIUDADANIA",
+                 "legal_organization": "PERSONA NATURAL", "name": "Persona Uno", "registration_date": "2024-12-19"}}""");
+        assertThat(CromaMapper.rues(data).encontrada()).isFalse();
+        assertThat(CromaMapper.matricula(data)).isEmpty();
+        assertThat(CromaMapper.ruesSinPersonas(data).toString()).doesNotContain("Persona");
+    }
 }

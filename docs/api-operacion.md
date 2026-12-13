@@ -65,7 +65,7 @@ Con `CROMA_API_KEY` en el `.env` del back (nunca en la web), la API consulta en 
 | `POST /co/procuraduria/disciplinary-records/v1` (`document_type: NIT`) | Antecedentes: con registros, alerta `antecedentes_procuraduria` y el proveedor a revisión | Se omite |
 
 - RADIAN: un endoso (evento 037, factoring: el pago es de otro) bloquea con **F8**; un reclamo (031), con **F9**. Al registrar y antes de pagar.
-- RUES y Procuraduría se guardan 24 horas en `croma_consulta` (NIT + fuente): cada consulta en vivo cuesta 10 créditos. Los errores no se guardan.
+- RUES y Procuraduría se guardan 24 horas en `croma_consulta` (NIT + fuente): cada consulta en vivo cuesta 10 créditos. Los errores no se guardan. Solo quedan datos de la empresa, huellas de documentos y teléfonos, y el número de antecedentes; la respuesta cruda no.
 - A Croma solo van NIT de empresa (9 dígitos, empieza por 8 o 9). Las ficticias 999… nunca salen: responden la DIAN simulada (CUFE en `e037` endosado, `e031` reclamado) y el registro simulado.
 - Todo lo que se lee de las respuestas está en `CromaMapper.java`. La DIAN no trae un campo de estado: «anulada» se deduce de una validación o evento que lo diga (supuesto).
 

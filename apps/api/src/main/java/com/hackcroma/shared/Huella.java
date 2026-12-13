@@ -36,11 +36,14 @@ public final class Huella {
 
     /**
      * Teléfono: solo dígitos, sin el indicativo 57 del país; se comparan los últimos diez. Null si quedan menos de siete
-     * dígitos (no es un teléfono). Lleva prefijo para que nunca coincida con la huella de un documento.
+     * dígitos (no es un teléfono). Una huella de 64 hex se usa tal cual. Lleva prefijo para que nunca coincida con la huella de un documento.
      */
     public static String telefono(String telefono) {
         if (telefono == null) {
             return null;
+        }
+        if (telefono.matches(HEX)) {
+            return telefono;
         }
         String digitos = telefono.replaceAll("\\D", "");
         if (digitos.startsWith("57") && digitos.length() == 12) {
