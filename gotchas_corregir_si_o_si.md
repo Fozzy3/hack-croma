@@ -44,7 +44,7 @@ Estado al 12 de diciembre de 2026, noche.
 
 - [ ] **Proveedores con matrícula del RUES:** `core.dim_proveedor` tiene matrícula en 144.402 de 269.714 empresas. Los demás no tienen fecha.
 - [ ] **Hechos del corte del sismo:** procesos, facturas y pagos en la bodega todavía son el corte desde el 10 de agosto de 2026. El histórico completo depende de la descarga de contratos de SECOP II que sigue en curso en Pavilion.
-- [ ] **Despliegue:** hack.lumak.co necesita un redeploy para mostrar todo lo de arriba.
+- [ ] **⚠️ Despliegue:** hack.lumak.co corre una versión vieja (faltan `/cupo/fase`, `/llamadas/reales` y `/analisis/contrafactual`). Además pide usuario y contraseña del navegador (401) en todas las páginas, también en la demo: quitarlo o darle la clave al jurado.
 
 ## 6. Veeduría ciudadana por Telegram
 
@@ -69,7 +69,7 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Demo:**
   - [ ] Los códigos DIVIPOLA (66001, 66170, 66682) se escribieron de memoria. Hay que confirmarlos.
   - [ ] Las coordenadas de las veredas son inventadas.
-  - [ ] `scripts/demo.sh` / `make demo` no se corrió de punta a punta.
+  - [x] `scripts/demo.sh` corrió de punta a punta sobre una base vacía.
 - [ ] **Navegador y seguridad:**
   - [ ] `crypto.subtle` exige https o localhost. Probarlo en el dominio de producción.
   - [ ] Los gestores de contraseñas pueden ofrecer guardar la sal.
@@ -113,7 +113,7 @@ Estado al 12 de diciembre de 2026, noche.
   - [ ] Que el agente acepte `atributo = "ninguno"` y siga el prompt nuevo sin sugerirle cifras al beneficiario.
 - [ ] **Voz en el celular:** la pregunta de "¿cuántas…?" con Web Speech no se probó en un celular real.
 - [ ] **Navegador:** el panel `/llamada` (cotejo y pesos del sorteo) no se revisó visualmente.
-- [ ] **⚠️ Tour de la demo:** no se corrió el tour ni `scripts/demo.sh`. Si el contrato del tour suma 2 o más puntos de riesgo sin contar el monto, las respuestas simuladas abren alertas y **el paso "pagar" se frena**. Ensayar el tour completo.
+- [x] **Tour de la demo:** `scripts/demo.sh` y los 15 pasos corrieron completos sobre una base vacía el 12 de diciembre de 2026: la factura se paga y la cadena queda íntegra. En la llamada hay que responder la cantidad que dice el tour (16 tanques); con menos, se abre una alerta y **el pago se frena**.
 - [ ] **Cantidades de prueba:** lo esperado por familia es la factura dividida entre 5. No es un dato real.
 - [ ] **Familias:** cada familia es un código por ronda. La misma familia real en dos facturas cuenta dos veces para el umbral de teléfono compartido.
 - [ ] **Llave HMAC:** la de desarrollo es pública. Hay que poner `LLAMADAS_SAL_TELEFONO` en producción. Si después se cambia, las huellas viejas dejan de compararse con las nuevas.
