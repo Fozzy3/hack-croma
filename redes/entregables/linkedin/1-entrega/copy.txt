@@ -1,0 +1,22 @@
+La factura está en regla. El recibido también. Pero la familia dice que no le llegó nada.
+
+Después del sismo de agosto se firmaron 1.215 contratos en SECOP II, por $297.663 millones. El 89 % de ese valor fue por contratación directa. En una emergencia hay que comprar rápido. El problema es enterarse de lo que salió mal cuando la plata ya se giró.
+
+En el GovTech Hackathon 2026 hicimos KUPO, que revisa el gasto de la emergencia antes de contratar y antes de pagar:
+
+- Si un contrato no cabe en el tope de su rubro, se bloquea y KUPO dice cuánto falta.
+- Si la empresa es recién creada o comparte dirección con otra, queda en revisión.
+- Si la factura ya se cobró, no pasa.
+- Antes del pago, se le pregunta a la familia si recibió la ayuda. Si dice que no, el pago se frena y decide una persona.
+
+Es software libre y complementa a SECOP, no lo reemplaza. En el video, las empresas son ficticias y la llamada es simulada.
+
+Pruébalo sin cuenta: https://kupo.lumak.co
+
+Gracias a @Croma y @Colombia Tech por el hackathon, y a PNUD, SIGOB y ClickHouse por el reto Reconstrucción.
+
+Lo hicimos Juan Felipe Rodríguez Galindo y Carlos Mora.
+
+Cifras: SECOP II, consulta del 12 de diciembre de 2026.
+
+#GovTech #ContrataciónPública #DatosAbiertos

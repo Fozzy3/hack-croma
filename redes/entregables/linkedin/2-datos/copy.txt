@@ -1,0 +1,17 @@
+¿Qué habría pasado si alguien revisaba los contratos del sismo antes de pagarlos?
+
+Pasamos por las reglas de KUPO 1.320 contratos reales de SECOP II. 121 habrían quedado en revisión, por $253.614 millones. En 12 de ellos ya había pagos, por $17.579 millones.
+
+La causa más común, en 100 de los 121, fue un precio por fuera del rango de referencia. También salieron empresas recién creadas, direcciones compartidas y facturas con el mismo CUFE.
+
+Quedar en revisión no quiere decir que haya algo irregular. Quiere decir que una persona lo mira antes de que salga la plata. Los umbrales son una propuesta nuestra y hay que calibrarlos con cada entidad.
+
+Cualquiera puede repetir el ejercicio en https://kupo.lumak.co, en «Máquina del tiempo».
+
+Lo construimos en el GovTech Hackathon 2026, con @Croma y @Colombia Tech.
+
+Si trabajas en control interno o en contratación, ¿qué regla agregarías?
+
+Cifras: SECOP II, corte del 13 de diciembre de 2026.
+
+#DatosAbiertos #ContrataciónPública #GovTech

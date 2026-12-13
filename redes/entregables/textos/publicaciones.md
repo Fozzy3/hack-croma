@@ -2,26 +2,20 @@
 
 Las etiquetas a Croma y Colombia Tech son obligatorias según el reto. En LinkedIn escribe `@Croma` y `@Colombia Tech` y elige las páginas `company/use-croma` y `company/colombia-tech` de la lista. En X, Croma es `@use_croma`; Colombia Tech no tiene cuenta oficial de X conocida, por eso conviene publicar en LinkedIn. Las cifras salen de datos abiertos (SECOP, consulta del 12-dic-2026).
 
-## LinkedIn (principal)
+## LinkedIn
 
-En La Guajira se compraron 40 carrotanques, más de 54 % sobre el precio del mercado. Se recibieron «a satisfacción». La sanción llegó después de pagar.
+Cada carpeta de [`../linkedin/`](../linkedin/) trae el texto (`copy.txt`) y lo que se adjunta. Las imágenes se regeneran con `editables/plan-b/scripts/armar-linkedin.sh`.
 
-Ese es el problema: los controles llegan cuando el dinero ya salió.
+| Carpeta | Qué se adjunta | Cuándo |
+|---|---|---|
+| `1-entrega/` | El video final con su `.srt` y `portada-video.jpg`. Si no está a las 12:15, `plan-b/video/kupo-plan-b-con-voz.mp4`. Sin video, `imagen.png` y se quita del texto la frase «En el video…» | 13 de diciembre, antes de la 1:00 p. m. |
+| `2-datos/` | `imagen.png` | Días siguientes |
+| `3-piloto/` | `carrusel.pdf` como documento, con el título «KUPO: validar antes de pagar» | Después de la 2 |
 
-En el GovTech Hackathon 2026, reto Reconstrucción de PNUD · SIGOB, construimos **KUPO**: control previo del gasto de una emergencia. Ningún peso avanza si no cumple las reglas.
+Al publicar:
 
-🔹 El cupo de cada rubro se mueve con el dinero. Si un actor se retira, lo ya contratado se respeta y lo nuevo se bloquea.
-🔹 Proveedores, precios y facturas se validan antes de asignar y antes de pagar.
-🔹 Antes del giro, KUPO llama a las familias. Si dicen «no me llegó», el pago se frena y decide una persona.
-🔹 Cada movimiento queda en una cadena auditable, como la partida doble de Pacioli en 1494.
-
-Lo probamos con datos reales: de 1.552 contratos del sismo en SECOP, el 84 % fue por contratación directa.
-
-Pruébalo sin cuenta, con un tour guiado: https://kupo.lumak.co
-
-Gracias a @Croma, @Colombia Tech, PNUD · SIGOB, ClickHouse y a todo el equipo del Govtech Summit por el reto.
-
-#GovTech #Transparencia #GestiónDelRiesgo #DatosAbiertos #Colombia
+- Las `@` no funcionan al pegar: bórralas y escríbelas en LinkedIn hasta elegir la página de la lista. Igual con el nombre del compañero.
+- El enlace de la publicación 1 va en la entrega del hackathon.
 
 ## X (hilo corto)
 

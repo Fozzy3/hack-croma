@@ -1,0 +1,19 @@
+Buscamos un municipio para probar KUPO durante tres meses.
+
+KUPO revisa el gasto de una emergencia antes de pagarlo: el tope del rubro, el proveedor, la factura y si la ayuda llegó. Lo hicimos en el GovTech Hackathon 2026 y en el carrusel mostramos cómo funciona.
+
+Para el piloto:
+
+- Corre en una sola máquina, por menos de 60 USD al mes.
+- Es software libre (GPL), así que la entidad no queda atada a nosotros.
+- Lee SECOP II y publica los contratos en el estándar abierto OCDS.
+
+También falta trabajo: conectar la lista de beneficiarios para llamar a familias reales, probar la consulta a la DIAN con facturas de verdad y ajustar las reglas con la entidad. Para eso es el piloto.
+
+Si trabajas en una alcaldía, en gestión del riesgo o en cooperación, escríbenos. Si conoces a alguien, pásale esto.
+
+https://kupo.lumak.co
+
+Con @Croma y @Colombia Tech.
+
+#GestiónDelRiesgo #GovTech #SoftwareLibre
