@@ -79,6 +79,8 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
 </style>
 
 <script>
+  import { iniciarFavicon } from '../scripts/favicon';
+  iniciarFavicon();
   import { avviaBannerGL } from '../scripts/banner-gl';
 
   const rd = new URLSearchParams(location.search).get('rd') ?? '';

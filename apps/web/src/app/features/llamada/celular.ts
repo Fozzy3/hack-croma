@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, input, output, signal } from '@angular/core';
+
+import { faviconEnLlamada } from '../../core/favicon';
 import type { Conversation } from '@elevenlabs/client';
 
 import { Api, apiError, rol } from '../../core/api';
@@ -35,6 +37,7 @@ export class Celular implements OnDestroy {
   readonly colgada = output<number | null>();
 
   readonly fase = signal<'inicio' | 'hablando'>('inicio');
+  private readonly favicon = effect(() => faviconEnLlamada(this.fase() === 'hablando'));
   readonly llamada = signal<Entrante | null>(null);
   readonly voz = signal<'no' | 'conectando' | 'escucha' | 'habla'>('no');
   readonly aviso = signal('');
@@ -51,6 +54,7 @@ export class Celular implements OnDestroy {
   private dispositivo: VozDispositivo | null = null;
 
   ngOnDestroy(): void {
+    faviconEnLlamada(false);
     clearInterval(this.reloj);
     this.fase.set('inicio');
     void this.sesion?.endSession();
