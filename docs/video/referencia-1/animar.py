@@ -28,7 +28,7 @@ DICEN = [
     (4.3, 6.8, 'Croma', 'Quieto ahí. ¿Y sí llegaron?'),
     (7.3, 10.2, 'Croma', 'Después del sismo se firmaron 1.215 contratos.'),
     (10.4, 13.0, 'Croma', 'El 89 % de la plata, sin concurso.'),
-    (13.4, 16.0, 'Croma', 'Esto es hack-croma: revisa antes de pagar.'),
+    (13.4, 16.0, 'Croma', 'Esto es KUPO: revisa antes de pagar.'),
     (16.3, 18.6, 'Croma', 'Cada rubro tiene un tope.'),
     (19.0, 21.2, 'Funcionario', '¿Cincuenta tanques más?'),
     (21.9, 24.6, 'Croma', 'No caben. Contrato bloqueado.'),
@@ -50,7 +50,7 @@ DICEN = [
     (73.4, 76.6, 'Croma', 'si alguien cambia algo, se nota.'),
     (77.0, 79.4, 'Funcionario', '¿Qué pagos están frenados y por qué?'),
     (79.8, 82.8, 'Croma', 'Pregúntele al asistente. Le responde con los datos.'),
-    (84.2, 85.8, 'Croma', 'hack-croma.'),
+    (84.2, 85.8, 'Croma', 'KUPO.'),
     (85.9, 88.6, 'Croma', 'Valida antes, no después.'),
 ]
 FICTICIO = 'Pantallas reales de la aplicación · empresas y datos ficticios'

@@ -1,6 +1,6 @@
 # Guion del video (88 segundos)
 
-**La idea:** hack-croma es **un retrato renacentista que cobra vida** y persigue al funcionario por el Claustro. Cada vez que va a pagar, el retrato **saca la mano del marco y lo frena**. Las reglas se explican con objetos de verdad (un vaso, un sello, unos clips) y cada objeto corta al sistema real haciendo lo mismo.
+**La idea:** KUPO es **un retrato renacentista que cobra vida** y persigue al funcionario por el Claustro. Cada vez que va a pagar, el retrato **saca la mano del marco y lo frena**. Las reglas se explican con objetos de verdad (un vaso, un sello, unos clips) y cada objeto corta al sistema real haciendo lo mismo.
 
 De [Dollar Shave Club](https://www.youtube.com/watch?v=ZUG9qYTJMsI) sale la caminata hablando a cámara, con cara seria mientras pasan cosas absurdas. De [Loom](https://www.youtube.com/watch?v=bgOu-fN0QT4), que el producto le hable al personaje. Lo nuestro es el lugar: un claustro de derecho donde todo es solemne, menos lo que ocurre.
 
@@ -55,7 +55,7 @@ Los rótulos ya están hechos en [`video/rotulos/`](video/rotulos): PNG transpar
 | 5 | 44–51 s | **Corredor.** El funcionario le pasa una factura al retrato. Pasa otra igual. Vuelve hecha un avión de papel | **Facturas:** «Bloqueada. CUFE repetido» | **Funcionario:** «Esta factura. Y esta otra». **Croma:** «Es la misma». |
 | 6 | 51–57 s | **Mesa, desde arriba.** Tres golpes de sello | Factura anulada en la DIAN *(simulada)* · «Otro actor ya compró lo mismo» · geovisor | **Croma:** «¿La DIAN la anuló? ¿Otro ya compró lo mismo? También lo veo». |
 | 7 | 57–78 s | **La llamada.** Ver abajo | Factura de amarillo a rojo: «Pago frenado por una alerta» | Ver abajo |
-| 8 | 78–88 s | **Patio.** Una fila de papeles unidos con clips; sacan uno y la cadena se abre. Después, los dos dedos a punto de tocarse, como en *La creación de Adán* | **Auditoría:** cadena verificada. Corte a la pintura y logo | **Croma:** «Todo queda encadenado: si alguien cambia algo, se nota». *(pausa)* «hack-croma. Valida antes, no después». |
+| 8 | 78–88 s | **Patio.** Una fila de papeles unidos con clips; sacan uno y la cadena se abre. Después, los dos dedos a punto de tocarse, como en *La creación de Adán* | **Auditoría:** cadena verificada. Corte a la pintura y logo | **Croma:** «Todo queda encadenado: si alguien cambia algo, se nota». *(pausa)* «KUPO. Valida antes, no después». |
 
 ### La escena 7, plano por plano
 
@@ -189,7 +189,7 @@ No decir «somos los primeros»: la búsqueda fue corta.
 
 > Después del sismo, el 89 % del valor contratado en SECOP II fue sin concurso. Los problemas se descubren cuando la plata ya salió.
 >
-> En el GovTech Hackathon 2026 hicimos hack-croma: revisa proveedor, cupo y factura antes de pagar. Y llama a la gente para preguntar si la ayuda llegó.
+> En el GovTech Hackathon 2026 hicimos KUPO: revisa proveedor, cupo y factura antes de pagar. Y llama a la gente para preguntar si la ayuda llegó.
 >
 > [video] · [enlace]
 >

@@ -2,6 +2,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://hack-croma.example',
+  site: 'https://kupo.lumak.co',
   devToolbar: { enabled: false },
 });

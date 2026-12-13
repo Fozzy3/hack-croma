@@ -1,5 +1,5 @@
 [project]
-name = "hack-croma-libro-abierto-mcp"
+name = "kupo-libro-abierto-mcp"
 version = "0.1.0"
 description = "Servidor MCP de solo lectura sobre la API pública de Hack Croma"
 requires-python = ">=3.11"

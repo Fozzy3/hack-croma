@@ -667,11 +667,11 @@ class Bot:
                 "Estás viendo los datos reales."
                 if real
                 else "Estás viendo la demo, con datos ficticios. Para ver los datos reales, pásale tu ID "
-                "a quien administra hack-croma para que lo agregue a la lista."
+                "a quien administra KUPO para que lo agregue a la lista."
             )
             self.enviar(
                 chat,
-                "Hola. Soy el asistente de hack-croma: respondo preguntas sobre el gasto de la emergencia "
+                "Hola. Soy el asistente de KUPO: respondo preguntas sobre el gasto de la emergencia "
                 "(cupo, rubros, proveedores, facturas, alertas y auditoría). Solo leo datos: no registro, "
                 f"asigno ni pago nada.\n\n{datos}\nTu ID de Telegram: {usuario}\n\n"
                 "¿La ayuda no llegó a tu vereda? Repórtalo con /reportar.\nEscribe /ayuda para ver los comandos.",

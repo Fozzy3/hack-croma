@@ -14,7 +14,7 @@
   <groupId>com.hackcroma</groupId>
   <artifactId>api</artifactId>
   <version>0.0.1-SNAPSHOT</version>
-  <name>hack-croma-api</name>
+  <name>kupo-api</name>
 
   <properties>
     <java.version>25</java.version>

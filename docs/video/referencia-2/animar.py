@@ -1,5 +1,5 @@
 """Video de 2 min: sátira en el Claustro. La Gioconda, una estatua, Pacioli y el Hombre de Vitruvio explican
-hack-croma, y cada chiste corta a la aplicación real. Las voces van como subtítulos.
+KUPO, y cada chiste corta a la aplicación real. Las voces van como subtítulos.
 
 Las pantallas (../pantallas) son capturas de la aplicación con los datos ficticios de scripts/demo.sh.
 Los personajes siguen el estilo de lumak-manicita: lienzo pequeño (320x180) ampliado x6 y 10 dibujos por segundo.
@@ -95,7 +95,7 @@ DICEN = [
     (107.8, 110.8, 'Croma', 'El pago se frena. Y decide una persona.'),
     (111.2, 112.9, 'Funcionario', '¿Y si cambio un detallito?'),
     (113.7, 116.3, 'Croma', 'Usamos blockchain: si alguien cambia algo, se nota.'),
-    (117.0, 118.0, 'Croma', 'hack-croma.'),
+    (117.0, 118.0, 'Croma', 'KUPO.'),
     (118.1, 119.8, 'Croma', 'Valida antes, no después.'),
 ]
 FICTICIO = 'Pantallas reales de la aplicación · empresas y datos ficticios'

@@ -2,7 +2,7 @@
 
 Control previo del gasto de una emergencia: revisa proveedores, topes y facturas **antes** de asignar y de pagar.
 
-En una emergencia se contrata rápido y sin concurso, y los problemas aparecen cuando la plata ya salió. Del sismo de agosto de 2026 hay **1.215 contratos en SECOP II por $297.663 millones, y el 89 % del valor fue por contratación directa** ([consulta del 12 de diciembre de 2026](docs/requerimientos.md#6-datos-reales)). Un tablero lo muestra después; hack-croma lo frena antes.
+En una emergencia se contrata rápido y sin concurso, y los problemas aparecen cuando la plata ya salió. Del sismo de agosto de 2026 hay **1.215 contratos en SECOP II por $297.663 millones, y el 89 % del valor fue por contratación directa** ([consulta del 12 de diciembre de 2026](docs/requerimientos.md#6-datos-reales)). Un tablero lo muestra después; KUPO lo frena antes.
 
 ![Cupo por rubro: un contrato de $55 millones quedó bloqueado porque a Agua le faltaban $35 millones](docs/img/cupo.png)
 

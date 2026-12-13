@@ -145,7 +145,7 @@ SELECT m.doc_proveedor, max(m.proveedor) AS proveedor, count(DISTINCT m.resoluci
 FROM core.fact_multa m JOIN core.fact_contrato c ON c.doc_proveedor = m.doc_proveedor AND c.fecha_firma > m.fecha_firmeza
 GROUP BY 1;
 
--- 15. Contratos del sismo del 10-ago-2026: mismo filtro que docs/requerimientos.md §6 de hack-croma, más "Fondo Milagro"
+-- 15. Contratos del sismo del 10-ago-2026: mismo filtro que docs/requerimientos.md §6 de KUPO, más "Fondo Milagro"
 CREATE OR REPLACE VIEW mart.v_contratos_sismo AS
 WITH t AS (SELECT c.*, upper(coalesce(c.objeto,'')) AS o, upper(coalesce(c.entidad,'')) AS e FROM core.fact_contrato c WHERE c.fecha_firma >= DATE '2026-08-10')
 SELECT t.id_contrato, t.sistema, t.nit_entidad, t.entidad, t.departamento, t.municipio, t.doc_proveedor, t.proveedor,

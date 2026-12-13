@@ -1,6 +1,6 @@
 spring:
   application:
-    name: hack-croma-api
+    name: kupo-api
 
   # En local lee el .env de la raíz, si existe. Las variables del sistema mandan sobre él.
   config:

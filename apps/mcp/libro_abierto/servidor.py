@@ -28,7 +28,7 @@ SOLO_LECTURA = ToolAnnotations(read_only_hint=True, destructive_hint=False, idem
 
 
 def crear(config: Config) -> MCPServer:
-    servidor = MCPServer("hack-croma-libro-abierto", instructions=INSTRUCCIONES, version="0.1.0")
+    servidor = MCPServer("kupo-libro-abierto", instructions=INSTRUCCIONES, version="0.1.0")
 
     def herramienta(fn):
         return servidor.tool(annotations=SOLO_LECTURA, structured_output=False)(fn)

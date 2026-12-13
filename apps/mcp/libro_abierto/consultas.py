@@ -22,7 +22,7 @@ from .saneo import empaquetar, limpiar_texto
 API_POR_DEFECTO = "https://api.kupo.lumak.co"
 TIEMPO_MAXIMO = 40          # /analisis/contrafactual puede tardar la primera vez por fecha
 TAMANO_MAXIMO = 5_000_000
-AGENTE = "hack-croma-libro-abierto-mcp/0.1"
+AGENTE = "kupo-libro-abierto-mcp/0.1"
 
 RUTAS = frozenset({
     "/cuadre", "/alertas", "/analisis/sismo", "/analisis/contrafactual", "/ledger/verify",

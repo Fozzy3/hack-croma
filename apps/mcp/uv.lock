@@ -229,7 +229,7 @@ wheels = [
 ]
 
 [[package]]
-name = "hack-croma-libro-abierto-mcp"
+name = "kupo-libro-abierto-mcp"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
