@@ -64,10 +64,9 @@
 
 {$ESQUEMA:https}://api.{$DOMINIO} {
 	import cabeceras
-	# /vivo es un WebSocket: reverse_proxy lo pasa solo (y forward_auth lo revisa como a cualquier GET), pero la
-	# conexión mejorada no se comprime.
-	@comprimible not header Upgrade *
-	encode @comprimible zstd gzip
+	# /vivo es un WebSocket: forward_auth lo revisa como a cualquier GET y reverse_proxy hace el upgrade solo
+	# (probado con caddy:2.11, también con encode). No necesita nada más.
+	encode zstd gzip
 	request_body {
 		max_size 5MB
 	}
