@@ -119,3 +119,16 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Integridad:** lo reportado y el veredicto no entran a la huella de `Movimientos`. Si se modifican en la base, `ledger.verify()` no falla.
 - [ ] **Documentación legal:** `docs/legal.md` no menciona la huella HMAC de los teléfonos.
 - [ ] **Pesos de colusión y empresa reciente:** no se probaron con datos reales.
+
+## 11. Sobreprecio con ajuste geográfico (`/precios/ajustado` y la tarjeta en `/cupo`)
+
+- [ ] **Calibración:** los pesos del factor, sus radios y el tope de 1,60 son una propuesta. No se calibraron con costos de flete reales ni con diferencias de precio por región en SECOP o la Tienda Virtual.
+- [ ] **Distancias:** son líneas rectas entre centros de municipio, no rutas por carretera ni por río. Una vereda lejana toma el factor del centro de su municipio.
+- [ ] **Acceso difícil:** se define por una lista de departamentos, no por la categoría de ruralidad del DANE. Todo Chocó suma +0,25, incluida Quibdó. Zonas rurales apartadas de otros departamentos no suman, por ejemplo la de Tumaco.
+- [ ] **⚠️ Flete contado dos veces:** no se sabe si los precios de la Tienda Virtual ya incluyen flete o IVA. Si lo incluyen, el factor cobra el flete dos veces. No se probó con la bodega conectada.
+- [ ] **Facturas:** el camino de facturas con la banda ajustada no tiene una prueba propia.
+- [ ] **`municipios.json` duplicado:** el archivo quedó en dos lugares, `apps/web/public` y los recursos de la API. Si se actualiza uno, hay que actualizar el otro.
+- [ ] **Municipios ambiguos:** un nombre que no lleva al municipio único, como "Armenia" sin el departamento, usa la banda plana. La alerta lo dice.
+- [ ] **Parámetros:** se leen al arrancar. Cambiarlos exige reiniciar la API.
+- [ ] **Navegador:** la tarjeta nueva de `/cupo` no se abrió en un navegador.
+- [ ] **Prueba ajustada:** el corte de una prueba existente de Pereira subió de 1.300.000 a 1.365.000, porque Pereira ahora tiene factor 1,05.
