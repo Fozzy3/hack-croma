@@ -86,7 +86,7 @@
 
       <section class="card" aria-labelledby="t-intentos">
         <div class="card-head"><h2 id="t-intentos">Contratos aceptados y bloqueados</h2></div>
-        @if (filas().length) {
+        @if (asignaciones().length) {
           <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-intentos">
             <table>
               <thead>
@@ -94,7 +94,7 @@
                   <th scope="col">Resultado</th><th scope="col">Rubro y actor</th></tr>
               </thead>
               <tbody>
-                @for (a of filas(); track a.id) {
+                @for (a of hoja().filas; track a.id) {
                   <tr>
                     <td>{{ a.item }}<small>{{ a.proveedor }}, {{ a.municipio }}</small>
                       @if (a.estado !== 'bloqueada') {
@@ -123,10 +123,7 @@
               </tbody>
             </table>
           </div>
-          @if (ocultas() > 0) {
-            <button type="button" class="link" [attr.aria-expanded]="verTodas()" (click)="verTodas.set(!verTodas())">
-              {{ verTodas() ? 'Ver solo los últimos' : 'Ver ' + ocultas() + ' más' }}</button>
-          }
+          <app-paginador nombre="contratos" [hoja]="hoja()" [total]="asignaciones().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
         } @else {
           <p class="empty">Todavía no hay contratos. Aquí quedan también los que el cupo bloquea.</p>
         }

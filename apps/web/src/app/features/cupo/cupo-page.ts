@@ -6,7 +6,9 @@ import { apiError, rol } from '../../core/api';
 import { Campos, campos } from '../../core/formulario';
 import { Gasto } from '../../core/gasto';
 import { Municipio, cargarMunicipios } from '../../core/municipios';
+import { cortar } from '../../core/paginas';
 import { aPesos, aPuntosBasicos, pesos, porcentaje } from '../../core/pesos';
+import { Paginador } from '../../shared/paginador';
 import { RouterLink } from '@angular/router';
 
 import { PrecioReferencia, Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
@@ -26,13 +28,11 @@ interface Bloqueo {
   actorId: number;
 }
 
-const FILAS = 6;
-
 const UNIDADES = ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global'];
 
 @Component({
   selector: 'app-cupo-page',
-  imports: [RouterLink],
+  imports: [Paginador, RouterLink],
   templateUrl: './cupo-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -55,7 +55,8 @@ export class CupoPage implements OnInit {
 
   readonly errorCarga = signal('');
   readonly enviando = signal(false);
-  readonly verTodas = signal(false);
+  readonly pagina = signal(1);
+  readonly porPagina = signal(10);
 
   /** Lo escrito en el formulario, para mostrar el efecto en el rubro antes de enviar. */
   readonly borrador = signal<Campos>({});
@@ -79,8 +80,7 @@ export class CupoPage implements OnInit {
   readonly errorDialogo = signal('');
 
   readonly asignado = computed(() => this.cuadre()?.rubros.reduce((suma, r) => suma + r.asignado, 0) ?? 0);
-  readonly filas = computed(() => (this.verTodas() ? this.asignaciones() : this.asignaciones().slice(0, FILAS)));
-  readonly ocultas = computed(() => this.asignaciones().length - FILAS);
+  readonly hoja = computed(() => cortar(this.asignaciones(), this.pagina(), this.porPagina()));
 
   readonly valorBorrador = computed(() => {
     const { cantidad = '', precioUnitario = '' } = this.borrador();
