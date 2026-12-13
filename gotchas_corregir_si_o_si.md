@@ -250,3 +250,16 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Datos de la demo:** el tour y `scripts/demo.sh` generan intentos frenados de verdad; el banner los va a mostrar. Revisar la cifra antes de presentar.
 - [ ] **Navegador:** el banner no se abrió en `/alertas` ni en `/geo`. Solo compila. Si la API falla, el banner no se muestra.
 - [ ] **Migración V22:** solo corrió en la base de prueba.
+
+## 22. Quién hace qué dónde (`GET /geo/3w`) y denuncia asistida (`GET /llamadas/{id}/denuncia`)
+
+- [ ] **Navegador:** no se abrieron la sección "Quién hace qué dónde" de `/geo` (filtros, tabla, cuadros rojos, tooltips, celular, junto a la capa de cobertura) ni "Preparar denuncia" en `/llamada` y en el panel de cotejo.
+- [ ] **⚠️ Alerta renombrada:** `posible_duplicidad_entre_actores` ahora es `compra_duplicada_actores`. Las bases viejas conservan el tipo viejo, y se muestran las dos etiquetas. **Revisar el tour, los scripts y el guion del pitch** por si usan el nombre viejo.
+- [ ] **Umbral y ventana:** 50 % de palabras en común y 30 días son una propuesta. Cambiar `TRES_W_VENTANA_DIAS` exige reiniciar la API.
+- [ ] **Municipios ambiguos:** un municipio con nombre ambiguo queda fuera del mapa. Las entregas de beneficiarios solo traen el nombre, sin departamento.
+- [ ] **Filtro por rubro:** el filtro cruza con las entregas solo por nombre igual. "Alimentación" no encuentra "mercado".
+- [ ] **Re-identificación:** el 3W publica conteos de entregas por actor y municipio sin un mínimo por celda.
+- [ ] **Canales de denuncia:** los nombres y las URL raíz de las entidades no se volvieron a comprobar contra los sitios oficiales. La orientación de a cuál entidad acudir es lectura nuestra, sin revisión de un abogado.
+- [ ] **Telegram:** la orientación del recibo de `/reportar` solo se probó contra el servidor simulado.
+- [ ] **Hash del bloque en la denuncia:** se busca por el texto `llamada #<id> |`. Si cambia ese formato, el borrador sale sin hash.
+- [ ] **Sin autenticación:** `GET /llamadas/{id}/denuncia` está abierto. Sin datos de la familia, pero se puede leer adivinando el id.
