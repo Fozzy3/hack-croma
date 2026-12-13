@@ -10,6 +10,14 @@ import { Caso, Ciudadania } from './ciudadania';
 import { CiudadaniaPage } from './ciudadania-page';
 import { RutasPanel } from './rutas-panel';
 
+/** El agente de ElevenLabs de mentira: anota que no llegó nada y cuelga él. */
+vi.mock('@elevenlabs/client', () => ({ Conversation: { startSession: async (o: {
+  clientTools: { registrar_respuesta: (r: object) => Promise<string> }; onDisconnect: (d: { reason: string }) => void;
+}) => {
+  setTimeout(() => void o.clientTools.registrar_respuesta({ cantidad: 0 }).then(() => o.onDisconnect({ reason: 'agent' })));
+  return { endSession: async () => undefined };
+} } }));
+
 const caso = (x: Partial<Caso> = {}): Caso => ({
   numero: 'KC-4821-0937', ruta: 'peticion', estado: 'borrador', urgente: false, ayudaId: 3, entidad: 'Alcaldía de Pereira', municipio: 'Pereira',
   hechos: 'No me llegó.', pide: 'Una respuesta.', documento: '# Derecho de petición\n\n## Hechos\n- No me llegó.', huella: null,
@@ -50,6 +58,12 @@ describe('la llamada sigue con las rutas', () => {
     expect((enviado.cuerpo as { hechos: string }).hechos).toContain('no me llegó «Tanques»');
     expect(enviado.rol, 'a la ciudadanía no le va ningún cargo').toBeNull();
     expect(m.voz.dicho.at(-1)).toMatch(/4, 8, 2, 1.*Nadie lo ha presentado/);
+  });
+
+  it('si contestó el agente de ElevenLabs y no le llegó, el celular sigue con las rutas', async () => {
+    const m = await llamar(['sí', 'no', 'la veeduría', 'sí'], { 'GET /llamadas/entrante': { ...entrante, agente: 'a1' } });
+    expect(m.voz.dicho[0]).toContain('qué puede hacer');
+    expect(m.api.enviados('/ciudadania/casos').map((p) => (p.cuerpo as { ruta: string }).ruta)).toEqual(['veeduria']);
   });
 
   it('si no autoriza, no se abre ningún caso ni se gasta el pase', async () => {

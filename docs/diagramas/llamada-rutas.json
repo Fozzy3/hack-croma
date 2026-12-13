@@ -21,7 +21,7 @@
      "reglas": [["Abre una alerta", "bloquea", [["beneficiario_no_recibio", "No llegó nada"], ["entrega_incompleta", "Llegó menos de lo facturado"], ["atributo_distinto", "Era otra marca o presentación"], ["telefono_compartido", "Un teléfono para tres familias o más"], ["sin_respuesta", "La ronda se cerró sin contestar"]]]]},
     {"id": "llamada-pago", "icono": "pago", "nombre": "El pago puede seguir", "texto": "Si no queda nada más pendiente."},
     {"id": "llamada-supervisor", "numero": 5, "tipo": "persona", "icono": "supervisor", "rotulo": "Pago frenado", "nombre": "Decide el supervisor", "texto": ["Libera: se cierra esa alerta.", "Confirma: la factura queda rechazada."]},
-    {"id": "ruta-oferta", "numero": 6, "icono": "voz", "nombre": "¿Quiere que le cuente qué puede hacer?", "texto": "La voz del celular y los botones mueven la misma conversación. Con ElevenLabs sigue en los botones."},
+    {"id": "ruta-oferta", "numero": 6, "icono": "voz", "nombre": "¿Quiere que le cuente qué puede hacer?", "texto": "La voz del celular y los botones mueven la misma conversación. Si contestó ElevenLabs, al colgar sigue el celular."},
     {"id": "ruta-urgencia", "numero": 7, "icono": "alerta", "nombre": "¿Hay un riesgo urgente ahora?", "texto": "Para la vida, la salud, la comida o el techo.", "reglas": [["Si dice que sí", "bloquea", [["123", "Es lo primero que se le dice: llame si hay peligro"]]]]},
     {"id": "ruta-elegir", "numero": 8, "tipo": "persona", "icono": "persona", "nombre": "La persona elige un camino", "texto": "KUPO recomienda uno. Nunca elige por ella."},
     {"id": "ruta-peticion", "nombre": "Petición", "texto": "Pedirle una respuesta a la entidad. Es la recomendada."},

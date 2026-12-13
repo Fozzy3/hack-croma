@@ -14,7 +14,7 @@ La recomendación la calcula `Ruta.aconsejar`. La persona puede elegir otra. La 
 
 ## En la llamada
 
-Con la voz del navegador, la conversación y la pantalla mueven el mismo estado (`core/rutas.ts`): se puede empezar hablando y terminar con los botones. Si contesta ElevenLabs, o si la persona responde escribiendo, las rutas salen solo en la pantalla.
+Con la voz del navegador, la conversación y la pantalla mueven el mismo estado (`core/rutas.ts`): se puede empezar hablando y terminar con los botones. Si contestó ElevenLabs, al colgar sigue la voz del navegador con las rutas. Si la persona respondió con los botones, las rutas salen solo en la pantalla.
 
 1. Ofrece explicar las opciones.
 2. Pregunta si hay un riesgo urgente. Si lo hay, primero dice que llame al 123.

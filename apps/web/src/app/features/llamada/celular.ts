@@ -148,7 +148,7 @@ export class Celular implements OnDestroy {
           this.sesion = null;
           // Se cayó, o cortó apenas conectó, como al agotarse los minutos: sigue el celular.
           const caida = reason === 'error' || Date.now() - conectada < 5000;
-          void (caida && !this.respondida ? this.conDispositivo(llamada) : this.terminar());
+          void (caida && !this.respondida ? this.conDispositivo(llamada) : this.seguir());
         },
       });
       // Si conecta tarde, se cierra para no gastar minutos ni hablar encima.
@@ -184,6 +184,16 @@ export class Celular implements OnDestroy {
     } else {
       this.voz.set('no');
     }
+  }
+
+  /** El agente ya colgó. Si no le llegó, las rutas las cuenta el celular, que es quien puede abrir el caso. */
+  private async seguir(): Promise<void> {
+    if (this.conPase && this.respondida) {
+      const voz = this.dispositivo = new VozDispositivo((modo) => this.voz.set(modo));
+      await this.ciudadania.conversar(voz);
+      if (this.dispositivo !== voz) return;   // colgó mientras hablaban
+    }
+    this.terminar();
   }
 
   /** Con los botones: «No sé» o «No llegó nada». */
