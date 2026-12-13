@@ -6,13 +6,13 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 1. Croma: DIAN con RADIAN, RUES y Procuraduría
 
-- [ ] **Nunca se llamó a Croma de verdad:** no hay llave. Crearla en platform.usecroma.com con el correo de inscripción (plan Hobby) y ponerla en `CROMA_API_KEY`, solo en el `.env` del back.
+- [x] **Croma de verdad:** el RUES respondió en vivo el 12 de diciembre de 2026. **La Procuraduría y la DIAN siguen sin probarse en vivo.** Falta poner `CROMA_API_KEY` en el `.env` del servidor.
 - [ ] **Forma de las respuestas.** Se sacó de docs.usecroma.com y de la especificación OpenAPI en api.croma.run, pero no se probó. Todo el parseo está en `shared/croma/CromaMapper.java`. Revisar:
   - [ ] **Factura anulada:** no existe un campo "anulada". Hoy se considera anulada si una validación o un evento dice "anulad".
   - [ ] **Evento 031 = reclamo:** es una suposición, la documentación no lo lista. El 037 (endoso) sí está confirmado.
   - [ ] **Procuraduría:** se cuenta la longitud de `records[]`, o 1 cuando `has_records` es verdadero y no trae registros.
-  - [ ] **RUES:** la fecha de matrícula se lee de `data.entity.registration_date`.
-- [ ] **Consultas lentas (202):** se manda `Prefer: wait=5`. No se probó qué pasa si el trabajo tarda más.
+  - [x] **RUES:** la fecha de matrícula se lee de `data.entity.registration_date`. Si el número es la cédula de una persona (`identification_class`), no cuenta como la empresa.
+- [ ] **⚠️ Consultas lentas:** no llegó ningún 202. Con algunas empresas el RUES tardó más de 30 s y la API corta a los 6 s: sigue sin ese dato. Una que falló respondió en 1 s al repetirla. Antes del pitch, consultar las empresas de la demo hasta que queden en la caché (24 horas).
 - [ ] **Pantalla de facturas:** sigue diciendo "DIAN (simulada)" aunque Croma esté activo. Ajustar los textos de F6 y F7.
 
 ## 2. Colusión como compuerta
@@ -28,6 +28,7 @@ Estado al 12 de diciembre de 2026, noche.
   - [ ] Importar el número en ElevenLabs.
   - [ ] Crear un agente telefónico sin la herramienta `registrar_respuesta` y con el campo `respuesta` en Data collection.
   - [ ] Poner en el `.env`: `LLAMADAS_REALES=true`, `ELEVENLABS_API_KEY`, `ELEVENLABS_PHONE_NUMBER_ID` y `ELEVENLABS_PHONE_AGENT_ID`. El paso a paso está en `docs/llamada.md`.
+- [ ] **⚠️ Quién puede llamar:** en la demo pública las llamadas reales quedan apagadas en `despliegue/compose.yml`. En la API real entra cualquier cuenta de Google y el rol se elige en la página, así que cualquiera podría marcar a cualquier teléfono. Limitarlo antes de poner `LLAMADAS_REALES=true`.
 - [ ] **Webhook:** la firma `ElevenLabs-Signature` se implementó a partir del SDK de Python, sin probarla contra ElevenLabs. Si `API_TOKEN` está puesto o el webhook queda detrás del login del despliegue, los filtros lo bloquean. Mientras tanto, la consulta periódica (polling) funciona.
 - [ ] **Semilla del sorteo:** la genera y guarda el servidor hasta la revelación. No hay una fuente pública de azar (drand), así que hay que confiar en el servidor.
 - [ ] **Migración:** se renombró de `V2026121203` a `V12_2`. Si alguna base ya la tenía aplicada con el nombre viejo, Flyway va a reclamar. Las bases de prueba se crearon de cero.
@@ -92,8 +93,8 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 9. Red de proveedores (`/colusion` → pestaña Red, `GET /analisis/red`)
 
-- [ ] **⚠️ Legal:** si el RUES por Croma trae documentos o teléfonos de personas, `croma_consulta` los guarda **crudos** durante 24 horas. Eso choca con `docs/legal.md`. Hay que guardar solo huellas o los campos de empresa en la caché.
-- [ ] **Campos del RUES en Croma:** la documentación solo muestra el nombre, el estado y las fechas de matrícula y renovación. Los nombres de los campos de representantes, socios, teléfono, CIIU y dirección son **supuestos**. Si Croma no los devuelve, las empresas reales no tendrán vínculos de representante, socio ni teléfono.
+- [x] **Legal:** la caché `croma_consulta` guarda solo datos de la empresa y huellas, y de la Procuraduría solo cuántos registros hay. Los nombres, documentos y teléfonos que traiga Croma no se guardan.
+- [ ] **Campos del RUES en Croma:** los representantes llegan en `related_parties` y la actividad en `primary_activity`. Teléfonos y direcciones llegaron vacíos en las dos respuestas vistas, y no se ha visto un socio: preguntarle a Croma si los entrega.
 - [ ] **Columnas de la bodega:** no se probaron contra la bodega real.
   - `core.dim_proveedor.ciiu`: falta ver en qué formato viene.
   - `fact_contrato.unspsc`: se supone de 8 dígitos.
