@@ -5,6 +5,7 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 ## 0.4.2 · 2026-12-13
 
 - Las rutas ciudadanas preguntan si les pasó a otras familias; si es así, recomiendan la veeduría.
+- En equipos sin tarjeta gráfica, el humo de la portada A y de `/ingresar` se detiene y queda la pintura quieta: la página ya no se traba.
 
 ## 0.4.1 · 2026-12-13
 
