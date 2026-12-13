@@ -1,0 +1,222 @@
+---
+// Portada pública: se sirve en / a quien no tiene sesión (apps/web/Caddyfile).
+import '../styles/monolito.css';
+import '../styles/portada.css';
+import plex600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
+import plexItalica from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-400-italic.woff2?url';
+import ciudad820 from '../assets/portada/ciudad-820.avif';
+import ciudad1880 from '../assets/portada/ciudad-1880.avif';
+import ciudadWebp from '../assets/portada/ciudad-820.webp';
+import Apertura from '../components/portada/Apertura.astro';
+import Escena from '../components/portada/Escena.astro';
+import Acciones from '../components/portada/Acciones.astro';
+import Arquitectura from '../components/portada/Arquitectura.astro';
+import { obra } from '../data/obras';
+
+// /demo pone la cookie de la demo y entra sin registro. En desarrollo la app corre en otro puerto.
+const DEMO = import.meta.env.DEV ? 'http://localhost:4200/demo' : '/demo';
+// El repositorio es privado: con la dirección vacía se menciona sin enlace, para no mandar a nadie a un 404.
+// Al abrirlo, pon aquí 'https://github.com/Fozzy3/hack-croma'.
+const REPO = '';
+const RETO = 'https://hack.usecroma.com/retos/gasto-de-la-emergencia';
+const secciones = [
+  ['#para-quien', 'Para quién'],
+  ['#que-hace', 'Qué hace'],
+  ['#como', 'Cómo funciona'],
+  ['#como-se-hizo', 'Cómo se hizo'],
+  ['/ingresar', 'Ingresar'],
+];
+const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KUPO · Control previo del gasto de la emergencia</title>
+    <meta name="description" content="Ningún peso de la emergencia avanza si no cumple las reglas: proveedores, topes y facturas se validan antes de asignar y antes de pagar." />
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://kupo.lumak.co/" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KUPO" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content="https://kupo.lumak.co/" />
+    <meta property="og:title" content="KUPO · Control previo del gasto de la emergencia" />
+    <meta property="og:description" content="Ningún peso de la emergencia avanza si no cumple las reglas: proveedores, topes y facturas se validan antes de asignar y antes de pagar." />
+    <meta property="og:image" content="https://kupo.lumak.co/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="KUPO: Ningún peso avanza si no cumple las reglas. Control previo del gasto de la emergencia." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KUPO · Control previo del gasto de la emergencia" />
+    <meta name="twitter:description" content="Ningún peso de la emergencia avanza si no cumple las reglas: proveedores, topes y facturas se validan antes de asignar y antes de pagar." />
+    <meta name="twitter:image" content="https://kupo.lumak.co/og-image.jpg" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', name: 'KUPO', url: 'https://kupo.lumak.co/', inLanguage: 'es-CO' },
+        { '@type': 'SoftwareApplication', name: 'KUPO', url: 'https://kupo.lumak.co/', applicationCategory: 'GovernmentApplication', operatingSystem: 'Web',
+          description: 'Control previo del gasto de la emergencia: valida proveedores, topes por rubro y facturas antes de asignar y antes de pagar.',
+          inLanguage: 'es-CO', license: 'https://spdx.org/licenses/GPL-2.0-or-later.html', isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'COP' }, image: 'https://kupo.lumak.co/og-image.jpg' },
+      ],
+    })} />
+    <link rel="preload" href={plex600} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={plexItalica} as="font" type="font/woff2" crossorigin />
+    <noscript><style>.barra.arriba { background: #0e0e0e !important; }</style></noscript>
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+
+    <header class="barra arriba su-nero" data-barra>
+      <div class="wrap barra__in">
+        <a href="#inicio" class="marca" aria-label="KUPO, inicio">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M4 21V11a8 8 0 0 1 16 0v10" />
+            <path d="M8 21v-6M12 21v-9M16 21v-4" />
+          </svg>
+          <span>KUPO</span>
+        </a>
+        <nav class="barra__nav" aria-label="Secciones">
+          {secciones.map(([a, t]) => <a href={a}>{t}</a>)}
+        </nav>
+        <a class="btn" href={DEMO}>Probar KUPO</a>
+        <details class="menu" data-menu>
+          <summary>Menú</summary>
+          <nav aria-label="Menú">{secciones.map(([a, t]) => <a href={a}>{t}</a>)}</nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <Apertura demo={DEMO} />
+
+      <section class="problema tramo" id="problema" aria-labelledby="problema-t">
+        <div class="wrap">
+          <h2 class="titular" id="problema-t">Cuando preguntan, la plata ya salió.</h2>
+          <p class="cifra">$17.579 <span>millones</span></p>
+          <div class="problema__pie">
+            <p class="entrada">Es lo que ya se había pagado en contratos del sismo que KUPO habría puesto en revisión. Revisar no es acusar.</p>
+            <p class="fuente">Contratos reales de SECOP II. <a class="enlace" href={`${DEMO}?rd=/contrafactual`}>Ver la cuenta</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="quien" id="para-quien" aria-labelledby="quien-t">
+        <div class="wrap">
+          <h2 class="titular" id="quien-t">Para quién es</h2>
+          <dl>
+            <div><dt>Entidades</dt><dd>Saben si el contrato cabe y si la empresa pasa la revisión, antes de firmar.</dd></div>
+            <div><dt>Órganos de control</dt><dd>Abren el expediente de cada alerta y ven si alguien cambió un dato.</dd></div>
+            <div><dt>Ciudadanía</dt><dd>Dice cuánta ayuda le llegó. Si no cuadra, el pago se frena y puede preparar su reclamo.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <Escena demo={DEMO} />
+      <Acciones demo={DEMO} />
+      <Arquitectura />
+
+      <section class="cierre su-nero" id="probar" aria-labelledby="cierre-t">
+        <picture>
+          <source type="image/avif" srcset={`${ciudad820.src} 820w, ${ciudad1880.src} 1880w`} sizes="100vw" />
+          <img src={ciudadWebp.src} width="1880" height="470" loading="lazy" alt="La ciudad ideal, atribuida a Piero della Francesca: una plaza vacía y en orden." />
+        </picture>
+        <div class="wrap cierre__in">
+          <div>
+            <h2 class="titular" id="cierre-t">Intenta que pase <em class="s">un peso de más.</em></h2>
+            <p class="entrada">Sin registro y con datos ficticios.</p>
+            <a class="btn" href={DEMO}>Probar KUPO</a>
+          </div>
+          <p class="equipo">
+            Lo hicieron <a href="https://juferoga.pro" rel="noopener">Juan Felipe Rodríguez</a> (<a href="https://github.com/Juferoga" rel="noopener" aria-label="GitHub de Juan Felipe Rodríguez">GitHub</a>) y
+            <a href="https://carlosmora.page" rel="noopener">Carlos Mora</a> (<a href="https://github.com/Fozzy3" rel="noopener" aria-label="GitHub de Carlos Mora">GitHub</a>), equipo KUPO de Lumak, en el GovTech Hackathon 2026, para el <a href={RETO} rel="noopener">reto Reconstrucción</a>.
+            Licencia GPL 2 o posterior. {REPO ? <a href={REPO} rel="noopener">Mira el código en GitHub</a> : 'El repositorio todavía es privado.'}
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie su-nero">
+      <div class="wrap pie__in">
+        <p>Una alerta señala un riesgo; no afirma que haya fraude. KUPO no reemplaza a SECOP ni a SIIF, ni es control fiscal.</p>
+        <nav aria-label="Páginas legales">
+          <a href="/privacidad">Datos personales</a> <a href="/terminos">Términos de uso</a> <a href="/cookies">Cookies</a>
+          <a href="/accesibilidad">Accesibilidad</a> <a href="/seguridad">Seguridad</a> <a href="/privacidad#normas">Normas que sigue KUPO</a>
+        </nav>
+        <p>Hecho en el Claustro de la Universidad del Rosario, Bogotá. Datos abiertos de datos.gov.co. Obras de dominio público: {pinturas.map((o, i) => <>{i > 0 && ', '}<a href={o.fuente} rel="noopener">{o.titulo}</a></>)}.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .barra { position: fixed; inset: 0 0 auto; z-index: 50; transition: background-color 200ms ease; }
+  .barra:global(.arriba):not(:has(.menu[open])) { background: transparent; }
+  .barra__in { display: flex; align-items: center; gap: 24px; min-height: var(--m-bar); }
+  .marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
+  .barra .btn { min-height: 44px; }
+  .barra__nav { display: flex; gap: 28px; font-size: 15px; }
+  .barra__nav a { padding-block: 10px; text-decoration: none; color: var(--m-on-ink); }
+  .barra__nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .menu { display: none; position: relative; }
+  .menu summary { display: grid; place-items: center; min-height: 44px; padding-inline: 4px; font-weight: 600; cursor: pointer; list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu nav { position: fixed; inset: var(--m-bar) 0 auto; display: grid; padding: 8px var(--m-gutter) 24px; background: var(--m-ink); }
+  .menu nav a { padding-block: 14px; font-size: 20px; font-weight: 600; text-decoration: none; }
+  @media (max-width: 900px) { .barra__nav { display: none; } .menu { display: block; } .barra__in { gap: 18px; } }
+
+  .problema { padding-bottom: clamp(36px, 6vw, 88px); }
+  .cifra { margin-block: clamp(28px, 4vw, 48px) clamp(20px, 2.4vw, 32px); margin-left: -0.04em; font-size: clamp(84px, 13.6vw, 206px); font-weight: 600; line-height: 0.86; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--m-dato); }
+  .cifra span { font-size: 0.5em; letter-spacing: -0.045em; }
+  .problema__pie { display: flex; justify-content: space-between; align-items: end; gap: 20px 64px; }
+  .fuente { font-size: 15px; color: var(--m-muted); }
+  .fuente a { color: var(--m-text); padding-block: 4px; }
+
+  .quien { padding-bottom: clamp(36px, 9vw, 136px); }
+  .quien .titular { max-width: 20ch; }
+  .quien dl { display: grid; gap: clamp(14px, 2.6vw, 36px); margin-top: clamp(20px, 4vw, 56px); }
+  .quien dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; }
+  .quien dt { font-size: clamp(26px, 3.4vw, 48px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; color: var(--m-dato); }
+  .quien dd { font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; max-width: 46ch; }
+  @media (max-width: 760px) {
+    .problema__pie { display: grid; }
+    .cifra { font-size: 24.5vw; }
+    .cifra span { display: block; font-size: 0.56em; line-height: 1; }
+    .quien dl div { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  .cierre { position: relative; }
+  .cierre img { width: 100%; height: clamp(140px, 25vw, 480px); object-fit: cover; }
+  .cierre picture { position: relative; display: block; }
+  .cierre picture::after { content: ''; position: absolute; inset: 0 0 -1px; background: linear-gradient(0deg, var(--m-ink), rgb(14 14 14 / 0.15) 60%, rgb(14 14 14 / 0.35)); }
+  .cierre__in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; padding-block: clamp(20px, 3vw, 40px) clamp(24px, 6vw, 88px); }
+  .cierre__in > div { display: grid; gap: 16px; justify-items: start; }
+  .cierre .titular { font-size: clamp(38px, 6vw, 88px); }
+  .cierre em { color: var(--oro); }
+  .cierre .btn { margin-top: 8px; }
+  .equipo { color: var(--m-ink-text); }
+  .equipo a { color: var(--m-on-ink); }
+  @media (max-width: 760px) { .cierre__in { grid-template-columns: 1fr; } }
+
+  .pie { padding-bottom: 28px; font-size: 14px; color: #a3abb3; }
+  .pie__in { display: grid; gap: 10px; }
+  .pie p { max-width: 96ch; }
+  .pie nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .pie nav a { padding-block: 6px; color: var(--m-ink-text); }
+</style>
+
+<script>
+  import { barra, apertura, escena, pestanas, cupo, plano } from '../scripts/portada';
+  barra();
+  apertura();
+  escena();
+  pestanas();
+  cupo();
+  plano();
+  // El ícono animado espera a que la página termine de cargar.
+  addEventListener('load', () => { import('../scripts/favicon').then((m) => m.iniciarFavicon()); }, { once: true });
+</script>
