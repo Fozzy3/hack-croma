@@ -80,15 +80,19 @@
                   @if (sonando() && rol() === 'supervisor') {
                     <button type="button" class="ghost" [disabled]="enviando()" (click)="cerrarLlamadas()">No contestan</button>
                   }
-                  @if (datosReales()) { <p class="muted">La llamada usa respuestas simuladas: solo está en la demo.</p> }
+                  @if (datosReales()) {
+                    @if (rol() === 'supervisor') { <p class="muted">Contesta una persona en este equipo. KUPO no comprueba quién contesta.</p> }
+                    <app-seguir-como cargo="supervisor" />
+                  }
                 </div>
-                @if (!datosReales()) { <app-celular [factura]="factura()!.id" [item]="c.item" (colgada)="colgada($event)" /> }
+                @if (!datosReales() || rol() === 'supervisor') { <app-celular [factura]="factura()!.id" [item]="c.item" (colgada)="colgada($event)" /> }
               </div>
             }
             @case ('pago') {
               <h2 id="t-paso">Registrar pago</h2>
               <p class="cifra">{{ pesos(factura()!.total) }}</p>
               <p>Factura {{ factura()!.numero }} de {{ c.proveedor }}</p>
+              @if (datosReales()) { <p class="muted">KUPO registra la aprobación; el giro lo hace la entidad.</p> }
               @if (rol() === p.rol) { <button type="button" [disabled]="enviando()" (click)="pagar()">Registrar pago</button> }
             }
           }

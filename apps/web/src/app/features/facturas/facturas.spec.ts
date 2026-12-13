@@ -127,6 +127,7 @@ it('R5: cada bloqueo se dice en palabras, y lo simulado se dice', () => {
 it('R5: el resumen de la llamada cuenta cada respuesta y cuántas fueron simuladas', () => {
   const ronda = [llamada(), llamada(), llamada({ respuesta: 'no' }), llamada({ respuesta: null, simulada: false }), llamada({ facturaId: 99 })];
   expect(respuestas(factura(), ronda)).toBe('2 sí, 1 no, 1 sin contestar (3 simuladas)');
+  expect(respuestas(factura(), [llamada({ simulada: false })]), 'con datos reales no hay simuladas').toBe('1 sí');
   expect(respuestas(factura(), [])).toBe('');
 });
 

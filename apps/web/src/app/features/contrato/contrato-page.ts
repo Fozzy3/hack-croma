@@ -39,7 +39,7 @@ export class ContratoPage implements OnInit {
   readonly id = input.required<string>();
 
   readonly pesos = pesos;
-  /** La llamada trae cuatro respuestas simuladas: con datos reales la API la rechaza. */
+  /** Con datos reales nada es simulado: solo llama el supervisor y contesta una persona. */
   readonly datosReales = datosReales;
   readonly hoy = hoy();
   readonly rol = rol;

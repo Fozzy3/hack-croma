@@ -28,5 +28,6 @@ export function respuestas(f: Factura, llamadas: Llamada[]): string {
   const cuenta = (r: Llamada['respuesta']) => ronda.filter((l) => l.respuesta === r).length;
   const partes = [[cuenta('si'), 'sí'], [cuenta('no'), 'no'], [cuenta('incompleto'), 'menos de lo acordado'],
     [cuenta('no_sabe'), 'sin saber'], [cuenta('no_contesta'), 'no contestaron'], [cuenta(null), 'sin contestar']] as const;
-  return ronda.length ? `${partes.filter(([n]) => n).map(([n, texto]) => `${n} ${texto}`).join(', ')} (${ronda.filter((l) => l.simulada).length} simuladas)` : '';
+  const simuladas = ronda.filter((l) => l.simulada).length;
+  return partes.filter(([n]) => n).map(([n, texto]) => `${n} ${texto}`).join(', ') + (simuladas ? ` (${simuladas} simuladas)` : '');
 }

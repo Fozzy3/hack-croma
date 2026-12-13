@@ -99,11 +99,27 @@ it('R5: quien falta por contestar no ve cuántas unidades dijeron las otras fami
   expect(m.api.enviados('/facturas/5/llamadas/cerrar')).toHaveLength(1);
 });
 
-it('R10: con datos reales no se ofrece la llamada, que usa respuestas simuladas', async () => {
+it('R10: con datos reales llama el supervisor y los demás ven a quién le toca, sin botón para tomar su cargo', async () => {
+  modo.set({ modo: 'real', fuente: 'SECOP', corte: null });
+  const otro = await abrir({ 'GET /facturas': [llamadaPendiente] }, 'tesorero');
+  expect(otro.el.querySelector('app-celular')).toBeNull();
+  expect(texto(otro.el)).toContain('Lo hace el supervisor del contrato, con su correo.');
+  expect(buscarBoton(otro.el, /Seguir como/)).toBeUndefined();
+});
+
+it('R10: con datos reales el supervisor llama y se dice que nadie comprueba quién contesta', async () => {
   modo.set({ modo: 'real', fuente: 'SECOP', corte: null });
   const { el } = await abrir({ 'GET /facturas': [llamadaPendiente] }, 'supervisor');
-  expect(el.querySelector('app-celular')).toBeNull();
-  expect(texto(el)).toContain('solo está en la demo');
+  expect(el.querySelector('app-celular')).not.toBeNull();
+  expect(texto(el)).toContain('KUPO no comprueba quién contesta.');
+});
+
+it('R10: con datos reales el tesorero aprueba y se dice que no se mueve dinero', async () => {
+  modo.set({ modo: 'real', fuente: 'SECOP', corte: null });
+  const m = await abrir({ 'GET /facturas': [lista], 'POST /facturas/5/pagar': {} }, 'tesorero');
+  expect(texto(m.el)).toContain('KUPO registra la aprobación; el giro lo hace la entidad.');
+  await tocar(m, 'Registrar pago');
+  expect(m.api.enviados('/facturas/5/pagar')).toEqual([expect.objectContaining({ rol: 'tesorero' })]);
 });
 
 it('R5: si queda saldo del contrato se puede registrar otra factura y volver', async () => {
