@@ -4,11 +4,9 @@
 
 KUPO tiene una API con las reglas, una base de datos para el dinero y varias entradas que la usan: la web, un bot de Telegram, una extensión de Chrome y un servidor MCP. Ninguna entrada decide por su cuenta: todas llaman a la misma API.
 
-<!-- diagrama: arquitectura
-[![Arquitectura de KUPO: entradas, API, base de datos y servicios externos](diagramas/arquitectura.svg)](diagramas/arquitectura.svg)
+[![Arquitectura de KUPO en producción, de arriba hacia abajo. Las personas entran por el navegador; la extensión de Chrome y los agentes MCP consultan la misma API. Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Ahí, un proxy de entrada termina el TLS y pasa la petición a Caddy, que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google la petición va a la API de datos reales; con «Probar la demo» va a la API de la demo. Las dos son la misma imagen con dos bases de PostgreSQL separadas: la real y la de datos ficticios. El bot de Telegram, si está configurado, usa las mismas API. Cada movimiento queda en el registro verificable, una cadena de huellas SHA-256 dentro de cada base. Está programado un sello de tiempo externo cada hora, aún sin comprobar en producción. Las API leen la bodega de datos abiertos y, si están configurados, consultan Croma, DeepInfra y ElevenLabs. El inicio de sesión usa Google y el mapa base viene de OpenStreetMap.](diagramas/arquitectura.svg)](diagramas/arquitectura.svg)
 
-Fuente editable: [`diagramas/arquitectura.drawio`](diagramas/arquitectura.drawio).
--->
+Fuente editable: [`diagramas/arquitectura.json`](diagramas/arquitectura.json).
 
 ## Piezas
 
@@ -69,11 +67,9 @@ Las decisiones de producto, como las fases de la urgencia y los umbrales, están
 
 ## Tecnologías
 
-<!-- diagrama: tecnologias
-[![Tecnologías de KUPO por capa](diagramas/tecnologias.svg)](diagramas/tecnologias.svg)
+[![Tecnologías de KUPO por capa. Lo que se ve: Angular 22 con TypeScript, Astro 7 para la portada y Leaflet para el mapa. Otras entradas: extensión de Chrome, bot de Telegram en Python y servidor MCP en Python. La puerta: Caddy 2.11 y oauth2-proxy 7.15 con Google. La API: Java 25, Spring Boot 4.1, WebSocket para los avisos en vivo, PDFBox para leer facturas y ZXing para los códigos QR. Los datos: PostgreSQL 18 con PostGIS y pgvector, Flyway para las migraciones y una bodega aparte con datos abiertos. Solo si está configurado: DeepInfra, ElevenLabs y Croma. La operación: Docker Compose en Google Cloud, GitHub Actions, imágenes firmadas con Cosign y revisión con Trivy y gitleaks.](diagramas/tecnologias.svg)](diagramas/tecnologias.svg)
 
-Fuente editable: [`diagramas/tecnologias.drawio`](diagramas/tecnologias.drawio).
--->
+Fuente editable: [`diagramas/tecnologias.json`](diagramas/tecnologias.json).
 
 | Capa | Tecnología |
 | --- | --- |
@@ -89,10 +85,8 @@ Fuente editable: [`diagramas/tecnologias.drawio`](diagramas/tecnologias.drawio).
 
 Una VM con Docker Compose. Caddy recibe el tráfico y sirve el web. La API y Postgres quedan en la red interna.
 
-<!-- diagrama: despliegue
-[![Despliegue de KUPO en una VM: Caddy, oauth2-proxy, API real, API demo y Postgres](diagramas/despliegue.svg)](diagramas/despliegue.svg)
+[![Camino de un commit a producción. Antes de confirmar, un gancho que se activa con make hooks busca secretos en el equipo de quien programa. En cada cambio, GitHub Actions corre dos flujos: ci prueba la API, la web, el bot, el servidor MCP y la extensión; seguridad busca secretos y vulnerabilidades en los flujos, las dependencias y la imagen de la API. Una persona pone una etiqueta de versión y eso arranca release: busca secretos otra vez, construye seis imágenes con su inventario de componentes, las publica en GitHub Packages y las firma con Cosign. Después despliegue entra a Google Cloud con una identidad temporal, lee la llave de acceso en Secret Manager, abre un túnel privado a la máquina virtual y corre desplegar.sh, que baja las imágenes, levanta los contenedores, espera a que estén sanos y vuelve a sembrar la demo. Por último consulta /health hasta veinte veces. Si responde UP, la versión queda en producción. Si no, vuelve a las imágenes y la configuración anteriores; las migraciones de la base no se deshacen.](diagramas/despliegue.svg)](diagramas/despliegue.svg)
 
-Fuente editable: [`diagramas/despliegue.drawio`](diagramas/despliegue.drawio).
--->
+Fuente editable: [`diagramas/despliegue.json`](diagramas/despliegue.json).
 
 Los pasos, el login, los datos reales y el despliegue automático están en [Despliegue en una VM](despliegue.md).

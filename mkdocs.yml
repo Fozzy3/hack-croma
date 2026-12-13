@@ -12,7 +12,6 @@ exclude_docs: |
   /demo/
   /video/
   /guion-video.md
-  /guias/ciudadania.md
   /diagramas/README.md
   # notas locales que no están en git
   /bitacora*.md
@@ -144,6 +143,7 @@ nav:
       - Ordenador del gasto: guias/ordenador.md
       - Supervisor: guias/supervisor.md
       - Tesorero: guias/tesorero.md
+      - Ciudadanía: guias/ciudadania.md
   - Funciones:
       - funciones/index.md
       - Comprar: funciones/comprar.md
@@ -152,7 +152,7 @@ nav:
       - Rendir cuentas: funciones/rendir-cuentas.md
       - Poner a prueba: funciones/poner-a-prueba.md
       - La llamada: llamada.md
-      - Ciudadanía: ciudadania.md
+      - Rutas y casos ciudadanos: ciudadania.md
       - Cómo se paga hoy: como-se-paga.md
       - Asistente: asistente.md
       - Rendición en audio: rendicion.md

@@ -28,11 +28,9 @@ El dinero avanza por seis pasos. Un paso que no cumple las reglas se bloquea con
 5. **Llamada a las familias.** Se pregunta cuántas unidades llegaron y se compara con la factura.
 6. **Pago y auditoría.** Solo sin pendientes. Cada movimiento queda sellado en una cadena de hashes.
 
-<!-- diagrama: recorrido-dinero
-[![Recorrido del dinero: del presupuesto verificado a la auditoría, con los bloqueos en cada paso](diagramas/recorrido-dinero.svg)](diagramas/recorrido-dinero.svg)
+[![Recorrido del dinero en siete pasos, con las reglas que lo frenan. 1, cupo: C3 sin puntos suficientes, C7 tope bajo lo asignado, C10 dinero ya contratado. 2, proveedor: con antecedentes declarados queda rechazado; con otras señales queda en revisión y no contrata. 3, contrato: U1 urgencia vencida, U2 tope de la fase, U3 falta la justificación, P1 proveedor sin aprobar, P2 máximo del proveedor, P3 reputación, C2 saldo del actor y C1 cupo del rubro; el sobreprecio, la compra repetida o la colusión lo retienen. 4, factura: F1 duplicada, F6 no existe en la DIAN, F7 anulada, F8 endosada, F9 con reclamo, F3 otro NIT y F2 supera el contrato. 5, recibido: F4, no lo confirma quien pidió el gasto. 6, llamada a las familias: si no recibieron, recibieron menos o era otra cosa, el pago se retiene. 7, pago: se revisan otra vez F8 y F9 en la DIAN, F10 por entrega fantasma y F5 por cualquier pendiente. Cada movimiento queda en el registro verificable. Con datos reales el pago aún no se completa, porque la ronda de llamadas solo existe en la demo.](diagramas/recorrido-dinero.svg)](diagramas/recorrido-dinero.svg)
 
-Fuente editable: [`diagramas/recorrido-dinero.drawio`](diagramas/recorrido-dinero.drawio).
--->
+Fuente editable: [`diagramas/recorrido-dinero.json`](diagramas/recorrido-dinero.json).
 
 Cada paso lo hace un cargo distinto: coordinador, ordenador del gasto, supervisor y tesorero. Quien contrata no confirma la entrega ni paga. Detalle en la [guía por rol](guias/index.md).
 

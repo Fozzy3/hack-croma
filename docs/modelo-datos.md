@@ -2,6 +2,10 @@
 
 La base principal es Postgres y su esquema lo crean las migraciones de [`db/migration`](https://github.com/Fozzy3/hack-croma/tree/main/apps/api/src/main/resources/db/migration). La bodega con los datos de SECOP es otra base, de solo lectura: está en [datos.md](datos.md).
 
+[![Modelo de datos de KUPO. El camino principal: un actor hace compromisos de dinero y pide asignaciones, que son los contratos. Cada asignación consume un rubro y se le da a un proveedor. Cada asignación puede tener varias facturas. Una factura tiene una verificación, varios recibidos y varias llamadas. Un proveedor tiene una verificación y varios eventos de reputación; un evento puede venir de una llamada. Una alerta apunta a un proveedor, a una asignación o a una factura: exactamente a uno. La tabla emergencia tiene una sola fila y sirve de candado para todas las escrituras. Aparte están las tablas de control, como sorteo, historia_cuadre e intento_bloqueado; las de la comunidad, con entregas, códigos QR, confirmaciones y reportes; las del registro verificable, ledger_entries y sello_tiempo; y las de apoyo, con el agente atacante, la IA y el mapa. El mapa y la IA usan PostGIS y pgvector.](diagramas/modelo-datos.svg)](diagramas/modelo-datos.svg)
+
+Fuente editable: [`diagramas/modelo-datos.json`](diagramas/modelo-datos.json).
+
 ## El recorrido del dinero
 
 ```mermaid
@@ -55,7 +59,7 @@ Una `alerta` apunta a un proveedor, una asignación o una factura: exactamente a
 | `factura` | CUFE, total y estado | El CUFE es único entre las que no se bloquearon |
 | `verificacion_factura` | Qué respondió la DIAN, los eventos de RADIAN y si ya se cobró en SECOP | Una por factura |
 | `recibido` | Quién recibió, cuánto y con qué soporte | Puede haber varios por factura |
-| `llamada` | Lo que respondió cada familia y su comparación con lo facturado | Teléfono solo como HMAC; la familia va con un código |
+| `llamada` | Lo que respondió cada familia y su comparación con lo facturado | Teléfono solo como HMAC; la familia va con un código. `pase_sha256` es el pase de un solo uso de quien dijo que no recibió; `pidio_persona_en`, si pidió que le hable una persona |
 | `sorteo` | La semilla y las entregas elegibles | La semilla no sale por la API hasta revelarla. Solo uno pendiente a la vez |
 | `alerta` | Evidencia, estado, motivo y justificación | Sin justificación si y solo si está abierta |
 | `intento_bloqueado` | Lo que una regla frenó o retuvo, con su monto | Alimenta «pesos protegidos». No tiene llaves foráneas |
@@ -69,6 +73,10 @@ Una `alerta` apunta a un proveedor, una asignación o una factura: exactamente a
 | `alerta_ayuda` | Hogares con la misma ayuda de dos actores | Conteos, nunca quiénes |
 | `veeduria_alerta`, `veeduria_reporte` | Reportes ciudadanos agrupados por municipio y tipo | Texto sin datos personales y ubicación redondeada |
 | `entrega_qr` | Semilla del QR de una entrega y hash de su token | El token no se guarda |
+| `ciudadano` | Una persona, por el HMAC de su correo (datos reales) o el SHA-256 de su clave al azar (demo) | Nunca nombre, documento, teléfono ni correo. Exactamente uno de los dos |
+| `ciudadano_ayuda` | Las entregas que le tocan, por la llamada que contestó o por el QR | Se borra con la persona |
+| `ciudadano_novedad` | Sus reportes de novedad | Se borra con la persona; el reporte queda, sin relación con ella |
+| `caso`, `caso_evento` | Un borrador de petición, veeduría o tutela, su estado y su historia | Número `KC-AAAA-NNNN`. Solo se presenta lo autorizado: el texto y su huella quedan guardados. KUPO no lo radica |
 | `entrega_confirmacion`, `entrega_foto` | Respuesta de cada persona, con foto opcional | Una por persona y entrega. La foto se guarda sin metadatos |
 
 ### Auditoría, IA y apoyo
@@ -128,7 +136,7 @@ Cada bloque lleva la huella del estado, calculada en `Movimientos.huella()`. Cub
 
 Si alguien edita una de esas filas directo en la base, `GET /ledger/verify` responde `valid: false`.
 
-**No entran en la huella:** `emergencia`, `reputacion_evento`, `comparacion_colusion`, `historia_cuadre`, `sorteo`, las tablas de la comunidad y, dentro de las cubiertas, columnas posteriores como la fase y la justificación de la asignación, el motivo de la alerta, los detalles del cotejo de la llamada o los eventos de RADIAN. De varias queda su hash o un resumen en el texto del bloque, pero editarlas por fuera no hace fallar la verificación.
+**No entran en la huella:** `emergencia`, `reputacion_evento`, `comparacion_colusion`, `historia_cuadre`, `sorteo`, las tablas de la comunidad y de la ciudadanía y, dentro de las cubiertas, columnas posteriores como la fase y la justificación de la asignación, el motivo de la alerta, los detalles del cotejo de la llamada o los eventos de RADIAN. De varias queda su hash o un resumen en el texto del bloque, pero editarlas por fuera no hace fallar la verificación.
 
 Lo que esto no puede probar lo explica [blindaje.md](blindaje.md): quien controle la base puede rehacer la cadena entera, y por eso está el sello externo.
 
@@ -138,3 +146,4 @@ Lo que esto no puede probar lo explica [blindaje.md](blindaje.md): quien control
 - Faltan V15, V17, V19 y V23 a V25: se numeraron en ramas paralelas. No hay que rellenarlas, porque Flyway rechaza una versión menor a la última aplicada.
 - Una base local que quedó a medias arranca con `SPRING_FLYWAY_OUT_OF_ORDER=true`, o se empieza de cero con `make reset`, que **borra todos los datos locales**.
 - Antes de V26 no hay historia: un cuadre anterior a esa migración sale con `exacto: false`.
+- V29 (`ciudadania`) crea `ciudadano`, `ciudadano_ayuda`, `ciudadano_novedad`, `caso` y `caso_evento`, y agrega a `llamada` el pase de un solo uso y `pidio_persona_en`. De un caso, la cadena sella solo la autorización: la ruta, la huella del documento y la del estado, sin el texto ni el número.

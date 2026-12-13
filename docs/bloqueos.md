@@ -48,7 +48,7 @@ Un bloqueo se guarda a propósito. Si el servicio lanzara la excepción antes de
 | F1 a F3 y F6 a F9, al registrar la factura | La factura bloqueada queda guardada como evidencia. Se registra otra corregida o se corrige el contrato |
 | F4, recibido | Lo confirma otro cargo, el supervisor |
 | F5, pago con pendientes | Se resuelve cada pendiente que el contrato muestra |
-| F10, entrega fantasma | El supervisor resuelve la alerta. Mientras esté abierta, se frenan todos los pagos del proveedor |
+| F10, entrega fantasma | El supervisor resuelve la alerta. Mientras esté abierta, se retiene solo el pago de esa factura; los demás pagos del proveedor siguen |
 
 Cuando el supervisor libera la última alerta de un contrato en revisión, las reglas P1, P2, P3, C2 y C1 se revisan otra vez, porque el cupo pudo cambiar. Si ya no cabe, la API responde 409 y la alerta sigue abierta.
 
@@ -62,7 +62,7 @@ Cuando el supervisor libera la última alerta de un contrato en revisión, las r
 
 ## Sin respuesta no se aprueba a ciegas
 
-Cuando falta un dato, el contrato o la factura no pasa por defecto. Sin precio de referencia, el contrato queda en revisión (`sin_referencia`). Si falla la consulta del precio, queda `precio_sin_verificar`. Si la DIAN no responde al registrar, la factura queda con `dian_sin_verificar` y no se paga. La excepción es la Procuraduría: si no responde, hoy no detiene la aprobación. Si responde con antecedentes, abre `antecedentes_procuraduria` y el proveedor queda en revisión.
+Cuando falta un dato, el contrato o la factura no pasa por defecto. Sin precio de referencia, el contrato queda en revisión (`sin_referencia`). Si falla la consulta del precio, queda `precio_sin_verificar`. Si la DIAN no responde al registrar, la factura queda con `dian_sin_verificar` y no se paga. Con datos reales y sin Croma pasa siempre: la API no simula la respuesta de la DIAN. La excepción es la Procuraduría: si no responde, hoy no detiene la aprobación. Si responde con antecedentes, abre `antecedentes_procuraduria` y el proveedor queda en revisión.
 
 ## Probarlo
 

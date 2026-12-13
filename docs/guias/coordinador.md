@@ -14,7 +14,7 @@ El coordinador arma el cupo: decide de cuánto dinero se parte y cómo se repart
 | Mover puntos entre rubros o desde la reserva, siempre con motivo | Presupuesto | C3 y C7 |
 | Fijar la fecha de corte y el monto máximo de quien se inscribe tarde | Proveedores | – |
 | Sellar la cadena en ese momento, con un testigo externo | Auditoría | – |
-| Sortear a quién llamar: publica el hash de la semilla antes de elegir | Facturas, «A quién se llama» | – |
+| Sortear a quién llamar: publica el hash de la semilla antes de elegir | Facturas, «A quién se llama» | Es una recomendación verificable: no lanza llamadas |
 
 También cargan zonas de ayuda el coordinador, y lanzan el agente atacante él y el supervisor. Lista completa en [Endpoints](../api.md#permisos).
 

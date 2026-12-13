@@ -8,7 +8,7 @@ El menú de KUPO sigue el gasto: comprar, entregar, pagar y rendir cuentas. Fuer
 
 | Etapa | Pantalla | Ruta | Qué se ve |
 | --- | --- | --- | --- |
-| **Portada** | Inicio | [`/inicio`](https://kupo.lumak.co/demo?rd=/inicio) | El proceso por etapas y en qué va cada contrato |
+| **Portada** | Inicio | [`/inicio`](https://kupo.lumak.co/demo?rd=/inicio) | La métrica del reto arriba (qué parte del gasto facturado ya tiene proveedor validado, rubro aprobado, factura y recibido completo, con meta de 100 %), el proceso por etapas y en qué va cada contrato |
 | [**Comprar**](comprar.md) | Presupuesto | [`/cupo`](https://kupo.lumak.co/demo?rd=/cupo) | Presupuesto por rubro: frena el contrato que se pase |
 | | Proveedores | [`/proveedores`](https://kupo.lumak.co/demo?rd=/proveedores) | Cada empresa, revisada antes de contratarla |
 | | Cotizaciones | [`/colusion`](https://kupo.lumak.co/demo?rd=/colusion) | Cotizaciones con señales de acuerdo entre empresas |
@@ -38,3 +38,4 @@ Las capturas de estas páginas son de la demo del 13 de diciembre de 2026. Los d
 | QR por entrega y alerta de entrega fantasma | [Radar ciudadano](../radar-ciudadano.md) |
 | Reportes ciudadanos por Telegram | [Veeduría](../veeduria.md) |
 | Quién hace qué dónde (3W) | [3W](../tres-w.md) |
+| Su ayuda: lo que recibió, reportar una novedad y preparar una petición, veeduría o tutela | [Ciudadanía](../guias/ciudadania.md) y [Rutas y casos ciudadanos](../ciudadania.md) |
