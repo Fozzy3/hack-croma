@@ -279,13 +279,18 @@ public class LlamadaService {
 
     /** La más antigua sin contestar: el celular de la demo pregunta por ella hasta que suena. Sin lo esperado. */
     public Optional<Llamada.Entrante> entrante() {
+        return entrante(null);
+    }
+
+    /** La de una factura; con null, la más antigua de todas. */
+    public Optional<Llamada.Entrante> entrante(Long factura) {
         return jdbc.query("""
                 SELECT l.id, l.atributo_tipo, a.item, a.municipio, a.unidad FROM llamada l
                 JOIN factura f ON f.id = l.factura_id JOIN asignacion a ON a.id = f.asignacion_id
-                WHERE l.respuesta IS NULL ORDER BY l.id LIMIT 1
+                WHERE l.respuesta IS NULL AND l.factura_id = COALESCE(?::bigint, l.factura_id) ORDER BY l.id LIMIT 1
                 """, (rs, n) -> new Llamada.Entrante(rs.getLong("id"), rs.getString("item"), rs.getString("municipio"), agente,
                         pregunta(rs.getString("item"), rs.getString("unidad"), rs.getString("atributo_tipo")),
-                        unidadDicha(rs.getString("unidad")), rs.getString("atributo_tipo")))
+                        unidadDicha(rs.getString("unidad")), rs.getString("atributo_tipo")), factura)
                 .stream().findFirst();
     }
 

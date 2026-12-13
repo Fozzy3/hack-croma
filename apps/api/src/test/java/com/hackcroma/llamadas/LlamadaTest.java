@@ -99,6 +99,19 @@ class LlamadaTest extends BaseDePrueba {
     }
 
     @Test
+    void sePuedeContestarLaDeUnaFactura() {
+        long otra = registrar(2);
+        facturas.recibir(otra, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 11"), "supervisor");
+        assertThat(llamadas.entrante(otra)).isEmpty();
+        llamadas.lanzar(factura, ROL);
+        llamadas.lanzar(otra, ROL);
+
+        long primera = llamadas.entrante().orElseThrow().id();
+        assertThat(llamadas.entrante(factura).orElseThrow().id()).isEqualTo(primera);
+        assertThat(llamadas.entrante(otra).orElseThrow().id()).isNotEqualTo(primera);
+    }
+
+    @Test
     void siConfirmaQueRecibioSePuedePagar() {
         llamadas.lanzar(factura, ROL);
         llamadas.responder(enVivo(), "si");
