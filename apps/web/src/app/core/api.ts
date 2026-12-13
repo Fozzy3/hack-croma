@@ -9,7 +9,10 @@ import { firstValueFrom } from 'rxjs';
  */
 export const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
   ? 'http://localhost:8080'
-  : `https://api.${location.hostname.replace(/^www\./, '')}`;
+  : /^(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+(\.\d+)?$/.test(location.hostname)
+    // Desde otro equipo de la red local (`ng serve --host 0.0.0.0`): la API en el mismo host, puerto 8080.
+    ? `http://${location.hostname}:8080`
+    : `https://api.${location.hostname.replace(/^www\./, '')}`;
 
 export const ROLES = ['coordinador', 'actor', 'revisor'] as const;
 
