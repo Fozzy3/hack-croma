@@ -54,11 +54,19 @@ interface Opciones {
   dura: number;
   /** El humo ya se fue con CSS: empieza despejado */
   despejado?: boolean;
+  /** Cuánto se ha ido, de 0 a 1. También avisa con 1 si el humo se retira por un equipo lento. */
+  alAvanzar?(limpio: number): void;
 }
 
-export interface Humo { despejar(): void; enrojecer(): void }
+export interface Humo {
+  /** Se va del todo, en esos segundos (o los de `dura`) */
+  despejar(segundos?: number): void;
+  /** Se queda como va */
+  detener(): void;
+  enrojecer(): void;
+}
 
-export function crearHumo(caja: HTMLElement, { foco, dura, despejado = false }: Opciones): Humo | null {
+export function crearHumo(caja: HTMLElement, { foco, dura, despejado = false, alAvanzar }: Opciones): Humo | null {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const lienzo = document.createElement('canvas');
   const gl = lienzo.getContext('webgl', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
@@ -85,7 +93,7 @@ export function crearHumo(caja: HTMLElement, { foco, dura, despejado = false }: 
   lienzo.setAttribute('aria-hidden', 'true');
   caja.append(lienzo);
 
-  let limpio = despejado ? 1 : 0, rojo = 0, despeja = false, enrojece = false;
+  let limpio = despejado ? 1 : 0, rojo = 0, meta = limpio, ritmo = dura, enrojece = false;
   let reloj = 20, ultimo = 0, raf = 0, lentos = 0, retirado = false;
 
   const dibujar = () => {
@@ -111,12 +119,12 @@ export function crearHumo(caja: HTMLElement, { foco, dura, despejado = false }: 
     const paso = Math.min((t - ultimo) / 1000, 0.1);
     ultimo = t;
     reloj += paso;
-    if (despeja) limpio = Math.min(1, limpio + paso / dura);
+    if (limpio < meta) { limpio = Math.min(meta, limpio + paso / ritmo); alAvanzar?.(limpio); }
     if (enrojece) rojo = Math.min(1, rojo + paso / 1.1);
     dibujar();
   };
   const parar = () => { cancelAnimationFrame(raf); raf = 0; };
-  const retirar = () => { retirado = true; parar(); lienzo.style.transition = 'opacity 0.5s'; lienzo.style.opacity = '0'; };
+  const retirar = () => { retirado = true; parar(); lienzo.style.transition = 'opacity 0.5s'; lienzo.style.opacity = '0'; alAvanzar?.(1); };
 
   new ResizeObserver(ajustar).observe(caja);
   ajustar();
@@ -125,7 +133,7 @@ export function crearHumo(caja: HTMLElement, { foco, dura, despejado = false }: 
     if (!es.at(-1)!.isIntersecting) parar();
     else if (!raf && !retirado) { ultimo = performance.now(); lentos = 0; raf = requestAnimationFrame(ciclo); }
   }).observe(caja);
-  lienzo.addEventListener('webglcontextlost', () => { parar(); lienzo.remove(); });
+  lienzo.addEventListener('webglcontextlost', () => { parar(); lienzo.remove(); alAvanzar?.(1); });
 
-  return { despejar: () => { despeja = true; }, enrojecer: () => { enrojece = true; } };
+  return { despejar: (segundos = dura) => { meta = 1; ritmo = segundos; }, detener: () => { meta = limpio; }, enrojecer: () => { enrojece = true; } };
 }

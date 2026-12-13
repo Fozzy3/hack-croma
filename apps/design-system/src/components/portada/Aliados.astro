@@ -1,0 +1,54 @@
+---
+// Quiénes están detrás del hackathon, según hack.usecroma.com. Logos oficiales, sin cambiarlos (origen en redes/editables/INVENTARIO.md; el del PNUD, de Wikimedia Commons).
+// ClickHouse va solo en su recuadro: su política de marca no permite combinarlo con otros logos.
+// SIGOB va escrito: su sitio no respondió y no tenemos el logo.
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/aliados/*', { eager: true });
+const logo = (n: string) => archivos[`../../assets/aliados/${n}`].default.src;
+
+interface Aliado { nombre: string; archivo?: string; alto?: number }
+const grupos: { papel: string; ancho: number; aliados: Aliado[] }[] = [
+  { papel: 'Organizan', ancho: 7, aliados: [{ nombre: 'GovTech Summit, de Colombia Tech', archivo: 'govtech-summit.png', alto: 42 }, { nombre: 'Croma', archivo: 'croma.svg', alto: 52 }] },
+  { papel: 'Sede', ancho: 5, aliados: [{ nombre: 'Universidad del Rosario', archivo: 'rosario.svg', alto: 66 }] },
+  { papel: 'Proponen el reto', ancho: 7, aliados: [{ nombre: 'PNUD', archivo: 'pnud.svg', alto: 92 }, { nombre: 'SIGOB' }] },
+  { papel: 'Patrocina el reto', ancho: 5, aliados: [{ nombre: 'ClickHouse', archivo: 'clickhouse.svg', alto: 108 }] },
+  { papel: 'Apoyan', ancho: 12, aliados: [{ nombre: 'Claude Community', archivo: 'claude-community.webp', alto: 92 }, { nombre: 'MotherDuck', archivo: 'motherduck.svg', alto: 36 }, { nombre: 'TypeSafe AI', archivo: 'typesafe.svg', alto: 46 }, { nombre: 'Firecrawl', archivo: 'firecrawl.svg', alto: 46 }] },
+];
+---
+<section class="tramo aliados pantalla" id="aliados" aria-labelledby="aliados-t">
+  <div class="wrap">
+    <h2 class="titular" id="aliados-t">Aliados del hackathon</h2>
+    <div class="grupos">
+      {grupos.map((g) => (
+        <div class="grupo" style={`--n: ${g.ancho}`}>
+          <h3>{g.papel}</h3>
+          <ul>{g.aliados.map((a) => <li>{a.archivo ? <img src={logo(a.archivo)} alt={a.nombre} style={`--alto: ${a.alto}px`} loading="lazy" /> : <b>{a.nombre}</b>}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .aliados { background: #fff; }
+  .grupos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px 32px; margin-top: 28px; }
+  .grupo { grid-column: span var(--n); display: grid; grid-template-rows: auto 1fr; padding-top: 12px; border-top: 1px solid var(--m-outline); }
+  h3 { margin: 0; font-size: 15px; font-weight: 400; color: var(--m-text-2); }
+  ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px; margin: 0; padding: 12px 0; list-style: none; }
+  .grupo:first-child ul, .grupo:nth-child(3) ul { justify-content: flex-start; column-gap: 64px; }
+  li { min-width: 0; max-width: 100%; margin: 0; }
+  img { display: block; width: auto; height: var(--alto); max-width: 100%; object-fit: contain; }
+  li b { font-size: 38px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; }
+
+  @media (max-width: 760px) {
+    .grupos { column-gap: 0; }
+    .grupo { grid-column: 1 / -1; }
+    img { height: calc(var(--alto) * 0.8); }
+    li b { font-size: 30px; }
+  }
+  @media (min-width: 1081px) {
+    .wrap { display: grid; grid-template-rows: auto 1fr; }
+    .grupos { grid-template-rows: repeat(3, 1fr); margin-top: 20px; gap: 16px 32px; }
+  }
+  @media (min-width: 761px) and (max-width: 1240px) { img { height: calc(var(--alto) * 0.85); } .grupo:first-child ul { column-gap: 40px; } }
+  @media (min-width: 1081px) and (max-height: 700px) { img { height: calc(var(--alto) * 0.8); } }
+</style>

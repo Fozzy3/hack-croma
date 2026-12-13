@@ -12,6 +12,8 @@ import gChica from '../assets/portada/gioconda-entera-760.avif';
 import Gioconda from '../components/portada/Gioconda.astro';
 import Escena from '../components/portada/Escena.astro';
 import Acciones from '../components/portada/Acciones.astro';
+import Conecta from '../components/portada/Conecta.astro';
+import Aliados from '../components/portada/Aliados.astro';
 import Arquitectura from '../components/portada/Arquitectura.astro';
 import Documentos from '../components/portada/Documentos.astro';
 import { obra } from '../data/obras';
@@ -25,9 +27,8 @@ const secciones = [
   ['#que-hace', 'Qué hace'],
   ['#como', 'Cómo funciona'],
   ['#como-se-hizo', 'Cómo se hizo'],
-  ['/ingresar', 'Ingresar'],
 ];
-const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
+const pinturas = [obra('gioconda'), obra('sistina'), obra('atene'), obra('vitruviano'), obra('citta-ideale')];
 ---
 <!doctype html>
 <html lang="es">
@@ -123,7 +124,9 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
 
       <Escena demo={DEMO} />
       <Acciones demo={DEMO} />
+      <Conecta repo={REPO} />
       <Arquitectura />
+      <Aliados />
       <Documentos />
 
       <div class="pantalla final">
@@ -133,28 +136,26 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
           <img src={ciudadWebp.src} width="1880" height="470" loading="lazy" alt="La ciudad ideal, atribuida a Piero della Francesca: una plaza vacía y en orden." />
         </picture>
         <div class="wrap cierre__in">
-          <div>
-            <h2 class="titular" id="cierre-t">Intenta que pase <em class="s">un peso de más.</em></h2>
-            <p class="entrada">Con Google ves los datos reales. La demo no pide cuenta.</p>
-            <a class="btn" href="/ingresar">Probar KUPO</a>
-          </div>
+          <h2 class="titular" id="cierre-t">Intenta que pase <em class="s">un peso de más.</em></h2>
+          <p class="entrada">Los datos son reales. Con Google o con la demo, que no pide cuenta.</p>
+          <a class="btn" href="/ingresar">Probar KUPO</a>
+        </div>
+      </section>
+      <footer class="pie su-nero">
+        <div class="wrap pie__in">
           <p class="equipo">
             Lo hicieron <a href="https://juferoga.pro" rel="noopener">Juan Felipe Rodríguez</a> (<a href="https://github.com/Juferoga" rel="noopener" aria-label="GitHub de Juan Felipe Rodríguez">GitHub</a>) y{' '}
             <a href="https://carlosmora.page" rel="noopener">Carlos Mora</a> (<a href="https://github.com/Fozzy3" rel="noopener" aria-label="GitHub de Carlos Mora">GitHub</a>), equipo KUPO de Lumak, en el GovTech Hackathon 2026, para el <a href={RETO} rel="noopener">reto Reconstrucción</a>.
             Licencia GPL 2 o posterior. <a href={REPO} rel="noopener">Mira el código en GitHub</a>.
           </p>
+          <p>Una alerta señala un riesgo; no afirma que haya fraude. KUPO no reemplaza a SECOP ni a SIIF, ni es control fiscal.</p>
+          <nav aria-label="Páginas legales">
+            <a href="/privacidad">Datos personales</a> <a href="/terminos">Términos de uso</a> <a href="/cookies">Cookies</a>
+            <a href="/accesibilidad">Accesibilidad</a> <a href="/seguridad">Seguridad</a> <a href="/privacidad#normas">Normas que sigue KUPO</a>
+          </nav>
+          <p>Hecho en el Claustro de la Universidad del Rosario, Bogotá. Datos abiertos de datos.gov.co. Obras de dominio público: {pinturas.map((o, i) => <>{i > 0 && ', '}<a href={o.fuente} rel="noopener">{o.titulo}</a></>)}.</p>
         </div>
-      </section>
-    <footer class="pie su-nero">
-      <div class="wrap pie__in">
-        <p>Una alerta señala un riesgo; no afirma que haya fraude. KUPO no reemplaza a SECOP ni a SIIF, ni es control fiscal.</p>
-        <nav aria-label="Páginas legales">
-          <a href="/privacidad">Datos personales</a> <a href="/terminos">Términos de uso</a> <a href="/cookies">Cookies</a>
-          <a href="/accesibilidad">Accesibilidad</a> <a href="/seguridad">Seguridad</a> <a href="/privacidad#normas">Normas que sigue KUPO</a>
-        </nav>
-        <p>Hecho en el Claustro de la Universidad del Rosario, Bogotá. Datos abiertos de datos.gov.co. Obras de dominio público: {pinturas.map((o, i) => <>{i > 0 && ', '}<a href={o.fuente} rel="noopener">{o.titulo}</a></>)}.</p>
-      </div>
-    </footer>
+      </footer>
       </div>
     </main>
   </body>
@@ -176,7 +177,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
   .menu nav a { padding-block: 14px; font-size: 20px; font-weight: 600; text-decoration: none; }
   @media (max-width: 900px) { .barra__nav { display: none; } .menu { display: block; } .barra__in { gap: 18px; } }
 
-  /* Dos franjas, cada una con su fondo: la cifra en papel y los públicos en lapislázuli. */
+  /* Dos franjas, cada una con su fondo: la cifra en papel y los públicos en gris azulado. */
   .problema, .quien { padding-block: clamp(36px, 8vw, 72px); }
   .cifra { margin-block: clamp(28px, 4vw, 48px) clamp(20px, 2.4vw, 32px); margin-left: -0.04em; font-size: clamp(84px, 13.6vw, 206px); font-weight: 600; line-height: 0.86; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--m-dato); }
   .cifra span { font-size: 0.5em; letter-spacing: -0.045em; }
@@ -184,7 +185,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
   .fuente { font-size: 15px; color: var(--m-muted); }
   .fuente a { color: var(--m-text); padding-block: 4px; }
 
-  .quien { background: var(--p-lapis-chiaro); }
+  .quien { background: #cdd4da; }
   .quien .titular { max-width: 20ch; }
   .quien dl { display: grid; gap: clamp(14px, 2.6vw, 36px); margin-top: clamp(20px, 4vw, 56px); }
   .quien dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; }
@@ -197,24 +198,24 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     .quien dl div { grid-template-columns: 1fr; gap: 4px; }
   }
 
-  .cierre { position: relative; }
-  .cierre img { width: 100%; height: clamp(140px, 25vw, 480px); object-fit: cover; }
-  .cierre picture { position: relative; display: block; }
-  .cierre picture::after { content: ''; position: absolute; inset: 0 0 -1px; background: linear-gradient(0deg, var(--m-ink), rgb(14 14 14 / 0.15) 60%, rgb(14 14 14 / 0.35)); }
-  .cierre__in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; padding-block: clamp(20px, 3vw, 40px) clamp(24px, 6vw, 88px); }
-  .cierre__in > div { display: grid; gap: 16px; justify-items: start; }
+  /* Todo el cierre va centrado en el templo de La ciudad ideal. */
+  .cierre { position: relative; display: grid; align-items: end; min-height: clamp(400px, 62vw, 560px); isolation: isolate; text-align: center; }
+  .cierre picture { position: absolute; inset: 0; z-index: -1; }
+  .cierre img { width: 100%; height: 100%; object-fit: cover; }
+  .cierre picture::after { content: ''; position: absolute; inset: 0 0 -1px; background: linear-gradient(0deg, var(--m-ink) 6%, rgb(14 14 14 / 0.82) 48%, rgb(14 14 14 / 0.3) 86%); }
+  .cierre__in { display: grid; gap: 16px; justify-items: center; padding-block: 96px 40px; }
   .cierre .titular { font-size: clamp(38px, 6vw, 88px); }
-  .cierre em { color: var(--oro); }
-  .cierre .btn { margin-top: 8px; }
-  .equipo { color: var(--m-ink-text); }
-  .equipo a { color: var(--m-on-ink); }
-  @media (max-width: 760px) { .cierre__in { grid-template-columns: 1fr; } }
+  .cierre em { display: block; color: var(--oro); }
+  .cierre .btn { margin-top: 12px; }
 
-  .pie { padding-bottom: 28px; font-size: 14px; color: #a3abb3; }
-  .pie__in { display: grid; gap: 10px; }
-  .pie p { max-width: 96ch; }
-  .pie nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
-  .pie nav a { padding-block: 6px; color: var(--m-ink-text); }
+  .pie { font-size: 14px; line-height: 1.55; color: #a3abb3; text-align: center; }
+  .pie__in { display: grid; gap: 28px; justify-items: center; padding-block: 36px 44px; }
+  .pie__in::before { content: ''; width: 100%; height: 1px; margin-bottom: 8px; background: #39424a; }
+  .pie p { max-width: 88ch; text-wrap: balance; }
+  .pie .equipo { font-size: 16px; color: var(--m-ink-text); max-width: 100ch; }
+  .equipo a { color: var(--m-on-ink); }
+  .pie nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; }
+  .pie nav a { padding-block: 10px; color: var(--m-ink-text); }
 
   @media (min-width: 1081px) {
     .doble { grid-template-rows: 1fr auto; padding: 0; }
@@ -226,28 +227,23 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     .quien dt { font-size: 30px; }
     .quien dd { font-size: 17px; }
     .final { display: grid; grid-template-rows: 1fr auto; padding: 0; background: var(--m-ink); }
-    .cierre { display: grid; grid-template-rows: minmax(150px, 1fr) auto; }
-    .cierre picture { min-height: 0; }
-    .cierre img { position: absolute; inset: 0; height: 100%; }
-    .cierre__in { padding-block: 12px 20px; }
+    .cierre { min-height: 0; }
+    .cierre__in { gap: 10px; padding-block: 72px 20px; }
     .cierre .titular { font-size: clamp(38px, min(6vw, 8.5svh), 80px); }
-    .cierre__in > div { gap: 10px; }
-    .pie { padding-bottom: 16px; font-size: 13px; }
-    .pie__in { gap: 4px; }
-    .pie p { max-width: none; }
+    .pie__in { gap: 20px; padding-block: 0 28px; }
+    .pie .equipo { font-size: 15px; }
+    .pie nav a { padding-block: 4px; }
   }
 </style>
 
 <script>
-  import { barra, apertura, escena, pestanas, cupo, casos, cadena, plano } from '../scripts/portada';
+  import { barra, apertura, escena, pestanas, plano, velo } from '../scripts/portada';
   barra();
   void apertura();
   escena();
   pestanas();
-  cupo();
-  casos();
-  cadena();
   plano();
+  void velo();
   // El ícono animado espera a que la página termine de cargar.
   addEventListener('load', () => { import('../scripts/favicon').then((m) => m.iniciarFavicon()); }, { once: true });
 </script>

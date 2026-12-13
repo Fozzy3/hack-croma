@@ -1,169 +1,57 @@
 ---
-// Qué se puede hacer: seis pruebas. Cada una usa las reglas y los datos de la demo; la de auditoría calcula las huellas de verdad.
-import { createHash } from 'node:crypto';
-import mapa from '../../assets/portada/mapa.avif';
-import mapaWebp from '../../assets/portada/mapa.webp';
-
+// Todo lo que hace KUPO, en el orden en que se gasta la ayuda. Los nombres y el orden son los de apps/web/src/app/core/modulos.ts.
 const { demo } = Astro.props;
-const acciones = [
-  { id: 'cupo', nombre: 'Gastar más de lo que hay', pregunta: 'El agua tiene $300 millones. ¿Qué haces?', ruta: '/cupo', enlace: 'Abrir el presupuesto' },
-  { id: 'proveedores', nombre: 'Contratar una empresa', pregunta: '¿A cuál le darías el contrato?', ruta: '/proveedores', enlace: 'Abrir los proveedores' },
-  { id: 'ataque', nombre: 'Cobrar con trampa', pregunta: 'Escoge tu trampa', ruta: '/ataca', enlace: 'Correr los cinco fraudes' },
-  { id: 'auditoria', nombre: 'Borrar el rastro', pregunta: 'Cambia un pago que ya quedó registrado', ruta: '/cadena', enlace: 'Abrir la auditoría' },
-  { id: 'mapa', nombre: 'Buscar dónde falta ayuda', pregunta: '¿A dónde mandarías lo próximo?', ruta: '/geo', enlace: 'Abrir el mapa' },
-  { id: 'ciudadania', nombre: 'Reclamar lo que no llegó', pregunta: 'La ayuda no llegó. ¿Qué pasó?', ruta: '/ciudadania', enlace: 'Abrir un caso' },
-];
-// Recorrido de Agua del README, en millones.
-const cupo = [
-  { boton: 'Nada todavía', tope: 300, pide: 0, mal: false, titulo: 'Quedan $20 M', nota: 'Agua tiene el 30 % de $1.000 M y ya se asignaron $280 M.' },
-  { boton: 'Pedir $60 M', tope: 300, pide: 60, mal: true, titulo: 'Bloqueado: faltan $40 M', nota: 'El contrato no pasa y KUPO dice por qué.' },
-  { boton: 'Retirar $300 M del fondo', tope: 210, pide: 0, mal: true, titulo: 'Excedido por $70 M', nota: 'Se va un cooperante. Lo firmado se respeta; lo nuevo no entra.' },
-  { boton: 'Pasarle 12 puntos', tope: 294, pide: 0, mal: false, titulo: 'Quedan $14 M', nota: 'Después del retiro, el coordinador le pasa puntos de otro rubro, con un motivo escrito.' },
-];
-const empresas = [
-  { boton: 'Obras Nuevas Ejemplo', mal: true, titulo: 'En revisión', nota: 'Todavía no puede contratar. Decide una persona.',
-    filas: [['Dirección', 'La misma de Techos Ejemplo S.A.S.', false], ['Contratos previos', 'Ninguno', false], ['Antigüedad', 'Menos de seis meses', false]] },
-  { boton: 'Insumos Ejemplo', mal: false, titulo: 'Aprobada', nota: 'Ya puede recibir contratos.',
-    filas: [['Contratos previos', 'Declaró 9 y aparecen 9', true], ['Antigüedad', 'Matrícula desde 2015', true]] },
-];
-// Lo que responde POST /demo/ataques/1…5.
-const trampas = [
-  { boton: 'Factura repetida', intento: 'Cobrar otra vez la factura TQ-101, con otro número.', juego: '$22.000.000', nota: 'Regla F1. Ese CUFE ya está registrado: la factura es duplicada.' },
-  { boton: 'Empresa de papel', intento: 'Darle 30 tanques a una empresa creada hace dos meses, en la dirección de otra.', juego: '$33.000.000', nota: 'Regla P1. El proveedor no está aprobado.' },
-  { boton: 'Cotizaciones calcadas', intento: 'Fingir competencia con tres cotizaciones de empresas vinculadas.', juego: '$27.500.000', nota: 'Texto copiado, precios calcados y dos con la misma dirección.' },
-  { boton: 'Familias que no existen', intento: 'Cobrar una entrega a 400 familias, varias inventadas.', juego: '$48.000.000', nota: 'Regla F5. Nadie contestó la llamada: la entrega no se confirmó.' },
-  { boton: 'Entrega que no llegó', intento: 'Firmar el recibido de algo que nunca llegó.', juego: '$48.000.000', nota: 'Regla F5. La familia dijo que no recibió.' },
-];
-const zonas = [
-  { boton: 'Falta ayuda', x: 0.225, y: 0.625, mal: true, titulo: 'Al occidente falta', nota: 'A esta zona llegó menos de lo que le tocaba.' },
-  { boton: 'Sobra ayuda', x: 0.912, y: 0.677, mal: false, titulo: 'Al oriente sobra', nota: 'A esta zona llegó más de lo que le tocaba.' },
-  { boton: 'Están los contratos', x: 0.476, y: 0.368, mal: false, titulo: 'La plata está en la ciudad', nota: 'Los círculos claros son contratos reales de SECOP.' },
-];
-const rutas = [
-  { boton: 'Solo me pasó a mí', titulo: 'Derecho de petición', nota: 'Pides una respuesta y la entidad tiene que contestarla.' },
-  { boton: 'Les pasó a varias familias', titulo: 'Veeduría ciudadana', nota: 'Varias personas vigilan la entrega y el gasto.' },
-  { boton: 'Hay un riesgo urgente', titulo: 'Acción de tutela', nota: 'Le pides a un juez que proteja un derecho fundamental. Si hay peligro ahora, llama primero al 123.' },
-];
-const sha = (t: string) => createHash('sha256').update(t).digest('hex');
-let anterior = '';
-const bloques = [['Contrato', 22_000_000], ['Factura', 22_000_000], ['Pago', 22_000_000]].map(([nombre, valor], i) => {
-  const antes = anterior;
-  anterior = sha(`${antes}|${nombre}|${valor}`);
-  return { n: i + 1, nombre: String(nombre), valor: Number(valor), antes, huella: anterior };
-});
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../../assets/pantallas/*.avif', { eager: true });
+const foto = (id: string) => fotos[`../../assets/pantallas/${id}.avif`].default;
+const EJEMPLO = 'Datos de ejemplo', REAL = 'Datos reales de SECOP';
+const etapas = [
+  { nombre: 'Comprar', funciones: [
+    { id: 'cupo', nombre: 'Presupuesto', frase: 'Frena el contrato que pide más de lo que hay.', datos: EJEMPLO },
+    { id: 'proveedores', nombre: 'Proveedores', frase: 'Revisa a cada empresa antes de contratarla.', datos: EJEMPLO },
+  ] },
+  { nombre: 'Entregar', funciones: [
+    { id: 'entregas', nombre: 'Entregas de ayuda', frase: 'Avisa si un hogar recibe lo mismo dos veces.', datos: EJEMPLO },
+    { id: 'llamada', nombre: 'Llamada a la familia', frase: 'Le pregunta a quien recibe si la ayuda llegó.', datos: EJEMPLO, ruta: '/contratos' },
+  ] },
+  { nombre: 'Pagar', funciones: [
+    { id: 'contratos', nombre: 'Contratos', frase: 'Lleva cada gasto paso a paso, de la factura al pago.', datos: EJEMPLO },
+    { id: 'facturas', nombre: 'Facturas', frase: 'Comprueba cada factura y frena la repetida.', datos: EJEMPLO },
+    { id: 'alertas', nombre: 'Alertas', frase: 'Reúne lo que no cuadra para que una persona decida.', datos: EJEMPLO },
+  ] },
+  { nombre: 'Rendir cuentas', funciones: [
+    { id: 'geo', nombre: 'Mapa', frase: 'Muestra dónde está la plata y dónde falta ayuda.', datos: 'Contratos reales de SECOP y ayudas de ejemplo' },
+    { id: 'cadena', nombre: 'Auditoría', frase: 'Guarda cada movimiento y muestra si alguien lo cambió.', datos: EJEMPLO },
+    { id: 'ciudadania', nombre: 'Ciudadanía', frase: 'Ayuda a reclamar a quien no le llegó la ayuda.', datos: EJEMPLO },
+  ] },
+  { nombre: 'Poner a prueba', funciones: [
+    { id: 'ataca', nombre: 'Ataca el sistema', frase: 'Intenta cinco fraudes y mira qué los detiene.', datos: EJEMPLO },
+    { id: 'contrafactual', nombre: 'Máquina del tiempo', frase: 'Dice qué contratos del sismo habrían quedado en revisión.', datos: REAL },
+    { id: 'observacion', nombre: 'Observación SECOP', frase: 'Busca señales de riesgo en contratos de todo el país.', datos: REAL },
+  ] },
+].map((e) => ({ ...e, funciones: e.funciones.map((f) => ({ ruta: `/${f.id}`, ...f })) }));
 ---
 <section class="tramo pantalla" id="que-hace" aria-labelledby="que-hace-t">
-  <div class="wrap cabeza">
-    <h2 class="titular" id="que-hace-t">Ponlo a prueba</h2>
-    <p class="entrada">Escoge qué quieres hacer y mira qué responde la demo.</p>
+  <div class="wrap">
+    <h2 class="titular" id="que-hace-t">Todo lo que hace KUPO</h2>
   </div>
   <div class="wrap acciones" data-pestanas>
     <div class="lista">
-      {acciones.map((a) => <a href={`#${a.id}`} id={`ver-${a.id}`}>{a.nombre}</a>)}
+      {etapas.map((e) => (
+        <div class="etapa" role="presentation">
+          <p>{e.nombre}</p>
+          {e.funciones.map((f) => <a href={`#${f.id}`} id={`ver-${f.id}`}>{f.nombre}</a>)}
+        </div>
+      ))}
     </div>
     <div class="muestras su-nero">
-      {acciones.map((a) => (
-        <div class="muestra" id={a.id}>
-          <h3>{a.pregunta}</h3>
-
-          {a.id === 'cupo' && (
-            <div class="prueba" data-cupo={JSON.stringify(cupo)}>
-              <div class="opciones" role="group" aria-label={a.pregunta} hidden>
-                {cupo.map((c, i) => <button type="button" aria-pressed={String(i === 0)}>{c.boton}</button>)}
-              </div>
-              <div class="cuerpo">
-                <p class="fila"><span>Asignado <b>$280 M</b></span><span>Tope <b data-tope>$300 M</b></span></p>
-                <div class="cinta" aria-hidden="true">
-                  <span class="cinta__tope"></span><span class="cinta__usado"></span><span class="cinta__exceso"></span><span class="cinta__pide"></span><span class="cinta__limite"></span>
-                </div>
-              </div>
-              <div class="veredicto" role="status"><b data-titulo>{cupo[0].titulo}</b><span data-nota>{cupo[0].nota}</span></div>
-            </div>
-          )}
-
-          {a.id === 'proveedores' && (
-            <div class="prueba" data-casos>
-              <div class="opciones" role="group" aria-label={a.pregunta} hidden>
-                {empresas.map((c, i) => <button type="button" aria-pressed={String(i === 0)}>{c.boton}</button>)}
-              </div>
-              <div class="casos">
-                {empresas.map((c) => (
-                  <div class="caso">
-                    <dl class="cuerpo revision">
-                      {c.filas.map(([que, dato, bien]) => <div class={bien ? 'bien' : 'mal'}><dt>{que}</dt><dd>{dato}</dd></div>)}
-                    </dl>
-                    <p class:list={['veredicto', { mal: c.mal, bien: !c.mal }]}><b>{c.titulo}</b><span>{c.nota}</span></p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {a.id === 'ataque' && (
-            <div class="prueba" data-casos>
-              <div class="opciones" role="group" aria-label={a.pregunta} hidden>
-                {trampas.map((c, i) => <button type="button" aria-pressed={String(i === 0)}>{c.boton}</button>)}
-              </div>
-              <div class="casos">
-                {trampas.map((c) => (
-                  <div class="caso">
-                    <div class="cuerpo trampa"><p>{c.intento}</p><p class="juego"><span>Intentabas sacar</span> <b>{c.juego}</b></p></div>
-                    <p class="veredicto mal"><b>Sacaste $0</b><span>{c.nota}</span></p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {a.id === 'auditoria' && (
-            <div class="prueba" data-cadena>
-              <div class="opciones" role="group" aria-label={a.pregunta} hidden>
-                <button type="button" aria-pressed="true" data-valor="22000000">Dejarlo como está</button>
-                <button type="button" aria-pressed="false" data-valor="2200000">Quitarle un cero a la factura</button>
-              </div>
-              <ol class="cuerpo cadena">
-                {bloques.map((b) => (
-                  <li data-nombre={b.nombre} data-valor={b.valor} data-antes={b.antes} data-huella={b.huella}>
-                    <b>{b.nombre}</b><span data-monto>${b.valor.toLocaleString('es-CO')}</span><code>{b.huella.slice(0, 12)}</code>
-                  </li>
-                ))}
-              </ol>
-              <p class="veredicto bien" role="status"><b data-titulo>La cadena cuadra</b><span data-nota>Cada registro guarda la huella del anterior.</span></p>
-            </div>
-          )}
-
-          {a.id === 'mapa' && (
-            <div class="prueba" data-casos>
-              <div class="opciones" role="group" aria-label={a.pregunta} hidden>
-                {zonas.map((c, i) => <button type="button" aria-pressed={String(i === 0)} data-x={c.x} data-y={c.y}>{c.boton}</button>)}
-              </div>
-              <figure class="mapa">
-                <picture><source type="image/avif" srcset={mapa.src} /><img src={mapaWebp.src} width="1060" height="663" loading="lazy" alt="Mapa de KUPO alrededor de Pereira. Un círculo grande marca los contratos de la ciudad; al occidente hay una zona con ayuda de menos y al oriente una con ayuda de más." /></picture>
-                <figcaption><a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap</a></figcaption>
-              </figure>
-              <div class="casos">
-                {zonas.map((c) => <div class="caso"><p class:list={['veredicto', { mal: c.mal }]}><b>{c.titulo}</b><span>{c.nota}</span></p></div>)}
-              </div>
-            </div>
-          )}
-
-          {a.id === 'ciudadania' && (
-            <div class="prueba" data-casos>
-              <div class="opciones" role="group" aria-label={a.pregunta} hidden>
-                {rutas.map((c, i) => <button type="button" aria-pressed={String(i === 0)}>{c.boton}</button>)}
-              </div>
-              <div class="casos">
-                {rutas.map((c) => (
-                  <div class="caso">
-                    <ol class="cuerpo pasos"><li>KUPO escribe el borrador con los hechos.</li><li>Tú lo lees, lo corriges y lo autorizas.</li><li>Tú lo llevas a la entidad: KUPO no presenta nada por ti.</li></ol>
-                    <p class="veredicto"><b>{c.titulo}</b><span>{c.nota}</span></p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <a class="enlace" href={`${demo}?rd=${a.ruta}`}>{a.enlace}</a>
+      {etapas.flatMap((e) => e.funciones).map((f) => (
+        <div class="muestra" id={f.id}>
+          <img src={foto(f.id).src} width="1380" height="862" alt={`Pantalla de ${f.nombre} en KUPO`} loading="lazy" decoding="async" />
+          <div class="pie">
+            <h3>{f.frase}</h3>
+            <p>{f.datos}</p>
+            <a class="enlace" href={`${demo}?rd=${f.ruta}`}>Abrir {f.nombre}</a>
+          </div>
         </div>
       ))}
     </div>
@@ -171,116 +59,45 @@ const bloques = [['Contrato', 22_000_000], ['Factura', 22_000_000], ['Pago', 22_
 </section>
 
 <style>
-  .cabeza { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px 64px; align-items: end; }
-  .acciones { --aire: clamp(20px, 3.2vw, 52px); display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); align-items: stretch; margin-top: clamp(20px, 4vw, 56px); }
-  .lista { display: grid; align-content: space-between; border-top: 1px solid var(--m-outline); }
+  .acciones { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(24px, 3.4vw, 56px); align-items: stretch; margin-top: clamp(20px, 4vw, 56px); }
+  .lista { display: grid; border-top: 1px solid var(--m-outline); }
+  .etapa { display: flex; flex-wrap: wrap; align-content: center; gap: 0 4px; padding-block: 8px; border-bottom: 1px solid var(--m-outline); }
+  .etapa p { width: 100%; font-size: 15px; color: var(--m-text-2); }
   .lista a {
-    display: grid; align-items: center; padding: 14px 20px 14px 0; border-bottom: 1px solid var(--m-outline); text-decoration: none; color: var(--m-text);
-    font-size: clamp(18px, 1.9vw, 27px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance;
-    transition: color 140ms ease, background-color 140ms ease, padding-left 220ms var(--salida);
+    display: grid; align-items: center; min-height: 44px; margin-left: -10px; margin-right: 10px; padding: 4px 10px; text-decoration: none; color: var(--m-text);
+    font-size: clamp(17px, 1.4vw, 20px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; transition: background-color 140ms ease, color 140ms ease;
   }
-  .lista { grid-auto-rows: 1fr; align-content: stretch; }
-  .lista a:hover { color: var(--m-dato); }
-  .lista a[aria-selected='true'] { padding-left: 20px; background: var(--m-ink); border-color: var(--m-ink); color: var(--m-on-ink); }
+  .lista a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .lista a[aria-selected='true'] { background: var(--m-ink); color: var(--m-on-ink); text-decoration: none; }
 
   .muestras { display: grid; gap: 1px; min-width: 0; }
-  .muestra { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(18px, 2vw, 28px); min-width: 0; padding: var(--aire); scroll-margin-top: 96px; }
+  .muestra { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; scroll-margin-top: 96px; }
   [data-listas] .muestra { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 180ms ease; }
   [data-listas] .muestra.activa { visibility: visible; opacity: 1; }
-  .muestra > .enlace { justify-self: start; padding-block: 8px; }
-  h3 { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.1; letter-spacing: -0.03em; }
+  .muestra img { width: 100%; height: 100%; min-height: 0; aspect-ratio: 1380 / 862; object-fit: cover; object-position: 50% 0; border: 1px solid var(--m-ink); }
+  .pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; padding: 16px 24px 18px; }
+  .pie h3 { font-size: clamp(19px, 1.7vw, 25px); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+  .pie p { grid-row: 2; font-size: 14px; color: var(--m-ink-text); }
+  .pie .enlace { grid-area: 1 / 2 / span 2; padding-block: 12px; white-space: nowrap; }
 
-  .prueba { display: grid; grid-template-rows: auto 1fr; gap: clamp(18px, 2vw, 28px); min-width: 0; }
-  .prueba[data-cupo], .prueba[data-cadena] { grid-template-rows: auto 1fr auto; }
-  .prueba:has(.mapa) { grid-template-rows: auto 1fr auto; }
-  .casos { display: grid; gap: 24px; }
-  .caso { display: grid; grid-template-rows: 1fr auto; gap: clamp(18px, 2vw, 28px); }
-  .lista-casos .caso { grid-area: 1 / 1; visibility: hidden; }
-  .lista-casos .caso.activa { visibility: inherit; }
-  .cuerpo { align-self: center; }
-
-  .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
-  .opciones[hidden] { display: none; }
-  .opciones button {
-    min-height: 44px; padding: 0 16px; border: 1px solid var(--m-ink-muted); border-radius: 2px; background: none;
-    font: 600 15px/1.2 var(--m-sans); color: var(--m-on-ink); cursor: pointer; transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
-  }
-  .opciones button:hover { border-color: var(--m-on-ink); }
-  .opciones button:active { transform: scale(0.96); }
-  .opciones button[aria-pressed='true'] { background: var(--m-on-ink); border-color: var(--m-on-ink); color: var(--m-ink); }
-
-  /* La respuesta de KUPO: siempre en el mismo lugar y con el mismo tamaño. */
-  .veredicto { display: grid; align-content: center; gap: 6px; min-height: 124px; margin-inline: calc(var(--aire) * -1); padding: 20px var(--aire); background: var(--m-dato); color: #fff; transition: background-color 160ms ease; }
-  .veredicto b { font-size: clamp(28px, 3.6vw, 54px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-  .veredicto.mal, .malo .veredicto { background: var(--m-error); }
-  .veredicto.bien { background: var(--m-success); }
-
-  .fila { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 12px; color: var(--m-ink-text); font-variant-numeric: tabular-nums; }
-  .fila b { color: var(--m-on-ink); }
-  .cinta { container-type: inline-size; position: relative; height: clamp(96px, 8vw, 116px); overflow: clip; }
-  .cinta span { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 320ms var(--salida), opacity 160ms ease; }
-  .cinta__tope { background: #3a4148; transform: scaleX(calc(var(--tope, 300) / 350)); }
-  .cinta__usado { background: var(--m-dato-on-ink); transform: scaleX(0.8); }
-  .cinta__exceso { background: #d9695f; transform: translateX(calc(var(--tope, 300) / 350 * 100%)) scaleX(max(0, (280 - var(--tope, 300)) / 350)); }
-  .cinta .cinta__pide { left: 80%; right: 2.86%; background: repeating-linear-gradient(135deg, #d9695f 0 6px, #8c3029 6px 12px); opacity: 0; }
-  .pide .cinta .cinta__pide { opacity: 1; }
-  .cinta__limite { width: 4px; background: #fff; outline: 2px solid var(--m-ink); transform: translateX(calc(100cqw * var(--tope, 300) / 350 - 4px)); }
-
-  .revision div { display: grid; grid-template-columns: 28px minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 12px; align-items: baseline; padding-block: 14px; border-bottom: 1px solid var(--m-ink-line); font-size: clamp(16px, 1.4vw, 20px); }
-  .revision div::before { display: grid; place-items: center; width: 24px; height: 24px; font-size: 15px; font-weight: 600; line-height: 1; color: #fff; }
-  .revision .mal::before { content: '!'; background: var(--m-error); }
-  .revision .bien::before { content: '✓'; background: var(--m-success); }
-  .revision dt { color: var(--m-ink-text); }
-  .revision dd { font-weight: 600; }
-  .trampa { display: grid; gap: 20px; font-size: clamp(18px, 1.7vw, 24px); line-height: 1.35; }
-  .trampa > p:first-child { max-width: 32ch; }
-  .juego { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 16px; color: var(--m-ink-text); }
-  .juego b { font-size: clamp(26px, 2.8vw, 42px); line-height: 1; letter-spacing: -0.035em; color: var(--m-on-ink); font-variant-numeric: tabular-nums; }
-
-  .cadena { display: grid; gap: 8px; padding: 0; list-style: none; }
-  .cadena li { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; margin: 0; padding: 14px 16px; background: #1c2024; font-variant-numeric: tabular-nums; transition: background-color 160ms ease; }
-  .cadena li.rota { background: #5c211c; }
-  code { font: 400 15px/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--m-ink-text); }
-
-  .mapa { position: relative; align-self: stretch; min-height: 240px; container-type: inline-size; margin: 0 calc(var(--aire) * -1) calc(clamp(18px, 2vw, 28px) * -1); overflow: clip; background: #14181b; }
-  /* La zona escogida queda en el centro, sin salirse del mapa. */
-  .mapa img {
-    --w: max(130cqw, 700px);
-    position: absolute; top: 50%; left: 0; width: var(--w); max-width: none; height: auto; transition: transform 700ms var(--salida);
-    transform: translate(clamp(100cqw - var(--w), 50cqw - var(--w) * var(--x, 0.5), 0px), calc(var(--y, 0.5) * -100%));
-  }
-  .mapa figcaption { position: absolute; right: 8px; bottom: 6px; padding: 2px 6px; background: rgb(14 14 14 / 0.8); font-size: 12px; }
-  .pasos { display: grid; gap: 10px; padding-left: 22px; font-size: clamp(16px, 1.4vw, 20px); }
-  .pasos li::marker { color: var(--m-ink-text); }
-
+  /* En el celular la pantalla va arriba y se queda a la vista mientras se escoge. */
   @media (max-width: 900px) {
-    .cabeza, .acciones { grid-template-columns: minmax(0, 1fr); }
-    .lista { display: flex; overflow-x: auto; scroll-snap-type: x proximity; border: 0; margin-inline: calc(var(--m-gutter) * -1); padding-inline: var(--m-gutter); scrollbar-width: none; }
-    .lista a, .lista a[aria-selected='true'] { flex: none; min-height: 48px; padding: 0 16px; border: 1px solid var(--m-outline); border-right-width: 0; font-size: 16px; scroll-snap-align: center; }
-    .lista a:last-child { border-right-width: 1px; }
+    .acciones { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    [data-listas] .muestras { order: -1; position: sticky; top: 64px; z-index: 1; }
     .muestras { margin-inline: calc(var(--m-gutter) * -1); }
-    .muestra { min-height: 540px; }
-    .mapa { min-height: 240px; }
-    .cadena li { grid-template-columns: 1fr auto; }
-    .cadena code { grid-column: 1 / -1; }
-    .opciones button { padding-inline: 12px; font-size: 14px; }
+    .pie { grid-template-columns: minmax(0, 1fr); padding: 12px var(--m-gutter) 8px; }
+    [data-listas] .pie h3 { min-height: 2.4em; }
+    .pie .enlace { grid-area: auto; justify-self: start; }
+    .lista { border-top: 0; }
   }
   @media (min-width: 1081px) {
-    .pantalla { grid-template-rows: auto 1fr; padding-block: 36px; }
-    .cabeza { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
-    .acciones { --aire: 24px; margin-top: 20px; }
-    .lista a { padding-block: 8px; }
-    .muestra { padding-inline: 32px; gap: 14px; padding-block: 20px 12px; }
-    .prueba, .caso { gap: 14px; }
-    .opciones button { min-height: 40px; padding-inline: 13px; font-size: 14px; }
-    h3 { font-size: 28px; }
-    .veredicto { min-height: 92px; margin-inline: -32px; padding: 12px 32px; gap: 4px; }
-    .veredicto b { font-size: 40px; }
-    .cinta { height: clamp(72px, 13svh, 116px); }
-    .trampa { gap: 12px; }
-    .cadena li { padding-block: 11px; }
-    .revision div { padding-block: 10px; }
-    .mapa { min-height: 180px; margin-inline: -32px; margin-bottom: -14px; }
+    .pantalla { grid-template-rows: auto minmax(0, 1fr); padding-block: 32px; }
+    .acciones { margin-top: 18px; min-height: 0; }
+    .muestra img { aspect-ratio: auto; height: 0; min-height: 100%; }
   }
-  @media (prefers-reduced-motion: reduce) { .mapa img { transition: none; } }
+  /* Con alto de sobra la pantalla se ve entera, sin recortes. */
+  @media (min-width: 1081px) and (min-height: 860px) {
+    .acciones { align-content: center; }
+    .muestra img { height: auto; min-height: 0; aspect-ratio: 1380 / 862; }
+  }
 </style>

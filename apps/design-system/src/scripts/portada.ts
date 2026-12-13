@@ -51,6 +51,7 @@ export function pestanas(): void {
   const lista = $('.lista', caja)!;
   const enlaces = [...lista.querySelectorAll('a')];
   const paneles = enlaces.map((a) => document.getElementById(a.hash.slice(1))!);
+  let espera = 0;
   const elegir = (n: number, foco = false) => enlaces.forEach((a, i) => {
     const si = i === n;
     a.setAttribute('aria-selected', String(si));
@@ -68,6 +69,9 @@ export function pestanas(): void {
     paneles[i].setAttribute('role', 'tabpanel');
     paneles[i].setAttribute('aria-labelledby', a.id);
     a.addEventListener('click', (e) => { e.preventDefault(); elegir(i); });
+    // Con el cursor quieto un momento basta; de paso hacia la pantalla no cambia nada.
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') espera = window.setTimeout(() => elegir(i), 140); });
+    a.addEventListener('pointerleave', () => clearTimeout(espera));
   });
   lista.addEventListener('keydown', (e) => {
     const i = enlaces.indexOf(document.activeElement as HTMLAnchorElement), n = enlaces.length;
@@ -80,91 +84,39 @@ export function pestanas(): void {
   elegir(Math.max(0, enlaces.findIndex((a) => a.hash === location.hash)));
 }
 
-interface Caso { tope: number; pide: number; mal: boolean; titulo: string; nota: string }
-export function cupo(): void {
-  const c = $('[data-cupo]')!;
-  const casos: Caso[] = JSON.parse(c.dataset.cupo!);
-  const opciones = $('.opciones', c)!;
-  const botones = [...opciones.querySelectorAll('button')];
-  opciones.hidden = false;
-  botones.forEach((b, i) => b.addEventListener('click', () => {
-    const caso = casos[i];
-    botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    c.classList.toggle('malo', caso.mal);
-    c.classList.toggle('pide', caso.pide > 0);
-    c.style.setProperty('--tope', String(caso.tope));
-    $('[data-tope]', c)!.textContent = `$${caso.tope} M`;
-    $('[data-titulo]', c)!.textContent = caso.titulo;
-    $('[data-nota]', c)!.textContent = caso.nota;
-  }));
-}
-
-/** Cada botón muestra su respuesta. En el mapa, además, centra la zona. */
-export function casos(): void {
-  document.querySelectorAll<HTMLElement>('[data-casos]').forEach((c) => {
-    const opciones = $('.opciones', c)!, lista = $('.casos', c)!, mapa = $('.mapa', c);
-    const botones = [...opciones.querySelectorAll('button')], respuestas = [...lista.children];
-    const elegir = (n: number) => {
-      botones.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
-      respuestas.forEach((r, i) => r.classList.toggle('activa', i === n));
-      mapa?.setAttribute('style', `--x: ${botones[n].dataset.x}; --y: ${botones[n].dataset.y}`);
-    };
-    opciones.hidden = false;
-    lista.classList.add('lista-casos');
-    lista.setAttribute('role', 'status');
-    botones.forEach((b, i) => b.addEventListener('click', () => elegir(i)));
-    elegir(0);
-  });
-}
-
-const huella = async (texto: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)))]
-  .map((n) => n.toString(16).padStart(2, '0')).join('');
-
-/** Cambia el valor de la factura y vuelve a calcular las huellas de verdad: desde ahí ya no coinciden con las guardadas. */
-export function cadena(): void {
-  const c = $('[data-cadena]')!, opciones = $('.opciones', c)!;
-  if (!crypto.subtle) return;   // sin HTTPS no hay con qué calcular: queda la muestra quieta
-  const botones = [...opciones.querySelectorAll('button')], bloques = [...c.querySelectorAll('li')], fallo = $('.veredicto', c)!;
-  opciones.hidden = false;
-  botones.forEach((b) => b.addEventListener('click', async () => {
-    botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    let antes = '', rotos = 0;
-    for (const [i, li] of bloques.entries()) {
-      const valor = i === 1 ? Number(b.dataset.valor) : Number(li.dataset.valor);
-      antes = await huella(`${antes}|${li.dataset.nombre}|${valor}`);
-      const rota = antes !== li.dataset.huella;
-      rotos += Number(rota);
-      li.classList.toggle('rota', rota);
-      $('[data-monto]', li)!.textContent = `$${valor.toLocaleString('es-CO')}`;
-      $('code', li)!.textContent = antes.slice(0, 12);
-    }
-    fallo.classList.toggle('mal', rotos > 0);
-    fallo.classList.toggle('bien', !rotos);
-    $('[data-titulo]', fallo)!.textContent = rotos ? 'Te vieron' : 'La cadena cuadra';
-    $('[data-nota]', fallo)!.textContent = rotos ? `La huella de la factura ya no es la que se guardó, y tampoco la del pago.` : 'Cada registro guarda la huella del anterior.';
-  }));
-}
-
 /** Una petición recorre el diagrama: apenas llega a una pieza, sale hacia la siguiente. Primero la real, luego la demo. */
 export function plano(): void {
-  if (quieto) return;   // el diagrama completo y los pasos ya se leen sin animación
-  const p = $('[data-plano]')!, boton = $<HTMLButtonElement>('[data-pausa]')!;
+  const p = $('[data-plano]')!, caja = $<HTMLButtonElement>('[data-nube]', p)!, rotulo = $('[data-rotulo]', caja)!;
+  const boton = $<HTMLButtonElement>('[data-pausa]')!;
   const pasos = [...$('[data-pasos]')!.children], piezas = [...p.querySelectorAll<HTMLElement>('[data-hop]')];
-  const rutas = ['r', 'd'].map((v) => ['entrada', 'h0', 'proxy', 'h1', 'puerta', `${v}1`, `${v}2`, `${v}3`, `${v}4`, 'registro']
-    .map((hop) => piezas.find((x) => x.dataset.hop === hop)!));
-  let visible = false, pausado = false, andando = false, vez = 0;
+  // [salto, paso que explica]. Cada salto puede tener varias piezas: las del dibujo ancho y las del angosto.
+  const ABIERTO: [string, number?][] = [['entrada', 0], ['h0'], ['proxy', 0], ['h1'], ['puerta', 1], ['r1'], ['fuente'], ['lee'], ['r2', 2], ['r3'], ['r4', 3], ['r5'], ['registro', 4]];
+  const CERRADO: [string, number?][] = [['entrada', 0], ['h0'], ['nube', 1], ['fuente'], ['lee', 2], ['', 3], ['', 4]];
+  let abierto = false, vuelta = 0, visible = false, pausado = false, andando = false;
+
+  const pintar = () => {
+    p.classList.toggle('cerrado', !abierto);
+    caja.setAttribute('aria-expanded', String(abierto));
+    rotulo.textContent = abierto ? 'Cerrar' : 'Ver la infraestructura';
+    piezas.forEach((x) => x.classList.remove('vivo'));
+  };
+  caja.disabled = rotulo.hidden = false;
+  caja.addEventListener('click', () => { abierto = !abierto; vuelta++; pintar(); });
+  pintar();
+  if (quieto) return;   // el diagrama completo y los pasos ya se leen sin animación
+
   const correr = async () => {
     if (andando) return;
     andando = true;
-    for (; visible && !pausado; vez++) {
+    while (visible && !pausado) {
+      const esta = vuelta;
       piezas.forEach((x) => x.classList.remove('vivo'));
       await espera(60);
-      for (const pieza of rutas[vez % 2]) {
-        if (!visible || pausado) break;
-        pieza.classList.add('vivo');
-        const paso = pieza.dataset.paso;
-        if (paso) pasos.forEach((li, i) => li.classList.toggle('ahora', i === Number(paso)));
-        await espera(paso === '4' ? 1400 : paso ? 560 : 380);
+      for (const [hop, paso] of abierto ? ABIERTO : CERRADO) {
+        if (!visible || pausado || esta !== vuelta) break;
+        piezas.forEach((x) => x.dataset.hop === hop && x.classList.add('vivo'));
+        if (paso !== undefined) pasos.forEach((li, i) => li.classList.toggle('ahora', i === paso));
+        await espera(paso === 4 ? 1400 : paso === undefined ? 380 : abierto ? 560 : 900);
       }
     }
     andando = false;
@@ -177,4 +129,36 @@ export function plano(): void {
     void correr();
   });
   new IntersectionObserver((es) => { visible = es.at(-1)!.isIntersecting; void correr(); }, { threshold: 0.35 }).observe(p);
+}
+
+/**
+ * El estilo visual está detrás del humo. Con el cursor encima se va revelando despacio, pieza por pieza, y al salir se queda como va;
+ * con el clic se revela lo que falta. Sin humo se ve de una vez.
+ */
+export async function velo(crear = crearHumo): Promise<void> {
+  const v = $('[data-velo]')!, cuadro = $('.cuadro', v)!, enlace = $('.guia a', v)!, boton = $<HTMLButtonElement>('button', v)!;
+  const piezas = [...v.querySelectorAll<HTMLElement>('[data-desde]')];
+  await alVer(v, '300px 0px');
+  let pedido = false;
+  const humo = crear(cuadro, {
+    foco: [0.5, 0.42, 1.3], dura: 2.6,
+    alAvanzar: (limpio) => {
+      piezas.forEach((p) => p.classList.toggle('visto', limpio >= Number(p.dataset.desde)));
+      if (limpio < 1 || boton.hidden) return;
+      enlace.inert = false;
+      if (document.activeElement === boton) enlace.focus({ preventScroll: true });
+      boton.hidden = true;
+      v.classList.remove('cubierto');
+    },
+  });
+  if (!humo) return;
+  v.classList.add('cubierto');
+  enlace.inert = true;
+  boton.hidden = false;
+  const revelar = () => { pedido = true; humo.despejar(); };
+  // En pantallas táctiles no hay cursor que pase por encima: ahí manda el toque.
+  cuadro.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !pedido) humo.despejar(6); });
+  cuadro.addEventListener('pointerleave', () => { if (!pedido) humo.detener(); });
+  cuadro.addEventListener('click', revelar);
+  boton.addEventListener('click', revelar);
 }
