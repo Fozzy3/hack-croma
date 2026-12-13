@@ -52,14 +52,16 @@ class VivoTest extends BaseDePrueba {
         // en una máquina lenta (pasó en el CI), así que se filtra por número de bloque y no por tiempo.
         long antes = jdbc.queryForObject("SELECT coalesce(max(id), 0) FROM ledger_entries", Long.class);
 
+        long inicio = System.nanoTime();
         for (int i = 0; i < 20; i++) {
             cupo.crearRubro("Ráfaga " + i, 1, "", ROL);
         }
+        long intervalos = (System.nanoTime() - inicio) / 400_000_000L;
         Thread.sleep(1500);
 
         List<String> cambios = oyente.cambios().stream().filter(m -> bloque(m) > antes).toList();
-        // 20 bloques del área cupo en menos de un intervalo: uno o dos avisos, nunca veinte.
-        assertThat(cambios).isNotEmpty().hasSizeLessThanOrEqualTo(2)
+        // Uno o dos avisos por la ráfaga, y a lo sumo uno más por cada intervalo de 400 ms que haya tardado.
+        assertThat(cambios).isNotEmpty().hasSizeLessThanOrEqualTo((int) Math.min(19, 2 + intervalos))
                 .allSatisfy(m -> assertThat(m).contains("\"area\":\"cupo\"").doesNotContain("Ráfaga"));
         // El aviso que juntó varios registros va sin id. El otro, si lo hay, pudo llevar uno solo y sí lo trae.
         assertThat(cambios).anySatisfy(m -> assertThat(m).doesNotContain("\"id\""));

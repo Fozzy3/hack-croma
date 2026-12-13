@@ -35,6 +35,12 @@ test('silencio o ruido: repite una vez, luego deja los botones y nunca elige sol
   assert.equal(confuso.ruta, null);
 });
 
+test('si la voz se rinde, la pantalla sigue en esa misma pregunta: la urgencia no se salta', () => {
+  assert.equal(hablar('', '').pausaEn, 'oferta');
+  assert.equal(hablar('sí', '', '').pausaEn, 'urgente');
+  assert.equal(hablar('sí', 'no', '', '').pausaEn, 'elegir');
+});
+
 test('puede cambiar de opinión antes de autorizar', () => {
   const e = hablar('sí', 'no', 'petición');
   assert.equal(avanzar(e, 'mejor la tutela').ruta, 'tutela');

@@ -131,8 +131,11 @@ export class RutasPanel {
     if (!this.guias()[llave] && !this.pedidas.has(llave)) void this.pedir(llave);
     return this.guias()[llave] ?? this.guias()['false'];
   });
-  /** «pausa» deja a la persona en lo último que entendimos: elegir. */
-  readonly paso = computed(() => (this.c.estado().paso === 'pausa' ? 'elegir' : this.c.estado().paso));
+  /** En «pausa» sigue en la pregunta que la voz no pudo hacer. */
+  readonly paso = computed(() => {
+    const e = this.c.estado();
+    return e.paso === 'pausa' ? (e.pausaEn ?? 'oferta') : e.paso;
+  });
   readonly nombre = computed(() => this.guia()?.rutas.find((r) => r.codigo === this.c.estado().ruta)?.nombre ?? 'Su caso');
   readonly pide = computed(() => this.c.pide() || PIDE[this.c.estado().ruta ?? 'peticion']);
   private readonly llave = computed(() => (this.c.estado().urgente ? 'urgente' : this.c.entrega()?.vencida ? 'vencida' : 'false'));

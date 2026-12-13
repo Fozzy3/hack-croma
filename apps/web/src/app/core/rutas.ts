@@ -11,6 +11,8 @@ export interface Estado {
   /** Veces seguidas que no se oyó o no se entendió. A la segunda, la voz calla y quedan los botones. */
   fallos: number;
   silencio: boolean;
+  /** Dónde se quedó la voz al rendirse: los botones siguen desde ahí, para no saltarse la urgencia ni el 123. */
+  pausaEn?: Paso;
 }
 
 export const INICIO: Estado = { paso: 'oferta', urgente: false, ruta: null, fallos: 0, silencio: false };
@@ -78,7 +80,7 @@ export function avanzar(e: Estado, frase: string): Estado {
     default:
       return e;
   }
-  return e.fallos ? { ...e, paso: 'pausa', fallos: 0 } : { ...e, fallos: 1, silencio: !frase.trim() };
+  return e.fallos ? { ...e, paso: 'pausa', fallos: 0, pausaEn: e.paso } : { ...e, fallos: 1, silencio: !frase.trim() };
 }
 
 /** Lo que dice la voz en cada paso. Frases cortas: se oyen una sola vez. */

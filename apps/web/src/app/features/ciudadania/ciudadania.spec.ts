@@ -97,6 +97,14 @@ describe('las rutas en la pantalla', () => {
     expect(await accesibilidad(m.el)).toEqual([]);
   });
 
+  it('si la voz no entendió la urgencia, la pantalla la vuelve a preguntar', async () => {
+    const m = await abrir();
+    TestBed.inject(Ciudadania).estado.set({ paso: 'pausa', pausaEn: 'urgente', urgente: false, ruta: null, fallos: 0, silencio: false });
+    await asentar(m.f);
+    await tocar(m, 'Sí');
+    expect(texto(m.el.querySelector('.notice'))).toContain('123');
+  });
+
   it('si falla después de entrar, reintenta sin volver a gastar el pase', async () => {
     let falla1 = true;
     const m = await abrir({ 'POST /ciudadania/casos': () => (falla1 ? falla(503, { error: 'caída' }) : caso()) });
