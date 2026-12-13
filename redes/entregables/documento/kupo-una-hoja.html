@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>KUPO en una hoja</title><style>
+@font-face{font-family:P;font-weight:400;src:url(../../../docs/assets/fonts/ibm-plex-sans-latin-400-normal.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(../../../docs/assets/fonts/ibm-plex-sans-latin-600-normal.woff2)}
+@font-face{font-family:S;font-style:italic;src:url(obras/ibm-plex-serif-latin-400-italic.woff2)}
+@page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-color-adjust:exact}
+.hoja{width:210mm;height:297mm;break-after:page;font:400 9.2pt/1.38 P,sans-serif;color:#17181a;background:#f5f6f1;display:flex;flex-direction:column;overflow:hidden}
+a{color:inherit;text-decoration:none}b,h1,h2{font-weight:600}.g{color:#555c64}
+header{position:relative;flex:none;height:85mm;background:#0e0e0e;color:#fff;padding:10mm 14mm;display:flex;flex-direction:column}
+.mona{position:absolute;right:0;top:0;width:84mm;height:85mm;background:linear-gradient(90deg,#0e0e0e 3%,rgba(14,14,14,.72) 18%,rgba(14,14,14,0) 46%),url(obras/gioconda.jpg) 50% 0/cover}
+header>*:not(.mona){position:relative}
+.marca{display:flex;align-items:center;gap:2mm;font-size:15pt;font-weight:600}.marca svg{width:8mm;height:8mm}
+h1{font-size:27pt;line-height:1.06;letter-spacing:-.02em;margin:auto 0 3.5mm;max-width:125mm}h1 em{font:italic 400 28.5pt/1 S,serif;color:#8fb3d9;white-space:nowrap}
+header p{font-size:10.5pt;color:#d4d7d9;max-width:104mm;margin-bottom:5mm}
+.btn{align-self:flex-start;background:#fff;color:#0e0e0e;font-weight:600;font-size:10.5pt;padding:2.5mm 5mm;clip-path:polygon(0 0,100% 0,100% calc(100% - 2mm),calc(100% - 2mm) 100%,0 100%)}
+.pig{display:flex;flex:none;height:3.5mm}.pig i{flex:1}
+main{flex:1;padding:5.5mm 14mm 4.5mm;display:flex;flex-direction:column;justify-content:space-between}
+h2{font-size:14pt;letter-spacing:-.01em;margin-bottom:2mm}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10mm}
+.cifras{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:3mm}.cifras b{display:block;font-size:25pt;line-height:1.05;letter-spacing:-.02em}.cifras span{font-size:8.2pt;line-height:1.3;display:block}
+.pub p{border-top:.25mm solid #8d949b;padding:1.9mm 0 2.2mm;display:grid;grid-template-columns:32mm 1fr;column-gap:3mm;line-height:1.3}
+.cap{display:block;width:100%;border:.25mm solid #d5d8d6}.pie{font-size:8.2pt;margin-top:1.5mm}
+.fun{display:flex;flex-direction:column;justify-content:space-between}.fun a{border-top:.25mm solid #8d949b;padding-top:1.5mm;flex:1}.fun b{display:block;font-size:10.5pt;line-height:1.25}.fun span{font-size:8.6pt;line-height:1.3;display:block}
+.enl{background:#0e0e0e;color:#fff;padding:4.5mm 14mm 3mm}
+.lk a{display:grid;grid-template-columns:37mm 1fr;border-top:.25mm solid #3b4046;padding:.7mm 0;font-size:8.4pt}.lk b{font-size:9pt}.lk span{color:#8fb3d9;text-decoration:underline;text-decoration-thickness:.15mm;text-underline-offset:.6mm}
+footer{background:#0e0e0e;color:#a9b0b6;padding:0 14mm 5mm;font-size:7.4pt;line-height:1.4}
+.hoja:last-child{break-after:auto}
+.fun a{min-height:10.8mm}
+.tira{background:#0e0e0e;color:#fff;padding:6mm 14mm;display:flex;justify-content:space-between;align-items:center}.tira .marca{font-size:13pt}.tira .marca svg{width:7mm;height:7mm}
+.arq{display:grid;grid-template-columns:1fr 8mm 1.1fr 8mm 1.25fr;align-items:stretch;min-height:88mm}
+.arq h3{font-size:9pt;font-weight:400;color:#555c64;margin-bottom:1.2mm}.col{display:flex;flex-direction:column;gap:1.5mm}
+.caja{background:#fff;border:.25mm solid #c3c8cb;padding:1.7mm 3mm;flex:1;display:flex;flex-direction:column;justify-content:center;font-size:8.2pt;line-height:1.28}.caja b{display:block;font-size:9.4pt}
+.nucleo{background:#0e0e0e;color:#d4d7d9;border:0;padding:4mm;display:flex;flex-direction:column;justify-content:space-between;font-size:8.8pt}.nucleo b{font-size:14pt;color:#fff;margin-bottom:.6mm}.nucleo li{list-style:none;border-top:.25mm solid #3b4046;padding:1.1mm 0}
+.fl{display:flex;align-items:center;justify-content:center;color:#1f3a6b}.fl svg{width:6mm}
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:4mm 10mm}.caps img{display:block;width:100%;border:.25mm solid #d5d8d6}.caps p{font-size:8.6pt;line-height:1.3;margin-top:1.2mm}
+.pru{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;background:#0e0e0e;color:#d4d7d9;padding:5mm 14mm;font-size:8.6pt;line-height:1.35}.pru b{display:block;color:#fff;font-size:17pt;line-height:1.15}
+.mona::before{content:"";position:absolute;left:-1mm;top:0;width:3mm;height:100%;background:#0e0e0e}</style></head><body><div class="hoja">
+<header><div class="mona"></div><div class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M4 21V11a8 8 0 0 1 16 0v10M8 21v-6M12 21v-9M16 21v-4"/></svg>KUPO</div>
+<h1>La plata de la emergencia<br>se revisa <em>antes de pagar</em></h1>
+<p>KUPO reúne el gasto de todos los que ayudan y frena lo que no cumple las reglas. Si algo no cuadra, decide una persona.</p><a class="btn" href="https://kupo.lumak.co/demo?rd=%2Finicio">Probar la demo, sin cuenta</a></header>
+<div class="pig"><i style="background:#1f3a6b"></i><i style="background:#8fb3d9"></i><i style="background:#f5f6f1"></i><i style="background:#c6922e"></i><i style="background:#b03020"></i></div>
+<main><section class="dos"><div><h2>Qué problema resuelve</h2><p>En una emergencia se compra rápido y entre muchos. Los sobrecostos, las facturas repetidas y la ayuda que no llegó se descubren cuando la plata ya salió.</p>
+<div class="cifras"><div><b style="color:#1f3a6b">89 %</b><span class="g">del valor contratado por el sismo en SECOP II fue por contratación directa</span></div><div><b style="color:#b03020">121</b><span class="g">de 1.320 contratos reales habrían quedado en revisión con KUPO. No significa fraude</span></div></div></div>
+<div class="pub"><h2>Para quién es</h2><p><b>Alcaldías y gobernaciones</b><span class="g">Saben cuánto queda y qué pago no debe salir.</span></p><p><b>ONG y cooperantes</b><span class="g">Ven en qué se usa lo que aportan.</span></p><p><b>Familias y veedurías</b><span class="g">Dicen si la ayuda llegó y pueden reclamar.</span></p></div></section>
+<section><h2>Lo mejor de KUPO</h2><div class="dos"><div><img class="cap" src="rubros.png" alt="Presupuesto por rubro: tope, asignado, facturado, pagado y disponible"><p class="pie g">Cada rubro con su tope y lo que le queda. Datos de ejemplo.</p></div><div class="fun">
+<a href="https://kupo.lumak.co/demo?rd=/cupo"><b>Topes que se mueven</b><span class="g">Siguen al presupuesto y bloquean lo que no cabe.</span></a>
+<a href="https://kupo.lumak.co/demo?rd=/proveedores"><b>Proveedores revisados</b><span class="g">Una empresa recién creada queda en revisión.</span></a>
+<a href="https://kupo.lumak.co/demo?rd=/facturas"><b>Facturas sin repetir</b><span class="g">Bloquea la ya cobrada, aunque le cambien el número.</span></a>
+<a href="https://kupo.lumak.co/demo?rd=/contratos"><b>La familia confirma</b><span class="g">Si dice que la ayuda no llegó, el pago se frena.</span></a>
+<a href="https://kupo.lumak.co/demo?rd=/cadena"><b>Auditoría que delata cambios</b><span class="g">Si alguien altera un movimiento de plata, se nota.</span></a>
+<a href="https://kupo.lumak.co/demo?rd=/ataca"><b>Cinco fraudes a prueba</b><span class="g">Un botón los intenta y los cinco se frenan.</span></a>
+</div></div></section>
+</main>
+<section class="enl"><h2>Todos los enlaces</h2><div class="dos" style="gap:8mm"><div class="lk">
+<a href="https://kupo.lumak.co"><b>Página de KUPO</b><span>kupo.lumak.co</span></a>
+<a href="https://kupo.lumak.co/demo?rd=%2Finicio"><b>Demo</b><span>kupo.lumak.co/demo</span></a>
+<a href="https://kupo.lumak.co/docs/"><b>Documentación</b><span>kupo.lumak.co/docs</span></a>
+<a href="https://github.com/Fozzy3/hack-croma"><b>Código</b><span>github.com/Fozzy3/hack-croma</span></a>
+<a href="https://kupo.lumak.co/docs/guias/"><b>Cómo se usa</b><span>/docs/guias</span></a>
+<a href="https://kupo.lumak.co/docs/viabilidad/"><b>Piloto y costos</b><span>/docs/viabilidad</span></a>
+<a href="https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o"><b>Publicación</b><span>Ver en LinkedIn</span></a>
+</div><div class="lk">
+<a href="https://kupo.lumak.co/docs/arquitectura/"><b>Arquitectura</b><span>/docs/arquitectura</span></a>
+<a href="https://kupo.lumak.co/docs/desarrollo-api/"><b>El back</b><span>/docs/desarrollo-api</span></a>
+<a href="https://kupo.lumak.co/docs/reglas/"><b>Las reglas</b><span>/docs/reglas</span></a>
+<a href="https://kupo.lumak.co/docs/seguridad/"><b>Seguridad y normas</b><span>/docs/seguridad</span></a>
+<a href="https://kupo.lumak.co/docs/pruebas/"><b>Las pruebas</b><span>/docs/pruebas</span></a>
+<a href="https://kupo.lumak.co/docs/simulado/"><b>Qué es simulado</b><span>/docs/simulado</span></a>
+<a href="https://kupo.lumak.co/sistema/"><b>El estilo visual</b><span>kupo.lumak.co/sistema</span></a>
+</div></div></section>
+
+<footer>GovTech Hackathon 2026, reto Reconstrucción. Hecho por Juan Felipe Rodríguez Galindo y Carlos Mora. Complementa a SECOP, no lo reemplaza. La IA nunca decide un pago. La demo usa empresas de ejemplo y la DIAN es simulada; los contratos de SECOP II del mapa y de la máquina del tiempo son reales. Cifras del 12 y 13 de diciembre de 2026. La Gioconda, de Leonardo da Vinci: dominio público, vía Wikimedia Commons.</footer>
+</div><div class="hoja"><div class="tira"><div class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M4 21V11a8 8 0 0 1 16 0v10M8 21v-6M12 21v-9M16 21v-4"/></svg>KUPO</div><span>Arquitectura y capturas</span></div>
+<main><section><h2>Cómo está hecho</h2><div class="arq">
+<div class="col"><h3>Por dónde se entra</h3><div class="caja"><b>Web</b><span class="g">Angular 22 y Astro</span></div><div class="caja"><b>Extensión de Chrome</b><span class="g">Sobre SECOP II</span></div><div class="caja"><b>Bot de Telegram</b><span class="g">Falta probarlo en condiciones reales</span></div><div class="caja"><b>Servidor MCP</b><span class="g">Para agentes de IA, solo lectura</span></div></div><div class="fl"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+<div class="col"><h3>Quién decide</h3><div class="caja nucleo"><div><b>API de KUPO</b>Spring Boot 4 y Java 25</div><ul><li>Un solo motor de reglas</li><li>Permisos por cargo</li><li>Movimientos de plata, uno a uno</li><li>Auditoría encadenada</li></ul></div></div><div class="fl"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+<div class="col"><h3>Con qué trabaja</h3><div class="caja"><b>Postgres y PostGIS</b><span class="g">Dinero, estados, mapa y auditoría</span></div><div class="caja"><b>Datos abiertos en ClickHouse Cloud</b><span class="g">SECOP I y II, RUES y Tienda Virtual</span></div><div class="caja"><b>Croma</b><span class="g">RUES, Procuraduría y DIAN. La DIAN no se ha probado con una factura real</span></div><div class="caja"><b>IA</b><span class="g">DeepInfra lee facturas y explica alertas</span></div></div></div>
+<p class="pie g">Corre en una máquina de Google Cloud con Docker, por menos de 60 USD al mes. Software libre, licencia GPL.</p></section>
+<section><h2>Así se ve</h2><div class="caps">
+<div><img src="capturas/fraudes.png" alt="Cinco fraudes intentados, cinco frenados, cero pesos girados"><p><b>Cinco fraudes, $0 girados.</b> <span class="g">Simulacro con datos de ejemplo.</span></p></div>
+<div><img src="capturas/pago.png" alt="Contrato frenado porque una familia no recibió la ayuda"><p><b>La familia dice que no llegó.</b> <span class="g">El pago se frena. Datos de ejemplo.</span></p></div>
+<div><img src="capturas/maquina.png" alt="121 de 1.320 contratos retenidos para revisión"><p><b>Máquina del tiempo.</b> <span class="g">Las reglas sobre contratos reales de SECOP II.</span></p></div>
+<div><img src="capturas/mapa.jpg" alt="Mapa de contratos del sismo por municipio"><p><b>Dónde está la plata.</b> <span class="g">Contratos reales del sismo, SECOP I y II. Mapa: © OpenStreetMap.</span></p></div>
+</div></section></main>
+<div class="pru"><div><b>Más de 800</b>pruebas automáticas entre la API y la web</div><div><b>10.000</b>operaciones al azar sin romper una regla de dinero</div><div><b>403 de 500</b>ataques bloqueados o retenidos. Los 97 que pasaron ya tienen una regla propuesta</div></div></div></body></html>
