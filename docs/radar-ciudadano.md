@@ -45,7 +45,7 @@ La factura dice «recibido», pero en la vereda nadie vio los tanques. La comuni
 | `GET /entregas/radar` | abierto | Respuestas por asignación, con k-anonimato |
 | `GET /entregas/fotos/{id}` | supervisor | La foto ya limpia |
 
-`X-Rol` lo declara la página y no autentica (igual que en todo el sistema). El POST público no pide `X-Api-Token` (ApiTokenFilter lo deja pasar) y Caddy lo deja pasar sin sesión, igual que el GET.
+En la demo, `X-Rol` lo declara la página y no autentica; con datos reales debe ser el cargo de ese correo. El POST público no pide `X-Api-Token` (ApiTokenFilter lo deja pasar) y Caddy lo deja pasar sin sesión, igual que el GET.
 
 ## Límites
 

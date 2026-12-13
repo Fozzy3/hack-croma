@@ -2,7 +2,7 @@
 
 Caddy recibe el tráfico, saca los certificados y sirve el front; la API y Postgres quedan en la red interna. ClickHouse no va: la API no lo usa.
 
-> **Antes de abrirlo al público:** se entra con Google o con «Probar la demo», pero el rol (coordinador, ordenador, supervisor o tesorero) se elige en pantalla. Cualquiera que entre puede registrar movimientos, también sobre la base con datos reales (ver [Datos reales](#datos-reales)).
+> **Antes de abrirlo al público:** se entra con Google o con «Probar la demo». En la demo el cargo se elige en pantalla. En la base con datos reales solo escribe quien esté en `CARGOS_REALES`, con su cargo; los demás solo leen (ver [Datos reales](#datos-reales)).
 
 ## Qué hace falta
 
@@ -50,6 +50,8 @@ En el `.env` se llenan al menos:
 | `POSTGRES_PASSWORD` | `openssl rand -hex 24`. Se fija al crear la base; cambiarla después aquí no la cambia en Postgres. |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Cliente OAuth de tipo aplicación web, con `https://<DOMINIO>/oauth2/callback` como redirección |
 | `OAUTH2_PROXY_COOKIE_SECRET` | `openssl rand -base64 32 \| tr -- '+/' '-_'` |
+| `LLAMADAS_SAL_TELEFONO` | `openssl rand -hex 32`. Sin ella no levanta. Cambiarla después hace que las huellas viejas no se comparen con las nuevas |
+| `CARGOS_REALES` | Quién escribe con datos reales: `correo:cargo` separados por coma, un cargo por correo. Vacío: quien entra con Google solo lee |
 | `API_TOKEN` | Vacío: el navegador no lo manda y Caddy ya exige sesión |
 | `LLAMADAS_ELEVENLABS`, `ELEVENLABS_AGENT_ID` | Opcionales: sin ellas habla la voz del celular ([detalle](../docs/llamada.md)) |
 | `ANALISIS_DB_*` | La bodega de datos abiertos. Sin ella el análisis responde 503 y la base de Google queda vacía ([Datos reales](#datos-reales)) |
@@ -76,7 +78,7 @@ Debe responder `"status":"UP"`. Si algo falla: `docker compose logs api` o `dock
 
 La página `/ingresar` ofrece dos entradas:
 
-- **Google.** oauth2-proxy guarda la sesión en una cookie cifrada para `DOMINIO` y sus subdominios. Caddy le pregunta por cada petición a `api.DOMINIO` y, si vale, le pasa a la API el correo en `Remote-User`. La API lo agrega a cada bloque de la auditoría y lo muestra en `/yo`. El rol se sigue eligiendo en la página. Esa API (`api`) corre con `MODO_DATOS=real`: **solo datos reales**.
+- **Google.** oauth2-proxy guarda la sesión en una cookie cifrada para `DOMINIO` y sus subdominios. Caddy le pregunta por cada petición a `api.DOMINIO` y, si vale, le pasa a la API el correo en `Remote-User`. La API lo agrega a cada bloque de la auditoría y lo muestra en `/yo`. El cargo sale de `CARGOS_REALES`; quien no está en la lista solo lee. Esa API (`api`) corre con `MODO_DATOS=real`: **solo datos reales**.
 - **Demo.** `/demo` deja la cookie `hack_demo` y Caddy manda esas peticiones a `api-demo`, la misma imagen sobre la base `DEMO_DB` y con `MODO_DATOS=demo`. El contenedor `demo` la llena con `scripts/demo.sh` (datos ficticios), guarda una plantilla y la restaura cada `DEMO_REINICIO_HORAS`. Lo que se haga en la demo no toca la base principal.
 
 Sin sesión, la API responde 401 con `codigo: sin_sesion` y el front manda a `/ingresar`. La landing, `/ingresar`, los archivos del front y `/health` son públicos. Caddy borra cualquier `Remote-User` que mande el navegador y la API no publica puertos, así que solo cree lo que escribe Caddy.

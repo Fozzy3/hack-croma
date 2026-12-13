@@ -25,6 +25,9 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - «Ayuda» explica la pantalla abierta, quién hace cada paso y las dudas comunes. La introducción se rehízo.
 - Una página por contrato: factura, recibido, llamada, pago y auditoría en un solo recorrido, con el paso que sigue abierto y el cargo que lo hace. La lista de contratos muestra el avance de cada uno.
 - Cuatro cargos: coordinador, ordenador del gasto, supervisor y tesorero.
+- Política de datos personales y normas en `/privacidad`, enlazada desde la portada, el ingreso, el menú, la llamada, el asistente, el QR y el bot de Telegram. El marco legal suma el Decreto 1377 de 2013, la Ley 1712 de 2014 y la Ley 527 de 1999.
+- Una factura endosada o con reclamo en RADIAN responde con su propio código: `factura_endosada` (F8) y `factura_con_reclamo` (F9).
+- Documentación del back: [guía](apps/api/README.md), [endpoints](docs/api.md), [reglas](docs/reglas.md) y [modelo de datos](docs/modelo-datos.md).
 
 ### Cambiado
 - Pantallas más cortas, con pestañas y páginas, y sin textos de relleno.

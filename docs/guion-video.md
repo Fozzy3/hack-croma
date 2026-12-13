@@ -175,16 +175,6 @@ Se recorta en este orden: la escena 6, el bigote de la 3 y el avión de la 5. No
 - [ ] Video exportado y visto completo en otro celular, con y sin sonido.
 - [ ] Publicado antes de las 9:00 a. m. del domingo. El cierre es a las 9:50.
 
-## Si el jurado pregunta
-
-- **¿La IA decide?** No. Copia datos, explica alertas y conversa. Las reglas bloquean y una persona resuelve.
-- **¿Está conectado a la DIAN?** No: la verificación es simulada y la pantalla lo dice.
-- **¿Cualquiera puede cambiar de rol?** En la demo sí. En producción el rol sale del inicio de sesión de la entidad.
-- **¿De dónde salen los teléfonos?** De la lista de beneficiarios de la entidad, con autorización; nunca del proveedor. La demo usa un teléfono del equipo.
-- **¿Los contratos de la cifra son irregulares?** No decimos eso. La cifra muestra cuánto se contrata sin concurso en una emergencia.
-
-No decir «somos los primeros»: la búsqueda fue corta.
-
 ## Publicación (LinkedIn o X)
 
 > Después del sismo, el 89 % del valor contratado en SECOP II fue sin concurso. Los problemas se descubren cuando la plata ya salió.

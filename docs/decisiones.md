@@ -45,21 +45,10 @@ Fuente: [Banco Mundial, 2019](https://blogs.worldbank.org/en/developmenttalk/tes
 - El teléfono es un dato personal: pide autorización y no va en la cadena (Ley 1581). En la demo, solo teléfonos del equipo.
 - La plata de la demo es ficticia y se dice en pantalla.
 
-**No decir:** "somos los primeros". No encontramos otro caso igual, pero la búsqueda fue corta.
-
 ## Abierto
 
 - [x] ¿Un nivel rojo de colusión frena la asignación o solo avisa? Se decidió frenarla: queda en revisión hasta que decida el supervisor. Amarillo solo avisa.
 - [ ] ¿«Peso con Destino» es el producto? Cada aporte tiene un destino y quien lo puso ve en qué ayuda terminó.
-- [ ] ¿Entra la detección de soportes imposibles entre actores, como la misma máquina el mismo día en dos municipios? El usuario la ve como funcionalidad, no como diferenciador.
-
-## Descartado como diferenciador
-
-| Idea | Por qué no |
-|---|---|
-| Pasar los contratos reales por el motor, en orden de fecha | Hay que explicarla para entenderla. Sirve como dato del pitch |
-| Recibido con código QR confirmado por la comunidad | No convenció |
-| Retar al jurado a robarse la plata, tarjeta que se declina y pedido por voz | No convencieron |
 
 ## Referentes revisados
 
@@ -67,10 +56,8 @@ Fuente: [Banco Mundial, 2019](https://blogs.worldbank.org/en/developmenttalk/tes
 |---|---|---|
 | [DREAM, Ucrania](https://www.open-contracting.org/2023/08/14/the-ukrainian-dream-making-wartime-reconstruction-digital-and-accountable/) | Cualquiera ve en qué etapa va cada proyecto | Leído; cifras de 2023 |
 | [Hackatón de la ICAC, Hong Kong, 2025](https://www.icac.org.hk/icac/hackathon/2025/en/grand-finale.html) | Colusión y semáforo | Leído |
-| [Building Blocks, Programa Mundial de Alimentos](https://www.wfp.org/building-blocks) | Cruzar ayudas entre organizaciones. Reporta US$288 millones ahorrados desde 2022 | Solo el resumen del buscador; confirmar antes de citar |
-| [Alice, Brasil](https://oecd-opsi.org/innovations/robot-alice-bid-contract-and-notice-analyser) | Alertas sobre licitaciones. R$9.700 millones suspendidos o cancelados entre 2019 y 2022 | Solo el resumen del buscador; confirmar antes de citar |
 
-## Datos de SECOP para el pitch
+## Datos de SECOP
 
 Consultados el 12 de diciembre de 2026 con el filtro de la sección 6 de los requerimientos:
 

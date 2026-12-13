@@ -58,14 +58,6 @@ Entran a los requerimientos, de menor a mayor esfuerzo:
 3. **Recibido con segunda persona**: nunca solo quien pidió el gasto (R5).
 4. Alerta por **dirección repetida** entre proveedores (R6).
 
-## Para el pitch
+## Un caso
 
-**La historia más sólida:** 40 carrotanques para llevar agua a La Guajira se certificaron como recibidos a satisfacción. Costaron más de 54 % por encima del mercado y no se usaron para lo previsto. La sanción llegó después de pagar.
-
-**No decir:**
-
-- "Hoy se gasta sin presupuesto" o "nadie revisa antes de pagar". Sí se revisa; falta cruzar los soportes.
-- "Bloqueamos pagos del Estado" o "reemplazamos a SIIF o SECOP". Es una **validación previa que apoya al ordenador y al supervisor**.
-- "Control fiscal previo". Eso es de la Contraloría.
-- "Sobreprecio comprobado". Es una desviación frente a una referencia.
-- El caso de Pereira como hecho. Es una investigación de prensa que la Alcaldía niega.
+40 carrotanques para llevar agua a La Guajira se certificaron como recibidos a satisfacción. Costaron más de 54 % por encima del mercado y no se usaron para lo previsto. La sanción llegó después de pagar.

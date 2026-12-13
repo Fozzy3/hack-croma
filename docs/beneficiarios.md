@@ -48,7 +48,7 @@ cédula normalizada = solo dígitos, sin ceros a la izquierda       («CC 1.020.
 - Autorización de los hogares para el tratamiento o la base legal que la sustituya (arts. 9 y 10), y aviso de privacidad.
 - Repartir la sal por un canal seguro y cambiarla si sale de los actores autorizados. Un servicio de seudonimización con la llave en un HSM sería más fuerte que una sal compartida.
 - Un plazo para borrar las entregas cuando termine la atención de la emergencia.
-- El rol se declara, no se autentica: hoy cualquiera puede registrar entregas a nombre de cualquier actor.
+- En la demo el rol se declara, no se autentica. Con datos reales lo limita `CARGOS_REALES`, pero quien puede registrar entregas lo hace a nombre de cualquier actor.
 
 ## Demo
 

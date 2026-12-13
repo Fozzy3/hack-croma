@@ -170,7 +170,7 @@ Cada paso lo hace un rol distinto; el back rechaza lo demás con `sin_permiso`.
 
 De qué norma sale cada uno y en qué nos apartamos: [legal.md](legal.md#los-cargos).
 
-**Límite de la demo:** el rol se elige en la página y viaja en `X-Rol`, así que no autentica. En producción saldrá del inicio de sesión de la entidad; la tabla de permisos (`RolesConfig`) no cambia.
+**Límite de la demo:** el rol se elige en la página y viaja en `X-Rol`, así que no autentica. Con datos reales debe ser el cargo que ese correo tiene en `CARGOS_REALES`; la tabla de permisos (`RolesConfig`) no cambia.
 
 ### R7. Tablero de cuadre
 Ya está la pantalla del cupo (`/cupo`): tope, asignado, disponible, excedente y el efecto del contrato antes de enviarlo. También muestra facturado, pagado y alertas por resolver.
@@ -186,11 +186,11 @@ Reusa el ledger de la plantilla: cada bloque lleva el hash SHA-256 del anterior,
 - El bloque se guarda **en la misma transacción** que el movimiento: se guardan los dos o ninguno.
 - Nadie escribe en la cadena por la API; solo se consulta y se verifica.
 - Cada bloque guarda también una huella de todos los datos del gasto. Al verificar se compara con la actual: así se nota un valor cambiado directo en la base o el borrado de los últimos bloques.
-- El rol solo puede ser coordinador, ordenador, supervisor o tesorero; los dos últimos no piden gasto (403). El rol se declara, no se autentica.
+- El rol solo puede ser coordinador, ordenador, supervisor o tesorero; los dos últimos no piden gasto (403). En la demo el rol se declara, no se autentica.
 - Los bloques no llevan datos personales, solo identificadores, valores y motivos. Lo sellado no se puede borrar, y la Ley 1581 da derecho a suprimir datos.
 - La pantalla muestra si la cadena está íntegra y, si no, en qué bloque se rompió.
 
-**Cómo explicarlo al jurado:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones de la cadena y de los datos, pero no impide que quien controla la base rehaga la cadena completa. Para cubrir eso, el último hash se publica fuera del sistema (sección 9).
+**Alcance:** es una cadena de hashes en nuestra base, no una red distribuida como Ethereum. Detecta ediciones de la cadena y de los datos, pero no impide que quien controla la base rehaga la cadena completa. Para cubrir eso, el último hash se publica fuera del sistema (sección 9).
 
 ### R9. Geovisor de contratos
 Reusa el mapa de la plantilla (Leaflet). **Hecho** en `/geo`: los contratos de SECOP salen de `GET /analisis/sismo` y las coordenadas, de DIVIPOLA (`gdxc-w37w`), guardadas en `apps/web/public/municipios.json`. Falta probarlo con el warehouse conectado.
@@ -285,7 +285,7 @@ Los contratos de SECOP y los precios de referencia están en el data warehouse d
 | `GET /cuadre` | R7 |
 | `GET /cupo/cuadre?fecha=AAAA-MM-DDTHH:mm` | R7 a cualquier fecha (hora de Bogotá): topes, compromisos por actor, asignado, facturado, pagado y saldos como estaban en ese instante, desde `historia_cuadre` (V26). Sin fecha da lo mismo que `GET /cuadre`. En `/cupo`, «Ver el cuadre como estaba el…» |
 | `GET /ledger` · `GET /ledger/verify` | R8 (ya funciona) |
-| `GET /geo/contratos?capa=&rubro=&bbox=` | R9 |
+| `GET /geo/features?bbox=&category=` y `GET /geo/3w` | R9 |
 | `GET /analisis/avisos/{codigo}` · `GET /analisis/contratos/{id}` · `GET /analisis/proveedores/{nit}` | R10 y R11 |
 
 ## 6. Datos reales
