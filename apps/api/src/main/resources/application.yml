@@ -130,6 +130,13 @@ analisis:
 # ─── Croma (DIAN con RADIAN, RUES y Procuraduría en vivo) ───────────────────
 # Vacío = DIAN simulada y sin RUES/Procuraduría en vivo (la demo sigue igual). Con clave, las
 # empresas ficticias (NIT 999…) siguen simuladas. La clave va solo aquí, nunca en la web.
+# Sello de tiempo RFC 3161 de la cabeza de la cadena (docs/blindaje.md, sección 4). Solo sale el hash.
+sello:
+  tsa-url: ${SELLO_TSA_URL:https://freetsa.org/tsr}
+  tsa-ca: ${SELLO_TSA_CA:}                 # PEM de la raíz de la TSA; vacío = se comprueba la firma, no la cadena
+  programado: ${SELLO_PROGRAMADO:true}
+  cada-minutos: ${SELLO_CADA_MINUTOS:60}
+
 croma:
   api-key: ${CROMA_API_KEY:}
   base-url: ${CROMA_BASE_URL:https://api.croma.run}

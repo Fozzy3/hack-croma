@@ -19,6 +19,39 @@
   </p>
 </div>
 
+<section class="card" aria-labelledby="t-sello">
+  <div class="card-head">
+    <h2 id="t-sello">Testigo externo</h2>
+    @if (rol() !== 'actor') {
+      <button type="button" class="ghost" [disabled]="sellando()" (click)="sellar()">
+        {{ sellando() ? 'Sellando…' : 'Sellar ahora' }}
+      </button>
+    }
+  </div>
+  <p class="muted small" style="margin-top: 0">
+    Cada hora, una autoridad de sellado de tiempo pública (RFC 3161) firma el hash de la cabeza de la cadena.
+    Solo sale ese hash, ningún dato. Así, reescribir la cadena entera después ya no pasa desapercibido.
+  </p>
+  @if (sello(); as s) {
+    <p class="notice" [class.ok]="s.verificacion.estado !== 'invalido'" [class.bad]="s.verificacion.estado === 'invalido'" role="status">
+      {{ etiquetaSello(s) }}
+    </p>
+    <dl>
+      <dt>Sellado por la TSA</dt><dd>{{ s.selladoEn | date: 'medium' }} · {{ s.tsaUrl }}</dd>
+      <dt>Cabeza sellada</dt><dd class="mono small">bloque #{{ s.bloqueId ?? '—' }} · {{ s.hashCadena.slice(0, 16) }}…</dd>
+      <dt>Hash enviado</dt><dd class="mono small">{{ s.hashSellado }}</dd>
+      <dt>Token</dt>
+      <dd><a class="link" [href]="apiBase + '/cadena/sellos/' + s.id + '/tsr'" download>Descargar sello-{{ s.id }}.tsr</a>
+        <span class="muted small"> · verificar sin la API: scripts/sellar_cadena.sh verificar {{ s.id }}</span></dd>
+    </dl>
+  } @else {
+    <p class="empty">Todavía no hay sellos externos.</p>
+  }
+  @if (errorSello(); as mensaje) {
+    <p class="notice bad" role="alert">{{ mensaje }}</p>
+  }
+</section>
+
 <div class="card">
   @if (error(); as mensaje) {
     <p class="notice bad">{{ mensaje }}</p>

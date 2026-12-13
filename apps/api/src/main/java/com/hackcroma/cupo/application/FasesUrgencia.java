@@ -33,7 +33,7 @@ public class FasesUrgencia {
     }
 
     /** Marca de la transacción del simulador: solo ahí vale otra fecha distinta de hoy. */
-    static final Object SIMULACION = new Object();
+    public static final Object SIMULACION = new Object();
 
     /**
      * La fecha con que se evalúa una operación. Fuera del simulador siempre es hoy: si alguien pasa otra,

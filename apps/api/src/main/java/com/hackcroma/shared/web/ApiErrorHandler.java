@@ -1,11 +1,16 @@
 package com.hackcroma.shared.web;
 
+import com.hackcroma.alertas.application.IntentosBloqueados;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.dao.QueryTimeoutException;
@@ -28,6 +33,16 @@ public class ApiErrorHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiErrorHandler.class);
 
+    /** `/facturas/{id}/pagar` o `/facturas/{id}/recibido`: el bloqueo cayó sobre esa factura. */
+    private static final Pattern FACTURA = Pattern.compile("/facturas/(\\d+)/");
+
+    /**
+     * El radar de intentos frenados. Por campo y opcional: las pruebas arman el manejador a mano y no lo traen.
+     * Es el único punto donde se cuentan los bloqueos: toda regla incumplida termina aquí como 409.
+     */
+    @Autowired(required = false)
+    private IntentosBloqueados intentos;
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> badRequest(IllegalArgumentException e) {
         return CodigoError.DATOS_INVALIDOS.respuesta(e.getMessage());
@@ -35,13 +50,33 @@ public class ApiErrorHandler {
 
     /** `regla` y `faltante` explican el bloqueo; van también sueltos porque la página ya los lee así. */
     @ExceptionHandler(ReglaIncumplida.class)
-    public ResponseEntity<Map<String, Object>> regla(ReglaIncumplida e) {
+    public ResponseEntity<Map<String, Object>> regla(ReglaIncumplida e, HttpServletRequest pedido) {
+        contar(e, pedido);
         CodigoError codigo = CodigoError.deRegla(e.regla());
         Map<String, Object> cuerpo = codigo.cuerpo(e.getMessage());
         cuerpo.put("details", Map.of("regla", e.regla(), "faltante", e.faltante()));
         cuerpo.put("regla", e.regla());
         cuerpo.put("faltante", e.faltante());
         return ResponseEntity.status(codigo.http).body(cuerpo);
+    }
+
+    /** Nunca cambia la respuesta: si el radar falla, el 409 sale igual. */
+    private void contar(ReglaIncumplida e, HttpServletRequest pedido) {
+        if (intentos == null) {
+            return;
+        }
+        try {
+            String entidad = e.entidad();
+            Long id = e.entidadId();
+            Matcher m = pedido == null ? null : FACTURA.matcher(pedido.getRequestURI());
+            if (entidad == null && m != null && m.find()) {
+                entidad = "factura";
+                id = Long.parseLong(m.group(1));
+            }
+            intentos.bloqueo(e.regla(), e.faltante(), entidad, id);
+        } catch (RuntimeException falla) {
+            log.warn("no se pudo contar el intento bloqueado", falla);
+        }
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, TypeMismatchException.class})

@@ -17,6 +17,28 @@ export interface Verification {
   brokenAt: number | null;
 }
 
+/** Un sello de tiempo RFC 3161 de la cabeza de la cadena, verificado al leerlo. */
+export interface Sello {
+  id: number;
+  bloqueId: number | null;
+  hashCadena: string;
+  huellaEstado: string;
+  mensaje: string;
+  hashSellado: string;
+  tsaUrl: string;
+  serial: string;
+  selladoEn: string;
+  creadoEn: string;
+  verificacion: {
+    estado: 'verificado' | 'sin_verificar_firma' | 'invalido';
+    hashCoincide: boolean;
+    firmaValida: boolean | null;
+    cadenaConfiable: boolean | null;
+    firmante: string | null;
+    detalle: string;
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class Ledger {
   private readonly api = inject(Api);
@@ -27,5 +49,13 @@ export class Ledger {
 
   verify(): Promise<Verification> {
     return this.api.get<Verification>('/ledger/verify');
+  }
+
+  sellos(): Promise<Sello[]> {
+    return this.api.get<Sello[]>('/cadena/sellos');
+  }
+
+  sellar(): Promise<Sello> {
+    return this.api.post<Sello>('/cadena/sellos', {});
   }
 }

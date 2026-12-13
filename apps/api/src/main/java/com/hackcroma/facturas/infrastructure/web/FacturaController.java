@@ -22,6 +22,10 @@ public class FacturaController {
 
     private final FacturaService facturas;
 
+    /** El radar de intentos frenados: cuenta las que quedan en rojo por una alerta. Los bloqueos los cuenta ApiErrorHandler. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.hackcroma.alertas.application.IntentosBloqueados intentos;
+
     public FacturaController(FacturaService facturas) {
         this.facturas = facturas;
     }
@@ -37,7 +41,10 @@ public class FacturaController {
     public Factura registrar(@RequestBody SolicitudFactura s, @RequestHeader("X-Rol") String rol) {
         Factura f = facturas.registrar(s, rol);
         if (f.regla() != null) {
-            throw new ReglaIncumplida(f.regla(), FacturaService.mensaje(f.regla()), f.faltante());
+            throw new ReglaIncumplida(f.regla(), FacturaService.mensaje(f.regla()), f.faltante()).sobre("factura", f.id());
+        }
+        if ("rojo".equals(f.nivel()) && intentos != null) {
+            intentos.retencion("factura", f.id());
         }
         return f;
     }

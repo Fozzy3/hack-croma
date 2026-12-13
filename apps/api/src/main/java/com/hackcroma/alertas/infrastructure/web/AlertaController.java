@@ -3,6 +3,7 @@ package com.hackcroma.alertas.infrastructure.web;
 import com.hackcroma.alertas.application.AlertaService;
 import com.hackcroma.alertas.application.ExpedienteMarkdown;
 import com.hackcroma.alertas.application.ExpedienteService;
+import com.hackcroma.alertas.application.IntentosBloqueados;
 import com.hackcroma.alertas.domain.Alerta;
 import com.hackcroma.alertas.domain.PrecisionRegla;
 import java.util.List;
@@ -25,10 +26,12 @@ public class AlertaController {
 
     private final AlertaService alertas;
     private final ExpedienteService expedientes;
+    private final IntentosBloqueados intentos;
 
-    public AlertaController(AlertaService alertas, ExpedienteService expedientes) {
+    public AlertaController(AlertaService alertas, ExpedienteService expedientes, IntentosBloqueados intentos) {
         this.alertas = alertas;
         this.expedientes = expedientes;
+        this.intentos = intentos;
     }
 
     @GetMapping
@@ -40,6 +43,12 @@ public class AlertaController {
     @GetMapping("/precision")
     public List<PrecisionRegla> precision() {
         return alertas.precision();
+    }
+
+    /** Pesos que no se giraron porque una regla bloqueó o retuvo la operación, por regla y por municipio. */
+    @GetMapping("/protegido")
+    public IntentosBloqueados.Protegido protegido() {
+        return intentos.protegido();
     }
 
     @PostMapping("/{id}/liberar")

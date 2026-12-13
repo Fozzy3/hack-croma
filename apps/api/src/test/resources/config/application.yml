@@ -6,3 +6,8 @@ spring:
 # Las pruebas nunca gastan créditos de Croma, aunque el .env tenga la clave.
 croma:
   api-key: ""
+
+# Las pruebas nunca llaman a la TSA de verdad: sin sellado programado y una URL que no existe.
+sello:
+  programado: false
+  tsa-url: http://127.0.0.1:9/tsr

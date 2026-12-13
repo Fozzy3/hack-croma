@@ -1,6 +1,6 @@
 # Blindaje técnico
 
-Tres cosas que muestran que el cuadre no se rompe, que a la IA no le llegan datos personales y que las alertas se calibran con criterio humano.
+Lo que muestra que el cuadre no se rompe, que a la IA no le llegan datos personales, que las alertas se calibran con criterio humano, que la cadena tiene un testigo externo y cuánto dinero frenaron las reglas.
 
 ## 1. Prueba de propiedades del cuadre (fuzzing)
 
@@ -82,3 +82,27 @@ Al resolver una alerta (`POST /alertas/{id}/liberar` o `/confirmar`) el revisor 
 Sin motivo, o con uno que no corresponde a la decisión: `400 datos_invalidos`. El motivo queda en la columna `alerta.motivo` (migración `V20__calibracion_alertas.sql`) y en el bloque de la cadena que sella la decisión.
 
 `GET /alertas/precision` devuelve, por tipo de alerta (regla): confirmadas, descartadas, abiertas, `precision = confirmadas / (confirmadas + descartadas)` (null si nadie ha decidido una) y el conteo por motivo. Solo cuentan las alertas que decidió una persona: las cerradas en cascada al confirmar otra del mismo proveedor, contrato o factura, y los rechazos automáticos, no tienen motivo y no entran. La tabla se ve en la pantalla `/alertas`.
+
+## 4. Sello de tiempo externo de la cadena (RFC 3161)
+
+La cadena prueba que nadie cambió un bloque sin romper los siguientes, pero quien tenga la base podría reescribirla **entera**. Para eso hay un testigo de afuera: una autoridad de sellado de tiempo (TSA) pública firma, con su fecha, el hash de la cabeza de la cadena.
+
+- **Qué sale del servidor:** solo `SHA-256("cadena <hash del último bloque> | estado <huella de Movimientos>")`. Ningún dato.
+- **A dónde:** `SELLO_TSA_URL`, por defecto `https://freetsa.org/tsr`. Solicitud RFC 3161 con SHA-256, nonce y `certReq`.
+- **Cuándo:** cada `SELLO_CADA_MINUTOS` (60) si la cadena o el estado cambiaron desde el último sello (`SELLO_PROGRAMADO=false` lo apaga; en las pruebas está apagado), y a mano con `POST /cadena/sellos` (coordinador o revisor).
+- **Qué se guarda:** la respuesta DER de la TSA tal cual, con la cabeza, la huella, el hash sellado y la fecha firmada (tabla `sello_tiempo`, migración `V22`). Si la TSA no responde o lo que devuelve no sella nuestro hash o nuestro nonce, no se guarda nada y queda una línea en el log; `POST` responde 503.
+- **Cómo se verifica en la API** (`GET /cadena/sellos`, cada vez que se lee): el hash guardado corresponde a la cabeza y la huella; el token sella ese hash; la firma CMS cuadra con el certificado de la TSA incluido en el token (uso `timeStamping`, vigente en esa fecha). La cadena de certificados hasta la raíz solo se comprueba si se configura `SELLO_TSA_CA` (PEM de la raíz). Sin CRL ni OCSP. Todo con Java, sin librerías nuevas.
+- **Cómo se verifica sin la API:** `GET /cadena/sellos/{id}/tsr` descarga el token, y `scripts/sellar_cadena.sh verificar [id]` lo comprueba con `openssl ts -verify` contra la raíz de freetsa. `scripts/sellar_cadena.sh sellar` pide un sello directo a la TSA con openssl, sin pasar por el servidor.
+- **Qué no prueba:** que los datos sean ciertos, solo que en esa fecha la cadena terminaba así. Entre dos sellos, una reescritura sigue siendo posible; el sello acota la ventana a una hora.
+
+La pantalla `/cadena` muestra el último sello y su verificación.
+
+## 5. Radar de intentos frenados
+
+Cada operación que una regla **bloquea** (409 con `regla`) o **retiene para revisión** (asignación en `revision`, factura en rojo por una alerta) queda en la tabla `intento_bloqueado`: regla, monto, actor, proveedor, municipio, módulo y momento.
+
+- **Un solo punto para los bloqueos:** `ApiErrorHandler`, donde toda `ReglaIncumplida` se vuelve 409. Las retenciones se cuentan en `CupoController` y `FacturaController`, al devolver el 201. La respuesta HTTP no cambia y, si el radar falla, solo queda el log.
+- **Transacción propia (`REQUIRES_NEW`):** el intento queda aunque la operación de negocio se revierta. No mueve dinero ni sella bloques, y no entra en la huella de `Movimientos`.
+- **Sin simulacros:** no cuenta `/ataca` (esquema `simulacro_*`) ni el simulador de fases. Además de que esos no pasan por los puntos de arriba, el radar revisa el `search_path` de la transacción: si es un simulacro, no escribe, porque la transacción nueva abriría otra conexión y escribiría en `public`.
+- `GET /alertas/protegido` → `pesosProtegidos`, `intentos`, `bloqueos`, `retenciones`, `porRegla`, `porMunicipio`, `desde`. Los pesos cuentan **una vez por operación**: la factura que quedó en rojo y luego se intentó pagar es un solo monto en dos intentos. El banner de `/alertas` y `/geo` dice «$X millones protegidos antes del giro en Y intentos frenados».
+- Un bloqueo sin fila detrás (C3, C7, C10) usa como monto lo que faltaba, que puede ser 0.

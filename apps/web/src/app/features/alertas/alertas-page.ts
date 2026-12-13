@@ -7,6 +7,7 @@ import { Alerta, Gasto } from '../../core/gasto';
 import { paginaImprimible } from '../../core/imprimible';
 import { pesos } from '../../core/pesos';
 import { ReportesCiudadanos } from '../veeduria/reportes-ciudadanos';
+import { ProtegidoBanner } from './protegido-banner';
 
 const TIPOS: Record<string, string | undefined> = {
   antecedentes: 'Antecedentes',
@@ -53,7 +54,7 @@ const AL_LIBERAR = ['falso_positivo', 'justificado', 'dato_erroneo', 'otro'];
 
 @Component({
   selector: 'app-alertas-page',
-  imports: [DatePipe, KeyValuePipe, ReportesCiudadanos],
+  imports: [DatePipe, KeyValuePipe, ReportesCiudadanos, ProtegidoBanner],
   templateUrl: './alertas-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

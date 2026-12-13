@@ -43,6 +43,7 @@ Duda para el abogado: la Corte tumbó el inciso que extendía las adiciones sin 
 - Cargar solo datos de empresas. Nada de cédulas, cuentas bancarias, teléfonos ni correos.
 - Ser público no elimina las obligaciones: quien usa datos sin autorización previa igual debe cumplir la ley (art. 10).
 - Los bloques de la cadena no llevan datos personales, porque no se pueden borrar.
+- El sello de tiempo externo (freetsa.org, fuera de Colombia) solo recibe un SHA-256 de la cabeza de la cadena y la huella del estado: no es un dato personal ni permite reconstruir datos.
 - A ClickHouse Cloud, Croma y el modelo de IA no se envían datos personales: la ley limita transferirlos a otros países (art. 26).
 - Antes de cada llamada a DeepInfra, un filtro determinista tapa cédulas, teléfonos y correos (`[CEDULA]`, `[TEL]`, `[EMAIL]`) y deja NIT, valores y CUFE: [blindaje.md](blindaje.md#2-datos-personales-tapados-antes-de-la-ia). El audio que va a Whisper no pasa por ese filtro.
 - La consulta de la Contraloría en Croma no recibe NIT, solo documentos de personas. Queda por fuera del mínimo.

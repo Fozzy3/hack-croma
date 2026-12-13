@@ -5,6 +5,8 @@
   </div>
 </header>
 
+<app-protegido-banner />
+
 @if (error(); as mensaje) {
   <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
 }

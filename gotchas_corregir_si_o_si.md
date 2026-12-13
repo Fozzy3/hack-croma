@@ -229,3 +229,23 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Caché en memoria:** el guion y el MP3 se guardan en memoria. Después de reiniciar, `/rendicion/audio/{huella}` da 404 hasta que se vuelva a pedir la rendición.
 - [ ] **Bloques en la cadena:** se crea un bloque por cada huella distinta, o sea al menos uno por municipio cada día que alguien lo pida.
 - [ ] **`RENDICION_ELEVENLABS` vacía en el `.env`** rompe el arranque. Dejarla comentada.
+
+## 20. Sello de tiempo externo de la cadena (RFC 3161, `/cadena/sellos`)
+
+- [ ] **⚠️ Nunca se selló con freetsa.org de verdad.** El 12 de diciembre en la noche freetsa respondió **500 con una página HTML**, incluso a una solicitud hecha con `openssl ts -query` y `curl`: estaba caída, no es el código. Todo se probó con una TSA local de openssl (`src/test/resources/sello/generar.sh`). Antes de la demo correr `SELLO_TSA_REAL=1 mvn test -Dtest=TsaRealTest` (manda un hash al azar). Si freetsa sigue caída, poner otra TSA en `SELLO_TSA_URL` (por ejemplo `http://timestamp.digicert.com`) y probarla igual.
+- [ ] **Tokens reales sin probar en el lector propio:** el lector DER es nuestro, sin BouncyCastle. Soporta RSA y ECDSA con SHA-1/256/384/512 y DER de largo definido. Si una TSA responde en BER o con RSASSA-PSS, el sello no se guarda (queda en el log).
+- [ ] **Cadena de certificados:** sin `SELLO_TSA_CA` la API solo comprueba la firma con el certificado que trae el token, no que sea de freetsa. Para la cadena completa: poner `SELLO_TSA_CA` con el PEM de https://freetsa.org/files/cacert.pem, o usar `scripts/sellar_cadena.sh verificar`. Sin CRL ni OCSP.
+- [ ] **`scripts/sellar_cadena.sh`:** no se corrió contra la API (sí la verificación de openssl contra la TSA local). Necesita `jq`, `curl` y `openssl`.
+- [ ] **Programado:** sella cada hora si hubo cambios, 5 minutos después de arrancar. No se probó corriendo. Si hay dos instancias de la API sobre la misma base, cada una sella por su lado.
+- [ ] **Navegador:** la tarjeta «Testigo externo» de `/cadena` (botón «Sellar ahora», descarga del `.tsr`) no se abrió. Solo compila.
+- [ ] **Pitch:** el sello prueba que la cadena terminaba así en esa fecha, no que los datos sean ciertos. Entre dos sellos (una hora) una reescritura sigue siendo posible.
+
+## 21. Radar de intentos frenados (`GET /alertas/protegido`, banner en `/alertas` y `/geo`)
+
+- [ ] **⚠️ Reintentos inflan los pesos:** cada `POST /asignaciones` bloqueado crea una asignación bloqueada nueva, así que la misma compra reintentada 5 veces cuenta 5 veces su monto. Solo se deduplica por fila (asignación o factura), no por «la misma compra».
+- [ ] **⚠️ Pitch:** «protegido» es «frenado antes del giro», no «fraude evitado». Una retención que el revisor luego libera sigue contando. Lo que entra a la cuenta: todo 409 por regla (C, P, U, F) y toda asignación en revisión o factura en rojo al registrarla.
+- [ ] **No cuenta:** alertas que aparecen después de registrar la factura (por ejemplo, la llamada a beneficiarios) hasta que alguien intenta pagar y sale F5. Tampoco cuenta lo que se frena dentro de `/ataca` o del simulador de fases (a propósito).
+- [ ] **Sin monto:** C3, C7, C10 y el rebloqueo al liberar una alerta (`/alertas/{id}/liberar`) cuentan con lo que faltaba como monto, que puede ser 0.
+- [ ] **Datos de la demo:** el tour y `scripts/demo.sh` generan intentos frenados de verdad; el banner los va a mostrar. Revisar la cifra antes de presentar.
+- [ ] **Navegador:** el banner no se abrió en `/alertas` ni en `/geo`. Solo compila. Si la API falla, el banner no se muestra.
+- [ ] **Migración V22:** solo corrió en la base de prueba.

@@ -29,6 +29,10 @@ public class CupoController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ReputacionService reputacion;
 
+    /** El radar de intentos frenados: cuenta las que quedan en revisión. Los bloqueos los cuenta ApiErrorHandler. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.hackcroma.alertas.application.IntentosBloqueados intentos;
+
     public CupoController(CupoService cupo) {
         this.cupo = cupo;
     }
@@ -101,11 +105,14 @@ public class CupoController {
     public Asignacion asignar(@RequestBody SolicitudAsignacion s, @RequestHeader(ROL) String rol) {
         Asignacion a = cupo.asignar(s, rol);
         if (a.regla() == null) {
+            if ("revision".equals(a.estado()) && intentos != null) {
+                intentos.retencion("asignacion", a.id());
+            }
             return a;
         }
         // P3 dice qué reportó la comunidad y cuánto bajó el cupo; las demás, su texto de siempre.
         throw new ReglaIncumplida(a.regla(), "P3".equals(a.regla()) && reputacion != null ? reputacion.mensaje(a.proveedorId())
-                : CupoService.mensaje(a.regla()), a.faltante());
+                : CupoService.mensaje(a.regla()), a.faltante()).sobre("asignacion", a.id());
     }
 
     public record NuevoActor(String nombre, String tipo) {

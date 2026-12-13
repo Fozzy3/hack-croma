@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 
-import { apiError } from '../../core/api';
-import { Block, Ledger, Verification } from './ledger.service';
+import { API_BASE, apiError, rol } from '../../core/api';
+import { Block, Ledger, Sello, Verification } from './ledger.service';
 
 type Estado = 'idle' | 'check' | 'ok' | 'bad';
 
@@ -21,6 +21,11 @@ export class LedgerPage implements OnInit {
   readonly seleccionado = signal<Block | null>(null);
   readonly estado = signal<Estado>('idle');
   readonly error = signal('');
+  readonly sello = signal<Sello | null>(null);
+  readonly sellando = signal(false);
+  readonly errorSello = signal('');
+  readonly rol = rol;
+  readonly apiBase = API_BASE;
 
   ngOnInit(): void {
     void this.cargar();
@@ -31,6 +36,7 @@ export class LedgerPage implements OnInit {
       this.bloques.set(await this.ledger.chain());
       this.error.set('');
       await this.verificar();
+      void this.cargarSello();
     } catch (err) {
       this.error.set(`No se pudo leer la cadena: ${apiError(err)}`);
       this.estado.set('bad');
@@ -47,6 +53,38 @@ export class LedgerPage implements OnInit {
       this.verificacion.set(null);
       this.estado.set('bad');
       this.error.set(`No se pudo verificar: ${apiError(err)}`);
+    }
+  }
+
+  async cargarSello(): Promise<void> {
+    try {
+      this.sello.set((await this.ledger.sellos())[0] ?? null);
+    } catch {
+      this.sello.set(null);
+    }
+  }
+
+  /** Pide un sello ahora. Si la TSA no responde, la API no guarda nada y lo dice. */
+  async sellar(): Promise<void> {
+    this.sellando.set(true);
+    this.errorSello.set('');
+    try {
+      this.sello.set(await this.ledger.sellar());
+    } catch (err) {
+      this.errorSello.set(apiError(err));
+    } finally {
+      this.sellando.set(false);
+    }
+  }
+
+  etiquetaSello(s: Sello): string {
+    switch (s.verificacion.estado) {
+      case 'verificado':
+        return s.verificacion.cadenaConfiable ? 'Verificado: firma y cadena de certificados' : 'Verificado: sella nuestro hash y la firma de la TSA cuadra';
+      case 'sin_verificar_firma':
+        return 'Sella nuestro hash; la firma no se pudo comprobar aquí';
+      default:
+        return 'No verifica: ' + s.verificacion.detalle;
     }
   }
 
