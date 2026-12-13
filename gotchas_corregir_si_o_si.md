@@ -149,10 +149,49 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 13. Máquina del tiempo del sismo (`/contrafactual`, `GET /analisis/contrafactual`)
 
-- [ ] **⚠️ Cifras sin comprobar en vivo:** ni retenidos, ni montos, ni desglose, ni lo ya pagado. Comprobarlas con la API conectada a la bodega antes de decirlas en el pitch.
+- [x] **Cifras comprobadas en vivo** el 12 de diciembre de 2026, contra la bodega:
+  - Retenidos: **115 de 1.320** contratos del sismo en SECOP II (8,7 %).
+  - Valor retenido: **$213.016 millones**, el 68,5 % del valor total.
+  - De lo retenido ya se habían pagado **$10.458 millones**.
+  - Tiempo de respuesta en frío: 10 s.
+- [ ] **⚠️ El precio atípico explica 97 de los 115** y es una aproximación: valor del contrato más de 10 veces la mediana de su UNSPSC. **En el pitch, decir "habría quedado retenido para revisión", nunca "sobrecosto".**
 - [ ] **Tiempo de respuesta:** el límite es de 15 s. `v_direccion_repetida` no está materializada y recorre unas 270 mil filas, así que el primer cálculo en frío podría pasarse.
 - [ ] **El precio atípico es una aproximación:** más de 10 veces la mediana UNSPSC del año, no la regla de la app de +30 % por ítem. Dirección, matrícula y precios se leen como están hoy, no como estaban el día de la firma.
 - [ ] **El monto retenido es el valor total del contrato,** también cuando el control real actuaría sobre una sola factura.
 - [ ] **"Ya pagado":** suma `fact_pago` con `fecha_pago`. Se supone que si tiene fecha, se pagó.
 - [ ] **Fuentes vacías:** `core.corte` está vacía, así que la lista de fuentes llega vacía. La pantalla muestra en su lugar la fecha de descarga.
 - [ ] **Navegador:** la pantalla no se abrió en un navegador.
+
+## 14. Blindaje técnico (fuzzing, datos personales antes de la IA, calibración de alertas)
+
+- [x] **Fuzzing de 10.000 operaciones:** pasó sin violar ninguna invariante, en 659 s, con la semilla `45303848218717`. Por defecto la suite corre 1.000 operaciones, en unos 30 s.
+- [ ] **Qué no cubre el fuzzer:**
+  - [ ] Cotizaciones con colusión.
+  - [ ] `llamadas.cerrar`.
+  - [ ] Precios de referencia variables: el simulado siempre devuelve $1 M.
+  - [ ] Las fases de la urgencia.
+  - [ ] La banda geográfica.
+  - [ ] Concurrencia: corre en un solo hilo.
+- [ ] **Datos personales que siguen saliendo hacia la IA:**
+  - [ ] El audio que va a Whisper no se tapa.
+  - [ ] Lo que se dice en la llamada de ElevenLabs no se tapa.
+  - [ ] Una cédula escrita sin la palabra "cédula" o "C.C." pasa sin tapar, a propósito.
+- [ ] **Un monto que parece celular se tapa:** un monto sin puntos que parece un número de celular, como "3001234567", sin "$" ni "pesos" cerca, se tapa como `[TEL]`.
+- [ ] **Sin prueba real con DeepInfra:** el filtro no se probó con DeepInfra en vivo ni con PDFs de facturas reales.
+- [ ] **Motivo al resolver alertas:** `POST /alertas/{id}/liberar` y `/confirmar` ahora **exigen** `motivo`. Cualquier cliente viejo que no lo mande recibe 400. Ya se actualizaron el tour, `demo.sh` y `carga.js`.
+- [ ] **Navegador:** la tabla "Precisión de cada regla" de `/alertas` no se revisó visualmente.
+
+## 15. Reputación que mueve el cupo (regla P3, `/proveedores/{nit}/reputacion`, `POST /demo/reputacion`)
+
+- [ ] **Navegador:** no se abrieron ni la curva SVG, ni la tarjeta de demo en `/proveedores`, ni el aviso en `/cupo`.
+- [ ] **Pesos y bandas sin calibrar:** son una propuesta, no están calibrados con entregas reales: −15, −10, −8 y +1, con bandas en 80 y 50.
+- [ ] **Base del recorte:** si el proveedor no tiene monto máximo propio, la base es su contrato aceptado más grande. Confirmar que esa es la regla que queremos.
+- [ ] **Integridad:** `reputacion_evento` no entra en la huella de `Movimientos`. La curva solo la prueba el texto sellado de cada cambio.
+- [ ] **Reportes ciudadanos sin rol:** los reportes pueden bajar el máximo a 0, pero nunca abren la alerta `reputacion_critica`, porque no hay un rol que la firme.
+- [ ] **Liberar la alerta no rehabilita:** liberar la alerta `reputacion_critica` no rehabilita al proveedor. Eso solo lo hace `POST /proveedores/{nit}/reputacion/rehabilitar`.
+- [ ] **Demo:** el contrato de 15 tanques puede quedar en revisión si la bodega marca el precio. Igual pasa P3.
+
+## 16. Base de datos y migraciones
+
+- [ ] **⚠️ Flyway y el orden de las migraciones:** las ramas en paralelo crearon V13 a V21 en desorden (no hay V15, V17 ni V19). Toda base que se haya migrado a medias rechaza el arranque. Me pasó con la base local de desarrollo, que tenía V14 y V16 pero no V13. En local se arregla con `SPRING_FLYWAY_OUT_OF_ORDER=true`. **Antes de desplegar, revisar `flyway_schema_history` en producción.** Si falta alguna versión intermedia, poner esa variable al arrancar.
+- [ ] **Conexiones de Postgres:** con varias suites corriendo al tiempo, Postgres se queda sin conexiones ("too many clients"). No es un error del código, pero conviene saberlo.
