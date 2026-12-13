@@ -9,7 +9,7 @@
 #tarj{position:absolute;left:580px;top:150px;width:1270px;height:714px;overflow:hidden;background:#f5f5f2}#tarj img{position:absolute;left:0;top:0;transform-origin:0 0;width:1270px}#caja{position:absolute;border:6px solid #e0b35a}
 #nota{position:absolute;right:70px;top:880px;font-size:26px;color:#c4cbd2}
 </style><body><div id="riel"></div><div id="izq"></div><div id="tarj"><div id="caja"></div></div><div id="nota"></div><script>
-const C='capturas/', V='../../../../docs/video/pantallas/', F='Empresas y datos ficticios';
+const C='capturas/', V='../../../../docs/video/pantallas/';
 const PASOS=['Presupuesto','Prueba de fraudes','Llamada a la familia','Reclamo ciudadano','Auditoría'];
 const FR=['Factura repetida','Empresa de papel','Cotizaciones calcadas','Beneficiario fantasma','Entrega que no llegó'];
 const lista=k=>FR.map((x,i)=>`<div class="li ${i<k?'si':''}"><i>${i<k?'✓':''}</i>${x}</div>`).join('');
@@ -18,35 +18,35 @@ const P={
 cifras:{de:9,a:15.5,paso:0,nota:'SECOP II, consulta del 12 de diciembre de 2026',k:[
  [9,C+'02-contratos-reales.png',[0,0,1],''],[9.5,C+'02-contratos-reales.png',[0,0,1],'<span class="n">1.215</span><span class="s">contratos después del sismo</span>'],
  [12.3,C+'02-contratos-reales.png',[0,0,1],'<span class="n">1.215</span><span class="s">contratos después del sismo</span><span class="n">89 %</span><span class="s">del valor, sin concurso</span>']]},
-vista:{de:25,a:30,paso:-1,nota:F,k:[
+vista:{de:25,a:30,paso:-1,nota:'',k:[
  [25,C+'03-inicio.png',[.155,.02,.83],'<h1>KUPO sigue cada peso</h1><p>Del presupuesto a la familia que recibe la ayuda.</p>'],
  [27.2,C+'03-inicio.png',[.3,.165,.695],'<h1>Antes de contratar</h1><p>¿Hay plata? ¿La empresa es confiable?</p>',[.325,.196,.655,.17]],
  [28.4,C+'03-inicio.png',[.3,.168,.695],'<h1>Antes de pagar</h1><p>¿La ayuda sí llegó?</p>',[.325,.378,.655,.16]]]},
-presupuesto:{de:30,a:43.3,paso:1,nota:F,k:[
+presupuesto:{de:30,a:43.3,paso:1,nota:'',k:[
  [30,C+'04a-presupuesto.png',[.155,.1,.845],'<h1>Cada compra tiene un tope</h1><p>El presupuesto se reparte entre agua, vivienda, salud y vías.</p>'],
  [32,C+'04b-pide-de-mas.png',[.17,.19,.53],'<h1>Piden $60 millones</h1><p>Para agua solo quedan <b>$20 millones</b>.</p>',[.178,.236,.52,.056]],
  [37.1,C+'04c-bloqueo.png',[.353,.205,.53],'<h1>KUPO bloquea el contrato</h1><p>Y explica por qué: <b>faltan $40 millones</b>.</p>',[.36,.436,.516,.058]],
  [38.9,C+'04d-tope-antes.png',[.353,.205,.53],'<h1>Un aporte se retira</h1><p>El fondo pierde $300 millones.</p>'],
  [40.6,C+'04e-tope-baja.png',[.353,.205,.53],'<h1>El tope baja solo</h1><p>De $300 a <b>$210 millones</b>. Lo firmado se respeta; lo nuevo no entra.</p>',[.36,.25,.516,.115]]]},
-fraudes:{de:45.5,a:58.9,paso:2,nota:F+'. Simulacro en una base aparte',k:[
+fraudes:{de:45.5,a:58.9,paso:2,nota:'Simulacro en una base aparte',k:[
  [45.5,C+'05-0-intentos.png',[.155,.02,.845],'<h1>Cinco trampas</h1>'+lista(0)],
  ...[1,2,3,4,5].map(i=>[45.6+i,C+`05-${i}-intentos.png`,[.155,.02,.845],'<h1>Cinco trampas</h1>'+lista(i)]),
  [51.2,C+'05-5-intentos.png',[.58,.035,.4],'<h1>5 de 5 frenadas</h1>'+lista(5),[.644,.068,.318,.05]],
  [53,C+'05-5-intentos.png',[.58,.035,.4],'<span class="n" style="font-size:108px">$178,5 M</span><span class="s">intentaron sacar</span>',[.644,.118,.159,.05]],
  [56.4,C+'05-5-intentos.png',[.58,.035,.4],'<span class="n" style="font-size:108px">$178,5 M</span><span class="s">intentaron sacar</span><span class="n" style="font-size:108px;color:#79c7a0">$0</span><span class="s">girados</span>',[.803,.118,.159,.05]]]},
-llamada:{de:64,a:75.5,paso:3,nota:F,k:[
+llamada:{de:64,a:75.5,paso:3,nota:'',k:[
  [64,C+'06b-contrato-en-regla.png',[.155,.01,.845],'<h1>KUPO llama a la familia</h1><p>Y compara su respuesta con los papeles.</p>'],
  [66.4,V+'16-pago-frenado.webp',[.17,.655,.375],'<h1>Los papeles, en regla</h1><p>La factura es válida y no se había cobrado.</p>',[.183,.725,.3,.018]],
  [68.2,V+'16-pago-frenado.webp',[.17,.655,.375],'<h1>La familia dice que no</h1><p>De cinco personas, una no recibió.</p>',[.183,.76,.355,.035]],
  [71.1,V+'16-pago-frenado.webp',[.17,.655,.375],'<h1>El pago se frena</h1><p>La factura queda detenida, aunque los papeles estén bien.</p>',[.183,.742,.16,.018]],
  [72.6,V+'17-decide-una-persona.webp',[.27,.31,.46],'<h1>Decide una persona</h1><p>Revisa el caso y deja escrita su razón.</p>']]},
-reclamo:{de:78.3,a:88.4,paso:4,nota:F,k:[
+reclamo:{de:78.3,a:88.4,paso:4,nota:'',k:[
  [78.3,C+'07b-sus-ayudas.png',[.155,.07,.69],'<h1>La familia puede reclamar</h1><p>Entra y ve las ayudas a su nombre.</p>'],
  [80.8,C+'07c-alternativas.png',[.17,.005,.66],'<h1>Tres caminos</h1><p>Petición, veeduría o tutela. KUPO recomienda según el caso.</p>'],
  [82.9,C+'07d-borrador.png',[.17,.145,.66],'<h1>Un borrador listo</h1><p>Con los hechos y la ley. La persona lo lee y lo corrige.</p>'],
  [84.3,C+'07e-seguimiento.png',[.17,.06,.66],'<h1>Un número para seguirlo</h1><p>Cada caso muestra en qué va.</p>',[.178,.111,.645,.125]],
  [85.6,C+'07d-borrador.png',[.17,.145,.66],'<h1>La última palabra es suya</h1><p>KUPO no presenta nada por ella.</p>']]},
-auditoria:{de:88.4,a:95,paso:5,nota:F,k:[
+auditoria:{de:88.4,a:95,paso:5,nota:'',k:[
  [88.4,C+'08a-auditoria.png',[.155,.0,.845],'<h1>Todo queda sellado</h1><p>Cada movimiento, con su hora y quién lo hizo.</p>'],
  [91.2,V+'19-auditoria-alterada.webp',[.17,.09,.55],'<h1>Si alguien lo cambia, se nota</h1><p>KUPO señala el registro alterado.</p>',[.188,.181,.208,.034]],
  [93,C+'08b-huella.png',[.27,.125,.46],'<h1>Su huella digital</h1><p>Cada registro lleva la del anterior. No se puede borrar uno sin romper la cadena.</p>']]}};
