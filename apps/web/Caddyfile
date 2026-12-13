@@ -25,7 +25,7 @@
 {$ESQUEMA:https}://{$DOMINIO} {
 	import cabeceras
 	# Si el front empieza a llamar a otro servicio, hay que agregarlo en connect-src.
-	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.{$DOMINIO} https://api.elevenlabs.io wss://api.elevenlabs.io https://livekit.rtc.elevenlabs.io wss://livekit.rtc.elevenlabs.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.{$DOMINIO} wss://api.{$DOMINIO} https://api.elevenlabs.io wss://api.elevenlabs.io https://livekit.rtc.elevenlabs.io wss://livekit.rtc.elevenlabs.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 	root * /srv
 	encode zstd gzip
 
@@ -67,6 +67,8 @@
 
 {$ESQUEMA:https}://api.{$DOMINIO} {
 	import cabeceras
+	# /vivo es un WebSocket: forward_auth lo revisa como a cualquier GET y reverse_proxy hace el upgrade solo
+	# (probado con caddy:2.11, también con encode). No necesita nada más.
 	encode zstd gzip
 	request_body {
 		max_size 5MB

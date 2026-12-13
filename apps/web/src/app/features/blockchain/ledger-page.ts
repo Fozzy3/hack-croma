@@ -12,6 +12,7 @@ import { Paginador } from '../../shared/paginador';
 import { Pestana, Pestanas } from '../../shared/pestanas';
 import { Cupo } from '../cupo/cupo.service';
 import { Block, Ledger, Sello, Verification } from './ledger.service';
+import { enVivo } from '../../core/vivo';
 
 type Estado = 'idle' | 'check' | 'ok' | 'bad';
 
@@ -71,6 +72,9 @@ export class LedgerPage implements OnInit {
   readonly rol = rol;
   readonly apiBase = API_BASE;
 
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo('*', () => this.refrescar());
+
   ngOnInit(): void {
     void this.cargar();
   }
@@ -87,6 +91,15 @@ export class LedgerPage implements OnInit {
       this.error.set(`No se pudo leer la cadena: ${apiError(err)}`);
       this.estado.set('bad');
     }
+  }
+
+  /** Un bloque nuevo (aviso de /vivo): la lista y la verificación, sin pasar por «verificando» ni tocar los errores. */
+  async refrescar(): Promise<void> {
+    if (this.contratoId()) await Promise.all([this.gasto.cargarFacturas(), this.cupo.cargar()]);
+    const [bloques, resultado] = await Promise.all([this.ledger.chain(), this.ledger.verify()]);
+    this.todos.set([...bloques].reverse());
+    this.verificacion.set(resultado);
+    this.estado.set(resultado.valid ? 'ok' : 'bad');
   }
 
   async verificar(): Promise<void> {

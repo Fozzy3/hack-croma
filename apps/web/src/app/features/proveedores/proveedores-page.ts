@@ -9,6 +9,7 @@ import { aPesos, pesos } from '../../core/pesos';
 import { Pestana, Pestanas } from '../../shared/pestanas';
 import { ReputacionProveedor } from './reputacion';
 import { VozComunidad } from './voz-comunidad';
+import { enVivo } from '../../core/vivo';
 
 const ESTADOS = { aprobado: 'Aprobado', revision: 'En revisión', rechazado: 'Rechazado' };
 
@@ -53,6 +54,9 @@ export class ProveedoresPage implements OnInit {
   readonly errorPolitica = signal('');
   /** El proveedor cuya curva de reputación se muestra. */
   readonly verReputacion = signal<Proveedor | null>(null);
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['proveedores', 'alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

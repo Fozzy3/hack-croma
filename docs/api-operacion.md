@@ -41,6 +41,23 @@ Los bloqueos por regla también se repiten igual. Una falla 5xx suelta la llave:
 
 El 429 trae `Retry-After` con los segundos de espera. Quienes comparten una red, como el wifi del evento, comparten también el límite.
 
+## En vivo (`/vivo`)
+
+WebSocket simple (sin STOMP) para que los navegadores sepan qué cambió sin consultar a cada rato. Solo habla el servidor y nunca manda datos del negocio:
+
+```json
+{"tipo":"cambio","area":"facturas","id":12,"bloque":345}
+{"tipo":"ping"}
+```
+
+- **De dónde sale.** De un solo lugar: `LedgerService.append`, por donde pasa toda escritura que se sella. Se avisa **después del commit** (`@TransactionalEventListener(AFTER_COMMIT)`); lo que se revierte, como los simulacros de `/ataca` y del agente atacante, no avisa nada.
+- **Áreas.** `cupo` (actores, compromisos, rubros, puntos, asignaciones), `alertas`, `facturas` (también recibidos y radar), `proveedores` (también política, colusión y reputación), `llamadas` (también sorteos), `beneficiarios` (lotes y zonas), `veeduria` (reportes ciudadanos) y `cadena` para lo demás. Todo aviso implica un bloque nuevo en la cadena. `id` es el primer `#n` del sello y no va si en la ráfaga hubo varios registros.
+- **Ráfagas.** Por área, el primer cambio espera 300 ms (`app.vivo.espera-ms`) a que lleguen los demás, y entre dos avisos de la misma área pasa al menos 1 s (`app.vivo.intervalo-ms`). Una carga de cientos de bloques llega como pocos avisos.
+- **Conexiones.** Un `ping` cada 25 s (`app.vivo.latido-s`) mantiene viva la conexión en los proxies. Máximo 8 conexiones por IP (`app.vivo.por-ip`): la novena recibe 429 en el handshake.
+- **Seguridad.** El handshake solo acepta los orígenes de `CORS_ORIGINS`. En producción pasa por el `forward_auth` de Caddy como cualquier petición a `api.<dominio>`, y la cookie de la demo lo manda a `api-demo`: cada modo oye solo sus cambios. `ApiTokenFilter` y `LimitesFilter` no lo frenan (es un GET).
+- **Web.** `core/vivo.ts` abre una sola conexión (wss en https), reconecta con espera exponencial y azar, se pausa con la pestaña oculta y al volver refresca una vez. Cada pantalla vuelve a pedir en silencio solo lo que muestra. El punto junto a la etiqueta de modo dice «en vivo» o «reconectando».
+- **Una sola copia de la API.** Los avisos viven en memoria; con varias copias habría que repartirlos (por ejemplo, LISTEN/NOTIFY de Postgres).
+
 ## Salud
 
 `GET /health` responde el estado general y, en `components`, el de cada servicio con lo que tardó en milisegundos:

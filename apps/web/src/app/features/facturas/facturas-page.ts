@@ -6,6 +6,7 @@ import { Gasto } from '../../core/gasto';
 import { hilo, sigue } from '../../core/hilo';
 import { cortar } from '../../core/paginas';
 import { pesos } from '../../core/pesos';
+import { enVivo } from '../../core/vivo';
 import { Paginador } from '../../shared/paginador';
 import { Pestana, Pestanas } from '../../shared/pestanas';
 import { Cupo } from '../cupo/cupo.service';
@@ -43,6 +44,9 @@ export class FacturasPage implements OnInit {
   readonly pagina = signal(1);
   readonly porPagina = signal(10);
   readonly hoja = computed(() => cortar(this.facturas(), this.pagina(), this.porPagina()));
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['facturas', 'llamadas', 'cupo', 'alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

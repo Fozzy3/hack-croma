@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 
 import { Api } from '../../core/api';
 import { pesos } from '../../core/pesos';
+import { enVivo } from '../../core/vivo';
 
 /** Lo que devuelve GET /alertas/protegido. */
 export interface Protegido {
@@ -60,6 +61,9 @@ export class ProtegidoBanner implements OnInit {
     const valor = this.datos()?.pesosProtegidos ?? 0;
     return valor >= 1e6 ? `$${MILLONES.format(valor / 1e6)} millones` : pesos(valor);
   });
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

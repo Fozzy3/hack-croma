@@ -19,6 +19,7 @@ import { PrecioGeografico } from './precio-geografico';
 import { PrecioReferencia, Asignacion, Compromiso, Cupo, Fase, Rubro, Simulacion, porQueNo } from './cupo.service';
 import { CuadreEnFecha } from './cuadre-en-fecha';
 import { LimiteReputacion } from './limite-reputacion';
+import { enVivo } from '../../core/vivo';
 
 type Dialogo =
   | { tipo: 'actor' }
@@ -136,6 +137,9 @@ export class CupoPage implements OnInit {
     const mayores = rubros.map((r) => Math.max(r.tope, r.asignado + this.propuesto(r)));
     return Math.max(1, ...mayores);
   });
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['cupo', 'proveedores', 'alertas'], () => this.cargar());
 
   ngOnInit(): void {
     // «Nuevo contrato» trae aquí: el formulario a la vista, que en el celular queda al final.

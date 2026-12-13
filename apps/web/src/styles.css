@@ -127,6 +127,12 @@ button.link {
   border: 1px solid #5b636b; border-radius: var(--r-control);
 }
 .modo-datos--real { color: #8db4d9; border-color: #8db4d9; }
+/* En vivo (/vivo): verde si llegan los avisos, ámbar mientras reconecta. Sin texto a la vista. */
+.vivo-punto {
+  display: inline-block; width: .45rem; height: .45rem; margin-right: .4rem; vertical-align: .05rem;
+  border-radius: 50%; background: #5fbf7f;
+}
+.vivo-punto--off { background: #d9a441; }
 @media (min-width: 861px) { .brand:has(+ .modo-datos) { margin-bottom: .35rem; } }
 @media (max-width: 860px) { .modo-datos { order: 5; flex: 1 1 100%; margin: 0; padding: 0; border: 0; } }
 /* En pantallas bajas se desplaza el menú; el rol y «Salir» siempre quedan a la vista. */

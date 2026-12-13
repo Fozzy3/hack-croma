@@ -94,7 +94,7 @@ Quien entra con Google ve solo datos reales; solo la demo tiene datos ficticios.
 | `api` (Google) | `real` | `POSTGRES_DB` | El escenario real del sismo, cargado por el servicio `real` |
 | `api-demo` («Probar la demo») | `demo` | `DEMO_DB` | La demo ficticia de `scripts/demo.sh`, igual que antes |
 
-`GET /modo` responde `{modo, fuente, corte}`. La web lo lee al entrar y pone en la barra lateral «Datos reales · SECOP/RUES (corte …)» o «Demo con datos ficticios». El corte es el de `core.corte` en la bodega o, si no lo trae, la firma del contrato del sismo más reciente.
+`GET /modo` responde `{modo, fuente, corte, soloLectura}`. La web lo lee al entrar y pone en la barra lateral «Datos reales · SECOP/RUES (corte …)» o «Demo con datos ficticios». El corte es el de `core.corte` en la bodega o, si no lo trae, la firma del contrato del sismo más reciente.
 
 En modo `real` la API rechaza con **409 `solo_en_demo`** todo lo que inventa datos: la demo sintética de entregas (`POST /beneficiarios/demo`), la llamada a las familias con respuestas simuladas (`POST /facturas/{id}/llamadas`), inscribir empresas ficticias (NIT `999…`) y guardar comparaciones de colusión con ellas. La web esconde esos botones, el tour de la demo y los ejemplos con empresas ficticias. Los simulacros (`/demo/ataques`, `/demo/reputacion`, `/demo/redteam`) siguen en los dos modos: se revierten y no tocan los datos del negocio. El agente atacante guarda el resumen de sus corridas y su cola de propuestas, y el panel las marca como simulacro.
 
@@ -102,7 +102,7 @@ En modo `real` la API rechaza con **409 `solo_en_demo`** todo lo que inventa dat
 
 1. Si la API no tiene la bodega (`ANALISIS_DB_*` vacías o sin respuesta: `/analisis/estado` no dice `configurado: true`), lo escribe en el log y no hace nada. La base principal queda vacía; nunca se llena con datos ficticios.
 2. Si la base principal ya tiene actores, no hace nada. Nunca vuelve a cargar sobre datos.
-3. Si está vacía, corre `scripts/escenario_sismo.py` contra `http://api:8080` una sola vez: las 5 entidades que más contrataron por el sismo como actores, sus compromisos reales, rubros por UNSPSC, los proveedores con su matrícula, CIIU y dirección del RUES, una asignación por contrato y, en los aceptados, las facturas que SECOP II publica en su plan de pagos (número, fecha, valor y CUFE reales). Todo entra por la API, con las reglas del control previo y sellado en la auditoría. En local tardó unos 25 minutos: cada proveedor se verifica contra la bodega (unos 20 s cada uno) y las escrituras tienen límite por minuto.
+3. Si está vacía, corre `scripts/escenario_sismo.py` contra `http://api:8080` una sola vez: las 5 entidades que más contrataron por el sismo como actores, sus compromisos reales, rubros por UNSPSC, los proveedores con su matrícula, CIIU y dirección del RUES, una asignación por contrato y, en los aceptados, las facturas que SECOP II publica en su plan de pagos (número, fecha, valor y CUFE reales). Todo entra por la API, con las reglas del control previo y sellado en la auditoría. En local tarda unos 2,5 minutos (212 bloques): la verificación de cada proveedor lee sus vecinas por dirección de `mart.mv_direccion_proveedor` (`datos/sql/22_direccion.sql`, hay que crearla en la bodega) en vez de recorrer `core.dim_proveedor` con una regexp, que tomaba unos 25 minutos en total.
 
 Con el corte del 7 de diciembre quedaron 5 actores, 6 rubros, 65 proveedores (47 aprobados, 18 en revisión) y 78 asignaciones: 55 bloqueadas (45 por el tope de la fase, U2, y 10 por proveedor sin aprobar, P1) y 23 en revisión (sin precio de referencia). Ninguna queda aceptada sola, así que la carga inicial no trae facturas: el script no decide por el supervisor. Cuando el supervisor libere contratos, las facturas reales de esos contratos se cargan con:
 
@@ -112,7 +112,21 @@ docker compose run --rm --entrypoint python real -I /real/escenario_sismo.py --a
 
 No repite un CUFE ya registrado. Las facturas quedan con la alerta «ya se cobró en SECOP» (es cierto: SECOP ya las pagó) y esperando el recibido.
 
-Al terminar escribe un resumen (`docker compose logs real`) y se queda en espera. No inventa beneficiarios, llamadas, recibidos ni reportes ciudadanos: esas pantallas empiezan vacías y lo dicen («Aún no hay … reales»).
+Al terminar escribe un resumen (`docker compose logs real`).
+
+**Al día, sin ruido.** Después de la carga (o al arrancar sobre una base que ya tiene actores), el servicio `real` corre cada `SYNC_MINUTOS` (30 por defecto; `0` lo apaga) `escenario_sismo.py --nuevos`, que solo agrega lo nuevo y real de la bodega:
+
+- los contratos del sismo que aparecieron para las entidades ya cargadas (no suma entidades, rubros ni compromisos: un contrato que no cabe queda bloqueado por las reglas, como en la carga inicial);
+- el proveedor de cada contrato nuevo, si está en el RUES (si no, el contrato se omite);
+- las facturas con CUFE de SECOP II de los contratos aceptados, incluidas las de los que un revisor liberó (lo mismo que `--solo-facturas`).
+
+Lo ya registrado se reconoce por el acto (`SECOP II <id>`) y por el CUFE: correrlo dos veces no duplica nada. Deja una línea por pasada, por ejemplo `[real] sincronización: nuevos: contratos bloqueada 2, facturas 3 (14 s)` o `[real] sincronización: sin novedades (omitidos: sin RUES 4) (9 s)`. Solo corre con la API en modo `real` y con bodega; la demo (`api-demo`) nunca se toca. `docker compose stop real` corta la pasada en curso y sale. Para una pasada a mano:
+
+```bash
+docker compose run --rm --entrypoint python real -I /real/escenario_sismo.py --api http://api:8080 --nuevos
+```
+
+Cada escritura entra por la API, se sella en la auditoría y avisa por WebSocket (`/vivo`) a los navegadores abiertos, que se actualizan solos (ver «En vivo» en `docs/api-operacion.md`). No inventa beneficiarios, llamadas, recibidos ni reportes ciudadanos: esas pantallas empiezan vacías y lo dicen («Aún no hay … reales»).
 
 Si la carga falló a medias, no se repite sola. Para empezar de nuevo, con una copia antes:
 

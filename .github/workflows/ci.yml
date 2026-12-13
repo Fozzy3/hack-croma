@@ -71,8 +71,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
-      # Todas las pruebas de node del front, no solo las de core/.
-      - run: find src -name '*.test.mjs' -print0 | xargs -0 node --test
+      - run: npm test
       - run: npm run build
 
   bot:

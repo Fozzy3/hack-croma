@@ -7,6 +7,7 @@ import { Gasto } from '../../core/gasto';
 import { enEtapas, facturaQueManda, hilo, sigue } from '../../core/hilo';
 import { ETAPAS } from '../../core/modulos';
 import { PERFILES } from '../../core/perfiles';
+import { enVivo } from '../../core/vivo';
 import { MarcaPaso } from '../../shared/hilo';
 import { Cupo } from '../cupo/cupo.service';
 
@@ -39,6 +40,8 @@ export class InicioPage {
 
   /** El estado es una ayuda: si la API no responde, quedan las etapas con su número. */
   constructor() {
-    void Promise.allSettled([this.cupo.cargar(), this.gasto.cargarFacturas(), this.gasto.cargarAlertas()]);
+    const cargar = () => Promise.allSettled([this.cupo.cargar(), this.gasto.cargarFacturas(), this.gasto.cargarAlertas()]);
+    void cargar();
+    enVivo(['cupo', 'facturas', 'alertas'], cargar);
   }
 }

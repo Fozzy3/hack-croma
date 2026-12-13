@@ -99,6 +99,10 @@ services:
     environment:
       API: http://api:8080
       API_TOKEN: ${API_TOKEN:-}
+      # Cada cuánto trae lo nuevo de la bodega (escenario_sismo.py --nuevos). 0 lo apaga.
+      SYNC_MINUTOS: ${SYNC_MINUTOS:-30}
+    # Con SIGTERM corta la pasada en curso y sale; cada escritura en la API ya es atómica.
+    stop_grace_period: 15s
     mem_limit: 128m
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

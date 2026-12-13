@@ -8,6 +8,7 @@ import { Paginador } from '../../shared/paginador';
 import { millones, pesos } from '../../core/pesos';
 import { Cupo } from '../cupo/cupo.service';
 import { Conteo, verConteo } from '../../core/conteo';
+import { enVivo } from '../../core/vivo';
 
 /** Una fila del 3W: quién hace qué, cuánto y cuándo. `fuente` dice si es un contrato o una entrega reportada. */
 export interface Actividad3W {
@@ -182,6 +183,9 @@ export class TresWCapa implements OnDestroy {
 
   private readonly capa = L.layerGroup();
   private pedido = 0;
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['cupo', 'beneficiarios'], () => this.cargar());
 
   constructor() {
     effect(() => {

@@ -1,6 +1,6 @@
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 
 import { Api, apiError, rol } from '../../core/api';
 import { campos, hoy } from '../../core/formulario';
@@ -8,6 +8,7 @@ import { Gasto, Llamada } from '../../core/gasto';
 import { Paso, alertasDe, facturaQueManda, hilo, sigue } from '../../core/hilo';
 import { aPesos, pesos } from '../../core/pesos';
 import { datosReales } from '../../core/sesion';
+import { enVivo } from '../../core/vivo';
 import { MarcaPaso } from '../../shared/hilo';
 import { SeguirComo } from '../../shared/seguir-como';
 import { AlertaAbierta } from '../alertas/alerta-abierta';
@@ -66,6 +67,11 @@ export class ContratoPage implements OnInit {
     - this.facturas().filter((f) => f.estado === 'registrada' || f.estado === 'pagada').reduce((suma, f) => suma + f.total, 0));
   readonly ronda = computed(() => this.gasto.llamadas().filter((l) => l.facturaId === this.factura()?.id).sort((x, y) => x.id - y.id));
   readonly sonando = computed(() => this.ronda().some((l) => l.respuesta === null));
+
+  private readonly celular = viewChild(Celular);
+  /** En vivo. En plena llamada solo las respuestas: recargar todo cambiaría de paso y la cortaría; al colgar se recarga. */
+  private readonly enVivo = enVivo(['cupo', 'facturas', 'llamadas', 'alertas'],
+    () => this.celular()?.fase() === 'hablando' ? this.gasto.cargarLlamadas() : this.cargar());
 
   constructor() {
     const titulo = inject(Title);

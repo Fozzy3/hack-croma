@@ -8,6 +8,7 @@ import { normalizar, seudonimo } from '../../core/seudonimo';
 import { cortar } from '../../core/paginas';
 import { Paginador } from '../../shared/paginador';
 import { Pestana, Pestanas } from '../../shared/pestanas';
+import { enVivo } from '../../core/vivo';
 import { AlertaAyuda, Lote, Registro, TIPOS, Zona, lugar } from './beneficiarios';
 
 interface Actor {
@@ -78,6 +79,9 @@ export class EntregasPage implements OnInit {
   readonly pagLotes = signal(1);
   readonly hojaEntregas = computed(() => cortar(this.entregas(), this.pagEntregas(), this.porPagina()));
   readonly hojaLotes = computed(() => cortar(this.lotes(), this.pagLotes(), this.porPagina()));
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['beneficiarios', 'cupo'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

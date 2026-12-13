@@ -11,6 +11,7 @@ import { SeguirComo } from '../../shared/seguir-como';
 import { ReportesCiudadanos } from '../veeduria/reportes-ciudadanos';
 import { AlertaAbierta, MOTIVOS, TIPOS, exportarExpediente } from './alerta-abierta';
 import { ProtegidoBanner } from './protegido-banner';
+import { enVivo } from '../../core/vivo';
 
 @Component({
   selector: 'app-alertas-page',
@@ -45,6 +46,9 @@ export class AlertasPage implements OnInit {
 
   readonly cargado = signal(false);
   readonly errorCarga = signal('');
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

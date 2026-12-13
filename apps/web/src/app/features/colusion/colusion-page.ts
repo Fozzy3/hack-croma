@@ -9,6 +9,7 @@ import { Comparacion, EJEMPLO, NIVELES } from './colusion';
 import { ColusionResultado } from './colusion-resultado';
 import { CotizacionesEditor } from './cotizaciones-editor';
 import { RedProveedores } from './red-proveedores';
+import { enVivo } from '../../core/vivo';
 
 /**
  * Compara de 2 a 20 cotizaciones de una misma compra. Cada comparación se guarda y se sella en la
@@ -48,6 +49,9 @@ export class ColusionPage implements OnInit {
   readonly enviando = signal(false);
   readonly error = signal('');
   readonly errorCarga = signal('');
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['proveedores'], () => this.cargar());
 
   ngOnInit(): void {
     this.pestana.set(this.tab() === 'red' ? 'red' : 'comparar');

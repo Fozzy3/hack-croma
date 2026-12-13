@@ -111,8 +111,15 @@ def main():
     p.add_argument("--sin-facturas", action="store_true", help="no carga las facturas del plan de pagos de SECOP II")
     p.add_argument("--solo-facturas", action="store_true",
                    help="sobre una base ya cargada: las facturas de SECOP II de los contratos aceptados que aún no las tienen")
+    p.add_argument("--nuevos", action="store_true",
+                   help="sobre una base ya cargada: solo lo nuevo de la bodega (contratos del sismo de las entidades ya "
+                        "cargadas, sus proveedores y las facturas con CUFE de los contratos aceptados). Imprime una línea")
     a = p.parse_args()
     api = Api(a.api)
+
+    if a.nuevos:
+        nuevos(api, municipios(a.municipios))
+        return
 
     if a.solo_facturas:
         resumen = defaultdict(int)
@@ -125,12 +132,7 @@ def main():
     if api.get("/actores") and not (a.simular or a.faltantes):
         sys.exit("La base ya tiene actores: el escenario se carga sobre una base vacía.")
 
-    contratos = []
-    for offset in range(0, 5000, 200):
-        pagina = api.get(f"/analisis/sismo?limit=200&offset={offset}")["contratos"]
-        contratos += pagina
-        if len(pagina) < 200:
-            break
+    contratos = contratos_sismo(api)
 
     por_entidad = defaultdict(list)
     for c in contratos:
@@ -247,6 +249,94 @@ def main():
         print(f"  {clave}: {n}")
     totales(api)
     print("Cadena:", api.get("/ledger/verify"))
+
+
+def contratos_sismo(api):
+    contratos = []
+    for offset in range(0, 5000, 200):
+        pagina = api.get(f"/analisis/sismo?limit=200&offset={offset}")["contratos"]
+        contratos += pagina
+        if len(pagina) < 200:
+            break
+    return contratos
+
+
+def nuevos(api, mapa):
+    """La pasada incremental que repite el servicio `real` cada SYNC_MINUTOS (docker/real/cargar.py).
+
+    Solo agrega lo que apareció en la bodega desde la última pasada, y solo si es real: los contratos del sismo de las
+    entidades que ya están cargadas (no suma entidades ni rubros ni compromisos), su proveedor si está en el RUES, y
+    las facturas con CUFE de SECOP II de los contratos aceptados. Lo ya registrado se reconoce por el acto
+    («SECOP II <id>») y por el CUFE, así que correrla dos veces no duplica nada. Cada escritura pasa por la API: se
+    sella y los navegadores se enteran por /vivo. Las reglas deciden igual que en la carga inicial: un contrato que no
+    cabe en el compromiso de la entidad queda bloqueado, y eso es lo que se muestra.
+    """
+    actores = api.get("/actores")
+    if not actores:
+        print("sin novedades: la base no tiene actores (falta la carga inicial)")
+        return
+    # La API lista hasta 500: con la lista cortada, lo viejo parecería nuevo y se duplicaría.
+    # ponytail: paginar /asignaciones y /facturas cuando la base real pase de 500.
+    if max(len(api.get("/asignaciones")), len(api.get("/facturas"))) >= 500:
+        sys.exit("la base llegó a 500 contratos o facturas: no se sincroniza para no duplicar")
+    ids_actor = {sin_tildes(x["nombre"]): x["id"] for x in actores}
+    ids_rubro = {r["nombre"]: r["id"] for r in api.get("/cuadre")["rubros"]}
+    registradas = {x.get("acto") for x in api.get("/asignaciones")}
+    ids_prov = {p["nit"]: p["id"] for p in api.get("/proveedores")}
+    cuenta, omitidos = Counter(), Counter()
+
+    pendientes = []
+    for c in contratos_sismo(api):
+        actor = ids_actor.get(sin_tildes((c.get("entidad") or "").strip("* ")))
+        acto = f"{c['sistema']} {c['id_contrato']}"
+        if actor is None or acto in registradas or not c.get("doc_proveedor") or float(c.get("valor") or 0) < 1:
+            continue
+        if rubro_de(c["unspsc"]) not in ids_rubro:
+            omitidos["sin rubro"] += 1   # un tipo de gasto que no se cargó: no se inventa un rubro ni se mueven puntos
+            continue
+        pendientes.append((actor, acto, c))
+
+    for _, _, c in pendientes:
+        nit = c["doc_proveedor"]
+        if nit in ids_prov:
+            continue
+        codigo, d = api._pedir("GET", f"/analisis/proveedores/{urllib.parse.quote(nit)}")
+        pr = d.get("proveedor") if codigo == 200 and isinstance(d, dict) else None
+        if not pr:
+            ids_prov[nit] = None   # no está en el RUES: sus contratos no se cargan
+            continue
+        codigo, r = api.post("/proveedores", {
+            "nit": nit, "razonSocial": pr["nombre"], "fechaCreacion": pr.get("fecha_matricula") or "2000-01-01",
+            "ciiu": pr.get("ciiu") or "0000", "direccion": (pr.get("direccion") or "Sin dirección en el RUES")[:200],
+            "contratosPrevios": max(0, int(pr.get("n_contratos") or 1) - 1), "beneficiarios": True, "antecedentes": False},
+            "ordenador")
+        ids_prov[nit] = r.get("id") if codigo in (200, 201) and isinstance(r, dict) else None
+        cuenta["proveedores" if ids_prov[nit] else "proveedores con error"] += 1
+
+    for actor, acto, c in sorted(pendientes, key=lambda t: t[2].get("fecha_firma") or ""):
+        prov = ids_prov.get(c["doc_proveedor"])
+        if not prov:
+            omitidos["sin RUES"] += 1
+            continue
+        municipio = mapa.get((sin_tildes(c.get("municipio")), sin_tildes(c.get("departamento"))),
+                             (c.get("municipio") or "Sin municipio").title())
+        codigo, r = api.post("/asignaciones", {
+            "actorId": actor, "rubroId": ids_rubro[rubro_de(c["unspsc"])], "proveedorId": prov, "municipio": municipio,
+            "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
+            "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto, "justificacion": JUSTIFICACION}, "ordenador")
+        cuenta[f"contratos {r.get('estado')}" if isinstance(r, dict) and r.get("estado") else f"contratos con error {codigo}"] += 1
+
+    def anota(etiqueta, codigo, cuerpo):
+        if etiqueta.startswith("factura"):
+            cuenta["facturas" if codigo in (200, 201) else f"facturas con error {codigo}"] += 1
+        else:
+            omitidos[etiqueta] += 1   # pagos sin CUFE válido o contratos sin detalle: se repiten en cada pasada
+
+    facturas(api, anota)
+    linea = "sin novedades" if not cuenta else "nuevos: " + ", ".join(f"{k} {n}" for k, n in sorted(cuenta.items()))
+    if omitidos:
+        linea += " (omitidos: " + ", ".join(f"{k} {n}" for k, n in sorted(omitidos.items())) + ")"
+    print(linea)
 
 
 def facturas(api, anota):

@@ -7,6 +7,7 @@ import { facturaQueManda, hilo, sigue } from '../../core/hilo';
 import { cortar } from '../../core/paginas';
 import { PERFILES } from '../../core/perfiles';
 import { pesos } from '../../core/pesos';
+import { enVivo } from '../../core/vivo';
 import { Paginador } from '../../shared/paginador';
 import { Pestana, Pestanas } from '../../shared/pestanas';
 import { Cupo } from '../cupo/cupo.service';
@@ -45,6 +46,8 @@ export class ContratosPage implements OnInit {
   readonly pagina = signal(1);
   readonly porPagina = signal(10);
   readonly hoja = computed(() => cortar(this.delGrupo(), this.pagina(), this.porPagina()));
+
+  private readonly enVivo = enVivo(['cupo', 'facturas', 'alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

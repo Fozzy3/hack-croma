@@ -5,6 +5,7 @@ import { esUno, verConteo } from '../../core/conteo';
 import { pesos } from '../../core/pesos';
 import { datosReales } from '../../core/sesion';
 import { SIN_VERIFICAR, Veeduria } from './veeduria';
+import { enVivo } from '../../core/vivo';
 
 /**
  * Alertas de la veeduría ciudadana, en /alertas. Van aparte de las alertas de control: no las resuelve el
@@ -63,6 +64,9 @@ export class ReportesCiudadanos implements OnInit {
   readonly sinVerificar = SIN_VERIFICAR;
   readonly error = signal(false);
   readonly datosReales = datosReales;
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['veeduria'], () => this.veeduria.cargarAlertas());
 
   ngOnInit(): void {
     // Sin el módulo (404) o sin conexión, la sección simplemente no aparece.

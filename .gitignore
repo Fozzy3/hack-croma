@@ -20,3 +20,6 @@ target/
 
 # Archivos temporales del navegador de pruebas
 .playwright-cli/
+
+# Python
+__pycache__/
