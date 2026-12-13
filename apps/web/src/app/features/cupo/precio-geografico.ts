@@ -42,7 +42,7 @@ const FACTOR = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximu
       </div>
       <div class="par igual">
         <label>Precio cotizado <input name="precio" required inputmode="numeric" value="1.600.000" autocomplete="off"></label>
-        <label>Precio base <small class="muted">(si la Tienda Virtual no lo tiene)</small>
+        <label>Precio base <small class="muted">(opcional)</small>
           <input name="base" inputmode="numeric" value="1.000.000" autocomplete="off"></label>
       </div>
       <div class="par igual">
@@ -65,12 +65,9 @@ const FACTOR = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximu
               <dl>
                 <div><dt>Precio base</dt><dd>{{ pesos(r.base!) }} <small class="muted">{{ r.fuente }}</small></dd></div>
                 <div><dt>Banda ajustada</dt><dd>{{ pesos(r.ajustada!) }} · umbral {{ pesos(r.umbral!) }}</dd></div>
-                <div><dt>Desviación</dt><dd>{{ r.desviacionPct! > 0 ? '+' : '' }}{{ r.desviacionPct }} % sobre la banda ajustada</dd></div>
+                <div><dt>Desviación</dt><dd>{{ r.desviacionPct! > 0 ? '+' : '' }}{{ r.desviacionPct }} %</dd></div>
               </dl>
               <p class="veredicto">{{ r.sobreprecio ? 'Sobreprecio: va a revisión' : 'Dentro de la banda: pasa' }}</p>
-              @if (r.sobreprecioPlano && !r.sobreprecio) {
-                <p class="muted small">Con la banda plana (umbral {{ pesos(r.umbralPlano!) }}) este proveedor quedaba marcado.</p>
-              }
             } @else {
               <p class="muted small">{{ r.aviso }}</p>
             }

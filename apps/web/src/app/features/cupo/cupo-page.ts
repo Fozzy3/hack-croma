@@ -9,13 +9,14 @@ import { Municipio, cargarMunicipios } from '../../core/municipios';
 import { cortar } from '../../core/paginas';
 import { aPesos, aPuntosBasicos, pesos, porcentaje } from '../../core/pesos';
 import { Paginador } from '../../shared/paginador';
-import { RouterLink } from '@angular/router';
+import { Pestana, Pestanas } from '../../shared/pestanas';
+import { SeguirComo } from '../../shared/seguir-como';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { Comparacion, Cotizacion } from '../colusion/colusion';
-import { ColusionResultado } from '../colusion/colusion-resultado';
+import { Cotizacion } from '../colusion/colusion';
 import { CotizacionesEditor } from '../colusion/cotizaciones-editor';
 import { PrecioGeografico } from './precio-geografico';
-import { PrecioReferencia, Asignacion, Compromiso, Cupo, Fase, Rubro, Simulacion } from './cupo.service';
+import { PrecioReferencia, Asignacion, Compromiso, Cupo, Fase, Rubro, Simulacion, porQueNo } from './cupo.service';
 import { CuadreEnFecha } from './cuadre-en-fecha';
 import { LimiteReputacion } from './limite-reputacion';
 
@@ -54,7 +55,7 @@ function sumarDias(fecha: string, dias: number): string {
 
 @Component({
   selector: 'app-cupo-page',
-  imports: [ColusionResultado, CotizacionesEditor, CuadreEnFecha, LimiteReputacion, Paginador, PrecioGeografico, RouterLink],
+  imports: [CotizacionesEditor, CuadreEnFecha, LimiteReputacion, Paginador, Pestanas, PrecioGeografico, RouterLink, SeguirComo],
   templateUrl: './cupo-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -62,11 +63,14 @@ export class CupoPage implements OnInit {
   private readonly cupo = inject(Cupo);
   private readonly gasto = inject(Gasto);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
   private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
 
   readonly pesos = pesos;
   readonly porcentaje = porcentaje;
   readonly rol = rol;
+  readonly motivo = porQueNo;
 
   readonly cuadre = this.cupo.cuadre;
   readonly actores = this.cupo.actores;
@@ -74,6 +78,13 @@ export class CupoPage implements OnInit {
   readonly asignaciones = this.cupo.asignaciones;
   readonly proveedores = this.gasto.proveedores;
   readonly alertasAbiertas = computed(() => this.gasto.alertas().filter((a) => a.estado === 'abierta').length);
+
+  readonly vista = signal('cuadre');
+  readonly pestanas: Pestana[] = [
+    { id: 'cuadre', nombre: 'Rubros y contratos' },
+    { id: 'presupuesto', nombre: 'Quién pone la plata' },
+    { id: 'consultas', nombre: 'Precios y fechas' },
+  ];
 
   readonly errorCarga = signal('');
   readonly enviando = signal(false);
@@ -92,10 +103,6 @@ export class CupoPage implements OnInit {
   });
   private espera?: ReturnType<typeof setTimeout>;
 
-  readonly aceptada = signal('');
-  readonly enRevision = signal('');
-  /** Resultado de las cotizaciones de la última asignación, si las trajo. */
-  readonly colusion = signal<Comparacion | null>(null);
   private readonly cotizaciones = viewChild(CotizacionesEditor);
   readonly bloqueo = signal<Bloqueo | null>(null);
   readonly errorAsignar = signal('');
@@ -130,23 +137,10 @@ export class CupoPage implements OnInit {
     return Math.max(1, ...mayores);
   });
 
-  readonly resumen = computed(() => {
-    const rubros = this.cuadre()?.rubros ?? [];
-    const excedidos = rubros.filter((r) => r.excedente > 0);
-    if (excedidos.length === 1) {
-      return `${excedidos[0].nombre} supera su tope en ${pesos(excedidos[0].excedente)} y no admite contratos nuevos.`;
-    }
-    if (excedidos.length > 1) {
-      return `${excedidos.length} rubros superan su tope y no admiten contratos nuevos.`;
-    }
-    const llenos = rubros.filter((r) => r.disponible === 0).length;
-    return llenos === 0
-      ? 'Todos los rubros tienen cupo.'
-      : `${llenos} de ${rubros.length} rubros no ${llenos === 1 ? 'tiene' : 'tienen'} cupo.`;
-  });
-
   ngOnInit(): void {
-    void this.cargar();
+    // «Nuevo contrato» trae aquí: el formulario a la vista, que en el celular queda al final.
+    void this.cargar().then(() => this.ruta.snapshot.fragment === 'asignar'
+      && afterNextRender(() => document.querySelector('[data-tour=asignar]')?.scrollIntoView({ block: 'start' }), { injector: this.injector }));
     // Solo sugiere nombres: sin la lista, el municipio se escribe a mano.
     cargarMunicipios().then((m) => this.municipios.set(m), () => undefined);
   }
@@ -196,29 +190,8 @@ export class CupoPage implements OnInit {
     return this.rubro(id)?.nombre ?? `Rubro ${id}`;
   }
 
-  /** Por qué no se aceptó, o null si no hay nada que explicar. */
-  motivo(a: Asignacion): string | null {
-    if (a.estado === 'revision') {
-      return 'Tiene alertas y no usa cupo';
-    }
-    switch (a.regla) {
-      case 'P1': return 'El proveedor no está aprobado';
-      case 'P2': return `Supera en ${pesos(a.faltante)} el máximo del proveedor`;
-      case 'P3': return `Supera en ${pesos(a.faltante)} el cupo que le dejó la comunidad al proveedor`;
-      case 'C1': return `Le faltaban ${pesos(a.faltante)} al rubro`;
-      case 'C2': return `Le faltaban ${pesos(a.faltante)} al actor`;
-      case 'U1': return 'La declaratoria ya no cubría la contratación directa';
-      case 'U2': return `Superaba en ${pesos(a.faltante)} el tope de la fase de la urgencia`;
-      case 'U3': return 'Le faltaba la justificación que pide la fase de la urgencia';
-      default: return null;
-    }
-  }
-
   escribir(evento: Event): void {
     this.borrador.set(campos(evento));
-    this.aceptada.set('');
-    this.enRevision.set('');
-    this.colusion.set(null);
     this.bloqueo.set(null);
     this.errorAsignar.set('');
   }
@@ -230,8 +203,6 @@ export class CupoPage implements OnInit {
     const cantidad = aPesos(datos['cantidad']);
     const precioUnitario = aPesos(datos['precioUnitario']);
     const rubro = this.rubro(Number(datos['rubroId']));
-    this.aceptada.set('');
-    this.enRevision.set('');
     this.bloqueo.set(null);
     this.errorAsignar.set('');
     if (!cantidad || !precioUnitario || !rubro) {
@@ -250,7 +221,6 @@ export class CupoPage implements OnInit {
       }
       cotizaciones = armado.cotizaciones;
     }
-    this.colusion.set(null);
     this.enviando.set(true);
     try {
       const nueva = await this.cupo.enviar<Asignacion>('/asignaciones', {
@@ -260,21 +230,7 @@ export class CupoPage implements OnInit {
       formulario.reset();
       editor?.limpiar();
       this.borrador.set({});
-      await this.cargar();
-      const comparacion = cotizaciones ? await this.cupo.colusion(nueva.id).catch(() => null) : null;
-      this.colusion.set(comparacion);
-      if (nueva.estado === 'revision' && comparacion?.nivel === 'rojo') {
-        this.enRevision.set(`La asignación ${nueva.id} quedó retenida en revisión: las cotizaciones salieron en rojo. `
-          + 'No usa cupo hasta que el supervisor resuelva sus alertas.');
-        return;
-      }
-      if (nueva.estado === 'revision') {
-        this.enRevision.set(`La asignación ${nueva.id} quedó en revisión. No usa cupo hasta que el supervisor resuelva sus alertas.`);
-        return;
-      }
-      this.aceptada.set(
-        `Asignación ${nueva.id} aceptada por ${pesos(nueva.valor)}. A ${rubro.nombre} le quedan ${pesos(this.rubro(rubro.id)?.disponible ?? 0)}.`,
-      );
+      await this.router.navigate(['/contrato', nueva.id]);
     } catch (err) {
       const { regla, faltante, error: mensaje } = (err as { error?: { regla?: string; faltante?: number; error?: string } }).error ?? {};
       if (regla) {
@@ -357,6 +313,11 @@ export class CupoPage implements OnInit {
     afterNextRender(() => this.ventana().nativeElement.showModal(), { injector: this.injector });
   }
 
+  /** El contenido se quita cuando el diálogo ya se desvaneció. */
+  despejar(): void {
+    setTimeout(() => !this.ventana().nativeElement.open && this.dialogo.set(null), 160);
+  }
+
   async guardar(evento: Event): Promise<void> {
     evento.preventDefault();
     const dialogo = this.dialogo();
@@ -371,8 +332,7 @@ export class CupoPage implements OnInit {
       this.ventana().nativeElement.close();
       // Lo dicho sobre el intento anterior ya no vale con los topes nuevos.
       this.bloqueo.set(null);
-      this.aceptada.set('');
-      await this.cargar();
+        await this.cargar();
     } catch (err) {
       const faltante = (err as { error?: { faltante?: number } }).error?.faltante;
       this.errorDialogo.set(`No se guardó: ${apiError(err)}${faltante ? `, por ${pesos(faltante)}` : ''}.`);

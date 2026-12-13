@@ -1,0 +1,127 @@
+@if (contrato(); as c) {
+  <header class="page-head">
+    <div class="grow">
+      <a class="volver" routerLink="/contratos">Contratos</a>
+      <h1>{{ c.item }}</h1>
+      <p class="lead">{{ c.proveedor }}, {{ c.municipio }}</p>
+    </div>
+    @if (facturas().length > 1 && elegida() !== 0) {
+      <label class="elige">Factura
+        <select #s (change)="elegida.set(+s.value)">
+          @for (f of facturas(); track f.id) {
+            <option [value]="f.id" [selected]="f.id === factura()?.id">{{ f.numero }}, {{ f.estado }}</option>
+          }
+        </select>
+      </label>
+    }
+  </header>
+
+  @if (errorCarga(); as mensaje) {
+    <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+  }
+
+  <div class="recorrido">
+    <ol aria-label="Recorrido del contrato">
+      @for (p of pasos(); track p.id; let i = $index) {
+        <li [class.hecho]="p.estado === 'hecho'" [attr.aria-current]="p === sigue() ? 'step' : null">
+          <app-marca-paso [numero]="i + 1" [estado]="p.estado" />
+          <span><strong>{{ p.nombre }}</strong><small>{{ p.estado === 'hecho' ? resultado(p.id) : p.texto }}</small></span>
+        </li>
+      }
+    </ol>
+
+    <section class="card paso" data-tour="paso" aria-labelledby="t-paso" aria-live="polite">
+      @if (sigue(); as p) {
+        @if (alertas().length && p.estado === 'frenado') {
+          <h2 id="t-paso">{{ alertas().length === 1 ? 'Una alerta frena el contrato' : alertas().length + ' alertas frenan el contrato' }}</h2>
+          @for (a of alertas(); track a.id) { <app-alerta-abierta [alerta]="a" (resuelta)="cargar()" /> }
+          <app-seguir-como cargo="supervisor" />
+          <app-denuncia-asistida [llamada]="contestada()" />
+        } @else {
+          @switch (p.id) {
+            @case ('contrato') {
+              <h2 id="t-paso">{{ p.texto }}</h2>
+              @if (porQueNo(c); as motivo) { <p>{{ motivo }}.</p> }
+              <p><a routerLink="/cupo" fragment="asignar">Hacer otro contrato</a></p>
+            }
+            @case ('factura') {
+              <h2 id="t-paso">Registrar factura</h2>
+              @if (p.estado === 'frenado' && factura(); as f) {
+                <p class="notice bad">{{ f.numero }}: {{ f.estado === 'bloqueada' ? porQueBloqueada(f) : 'la rechazó el supervisor' }}.</p>
+              }
+              @if (rol() === p.rol) { <app-registrar-factura [contrato]="c" (registrada)="registrada($event)" /> }
+            }
+            @case ('recibido') {
+              <h2 id="t-paso">Registrar recibido</h2>
+              @if (rol() === p.rol) {
+                <form class="campos" (submit)="recibir($event)">
+                  <label>Dependencia que recibe <input name="recibe" required maxlength="200" autocomplete="off"></label>
+                  <div class="par igual">
+                    <label>Cantidad recibida <input name="cantidad" required inputmode="numeric" autocomplete="off" [value]="factura()!.cantidad - factura()!.recibida"></label>
+                    <label>Fecha <input name="fecha" type="date" required [max]="hoy" [value]="hoy"></label>
+                  </div>
+                  <label>Soporte <input name="soporte" required maxlength="200" autocomplete="off" placeholder="Remisión 45 de 2026"></label>
+                  <button [disabled]="enviando()">Registrar recibido</button>
+                </form>
+              }
+            }
+            @case ('llamada') {
+              <div class="llamada">
+                <div>
+                  <h2 id="t-paso">Preguntarle a la familia</h2>
+                  @if (ronda().length) {
+                    <ul class="plain">
+                      @for (l of ronda(); track l.id) {
+                        <li><span>Familia {{ l.familia ?? $index + 1 }}</span><span class="muted">{{ dijo(l) }}</span></li>
+                      }
+                    </ul>
+                  }
+                  @if (sonando() && rol() === 'supervisor') {
+                    <button type="button" class="ghost" [disabled]="enviando()" (click)="cerrarLlamadas()">No contestan</button>
+                  }
+                </div>
+                <app-celular [factura]="factura()!.id" [item]="c.item" (colgada)="colgada($event)" />
+              </div>
+            }
+            @case ('pago') {
+              <h2 id="t-paso">Registrar pago</h2>
+              <p class="cifra">{{ pesos(factura()!.total) }}</p>
+              <p>Factura {{ factura()!.numero }} de {{ c.proveedor }}</p>
+              @if (rol() === p.rol) { <button type="button" [disabled]="enviando()" (click)="pagar()">Registrar pago</button> }
+            }
+          }
+          @if (p.rol && p.id !== 'llamada') { <app-seguir-como [cargo]="p.rol" /> }
+        }
+      } @else {
+        <h2 id="t-paso">Contrato pagado y sellado</h2>
+        <p class="cifra">{{ pesos(factura()!.total) }}</p>
+        <app-denuncia-asistida [llamada]="contestada()" />
+      }
+      @if (error(); as mensaje) { <p class="notice bad" role="alert">{{ mensaje }}</p> }
+    </section>
+
+    <footer>
+      @if (verificada(); as texto) { <p class="muted small">{{ texto }}</p> }
+      <p class="enlaces">
+        <a routerLink="/cadena" [queryParams]="{ contrato: c.id }">Ver sus movimientos sellados</a>
+        @if (factura(); as f) {
+          @if (f.estado === 'registrada' || f.estado === 'pagada') {
+            <button type="button" class="link" (click)="imprimirQr(c)">QR para la comunidad</button>
+            @if (porFacturar() > 0) {
+              <button type="button" class="link" (click)="elegida.set(0)">Registrar otra factura (quedan {{ pesos(porFacturar()) }})</button>
+            }
+          }
+        } @else if (facturas().length) {
+          <button type="button" class="link" (click)="elegida.set(null)">Volver a la factura registrada</button>
+        }
+      </p>
+    </footer>
+  </div>
+} @else if (errorCarga()) {
+  <p class="notice bad" role="alert">{{ errorCarga() }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+} @else if (cargado()) {
+  <h1>Ese contrato no existe</h1>
+  <p><a routerLink="/contratos">Ver los contratos</a></p>
+} @else {
+  <p class="lead" role="status">Cargando…</p>
+}

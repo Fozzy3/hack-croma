@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { Api, apiError } from '../../core/api';
-import { Alerta, Llamada } from '../../core/gasto';
+import { Alerta, Gasto, Llamada } from '../../core/gasto';
 import { DenunciaAsistida } from './denuncia-asistida';
 
 const VEREDICTOS: Record<string, string> = {
@@ -27,7 +27,7 @@ interface Ronda {
 
 /**
  * Lo que preguntó la llamada y lo que contestaron, frente a la factura. Lo esperado solo aparece cuando ya
- * contestaron. Va en la pantalla de inicio del teléfono, nunca durante la llamada.
+ * contestaron. Va en Facturas, nunca en el teléfono de quien contesta.
  */
 @Component({
   selector: 'app-cotejo-panel',
@@ -35,17 +35,16 @@ interface Ronda {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host { display: block; text-align: left; }
-    table { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
-    th, td { text-align: left; padding: .2rem .3rem; border-bottom: 1px solid var(--line, #ddd); vertical-align: top; }
+    h2 { margin: 1.5rem 0 .25rem; }
+    h2:first-child { margin-top: 0; }
+    @media (max-width: 560px) { table { min-width: 34rem; } }
     .mal { font-weight: 600; }
   `,
   template: `
-    <details>
-      <summary>Respuestas frente a la factura</summary>
       @for (r of rondas(); track r.facturaId) {
-        <h2 class="small">Factura #{{ r.facturaId }}</h2>
-        <p class="small muted">Pregunta: {{ r.pregunta }}</p>
-        <table>
+        <h2>Factura {{ numero(r.facturaId) }}</h2>
+        <p class="muted">{{ r.pregunta }}</p>
+        <div class="tabla-marco"><table>
           <thead><tr><th>Familia</th><th>Esperado</th><th>Reportado</th><th>Resultado</th></tr></thead>
           <tbody>
             @for (l of r.llamadas; track l.id) {
@@ -55,8 +54,8 @@ interface Ronda {
                     <br><span class="mal">Teléfono compartido con {{ l.familiasMismoTelefono! - 1 }} familia(s) más</span>
                   }
                 </td>
-                <td>{{ l.cantidadEsperada ?? '—' }}{{ l.atributoEsperado ? ' · ' + l.atributoTipo + ' ' + l.atributoEsperado : '' }}</td>
-                <td>{{ l.cantidadReportada ?? '—' }}{{ l.atributoReportado ? ' · ' + l.atributoReportado : '' }}</td>
+                <td>{{ l.cantidadEsperada ?? '—' }}{{ l.atributoEsperado ? ', ' + l.atributoTipo + ' ' + l.atributoEsperado : '' }}</td>
+                <td>{{ l.cantidadReportada ?? '—' }}{{ l.atributoReportado ? ', ' + l.atributoReportado : '' }}</td>
                 <td [class.mal]="l.veredicto && l.veredicto !== 'confirmado'">{{ resultado(l) }}
                   @if (denunciable(l)) {
                     <br><button type="button" class="link" (click)="denuncia.set(l.id)">Preparar denuncia</button>
@@ -65,9 +64,9 @@ interface Ronda {
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       } @empty {
-        <p class="small muted">Todavía no hay llamadas.</p>
+        <p class="empty">Todavía no hay llamadas.</p>
       }
       @if (compartidos().length) {
         <h2 class="small">Teléfonos compartidos</h2>
@@ -78,15 +77,15 @@ interface Ronda {
         </ul>
       }
       <app-denuncia-asistida [llamada]="denuncia()" />
-      <button type="button" class="ghost" (click)="cargar()">Actualizar</button>
       @if (error(); as e) { <p class="notice bad small">{{ e }}</p> }
-    </details>
   `,
 })
 export class CotejoPanel implements OnInit {
   private readonly api = inject(Api);
+  private readonly gasto = inject(Gasto);
 
-  readonly llamadas = signal<Llamada[]>([]);
+  readonly llamadas = this.gasto.llamadas;
+  readonly numero = (id: number) => this.gasto.facturas().find((f) => f.id === id)?.numero ?? `#${id}`;
   readonly compartidos = signal<Alerta[]>([]);
   readonly error = signal('');
   /** La llamada cuya denuncia asistida se está viendo. */
@@ -112,11 +111,7 @@ export class CotejoPanel implements OnInit {
   async cargar(): Promise<void> {
     this.error.set('');
     try {
-      const [llamadas, alertas] = await Promise.all([
-        this.api.get<Llamada[]>('/llamadas'),
-        this.api.get<Alerta[]>('/alertas'),
-      ]);
-      this.llamadas.set(llamadas);
+      const alertas = await this.api.get<Alerta[]>('/alertas');
       this.compartidos.set(alertas.filter((a) => a.tipo === 'telefono_compartido'));
     } catch (err) {
       this.error.set(apiError(err));

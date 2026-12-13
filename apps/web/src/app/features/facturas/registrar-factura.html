@@ -1,0 +1,31 @@
+<form class="campos" #formulario (submit)="registrar($event)">
+  <label class="ancho">Factura electrónica (XML o PDF)
+    <input type="file" accept=".xml,text/xml,application/xml,.pdf,application/pdf" [disabled]="leyendo()" (change)="leerArchivo($event, formulario)"></label>
+  <div role="status" class="ancho">
+    @if (leyendo()) {
+      <p class="notice">Leyendo el PDF con IA…</p>
+    } @else if (leida(); as mensaje) {
+      <p class="notice">{{ mensaje }}</p>
+    }
+  </div>
+  <div class="par igual">
+    <label>Número <input name="numero" required maxlength="50" autocomplete="off"></label>
+    <label>Fecha <input name="fecha" type="date" required [max]="hoy"></label>
+  </div>
+  <label>NIT del proveedor <input name="nit" required maxlength="15" inputmode="numeric" autocomplete="off"></label>
+  <label class="ancho">CUFE (96 caracteres) <input name="cufe" required minlength="96" maxlength="96" autocomplete="off" spellcheck="false"></label>
+  <div class="par">
+    <label>Cantidad <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
+    <label>Precio unitario <input name="precioUnitario" required inputmode="numeric" autocomplete="off"></label>
+  </div>
+  @if (porHoras()) {
+    <div class="par igual">
+      <label>Máquinas <input name="maquinas" type="number" required min="1" max="1000" step="1"></label>
+      <label>Días trabajados <input name="dias" type="number" required min="1" max="1000" step="1"></label>
+    </div>
+  }
+  <div role="alert" class="ancho">
+    @if (error(); as mensaje) { <p class="notice bad">{{ mensaje }}</p> }
+  </div>
+  <button class="ancho" [disabled]="enviando()">Registrar factura</button>
+</form>

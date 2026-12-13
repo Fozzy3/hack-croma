@@ -1,0 +1,35 @@
+<header class="page-head">
+  <h1 class="grow">Contratos</h1>
+  <a class="nuevo" routerLink="/cupo" fragment="asignar">Nuevo contrato</a>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
+
+@if (cargado()) {
+  <app-pestanas nombre="Contratos" [opciones]="pestanas()" [activa]="vista()" (activaChange)="vista.set($event); pagina.set(1)" />
+
+  <section class="card" [id]="'v-' + vista()" role="tabpanel" [attr.aria-labelledby]="'p-' + vista()" data-tour="contratos">
+    <ul class="plain">
+      @for (x of hoja().filas; track x.c.id) {
+        <li>
+          <a class="contrato" [routerLink]="['/contrato', x.c.id]">
+            <span class="que"><strong>{{ x.c.item }}</strong><small>{{ x.c.proveedor }}, {{ x.c.municipio }}</small></span>
+            <span class="valor">{{ pesos(x.c.valor) }}</span>
+            <span class="avance" aria-hidden="true">@for (p of x.pasos; track p.id) { <i [class]="p.estado"></i> }</span>
+            <span class="que" [class.bad]="x.paso?.estado === 'frenado'">
+              <strong>{{ x.paso?.texto ?? 'Pagado y sellado' }}</strong>
+              @if (x.paso?.rol; as r) { <small>{{ cargo(r) }}</small> }
+            </span>
+          </a>
+        </li>
+      } @empty {
+        <li class="empty">{{ vista() === 'curso' ? 'No hay contratos en curso.' : vista() === 'pagados' ? 'Todavía no se ha pagado ninguno.' : 'No hay contratos bloqueados.' }}</li>
+      }
+    </ul>
+    <app-paginador nombre="contratos" [hoja]="hoja()" [total]="delGrupo().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
+  </section>
+} @else if (!error()) {
+  <p class="lead" role="status">Cargando…</p>
+}

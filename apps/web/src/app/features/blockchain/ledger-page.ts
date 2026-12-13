@@ -1,22 +1,66 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 
 import { API_BASE, apiError, rol } from '../../core/api';
+import { esDelContrato, leerBloque } from '../../core/bloque';
+import { Gasto } from '../../core/gasto';
+import { cortar } from '../../core/paginas';
+import { PERFILES } from '../../core/perfiles';
+import { pesos, porcentaje } from '../../core/pesos';
+import { Paginador } from '../../shared/paginador';
+import { Pestana, Pestanas } from '../../shared/pestanas';
+import { Cupo } from '../cupo/cupo.service';
 import { Block, Ledger, Sello, Verification } from './ledger.service';
 
 type Estado = 'idle' | 'check' | 'ok' | 'bad';
 
 @Component({
   selector: 'app-ledger-page',
-  imports: [DatePipe],
+  imports: [DatePipe, Paginador, Pestanas, RouterLink],
   templateUrl: './ledger-page.html',
+  styles: `
+    .bloque { min-width: 0; width: 5rem; }
+    .sellar { margin-top: 1rem; }
+    @media (max-width: 560px) {
+      thead { display: none; }
+      tr { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; }
+      .motivos { grid-column: 2 / -1; padding-right: 0; padding-bottom: 0; }
+      td:nth-child(n + 3) { padding-top: .15rem; color: var(--muted); font-size: var(--t-small); }
+      td:nth-child(3) { grid-column: 2; }
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LedgerPage implements OnInit {
   private readonly ledger = inject(Ledger);
   private readonly contrato = viewChild.required<ElementRef<HTMLDialogElement>>('contrato');
 
-  readonly bloques = signal<Block[]>([]);
+  private readonly gasto = inject(Gasto);
+  private readonly cupo = inject(Cupo);
+
+  /** De la dirección: con `?contrato=` solo salen los movimientos de ese contrato. */
+  readonly contratoId = input<string | undefined>(undefined, { alias: 'contrato' });
+  readonly deContrato = computed(() => this.cupo.asignaciones().find((a) => a.id === Number(this.contratoId())));
+  /** Del más nuevo al más viejo. */
+  private readonly todos = signal<Block[]>([]);
+  readonly bloques = computed(() => {
+    const id = Number(this.contratoId());
+    if (!id) return this.todos();
+    const facturas = this.gasto.facturas().filter((f) => f.asignacionId === id).map((f) => f.id);
+    return this.todos().filter((b) => esDelContrato(b.content, id, facturas));
+  });
+  readonly vista = signal('movimientos');
+  readonly pestanas = computed<Pestana[]>(() => [
+    { id: 'movimientos', nombre: 'Movimientos', cuenta: this.bloques().length },
+    { id: 'testigo', nombre: 'Testigo externo' },
+  ]);
+  readonly pagina = signal(1);
+  readonly porPagina = signal(10);
+  readonly hoja = computed(() => cortar(this.bloques(), this.pagina(), this.porPagina()));
+  readonly leer = (contenido: string) => leerBloque(contenido, { pesos, porcentaje });
+  /** Los bloques de antes llevan roles que ya no existen: se muestran como quedaron sellados. */
+  readonly cargo = (r: string): string => PERFILES[r]?.nombre ?? r;
   readonly verificacion = signal<Verification | null>(null);
   readonly seleccionado = signal<Block | null>(null);
   readonly estado = signal<Estado>('idle');
@@ -33,7 +77,8 @@ export class LedgerPage implements OnInit {
 
   async cargar(): Promise<void> {
     try {
-      this.bloques.set(await this.ledger.chain());
+      if (this.contratoId()) await Promise.all([this.gasto.cargarFacturas(), this.cupo.cargar()]);
+      this.todos.set([...await this.ledger.chain()].reverse());
       this.error.set('');
       await this.verificar();
       void this.cargarSello();
@@ -114,7 +159,7 @@ export class LedgerPage implements OnInit {
     }
     return this.sospechoso(bloque)
       ? `cadena rota desde el bloque #${resultado.brokenAt}`
-      : 'verificado — el hash cuadra con su contenido';
+      : 'verificado';
   }
 
   abrirContrato(bloque: Block): void {

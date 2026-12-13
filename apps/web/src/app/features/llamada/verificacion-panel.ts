@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
-import { Api, apiError } from '../../core/api';
+import { Api, apiError, rol } from '../../core/api';
 
 interface Seleccion {
   facturaId: number;
@@ -45,53 +45,53 @@ interface Sorteo {
     :host { display: block; text-align: left; }
     code { word-break: break-all; font-size: var(--t-small); }
     ul { margin: .25rem 0; padding-left: 1.2rem; }
-    .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+    summary { width: fit-content; cursor: pointer; }
+    details { font-size: var(--t-small); }
   `,
   template: `
-    <details>
-      <summary>Quién recibe la llamada</summary>
-      <h2 class="small">Sorteo verificable</h2>
-      <p class="small muted">{{ regla() }}. La semilla se compromete en la cadena antes de saber a quién toca.</p>
-      @if (sorteo(); as s) {
-        <p class="small">Sorteo #{{ s.id }} · {{ s.elegibles }} entregas · semilla SHA-256 <code>{{ s.semillaSha256 }}</code></p>
+    @if (sorteo(); as s) {
+      <p><strong>Sorteo #{{ s.id }}</strong>, {{ s.elegibles }} entregas.
+        {{ !s.semilla ? 'Falta revelarlo.' : s.verificado ? 'Verificado en la cadena.' : 'NO verifica: revisa la auditoría.' }}</p>
+      @if (s.semilla) {
+        <ul>
+          @for (e of s.seleccion; track e.facturaId) {
+            <li>Le toca a la factura #{{ e.facturaId }}, {{ e.motivo === 'monto' ? 'por monto' : 'por sorteo' }}.</li>
+          } @empty {
+            <li>No le tocó a ninguna.</li>
+          }
+        </ul>
+      }
+      <details>
+        <summary>Cómo comprobarlo</summary>
+        <p>{{ regla() }}.</p>
+        <p>Semilla SHA-256 <code>{{ s.semillaSha256 }}</code></p>
+        @if (s.semilla) { <p>Semilla <code>{{ s.semilla }}</code></p> }
         @if (s.huellaPesos) {
-          <p class="small">Pesos de riesgo congelados al comprometer, SHA-256 <code>{{ s.huellaPesos }}</code>.
-            Probabilidad = {{ s.porcentaje }} % × peso, hasta 100 %.</p>
-          <ul class="small">
+          <p>Pesos SHA-256 <code>{{ s.huellaPesos }}</code></p>
+          <ul>
             @for (e of s.entregas; track e.id) {
-              <li>Factura #{{ e.id }}: peso {{ e.peso }} ({{ probabilidad(s.porcentaje, e.peso) }} %){{ e.riesgos.length ? ' · ' + e.riesgos.join(', ') : '' }}</li>
+              <li>Factura #{{ e.id }}: peso {{ e.peso }}, {{ probabilidad(s.porcentaje, e.peso) }} %{{ e.riesgos.length ? ' (' + e.riesgos.join(', ') + ')' : '' }}</li>
             }
           </ul>
         }
-        @if (s.semilla) {
-          <p class="small">Semilla revelada <code>{{ s.semilla }}</code></p>
-          <p class="small">{{ s.verificado ? 'Verificado: el hash coincide y el compromiso está antes en la cadena.' : 'NO verifica: revisa la auditoría.' }}</p>
-          <ul class="small">
-            @for (e of s.seleccion; track e.facturaId) {
-              <li>Factura #{{ e.facturaId }}: {{ e.motivo === 'monto' ? 'por monto' : 'por sorteo (puntaje ' + e.puntaje + ', menor que el umbral ' + e.umbral + ' de su peso ' + e.peso + ')' }}</li>
-            } @empty {
-              <li>No le tocó a ninguna.</li>
-            }
-          </ul>
-        } @else {
-          <p class="small muted">Comprometido; falta que el supervisor lo revele.</p>
+      </details>
+    }
+    <div class="row">
+      <button type="button" class="ghost" [disabled]="ocupado() || rol() !== 'coordinador'" title="Lo hace el coordinador" (click)="sortear()">Sortear a quién llamar</button>
+      @if (sorteo(); as s) {
+        @if (!s.semilla) {
+          <button type="button" [disabled]="ocupado() || rol() !== 'supervisor'" title="Lo hace el supervisor" (click)="revelar(s.id)">Revelar</button>
         }
       }
-      <div class="row">
-        <button type="button" class="ghost" [disabled]="ocupado()" (click)="sortear()">Sortear (coordinador)</button>
-        @if (sorteo(); as s) {
-          @if (!s.semilla) {
-            <button type="button" class="ghost" [disabled]="ocupado()" (click)="revelar(s.id)">Revelar (supervisor)</button>
-          }
-        }
-      </div>
-      @if (error(); as e) { <p class="notice bad small">{{ e }}</p> }
-    </details>
+    </div>
+    @if (error(); as e) { <p class="notice bad">{{ e }}</p> }
   `,
 })
 export class VerificacionPanel implements OnInit {
   private readonly api = inject(Api);
 
+  readonly rol = rol;
   readonly regla = signal('');
   readonly sorteo = signal<Sorteo | null>(null);
   readonly ocupado = signal(false);

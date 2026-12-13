@@ -1,0 +1,61 @@
+/* El celular: lo único redondo de la app, porque es un objeto. Con su alto, la pantalla cabe sin desplazarse. */
+:host { display: block; width: min(100%, 21rem); }
+.celular {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  height: calc(100dvh - 13rem); min-height: 28rem; max-height: 38rem; padding: 1.75rem 1.5rem 1.25rem; text-align: center; overflow-y: auto;
+  color: #fff; background: #14171a; border: 8px solid var(--ink); border-radius: 2.5rem;
+  box-shadow: 0 0 0 1px #3a3f44, 0 24px 48px -24px rgb(14 14 14 / .5);
+}
+.celular p, .celular h2 { margin: 0; }
+.persona { display: grid; justify-items: center; gap: .4rem; }
+.avatar { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; margin-bottom: .6rem; border-radius: 50%; background: #262b30; }
+svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.celular h2 { font: 600 1.35rem/1.2 var(--sans); letter-spacing: -.02em; text-transform: none; color: #fff; }
+.dicho { color: #b7bec5; text-wrap: balance; }
+.tiempo { font-variant-numeric: tabular-nums; color: #8db4d9; }
+
+.ondas { display: flex; align-items: center; justify-content: center; gap: .3rem; flex: 1 1 4rem; min-height: 1rem; max-height: 6rem; margin-block: auto; }
+.ondas i { width: .25rem; height: 100%; border-radius: 1rem; background: #5b636b; transition: background-color var(--mov-lento) ease; }
+/* El volumen lo da el marco y la onda es una sola: al pasar de hablar a escuchar, baja sin saltos. */
+.ondas { transform: scaleY(.05); transition: transform var(--mov-lento) var(--curva); }
+[data-voz=habla] .ondas { transform: none; }
+[data-voz=escucha] .ondas { transform: scaleY(.35); }
+[data-voz=habla] .ondas i { background: #8db4d9; }
+[data-voz=escucha] .ondas i { background: #fff; }
+[data-voz=habla] .ondas i, [data-voz=escucha] .ondas i { transform: scaleY(var(--alto)); animation: onda 1s ease-in-out infinite alternate; }
+[data-voz=conectando] .avatar { animation: pulso 1.4s ease-in-out infinite; }
+.tiempo, .aviso, details { animation: aclara var(--mov) ease backwards; }
+@keyframes onda { from { transform: scaleY(.12); } }
+@keyframes pulso { 50% { box-shadow: 0 0 0 12px rgb(141 180 217 / .16); } }
+
+/* Sin voz se contesta escribiendo: el formulario toma el lugar de las ondas. */
+[data-voz=no] .ondas, [data-voz=no] .avatar { display: none; }
+.celular[data-voz=no] { gap: .6rem; padding-block: 1.25rem .75rem; }
+
+.aviso { font-size: var(--t-small); color: #f0b4ac; }
+details { width: 100%; }
+summary { padding: .5rem; color: #b7bec5; cursor: pointer; }
+.opciones { display: grid; gap: .6rem; margin-top: .5rem; text-align: left; }
+.opciones label { color: #fff; }
+.opciones input { color: #fff; background: #262b30; border-color: #5b636b; }
+.opciones button:not(.ghost) { background: #fff; color: var(--ink); }
+@media (hover: hover) { .opciones button:not(.ghost):hover:not(:disabled) { background: #d6dbe0; } }
+.rapidas { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.rapidas .ghost { padding-inline: .5rem; color: #fff; background: transparent; border-color: #5b636b; }
+@media (hover: hover) { .rapidas .ghost:hover:not(:disabled) { background: #262b30; } }
+
+/* La clase repetida le gana al recorte de la esquina de los botones de la app. */
+.celular button.tecla.tecla {
+  display: grid; justify-items: center; gap: .4rem; margin-top: auto; padding: 0; border: 0;
+  color: #fff; background: none; clip-path: none; font-size: var(--t-small);
+}
+.tecla span { display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border-radius: 50%; background: #2f7d57; transition: background-color var(--mov) ease; }
+.tecla svg { transition: transform var(--mov) var(--curva); }
+@media (hover: hover) { .tecla:hover:not(:disabled) span { background: #3a9669; } }
+.tecla--colgar span { background: #b93a30; }
+@media (hover: hover) { .tecla--colgar:hover:not(:disabled) span { background: #d0483d; } }
+.tecla--colgar svg { transform: rotate(135deg); }
+.tecla:focus-visible { outline: 0; }
+.tecla:focus-visible span { outline: 2px solid #fff; outline-offset: 4px; }
+
+@media (max-width: 1000px) { .celular { height: 28.5rem; } }

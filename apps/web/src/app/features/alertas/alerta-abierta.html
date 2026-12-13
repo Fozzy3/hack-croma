@@ -1,0 +1,52 @@
+@let a = alerta();
+<div class="fila">
+  <div class="grow">
+    <h3>{{ tipos[a.tipo] ?? a.tipo }} <span class="sobre">{{ a.sobre }}</span></h3>
+    <p class="muted small">{{ a.evidencia }} Abierta el {{ a.creadaEn | date: 'dd/MM/yyyy' }}.</p>
+    <div role="status">
+      @if (explicacion(); as texto) {
+        <p class="notice">{{ texto === '…' ? 'Explicando con IA…' : 'Explicación de la IA: ' + texto }}</p>
+      }
+    </div>
+    @if (errorAccion(); as mensaje) { <p class="notice bad" role="alert">{{ mensaje }}</p> }
+  </div>
+  <div class="row acciones-alerta">
+    @if (!explicacion()) {
+      <button type="button" class="link" [attr.aria-label]="'Explicar alerta de ' + a.sobre" (click)="explicar()">Explicar</button>
+    }
+    <button type="button" class="link" [disabled]="!puedeExportar() || exportando()" title="Para la Contraloría"
+            [attr.aria-label]="'Exportar expediente Contraloría de ' + a.sobre" (click)="exportar()">Expediente</button>
+    @if (rol() === 'supervisor') {
+      <button type="button" class="ghost" [attr.aria-label]="'Rechazar ' + a.sobre"
+              (click)="abrir(false)">Rechazar</button>
+      <button type="button" class="ghost" [attr.aria-label]="'Liberar alerta de ' + a.sobre"
+              (click)="abrir(true)">Liberar</button>
+    }
+  </div>
+</div>
+
+<dialog #ventana [attr.aria-labelledby]="'t-decision-' + a.id">
+  <form class="campos" (submit)="resolver($event)">
+    <h2 [id]="'t-decision-' + a.id">{{ liberar() ? 'Liberar alerta' : 'Rechazar por esta alerta' }}</h2>
+    <p>{{ a.evidencia }}</p>
+    <p>{{ efecto(liberar()) }}</p>
+    <label>Motivo
+      <select name="motivo" required>
+        <option value="" selected disabled>Elige uno</option>
+        @for (m of motivosPosibles(); track m) {
+          <option [value]="m">{{ motivos[m] }}</option>
+        }
+      </select>
+    </label>
+    <label>Justificación <input name="justificacion" required maxlength="300" autocomplete="off"></label>
+    <div role="alert">
+      @if (error(); as mensaje) {
+        <p class="notice bad">{{ mensaje }}</p>
+      }
+    </div>
+    <div class="row acciones">
+      <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
+      <button [disabled]="enviando()">{{ liberar() ? 'Liberar' : 'Rechazar' }}</button>
+    </div>
+  </form>
+</dialog>

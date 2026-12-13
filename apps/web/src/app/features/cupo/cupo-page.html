@@ -1,13 +1,9 @@
 @if (cuadre(); as c) {
   <header class="page-head">
-    <div class="grow">
-      <h1>Cupo de la emergencia</h1>
-      @if (c.rubros.length) {
-        <p class="lead">{{ resumen() }}</p>
-      }
-    </div>
+    <h1 class="grow">Presupuesto</h1>
     @if (actores().length) {
-      <button type="button" class="ghost" (click)="abrir({ tipo: 'compromiso' })">Registrar compromiso</button>
+      <button type="button" class="ghost" [disabled]="rol() !== 'ordenador'" [attr.title]="rol() === 'ordenador' ? null : 'Lo hace el ordenador del gasto'"
+              (click)="abrir({ tipo: 'compromiso' })">Registrar compromiso</button>
     }
   </header>
 
@@ -18,38 +14,37 @@
 
   @if (fase(); as hoy) {
     @let f = faseVista() ?? hoy;
-    <section class="card fase-urgencia" [class.vencida]="!f.vigente" aria-labelledby="t-fase" data-tour="fase">
-      <div class="card-head">
-        <h2 id="t-fase">
-          @if (diaVista() !== null) {Vista previa: }
-          Día {{ f.dia }} de la emergencia · {{ f.nombre }}
-        </h2>
-        @if (diaVista() !== null) {
-          <button type="button" class="link" (click)="verHoy()">Volver a hoy (día {{ hoy.dia }})</button>
-        }
+    <details class="fase" data-tour="fase">
+      <summary><strong>Día {{ f.dia }} de la emergencia.</strong> {{ f.nombre }}@if (diaVista() !== null) {<span class="muted">, vista previa</span>}@if (!f.vigente) {<span class="bad">, ya no hay contratación directa</span>}</summary>
+      <div class="fase__cuerpo">
+        <div>
+          <ul>
+            @for (r of f.requisitos; track $index) {
+              <li>{{ r }}</li>
+            }
+          </ul>
+          <p class="muted small">Declaratoria del {{ f.declaratoria }}. @if (f.hasta) {Esta fase va hasta el {{ f.hasta }}.} Fases y topes: política propuesta.</p>
+        </div>
+        <div class="campos">
+          <label>Ver otro día
+            <input type="range" min="1" max="400" [value]="diaVista() ?? hoy.dia" (change)="verDia(+$any($event.target).value)">
+          </label>
+          <div class="row">
+            @for (d of diasEjemplo; track d.dia) {
+              <button type="button" class="link" (click)="verDia(d.dia)">{{ d.etiqueta }}</button>
+            }
+            @if (diaVista() !== null) {
+              <button type="button" class="link" (click)="verHoy()">Volver a hoy</button>
+            }
+          </div>
+        </div>
       </div>
-      <p class="muted small">Declaratoria del {{ f.declaratoria }}.
-        @if (f.hasta) {Esta fase va hasta el {{ f.hasta }}.}
-        Contratación directa por desastre: Ley 1523 de 2012, art. 66; las fases y sus topes son una política propuesta.</p>
-      <ul>
-        @for (r of f.requisitos; track $index) {
-          <li>{{ r }}</li>
-        }
-      </ul>
-      <div class="fase-dias">
-        <label>Día de la emergencia (demo)
-          <input type="range" min="1" max="400" [value]="diaVista() ?? hoy.dia"
-                 (change)="verDia(+$any($event.target).value)" aria-describedby="t-fase-ayuda">
-        </label>
-        @for (d of diasEjemplo; track d.dia) {
-          <button type="button" class="ghost" [class.activo]="f.dia === d.dia" (click)="verDia(d.dia)">{{ d.etiqueta }}</button>
-        }
-      </div>
-      <p id="t-fase-ayuda" class="muted small">Mover el día solo cambia esta vista previa. Las asignaciones reales siempre
-        se evalúan con la fecha de hoy.</p>
-    </section>
+    </details>
   }
 
+  <app-pestanas nombre="Cupo" [opciones]="pestanas" [(activa)]="vista" />
+
+  <div id="v-cuadre" role="tabpanel" aria-labelledby="p-cuadre" [hidden]="vista() !== 'cuadre'">
   <dl class="card strip">
     <div>
       <dt>Presupuesto comprometido</dt>
@@ -74,9 +69,9 @@
       <section class="card" aria-labelledby="t-rubros" data-tour="rubros">
         <div class="card-head">
           <h2 id="t-rubros">Rubros</h2>
-          <button type="button" class="link" (click)="abrir({ tipo: 'rubro' })">Crear rubro</button>
+          <button type="button" class="link" [disabled]="rol() !== 'coordinador'" (click)="abrir({ tipo: 'rubro' })">Crear rubro</button>
           @if (c.rubros.length) {
-            <button type="button" class="link" data-tour="mover-puntos" (click)="abrir({ tipo: 'puntos' })">Mover puntos</button>
+            <button type="button" class="link" data-tour="mover-puntos" [disabled]="rol() !== 'coordinador'" (click)="abrir({ tipo: 'puntos' })">Mover puntos</button>
           }
         </div>
 
@@ -95,8 +90,8 @@
               </div>
 
               <div class="barra" aria-hidden="true">
-                <span class="tope" [style.width.%]="ancho(r.tope)"></span>
-                <span class="uso" [style.width.%]="ancho(r.asignado - r.excedente)"></span>
+                <span class="tope" [style.scale]="ancho(r.tope) / 100 + ' 1'"></span>
+                <span class="uso" [style.scale]="ancho(r.asignado - r.excedente) / 100 + ' 1'"></span>
                 <span class="exceso" [style.left.%]="ancho(r.tope)" [style.width.%]="ancho(r.excedente)"></span>
                 @if (propuesto(r); as valor) {
                   <span class="propuesto" [class.pasa]="faltaEnRubro(r) > 0"
@@ -113,15 +108,13 @@
               </dl>
             </li>
           } @empty {
-            <li class="empty">No hay rubros. Crea el primero con el porcentaje del presupuesto que le corresponde.</li>
+            <li class="empty">No hay rubros.</li>
           }
         </ul>
       </section>
 
-      <app-cuadre-en-fecha />
-
       <section class="card" aria-labelledby="t-intentos" data-tour="contratos">
-        <div class="card-head"><h2 id="t-intentos">Contratos aceptados y bloqueados</h2></div>
+        <div class="card-head"><h2 id="t-intentos">Contratos</h2></div>
         @if (asignaciones().length) {
           <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-intentos">
             <table>
@@ -132,9 +125,9 @@
               <tbody>
                 @for (a of hoja().filas; track a.id) {
                   <tr>
-                    <td>{{ a.item }}<small>{{ a.proveedor }}, {{ a.municipio }}</small>
-                      @if (a.estado !== 'bloqueada') {
-                        <small>{{ a.precioReferencia === null ? 'Sin precio de referencia' : 'Referencia ' + pesos(a.precioReferencia) }}</small>
+                    <td><a [routerLink]="['/contrato', a.id]">{{ a.item }}</a><small>{{ a.proveedor }}, {{ a.municipio }}</small>
+                      @if (a.estado !== 'bloqueada' && a.precioReferencia !== null) {
+                        <small>Referencia {{ pesos(a.precioReferencia) }}</small>
                       }</td>
                     <td class="num">{{ pesos(a.valor) }}</td>
                     <td>
@@ -148,7 +141,7 @@
                       @if (motivo(a); as texto) {
                         <small>{{ texto }}</small>
                       }
-                      @if (a.estado === 'aceptada') {
+                      @if (a.estado === 'aceptada' && rol() === 'ordenador') {
                         <button type="button" class="link" [attr.aria-label]="'Anular ' + a.item + ', ' + a.proveedor"
                                 (click)="abrir({ tipo: 'anular', contrato: a })">Anular</button>
                       }
@@ -161,14 +154,14 @@
           </div>
           <app-paginador nombre="contratos" [hoja]="hoja()" [total]="asignaciones().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
         } @else {
-          <p class="empty">Todavía no hay contratos. Aquí quedan también los que el cupo bloquea.</p>
+          <p class="empty">Todavía no hay contratos.</p>
         }
       </section>
     </div>
 
     <div>
       <section class="card" aria-labelledby="t-asignar" data-tour="asignar">
-        <div class="card-head"><h2 id="t-asignar">Nueva asignación</h2></div>
+        <div class="card-head"><h2 id="t-asignar">Nuevo contrato</h2></div>
 
         @if (!c.rubros.length || !actores().length || !proveedores().length) {
           <p class="empty">Para asignar hacen falta un rubro, un actor con presupuesto comprometido y un
@@ -233,25 +226,19 @@
             </label>
             <label>Justificación de la urgencia
               @if (fase(); as f) {
-                <span class="muted small">
-                  @if (f.reforzadaMinimo) {
-                    · reforzada: {{ largoJustificacion() }} de {{ f.reforzadaMinimo }} caracteres; si no, pasa por el supervisor
-                  } @else if (f.exigeJustificacion) {
-                    · obligatoria en esta fase
-                  } @else {
-                    · opcional en la fase 1
-                  }
-                </span>
+                @if (f.reforzadaMinimo) {
+                  <span class="muted small">{{ largoJustificacion() }} de mínimo {{ f.reforzadaMinimo }} caracteres</span>
+                } @else if (!f.exigeJustificacion) {
+                  <span class="muted small">Opcional</span>
+                }
               }
-              <textarea name="justificacion" rows="3" maxlength="500"
-                        [required]="fase()?.exigeJustificacion ?? false"
-                        placeholder="Por qué este contrato no da espera a la modalidad ordinaria"></textarea>
+              <textarea name="justificacion" rows="2" maxlength="500"
+                        [required]="fase()?.exigeJustificacion ?? false"></textarea>
             </label>
             <details class="cotizaciones">
               <summary>Cotizaciones que compitieron (opcional)</summary>
-              <p class="ayuda">Se comparan al asignar. En rojo el contrato queda retenido en revisión hasta que decida
-                el supervisor; en amarillo pasa con una alerta. <a routerLink="/colusion">Comparar sin asignar</a></p>
               <app-cotizaciones />
+              <p class="small"><a routerLink="/colusion">Comparar sin asignar</a></p>
             </details>
 
             @if (!bloqueo() && valorBorrador(); as valor) {
@@ -279,97 +266,75 @@
               @if (bloqueo(); as b) {
                 <div class="notice bad">
                   @if (b.regla === 'U1') {
-                    <p><strong>Contrato bloqueado (U1).</strong> La declaratoria ya no cubre la contratación directa
-                      (Ley 1523 de 2012, art. 66). El intento quedó en la auditoría.</p>
+                    <p><strong>Contrato bloqueado (U1).</strong> La declaratoria ya no cubre la contratación directa.</p>
                   } @else if (b.regla === 'U2') {
                     <p><strong>Contrato bloqueado (U2).</strong> Supera en {{ pesos(b.faltante) }} el tope de una asignación
-                      directa en esta fase de la urgencia. El intento quedó en la auditoría.</p>
+                      directa en esta fase de la urgencia.</p>
                   } @else if (b.regla === 'U3') {
-                    <p><strong>Contrato bloqueado (U3).</strong> Desde la fase 2 la asignación directa necesita justificación.
-                      El intento quedó en la auditoría.</p>
+                    <p><strong>Contrato bloqueado (U3).</strong> Desde la fase 2 la asignación directa necesita justificación.</p>
                   } @else if (b.regla === 'P1') {
-                    <p><strong>Contrato bloqueado.</strong> El proveedor no está aprobado. El intento quedó en la auditoría.</p>
+                    <p><strong>Contrato bloqueado.</strong> El proveedor no está aprobado.</p>
                   } @else if (b.regla === 'P2') {
-                    <p><strong>Contrato bloqueado.</strong> Supera en {{ pesos(b.faltante) }} el monto máximo del proveedor.
-                      El intento quedó en la auditoría.</p>
+                    <p><strong>Contrato bloqueado.</strong> Supera en {{ pesos(b.faltante) }} el monto máximo del proveedor.</p>
                   } @else if (b.regla === 'P3') {
-                    <p><strong>Contrato bloqueado (P3).</strong> {{ b.mensaje }} Faltan {{ pesos(b.faltante) }}.
-                      El intento quedó en la auditoría.</p>
+                    <p><strong>Contrato bloqueado (P3).</strong> {{ b.mensaje }} Faltan {{ pesos(b.faltante) }}.</p>
                   } @else if (b.regla === 'C2') {
                     <p><strong>Contrato bloqueado.</strong> A {{ nombreActor(b.actorId) }} le faltan {{ pesos(b.faltante) }}
-                      de presupuesto comprometido. El intento quedó en la auditoría.</p>
+                      de presupuesto comprometido.</p>
                   } @else {
-                    <p><strong>Contrato bloqueado.</strong> A {{ b.rubro.nombre }} le faltan {{ pesos(b.faltante) }} de cupo.
-                      El intento quedó en la auditoría.</p>
-                    <button type="button" class="ghost" (click)="abrir({ tipo: 'puntos', destinoId: b.rubro.id })">
+                    <p><strong>Contrato bloqueado.</strong> A {{ b.rubro.nombre }} le faltan {{ pesos(b.faltante) }} de cupo.</p>
+                    <button type="button" class="ghost" [disabled]="rol() !== 'coordinador'" (click)="abrir({ tipo: 'puntos', destinoId: b.rubro.id })">
                       Mover puntos a {{ b.rubro.nombre }}</button>
                   }
                   @if (b.regla === 'P1' || b.regla === 'P2' || b.regla === 'P3') {
                     <a routerLink="/proveedores">Ver proveedores</a>
                   } @else if (b.regla.startsWith('U')) {
                   } @else {
-                    <button type="button" class="ghost" (click)="abrir({ tipo: 'compromiso', actorId: b.actorId })">
+                    <button type="button" class="ghost" [disabled]="rol() !== 'ordenador'" (click)="abrir({ tipo: 'compromiso', actorId: b.actorId })">
                       Registrar compromiso</button>
                   }
                 </div>
               }
             </div>
-            @if (fase()) {
-              <div class="simular-fase">
-                <button type="button" class="ghost" [disabled]="enviando()" (click)="simular(formulario)">
-                  Probar el día {{ diaVista() ?? fase()?.dia }} sin guardar</button>
-                @if (errorSimular(); as mensaje) {
-                  <p class="notice bad">{{ mensaje }}</p>
+            <div class="row acciones">
+              @if (fase()) {
+                <button type="button" class="ghost" [disabled]="enviando()" (click)="simular(formulario)">{{ diaVista() === null ? 'Probar sin guardar' : 'Probar el día ' + diaVista() }}</button>
+              }
+              @if (rol() === 'ordenador') { <button [disabled]="enviando()">Contratar</button> } @else { <app-seguir-como cargo="ordenador" /> }
+            </div>
+            
+            @if (errorSimular(); as mensaje) {
+              <p class="notice bad">{{ mensaje }}</p>
+            }
+            @if (simulacion(); as sim) {
+              <div class="notice" [class.ok]="sim.estado === 'aceptada'" [class.bad]="sim.estado === 'bloqueada'" role="status">
+                <p><strong>Día {{ sim.fase.dia }} ({{ sim.fase.nombre }}):</strong>
+                  @switch (sim.estado) {
+                    @case ('aceptada') { pasaría y usaría cupo. }
+                    @case ('revision') { quedaría en revisión: necesita la firma del supervisor. }
+                    @default { se bloquearía por {{ sim.regla }}{{ sim.faltante ? ', faltan ' + pesos(sim.faltante) : '' }}. }
+                  }</p>
+                @if (sim.mensaje) {
+                  <p class="small">{{ sim.mensaje }}.</p>
                 }
-                @if (simulacion(); as sim) {
-                  <div class="notice" [class.ok]="sim.estado === 'aceptada'" [class.bad]="sim.estado === 'bloqueada'" role="status">
-                    <p><strong>Día {{ sim.fase.dia }} ({{ sim.fase.nombre }}):</strong>
-                      @switch (sim.estado) {
-                        @case ('aceptada') { pasaría y usaría cupo. }
-                        @case ('revision') { quedaría en revisión: necesita la firma del supervisor. }
-                        @default { se bloquearía por {{ sim.regla }}{{ sim.faltante ? ', faltan ' + pesos(sim.faltante) : '' }}. }
-                      }</p>
-                    @if (sim.mensaje) {
-                      <p class="small">{{ sim.mensaje }}.</p>
-                    }
-                    @for (a of sim.alertas; track $index) {
-                      <p class="small">{{ a.evidencia }}</p>
-                    }
-                    <p class="muted small">Simulación: no se guardó nada.</p>
-                  </div>
+                @for (a of sim.alertas; track $index) {
+                  <p class="small">{{ a.evidencia }}</p>
                 }
               </div>
             }
-            <button [disabled]="enviando()">Asignar</button>
           </form>
         }
-
-        <div role="status">
-          @if (aceptada(); as mensaje) {
-            <p class="notice ok">{{ mensaje }}</p>
-          }
-          @if (enRevision(); as mensaje) {
-            <p class="notice">{{ mensaje }} <a routerLink="/alertas">Ver alertas</a></p>
-          }
-          @if (colusion(); as r) {
-            <div class="notice">
-              <app-colusion-resultado [resultado]="r" />
-            </div>
-          }
-        </div>
       </section>
 
-      <section class="card" aria-labelledby="t-geografia">
-        <div class="card-head"><h2 id="t-geografia">Sobreprecio según la geografía</h2></div>
-        <p class="muted small">El mismo precio no es abuso en una vereda sin vía que en la capital: la banda de referencia
-          se multiplica por un factor del municipio (distancia al centro logístico y a la capital, acceso difícil).</p>
-        <app-precio-geografico />
-      </section>
+    </div>
+  </div>
+  </div>
 
+  <div class="dos-columnas" id="v-presupuesto" role="tabpanel" aria-labelledby="p-presupuesto" [hidden]="vista() !== 'presupuesto'">
       <section class="card" aria-labelledby="t-actores">
         <div class="card-head">
           <h2 id="t-actores">Actores</h2>
-          <button type="button" class="link" (click)="abrir({ tipo: 'actor' })">Registrar actor</button>
+          <button type="button" class="link" [disabled]="rol() !== 'coordinador'" (click)="abrir({ tipo: 'actor' })">Registrar actor</button>
         </div>
         @if (actores().length) {
           <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-actores">
@@ -388,7 +353,7 @@
             </table>
           </div>
         } @else {
-          <p class="empty">No hay actores. Registra la entidad, empresa u ONG que aporta presupuesto.</p>
+          <p class="empty">No hay actores.</p>
         }
       </section>
 
@@ -404,24 +369,22 @@
                   <tr>
                     <td>{{ k.respaldo }}<small>{{ nombreActor(k.actorId) }}</small>
                       @if (!k.verificado) {
-                        <small class="bad">Por verificar: no mueve los topes</small>
+                        <small class="bad">Por verificar</small>
                         @if (rol() === 'coordinador') {
                           <button type="button" class="link" [disabled]="enviando()" [attr.aria-label]="'Verificar ' + k.respaldo"
                                   (click)="verificar(k)">Verificar</button>
-                        } @else {
-                          <small>Lo verifica quien coordina</small>
                         }
                       }</td>
                     <td class="num">{{ pesos(k.valor) }}</td>
-                    <td class="num"><button type="button" class="link" [attr.aria-label]="'Retirar ' + k.respaldo"
-                          (click)="abrir({ tipo: 'retirar', compromiso: k })">Retirar</button></td>
+                    <td class="num">@if (rol() === 'ordenador') {<button type="button" class="link" [attr.aria-label]="'Retirar ' + k.respaldo"
+                          (click)="abrir({ tipo: 'retirar', compromiso: k })">Retirar</button>}</td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
         } @else {
-          <p class="empty">No hay presupuesto comprometido, así que todos los topes están en cero.</p>
+          <p class="empty">No hay presupuesto comprometido.</p>
         }
         <div role="alert">
           @if (errorVerificar(); as mensaje) {
@@ -429,18 +392,25 @@
           }
         </div>
       </section>
-    </div>
+  </div>
+
+  <div id="v-consultas" role="tabpanel" aria-labelledby="p-consultas" [hidden]="vista() !== 'consultas'">
+      <section class="card" aria-labelledby="t-geografia">
+        <div class="card-head"><h2 id="t-geografia">Sobreprecio según la geografía</h2></div>
+        <app-precio-geografico />
+      </section>
+    <app-cuadre-en-fecha />
   </div>
 } @else if (errorCarga()) {
-  <h1>Cupo de la emergencia</h1>
+  <h1>Presupuesto</h1>
   <p class="notice bad" role="alert">{{ errorCarga() }}</p>
   <button type="button" (click)="cargar()">Reintentar</button>
 } @else {
-  <h1>Cupo de la emergencia</h1>
+  <h1>Presupuesto</h1>
   <p class="lead" role="status">Cargando…</p>
 }
 
-<dialog #ventana aria-labelledby="t-dialogo" (close)="dialogo.set(null)">
+<dialog #ventana aria-labelledby="t-dialogo" (close)="despejar()">
   @if (dialogo(); as d) {
     <form class="campos" (submit)="guardar($event)">
       @switch (d.tipo) {
@@ -461,10 +431,10 @@
           <label>Nombre <input name="nombre" required maxlength="100" autocomplete="off"></label>
           <label>Porcentaje del presupuesto
             <input name="porcentaje" required inputmode="decimal" autocomplete="off" aria-describedby="a-rubro"></label>
-          <p id="a-rubro" class="ayuda">La reserva tiene {{ porcentaje(cuadre()?.reservaPb ?? 0) }} por repartir.</p>
+          <p id="a-rubro" class="ayuda">Quedan {{ porcentaje(cuadre()?.reservaPb ?? 0) }} por repartir.</p>
           <label>Actividades CIIU que corresponden (opcional)
             <input name="ciiu" maxlength="100" autocomplete="off" placeholder="36,42" aria-describedby="a-ciiu"></label>
-          <p id="a-ciiu" class="ayuda">Divisiones de dos dígitos. Un proveedor de otra actividad va a revisión.</p>
+          <p id="a-ciiu" class="ayuda">Divisiones de dos dígitos.</p>
         }
         @case ('compromiso') {
           <h2 id="t-dialogo">Registrar compromiso</h2>
@@ -478,7 +448,7 @@
           <label>Valor en pesos <input name="valor" required inputmode="numeric" autocomplete="off"></label>
           <label>Documento de respaldo
             <input name="respaldo" required maxlength="200" autocomplete="off" placeholder="Convenio 45 de 2026" aria-describedby="a-respaldo"></label>
-          <p id="a-respaldo" class="ayuda">Los topes suben cuando quien coordina verifique este documento.</p>
+          <p id="a-respaldo" class="ayuda">Los topes suben al verificarlo.</p>
         }
         @case ('puntos') {
           <h2 id="t-dialogo">Mover puntos</h2>
