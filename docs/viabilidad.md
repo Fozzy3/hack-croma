@@ -2,7 +2,7 @@
 
 Lo técnico está en el resto de la documentación. Esta página responde lo que pregunta quien tendría que ponerlo a andar: ¿cómo empieza?, ¿con qué sistemas del Estado se habla?, ¿cuánto cuesta sostenerlo? y ¿qué falta para producción?
 
-**En una frase:** arranca con un piloto en un municipio, corre en una sola máquina por menos de 50 USD al mes, es software libre (GPL) sin dependencia de un proveedor, publica en el estándar de contratación abierta (OCDS) y se conecta con SIIF y SIGOB por la plataforma de interoperabilidad del Estado.
+**En una frase:** arranca con un piloto en un municipio, corre en una sola máquina por menos de 60 USD al mes (0 en un servidor propio o en un cupo gratuito), es software libre (GPL) sin dependencia de un proveedor, publica en el estándar de contratación abierta (OCDS) y se conecta con SIIF y SIGOB por la plataforma de interoperabilidad del Estado.
 
 ## 1. Piloto: un municipio, una emergencia, tres meses
 
@@ -69,18 +69,39 @@ flowchart LR
 
 ## 3. Costo de operación
 
-La cifra real: KUPO completo corre hoy en `kupo.lumak.co` dentro de una VM **e2-standard-2** de Google Cloud (2 vCPU, 8 GB, 40 GB de disco), que además comparte con otro proyecto. Los contenedores de KUPO usan en reposo unos **830 MB de RAM** (dos API, base de datos, proxy, web y bot).
+La cifra real: KUPO completo corre hoy en `kupo.lumak.co` dentro de una VM **e2-standard-2** de Google Cloud (2 vCPU, 8 GB, 40 GB `pd-balanced`), que además comparte con otro proyecto. En reposo, sus contenedores usan unos **830 MB de RAM**: dos API, base de datos, proxy, web y bot.
 
-| Concepto | Al mes (USD, precios de lista; confirmar antes de presupuestar) |
+Las cifras son precios de lista de 2026, sin impuestos, para 730 horas al mes. Son estimaciones y hay que confirmarlas con la calculadora de cada nube antes de presupuestar.
+
+### La VM de hoy (Google Cloud, `us-central1`)
+
+| Componente | USD al mes, aprox. |
 |---|---|
-| VM e2-standard-2 en `us-central1`, sin descuentos | ≈ 49 |
-| Disco de 40 GB | ≈ 2–4 |
-| Una VM más chica (e2-medium, 4 GB) alcanza para un municipio | ≈ 25 |
-| IA para el asistente y la transcripción (Llama 3.3 y Whisper, pago por uso) | Menos de 5 con uso de un piloto |
-| Voz de las llamadas (ElevenLabs, por minuto) | Depende de cuántas llamadas; opcional, hay respaldo sin voz |
+| `e2-standard-2` | 49 |
+| 40 GB `pd-balanced` | 4 |
+| IP externa estática en uso | 3,7 |
+| Salida a internet con tráfico bajo | 1 a 3 |
+| **Total** | **58 a 60** |
+
+Para un solo municipio sobra máquina: con una `e2-medium` (4 GB) el total baja a unos 30 USD.
+
+### Otras formas de correrlo
+
+| Opción | USD al mes | Qué cambia |
+|---|---|---|
+| **Servidor propio de la entidad, o la nube del Estado** | Solo la operación | Las mismas imágenes Docker y el mismo `compose.yml` ([despliegue](despliegue.md)). Es la opción para datos que no pueden salir de la entidad |
+| **Oracle Cloud Always Free** (VM Ampere A1, 2 OCPU y 12 GB) | 0 | Hay que publicar las imágenes también para ARM: un cambio en `release.yml`. El cupo gratuito depende de que haya capacidad A1 en la región |
+| **Google Cloud** (la de hoy) | 30 a 60 | Nada: es la configuración que ya corre |
+
+### Servicios por uso
+
+| Servicio | USD al mes en un piloto |
+|---|---|
+| IA del asistente y transcripción (Llama 3.3 y Whisper en DeepInfra, por uso) | Menos de 5 |
+| Voz de las llamadas (ElevenLabs, por minuto) | Depende de cuántas llamadas. Es opcional: si no conecta, la llamada sigue con la voz del celular |
 | Licencias | 0: todo es software libre |
 
-**Total de un piloto: entre 30 y 60 USD al mes.** Con descuento por uso comprometido o en la nube del Estado (o en un servidor propio) baja más.
+**Total de un piloto: entre 0 y 60 USD al mes**, según dónde corra.
 
 ### Cuando crece
 
