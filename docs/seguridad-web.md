@@ -29,7 +29,7 @@ Revisión del 13 de diciembre de 2026 contra el código de `main` y contra produ
 | Errores | Bien | `ApiErrorHandler` devuelve `{error, codigo}`; lo inesperado se registra y responde un mensaje genérico; `SERVER_ERROR_INCLUDE_STACKTRACE=never` en producción. `/health/x` da 404 vacío. |
 | Actuator | Bien | Solo se expone `health` (`management.endpoints.web.exposure.include: health`), en `/health`. `/actuator` pide sesión (401). `/health` público muestra estado y milisegundos por servicio, a propósito y documentado en `Sonda`. |
 | Swagger | Bien | `/swagger-ui.html` y `/v3/api-docs` pasan por `forward_auth`: sin sesión, 401. |
-| WAF | Pendiente | No hay. Opciones en la sección 4. |
+| WAF | En detección | Coraza + OWASP CRS en el Caddy de `web`, sobre `api.`; anota sin bloquear (`WAF_MODO`, sección 4). |
 
 ### Concatenaciones SQL revisadas
 
@@ -112,9 +112,9 @@ Hoy no hay WAF. El tráfico llega directo al Caddy de borde de la VM (`~/migrado
 2. **Después Cloudflare Free en `kupo.lumak.co`** si preocupa un ataque de volumen o ocultar la IP de la VM, y con ACM si se quiere `api.` también detrás. Es decisión suya porque cambia el DNS y el Caddy de borde.
 3. **Cloud Armor, no:** el costo y el rediseño no se justifican para una sola VM.
 
-### Pasos para Coraza (los aplica quien coordina el despliegue)
+### Pasos para Coraza
 
-Se probó en la VM (ver sección 6); no está en el repositorio porque cambia la imagen publicada y debe salir en un tag.
+**Aplicado.** `apps/web/Dockerfile` compila Caddy con el módulo y el `Caddyfile` trae el bloque `(waf)` importado en `api.`. El modo sale de la variable `WAF_MODO` (por defecto `DetectionOnly`; `On` para bloquear, sin recompilar). Diferencias con el ejemplo de abajo: no lee respuestas (`SecResponseBodyAccess Off`, para no retener el WebSocket ni el audio), el límite del cuerpo es 5 MB como el de la API y el registro de auditoría sale por stdout.
 
 1. En `apps/web/Dockerfile`, compilar Caddy con el módulo y copiarlo a la imagen final:
 

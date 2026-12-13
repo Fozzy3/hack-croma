@@ -15,6 +15,7 @@ services:
     restart: unless-stopped
     environment:
       DOMINIO: ${DOMINIO:?falta en .env}
+      WAF_MODO: ${WAF_MODO:-DetectionOnly} # On para que el WAF bloquee
     ports: ["80:80", "443:443", "443:443/udp"]
     volumes:
       - caddy-data:/data # certificados: si se pierden, Let's Encrypt limita volver a pedirlos

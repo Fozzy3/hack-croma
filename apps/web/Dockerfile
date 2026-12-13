@@ -13,8 +13,13 @@ RUN npm ci --no-audit --no-fund
 COPY web/ .
 RUN npm run build
 
+# Caddy con el WAF Coraza (reglas OWASP CRS). xcaddy avisa si el módulo no encaja con esta versión de Caddy.
+FROM caddy:2.11-builder AS caddy
+RUN xcaddy build --with github.com/corazawaf/coraza-caddy/v2
+
 # Caddy sirve la landing en /, el front en el resto, le pasa la API a su contenedor y saca los certificados solo.
 FROM caddy:2.11-alpine
+COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
 RUN apk upgrade --no-cache && adduser -S -D caddy && chown -R caddy /data /config
 COPY web/Caddyfile /etc/caddy/Caddyfile
 COPY --from=landing /build/dist/_astro /srv/_astro

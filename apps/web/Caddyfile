@@ -2,8 +2,30 @@
 # Con ESQUEMA=http sirve sin TLS, para correr detrás de otro proxy que ya lo termina.
 # Sesión: oauth2-proxy (Google) o la cookie hack_demo, que manda todo a la API de demo.
 {
+	order coraza_waf first
 	servers {
 		trusted_proxies static private_ranges
+	}
+}
+
+# WAF: Coraza con el OWASP Core Rule Set, por ahora solo en detección: anota en el registro lo que habría
+# bloqueado y deja pasar todo. Ver docs/seguridad-web.md para pasar a bloqueo (SecRuleEngine On).
+# Sin leer respuestas: el WebSocket /vivo y el audio salen en streaming y no se deben retener.
+(waf) {
+	coraza_waf {
+		load_owasp_crs
+		directives `
+			Include @coraza.conf-recommended
+			Include @crs-setup.conf.example
+			Include @owasp_crs/*.conf
+			SecRuleEngine {$WAF_MODO:DetectionOnly}
+			SecResponseBodyAccess Off
+			SecRequestBodyLimit 5242880
+			SecRequestBodyLimitAction ProcessPartial
+			SecAuditEngine RelevantOnly
+			SecAuditLogParts ABHZ
+			SecAuditLog /dev/stdout
+		`
 	}
 }
 
@@ -91,6 +113,7 @@
 	import cabeceras
 	# /vivo es un WebSocket: forward_auth lo revisa como a cualquier GET y reverse_proxy hace el upgrade solo
 	# (probado con caddy:2.11, también con encode). No necesita nada más.
+	import waf
 	encode zstd gzip
 	request_body {
 		max_size 5MB
