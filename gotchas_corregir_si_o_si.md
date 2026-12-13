@@ -195,3 +195,15 @@ Estado al 12 de diciembre de 2026, noche.
 
 - [ ] **⚠️ Flyway y el orden de las migraciones:** las ramas en paralelo crearon V13 a V21 en desorden (no hay V15, V17 ni V19). Toda base que se haya migrado a medias rechaza el arranque. Me pasó con la base local de desarrollo, que tenía V14 y V16 pero no V13. En local se arregla con `SPRING_FLYWAY_OUT_OF_ORDER=true`. **Antes de desplegar, revisar `flyway_schema_history` en producción.** Si falta alguna versión intermedia, poner esa variable al arrancar.
 - [ ] **Conexiones de Postgres:** con varias suites corriendo al tiempo, Postgres se queda sin conexiones ("too many clients"). No es un error del código, pero conviene saberlo.
+
+## 17. Libro abierto para agentes (`/llms.txt`, `/openapi-publico.json`, `apps/mcp`)
+
+- [ ] **⚠️ Legal: `GET /ledger` expone datos personales.** Cada bloque lleva `quien <correo>` o `telegram:<id>`, que pone `Movimientos.sellar`. Eso contradice `docs/legal.md` ("los bloques no llevan datos personales"). Se dejó por fuera de llms.txt, de OpenAPI y del MCP, pero el endpoint sigue abierto. **Hay que guardar una huella del correo, no el correo.**
+- [ ] **⚠️ Personas naturales en `/analisis/sismo` en producción:** el subagente vio que la API desplegada devuelve `doc_proveedor` y `proveedor` de contratistas que son personas naturales. La bodega de Pavilion está limpia: 0 documentos que no sean de empresa en `core.fact_contrato` y en `mart.v_contratos_sismo`, el 12 de diciembre de 2026. **Revisar a qué base apunta producción.**
+- [ ] **Producción detrás de login:**
+  - [ ] Sin sesión, `api.hack.lumak.co` responde 401, salvo `/health`. Un agente anónimo solo lee los datos de demo, con la cookie `hack_demo=1`.
+  - [ ] `hack.lumak.co` está detrás de autenticación básica, desde un proxy que no está en el repo, así que `/llms.txt` responde 401. Solo el dominio `api.` lo serviría, y eso después de un redeploy con el Caddyfile nuevo.
+- [ ] **Producción desactualizada:** `/analisis/contrafactual`, `/beneficiarios/cobertura`, `/veeduria/*` y `/alertas/precision` dan 404 allá. Esas partes del OpenAPI y del MCP no se probaron con respuestas reales de producción.
+- [ ] **Sin límite de lecturas por IP:** un agente podría martillar `/analisis/contrafactual`, que es pesado.
+- [ ] **Springdoc:** `/v3/api-docs` le pone a `/alertas` el esquema `Alerta` de beneficiarios, porque hay dos records con el mismo nombre.
+- [ ] **MCP:** no se probó dentro de Claude Desktop ni Claude Code, solo con un handshake JSON-RPC manual.
