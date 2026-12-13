@@ -71,6 +71,12 @@
   </aside>
 
   <main #contenido tabindex="-1">
+    @if (modo()?.soloLectura) {
+      <p class="solo-lectura" role="note">
+        <b>Solo lectura.</b> Estás viendo los datos reales de SECOP y el RUES; con Google se mira, no se registra.
+        <a href="/demo?rd=%2Fcupo">Para probar el flujo completo, entra a la demo →</a>
+      </p>
+    }
     <app-hermanas />
     <router-outlet />
   </main>

@@ -18,6 +18,7 @@ public enum CodigoError {
     TOKEN_INVALIDO(401, "Falta el encabezado X-Api-Token o no coincide"),
     SIN_SESION(401, "No hay sesión iniciada; lo responde el proxy antes de llegar a la API"),
     SIN_PERMISO(403, "El rol declarado no puede hacer esa operación"),
+    SOLO_LECTURA(403, "Con Google los datos reales son de solo lectura; para registrar, usa la demo"),
     NO_ENCONTRADO(404, "No existe la ruta o el registro"),
     METODO_NO_PERMITIDO(405, "La ruta existe, pero no con ese método"),
     OPERACION_EN_CURSO(409, "Otra petición con la misma Idempotency-Key sigue en curso"),

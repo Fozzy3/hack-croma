@@ -56,7 +56,7 @@ public final class Identidad {
         return EN_BLOQUE.matcher(contenido).replaceAll("| quien [persona tapada] ");
     }
 
-    static Optional<String> de(HttpServletRequest pedido) {
+    public static Optional<String> de(HttpServletRequest pedido) {
         String valor = pedido.getHeader("Remote-User");
         if (valor == null) {
             return Optional.empty();

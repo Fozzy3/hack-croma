@@ -68,7 +68,7 @@ class ModoDatosTest extends BaseDePrueba {
                         new LlamadaController(llamadas, modo),
                         new ProveedorController(proveedores, modo),
                         new ColusionController(colusion, modo),
-                        new ModoController(modo, new StaticListableBeanFactory().getBeanProvider(AnalisisDb.class),
+                        new ModoController(modo, new com.hackcroma.shared.modo.SoloLectura(modo, ""), new StaticListableBeanFactory().getBeanProvider(AnalisisDb.class),
                                 new StaticListableBeanFactory().getBeanProvider(AnalisisService.class)))
                 .setControllerAdvice(new ApiErrorHandler()).build();
     }
