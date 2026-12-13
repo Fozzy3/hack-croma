@@ -5,6 +5,7 @@ import type { Conversation } from '@elevenlabs/client';
 import { Api, apiError } from '../../core/api';
 import { abrirTour } from '../../core/guia';
 import { yo } from '../../core/sesion';
+import { VerificacionPanel } from './verificacion-panel';
 import { VozDispositivo } from './voz-dispositivo';
 
 interface Entrante {
@@ -31,6 +32,7 @@ const ESPERA_VOZ = 8000;
  */
 @Component({
   selector: 'app-llamada-page',
+  imports: [VerificacionPanel],
   templateUrl: './llamada-page.html',
   styleUrl: './llamada-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
