@@ -18,7 +18,7 @@ const pasos = [
 <section class="escena su-nero tramo pantalla" id="como" aria-labelledby="como-t" data-escena>
   <div class="wrap escena__cabeza">
     <h2 class="titular" id="como-t">Los papeles estaban en orden. <em class="s">La ayuda no llegó.</em></h2>
-    <p class="entrada">Un contrato de la demo: 80 botiquines para Armenia, paso a paso.</p>
+    <p class="entrada">Un contrato de ejemplo: 80 botiquines para Armenia, paso a paso.</p>
   </div>
 
   <ol class="wrap camino">
@@ -49,8 +49,8 @@ const pasos = [
   </figure>
 
   <div class="wrap escena__pie">
-    <p class="entrada">El supervisor decide y deja escrito por qué. En la demo, la familia que contesta la llamada eres tú.</p>
-    <a class="btn" href={`${demo}?rd=/contratos`}>Seguir este contrato</a>
+    <p class="entrada">El supervisor decide y deja escrito por qué. Antes de pagar, se llama a la familia.</p>
+    <a class="btn" href={`${demo}?rd=/contratos`}>Ver contratos reales</a>
   </div>
 </section>
 
@@ -63,13 +63,13 @@ const pasos = [
   .paso { position: relative; display: grid; align-content: start; gap: 4px; }
   .marca-paso {
     display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 12px;
-    background: var(--p-lapis-chiaro); color: var(--m-ink); border: 2px solid var(--p-lapis-chiaro);
+    background: var(--m-on-ink); color: var(--m-ink); border: 2px solid var(--m-on-ink);
   }
   .paso.frena .marca-paso { background: var(--p-cinabro); border-color: var(--p-cinabro); color: var(--m-on-ink); }
   .paso.quieto .marca-paso { background: var(--m-ink); border-color: #6b747d; }
   .paso.quieto svg { display: none; }
-  /* El hilo de la plata: dorado hasta la llamada, apagado hasta el pago */
-  .paso:not(:last-child)::before { content: ''; position: absolute; top: 15px; left: 32px; right: -20px; height: 2px; background: var(--oro); transform-origin: 0 0; }
+  /* El hilo de la plata: claro hasta la llamada, apagado hasta el pago. El único color es el rojo de donde se frena. */
+  .paso:not(:last-child)::before { content: ''; position: absolute; top: 15px; left: 32px; right: -20px; height: 2px; background: var(--m-ink-muted); transform-origin: 0 0; }
   .paso.frena::before { background: #4a525a; }
   h3 { font-size: 18px; letter-spacing: -0.015em; line-height: 1.3; }
   .dato { font-size: 15px; line-height: 1.4; }
