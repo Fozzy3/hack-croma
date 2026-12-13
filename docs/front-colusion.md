@@ -116,12 +116,12 @@ Si `POST /asignaciones` trae `cotizaciones`, se comparan antes de tomar el canda
 |---|---|---|
 | `verde` | Pasa como siempre | Ninguna |
 | `amarillo` | Pasa y usa el cupo | `colusion_amarillo`. Liberarla solo cierra la alerta; rechazarla rechaza el contrato y libera el cupo. |
-| `rojo` | `estado: "revision"`: no usa cupo | `colusion_rojo`. El revisor la libera (pasa al cupo si alcanza) o la rechaza, como las demás. |
+| `rojo` | `estado: "revision"`: no usa cupo | `colusion_rojo`. El supervisor la libera (pasa al cupo si alcanza) o la rechaza, como las demás. |
 
 En los tres casos la comparación se guarda con su `asignacionId` y se sella en la cadena:
 
 ```
-colusión #7 rojo | asignación #12 | 2 cotizaciones | 3 señales | evidencia sha256 9f2c… | rol actor | estado …
+colusión #7 rojo | asignación #12 | 2 cotizaciones | 3 señales | evidencia sha256 9f2c… | rol ordenador | estado …
 ```
 
 Si otra regla bloquea la asignación (C1, C2, P1, P2), la comparación también se guarda y se sella, pero no abre alerta: el contrato ya está bloqueado.

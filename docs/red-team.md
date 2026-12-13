@@ -24,7 +24,7 @@ Cada noche, y con el botón «Lanzar ráfaga en vivo» en `/ataca`, un agente ge
 
 - **Frenado:** una regla lo paró (C1, C2, U1-U3, P1, F1-F9…).
 - **Retenido:** quedó en revisión o con una alerta abierta. No se giró nada; decide una persona.
-- **Pasó:** el contrato quedó aceptado sin alertas o la factura quedó pagada. Va a la cola con sus parámetros y una regla propuesta; el revisor la acepta o la descarta.
+- **Pasó:** el contrato quedó aceptado sin alertas o la factura quedó pagada. Va a la cola con sus parámetros y una regla propuesta; el supervisor la acepta o la descarta.
 - **Error del agente:** el intento estaba mal armado. No cuenta a favor ni en contra.
 
 Cada intento corre en su propio `SAVEPOINT` y se deshace al terminar, así que todos parten del mismo escenario: la misma semilla da la misma clasificación, sin importar el orden ni el tamaño de la tanda. Cada paso del atacante (una petición) va en otro `SAVEPOINT`, como una petición HTTP rechazada.
@@ -42,11 +42,11 @@ Después de que cada simulacro se revierte, en una transacción normal:
 
 | | |
 |---|---|
-| `POST /demo/redteam?n=50[&semilla=]` | coordinador o revisor. Arranca en segundo plano (202). Una corrida a la vez (409). |
+| `POST /demo/redteam?n=50[&semilla=]` | coordinador o supervisor. Arranca en segundo plano (202). Una corrida a la vez (409). |
 | `GET /demo/redteam` | últimas 10 corridas, la última terminada, la que está en curso y pendientes de la cola |
 | `GET /demo/redteam/{id}?desde=k` | la corrida y sus intentos desde `k` (para la ráfaga en vivo; solo en memoria) |
 | `GET /demo/redteam/propuestas?estado=pendiente` | la cola |
-| `POST /demo/redteam/propuestas/{id}/aceptar` y `/descartar` | revisor, con `{"motivo": "..."}` opcional |
+| `POST /demo/redteam/propuestas/{id}/aceptar` y `/descartar` | supervisor, con `{"motivo": "..."}` opcional |
 
 ## Programación
 
@@ -65,4 +65,4 @@ Medido el 12 de diciembre de 2026 en local: 500 intentos en 9,6 s, en tandas de 
 5. **Contesta un cómplice** (7): la llamada en vivo no guarda la huella del teléfono; si el número de la lista es del proveedor, confirma.
 6. **Tolerancias de diseño** (11): precio entre 15 % y 29 % sobre la banda, o una entrega con faltante menor al 10 %. Pasan por diseño; se proponen reglas acumuladas por proveedor.
 
-Además, F4 compara roles declarados, no personas: el que pidió el gasto firma el recibido diciéndose coordinador. Ahí lo frena la llamada, no F4.
+Además, F4 compara roles declarados, no personas: el que pidió el gasto firma el recibido diciéndose supervisor. Ahí lo frena la llamada, no F4.

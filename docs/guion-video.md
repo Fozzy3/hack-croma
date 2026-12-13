@@ -121,13 +121,13 @@ Base recién cargada: `make reset`, `make dev`, `make web` y `make demo`. Ventan
 |---|---|---|
 | A. Proveedor | cualquiera | **Proveedores**, quieto sobre Obras Nuevas Ejemplo |
 | B. Cupo bloqueado | actor | 50 tanques de $1.100.000 para Agua, proveedor Acueductos Ejemplo |
-| C. Sube el tope | actor, luego coordinador | Cooperante Ejemplo compromete $150 millones; el coordinador lo verifica y la barra de Agua sube |
+| C. Sube el tope | ordenador del gasto, luego coordinador | Cooperante Ejemplo compromete $150 millones; el coordinador lo verifica y la barra de Agua sube |
 | D. Factura repetida | actor | Cargar `docs/demo/factura-tanques.xml` dos veces |
 | E. DIAN la anuló | actor | Registrar una factura con un CUFE de 96 caracteres terminado en `ffff` |
-| F. Otro ya compró | actor, luego revisor | Fundación Ejemplo pide 2 tanques iguales para Pereira, Risaralda. Mostrar la alerta |
+| F. Otro ya compró | ordenador del gasto, luego supervisor | Fundación Ejemplo pide 2 tanques iguales para Pereira, Risaralda. Mostrar la alerta |
 | G. Geovisor | cualquiera | Un acercamiento lento. Necesita el warehouse; si no está, se quita |
-| H. Recibido | coordinador | Recibido completo de EJ-101, 80 tanques |
-| I. Llamada | coordinador | **Llamar a beneficiarios** con `/llamada` abierta en el celular ([cómo](llamada.md)). Marta dice que no |
+| H. Recibido | supervisor | Recibido completo de EJ-101, 80 tanques |
+| I. Llamada | supervisor | **Llamar a beneficiarios** con `/llamada` abierta en el celular ([cómo](llamada.md)). Marta dice que no |
 | J. Cadena | cualquiera | **Auditoría**: cadena verificada |
 
 La voz del asistente se toma de la toma I. Del saludo a la pregunta se corta en edición.

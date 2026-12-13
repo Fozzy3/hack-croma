@@ -18,7 +18,7 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - El precio de referencia se encuentra aunque el ítem esté escrito de otra manera.
 - Geovisor de contratos y consulta de precios de referencia.
 - Rendición de cuentas en audio por municipio (`GET /rendicion/{municipio}`, botón en el geovisor y `/resumen` en Telegram): cada cifra del guion se comprueba contra los datos y la huella queda sellada ([detalle](docs/rendicion.md)).
-- Agente atacante en `/ataca`: cada noche cientos de fraudes generados con una semilla corren en simulacros que se revierten; lo que pasa va a una cola con la regla propuesta para el revisor ([detalle](docs/red-team.md)).
+- Agente atacante en `/ataca`: cada noche cientos de fraudes generados con una semilla corren en simulacros que se revierten; lo que pasa va a una cola con la regla propuesta para el supervisor ([detalle](docs/red-team.md)).
 - Cobertura de pruebas, análisis de seguridad e imágenes firmadas.
 
 ### Seguridad

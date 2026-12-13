@@ -9,7 +9,7 @@ El asistente responde preguntas sobre el gasto de la emergencia (cupo, rubros, p
 Petición (JSON, máximo 4 KB):
 
 ```json
-{ "conversacion": "uuid o null", "texto": "¿cuánto cupo le queda a agua?", "canal": "web | voz | telegram", "rol": "coordinador | actor | revisor | null" }
+{ "conversacion": "uuid o null", "texto": "¿cuánto cupo le queda a agua?", "canal": "web | voz | telegram", "rol": "coordinador | ordenador | supervisor | tesorero | null" }
 ```
 
 Respuesta 200:

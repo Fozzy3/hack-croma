@@ -57,7 +57,7 @@ Estado al 12 de diciembre de 2026, noche.
 ## 7. Cruce de beneficiarios entre actores
 
 - [ ] **Navegador:** no se abrió en un navegador `/entregas`: formulario, hash en el navegador, borrado de la caja de la cédula y botón de demo. Tampoco la capa de cobertura del geovisor: íconos, tooltips, si se monta con los círculos de contratos y cómo se ve en celular. Solo se probó la API en vivo en local.
-- [ ] **Alertas en `/alertas`:** las alertas `ayuda_duplicada` viven en su propia tabla, así que **no salen en `/alertas`** y el revisor no las resuelve desde allí.
+- [ ] **Alertas en `/alertas`:** las alertas `ayuda_duplicada` viven en su propia tabla, así que **no salen en `/alertas`** y el supervisor no las resuelve desde allí.
 - [ ] **Integridad:** la huella de `Movimientos` no incluye las tablas de beneficiarios. Una manipulación solo se detecta lote por lote en `/beneficiarios/lotes`, no con `/ledger/verify`.
 - [ ] **Datos de afectados:** hogares afectados por vereda se cargan a mano o son sintéticos. No está conectado `fact_emergencia` (UNGRD) de la bodega.
 - [ ] **Demo:**
@@ -132,7 +132,7 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **⚠️ Hoy es fase 3 (día 125):** toda asignación real necesita una justificación de 150 caracteres o más. Sin ella la bloquea U3; con una corta se va a revisión (U4). El tour de la web y "Ataca el sistema" ya mandan una. **Cualquier otro script o cliente que cree asignaciones sin justificación se va a frenar.** Ensayar el tour y `/ataca` con la fecha real.
 - [ ] **Base legal:** las fases y sus límites son una política propuesta por nosotros, no la ley: 15, 90 y 365 días; 100, 50 y 20 %; base de $1.500 M; 150 caracteres. En el código se cita el art. 66 de la Ley 1523 sin volver a leerlo. El límite de 12 meses viene de la sentencia C-394 sobre el Decreto 1420.
 - [ ] **Fecha de la declaratoria:** se sembró el 10 de agosto de 2026, el día del sismo, pero el Decreto 1171 declara el desastre el 11 de agosto. Hay que decidir cuál usar.
-- [ ] **El revisor no revisa la fase:** al aceptar una asignación en revisión no se vuelven a aplicar U1 ni U2, así que podría aceptar una después del día 365.
+- [ ] **El supervisor no revisa la fase:** al aceptar una asignación en revisión no se vuelven a aplicar U1 ni U2, así que podría aceptar una después del día 365.
 - [ ] **Integridad:** `fase`, `dia_emergencia` y `justificacion` no entran en la huella de `Movimientos`. Si se edita una justificación después, la cadena no se rompe.
 - [ ] **Simulador:**
   - [ ] Cualquier rol lo puede usar.
@@ -237,7 +237,7 @@ Estado al 12 de diciembre de 2026, noche.
 ## 21. Radar de intentos frenados (`GET /alertas/protegido`, banner en `/alertas` y `/geo`)
 
 - [ ] **⚠️ Reintentos inflan los pesos:** cada `POST /asignaciones` bloqueado crea una asignación bloqueada nueva, así que la misma compra reintentada 5 veces cuenta 5 veces su monto. Solo se deduplica por fila (asignación o factura), no por «la misma compra».
-- [ ] **⚠️ Pitch:** «protegido» es «frenado antes del giro», no «fraude evitado». Una retención que el revisor luego libera sigue contando. Lo que entra a la cuenta: todo 409 por regla (C, P, U, F) y toda asignación en revisión o factura en rojo al registrarla.
+- [ ] **⚠️ Pitch:** «protegido» es «frenado antes del giro», no «fraude evitado». Una retención que el supervisor luego libera sigue contando. Lo que entra a la cuenta: todo 409 por regla (C, P, U, F) y toda asignación en revisión o factura en rojo al registrarla.
 - [ ] **No cuenta:** alertas que aparecen después de registrar la factura (por ejemplo, la llamada a beneficiarios) hasta que alguien intenta pagar y sale F5. Tampoco cuenta lo que se frena dentro de `/ataca` o del simulador de fases (a propósito).
 - [ ] **Sin monto:** C3, C7, C10 y el rebloqueo al liberar una alerta (`/alertas/{id}/liberar`) cuentan con lo que faltaba como monto, que puede ser 0.
 - [ ] **Datos de la demo:** el tour y `scripts/demo.sh` generan intentos frenados de verdad; el banner los va a mostrar. Revisar la cifra antes de presentar.
@@ -302,7 +302,7 @@ Estado al 12 de diciembre de 2026, noche.
   - [ ] El QR depende de `VEEDURIA_SECRETO` o `VEEDURIA_TOKEN`. Si cambian, todos los QR impresos dejan de servir. Sin ellas, los endpoints del QR dan 503.
   - [ ] `RADAR_WEB_URL` apunta a localhost por defecto y `TELEGRAM_BOT_USUARIO` viene vacía. Ninguna está puesta en producción.
 - [ ] **Identidad por IP en la web:** vecinos detrás de la misma red cuentan como uno solo.
-- [ ] **Una sola vez por factura:** si el revisor libera la alerta `entrega_fantasma`, esa factura no la vuelve a abrir aunque lleguen reportes nuevos.
+- [ ] **Una sola vez por factura:** si el supervisor libera la alerta `entrega_fantasma`, esa factura no la vuelve a abrir aunque lleguen reportes nuevos.
 - [ ] **Fotos:**
   - [ ] Se pierde la orientación EXIF, así que la foto puede salir de lado.
   - [ ] Se rechazan JPEG en CMYK, HEIC y WebP.

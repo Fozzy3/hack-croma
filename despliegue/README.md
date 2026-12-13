@@ -2,7 +2,7 @@
 
 Caddy recibe el tráfico, saca los certificados y sirve el front; la API y Postgres quedan en la red interna. ClickHouse no va: la API no lo usa.
 
-> **Antes de abrirlo al público:** se entra con Google o con «Probar la demo», pero el rol (coordinador, actor o revisor) se elige en pantalla. Cualquiera que entre puede registrar movimientos. Úsalo solo con datos ficticios.
+> **Antes de abrirlo al público:** se entra con Google o con «Probar la demo», pero el rol (coordinador, ordenador, supervisor o tesorero) se elige en pantalla. Cualquiera que entre puede registrar movimientos. Úsalo solo con datos ficticios.
 
 ## Qué hace falta
 

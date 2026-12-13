@@ -16,7 +16,7 @@ cambio de puntaje se sella en la cadena con el puntaje anterior, el nuevo y el c
 | Llamada: `atributo_distinto` (otra marca, color, presentación) | −8 |
 | Llamada: `confirmado` (o respuesta «sí») | +1, sin pasar de 100 |
 | Reporte ciudadano (no llegó, incompleto, mala calidad, cobro indebido) en un municipio donde el proveedor tiene contratos aceptados o en revisión | −2 (sin verificar: pesa poco) |
-| El revisor rehabilita a un proveedor en estado crítico | vuelve a 50 |
+| El supervisor rehabilita a un proveedor en estado crítico | vuelve a 50 |
 
 `no_sabe`, `no_contesta` y los reportes «otro» no mueven nada. Una llamada cuenta una sola vez.
 
@@ -26,7 +26,7 @@ cambio de puntaje se sella en la cadena con el puntaje anterior, el nuevo y el c
 |---|---|
 | 80 a 100 | sin recorte |
 | 50 a 79 | baja en línea del 98 % al 50 % de la base |
-| menos de 50 | 0: no contrata. Se abre la alerta `reputacion_critica` sobre el proveedor y solo el revisor lo rehabilita (`POST /proveedores/{nit}/reputacion/rehabilitar`) |
+| menos de 50 | 0: no contrata. Se abre la alerta `reputacion_critica` sobre el proveedor y solo el supervisor lo rehabilita (`POST /proveedores/{nit}/reputacion/rehabilitar`) |
 
 **Base**: si el proveedor tiene monto máximo propio (inscripción tardía), lo que le queda de él; si no, el
 contrato más grande que ya le aceptaron (la escala que demostró). Si el contrato pedido pasa el máximo, la
