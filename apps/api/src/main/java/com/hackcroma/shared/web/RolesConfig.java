@@ -1,5 +1,7 @@
 package com.hackcroma.shared.web;
 
+import com.hackcroma.shared.modo.CargosReales;
+import com.hackcroma.shared.modo.ModoDatos;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -12,13 +14,15 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Qué puede hacer cada cargo: quien contrata no confirma lo recibido ni gira (docs/legal.md, «Los cargos»). En la demo el rol se elige en la página (`X-Rol`) y no autentica; en producción
- * saldrá del inicio de sesión de la entidad y esta tabla no cambia. Lo que no está aquí lo hace cualquier rol.
+ * Qué puede hacer cada cargo: quien contrata no confirma lo recibido ni gira (docs/legal.md, «Los cargos»). En la demo el rol se elige en la página (`X-Rol`) y no autentica;
+ * con datos reales sale del correo de la sesión ({@link CargosReales}). Lo que no está en la tabla lo hace cualquier rol.
  */
 @Configuration
 public class RolesConfig implements WebMvcConfigurer {
 
-    private static final List<String> ROLES = List.of("coordinador", "ordenador", "supervisor", "tesorero");
+    /** POST que no cambian nada, o que son del vecino y del bot, con su propio token: no piden cargo con datos reales. */
+    private static final String[] SIN_CARGO = {"/entregas/confirmar/*", "/veeduria/reportes", "/asistente/**", "/ai/chat", "/ai/ask",
+            "/ai/facturas", "/ai/alertas/*/explicacion", "/cupo/simular-fase", "/demo/ataques/*", "/demo/reputacion", "/error"};
 
     private static final Map<String, List<String>> PERMISOS = Map.ofEntries(
             Map.entry("/actores", List.of("coordinador")),
@@ -41,9 +45,36 @@ public class RolesConfig implements WebMvcConfigurer {
             Map.entry("/demo/redteam", List.of("coordinador", "supervisor")),
             Map.entry("/demo/redteam/propuestas/*/*", List.of("supervisor")));
 
+    private final ModoDatos modo;
+    private final CargosReales cargos;
+
+    public RolesConfig(ModoDatos modo, CargosReales cargos) {
+        this.modo = modo;
+        this.cargos = cargos;
+    }
+
     @Override
     public void addInterceptors(InterceptorRegistry registro) {
+        if (modo.real()) {
+            registro.addInterceptor(new CargoDeLaSesion(cargos)).addPathPatterns("/**").excludePathPatterns(SIN_CARGO);
+        }
         PERMISOS.forEach((ruta, roles) -> registro.addInterceptor(new Permiso(roles)).addPathPatterns(ruta));
+    }
+
+    /** Con datos reales, escribir (o leer lo que pide un cargo) exige que el cargo sea el de ese correo. */
+    private record CargoDeLaSesion(CargosReales cargos) implements HandlerInterceptor {
+
+        @Override
+        public boolean preHandle(HttpServletRequest pedido, HttpServletResponse respuesta, Object destino) {
+            String rol = pedido.getHeader("X-Rol");
+            boolean lee = List.of("GET", "HEAD", "OPTIONS").contains(pedido.getMethod());
+            if ((lee && rol == null) || cargos.puedeActuarComo(rol)) {
+                return true;
+            }
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, cargos.actual()
+                    .map("con datos reales tu correo solo actúa como %s"::formatted)
+                    .orElse("con datos reales tu correo solo puede leer; para actuar usa la demo o pide un cargo"));
+        }
     }
 
     private record Permiso(List<String> roles) implements HandlerInterceptor {
@@ -52,7 +83,7 @@ public class RolesConfig implements WebMvcConfigurer {
         @Override
         public boolean preHandle(HttpServletRequest pedido, HttpServletResponse respuesta, Object destino) {
             String rol = pedido.getHeader("X-Rol");
-            if ("POST".equals(pedido.getMethod()) && rol != null && ROLES.contains(rol) && !roles.contains(rol)) {
+            if ("POST".equals(pedido.getMethod()) && rol != null && CargosReales.CARGOS.contains(rol) && !roles.contains(rol)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "eso lo hace el rol %s y estás como %s"
                         .formatted(String.join(" o ", roles), rol));
             }

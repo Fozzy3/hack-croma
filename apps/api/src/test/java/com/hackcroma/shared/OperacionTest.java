@@ -26,6 +26,9 @@ class OperacionTest extends BaseDePrueba {
     @Value("${local.server.port}")
     int puerto;
 
+    @Value("${app.limites.ia-por-minuto}")
+    int ia;
+
     @Autowired
     TransactionTemplate transaccion;
 
@@ -98,6 +101,18 @@ class OperacionTest extends BaseDePrueba {
         assertThat(r.statusCode()).isEqualTo(413);
         assertThat(r.body()).contains("peticion_muy_grande");
         assertThat(r.headers().firstValue("Access-Control-Allow-Origin")).contains("http://localhost:4200");
+    }
+
+    // ── Límites ──
+
+    /** Caddy solo escribe `X-Forwarded-For`: lo demás lo puede mandar cualquiera para parecer otra IP u otra ruta. */
+    @Test
+    void elClienteNoSaltaElLimiteConSusEncabezados() {
+        // El contador vuelve a cero cada minuto: con el doble más uno, algún minuto pasa del límite aunque cambie a mitad.
+        assertThat(IntStream.rangeClosed(0, 2 * ia).map(i -> post("/ai/chat", "{}", "Forwarded", "for=203.0.113." + i).statusCode()))
+                .contains(429);
+        assertThat(IntStream.rangeClosed(0, 2 * ia).map(i -> post("/ai/chat", "{}", "X-Forwarded-Prefix", "/otra").statusCode()))
+                .contains(429);
     }
 
     // ── Salud ──

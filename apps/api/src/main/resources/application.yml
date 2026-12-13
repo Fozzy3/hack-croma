@@ -50,11 +50,10 @@ spring:
 
 server:
   port: 8080
-  # Traefik termina el TLS y le pasa HTTP plano a la app. Sin esto Spring cree
-  # que la petición vino por HTTP y genera TODAS las URLs absolutas con http://
-  # (Swagger, redirects, headers Location), que el browser bloquea por mixed
-  # content. `framework` hace que respete los headers X-Forwarded-* del proxy.
-  forward-headers-strategy: framework
+  # Caddy termina el TLS y pasa HTTP plano: sin esto Swagger y los redirects saldrían con http://.
+  # `native` solo cree X-Forwarded-For y -Proto, y solo si vienen de una IP privada. `framework` también creía
+  # `Forwarded` y `X-Forwarded-Prefix`, que Caddy no limpia: con ellos se saltaba el límite por IP.
+  forward-headers-strategy: native
 
 app:
   # Orígenes que pueden llamar a la API desde el browser. Coma como separador.
@@ -97,6 +96,8 @@ app:
 # `demo`: datos ficticios, como «Probar la demo». En el despliegue `api` va en real y `api-demo` en demo. GET /modo.
 kupo:
   modo-datos: ${MODO_DATOS:demo}
+  # Con datos reales: correo:cargo separados por coma. Quien no está solo lee.
+  cargos: ${CARGOS_REALES:}
 
 # ─── Módulos ────────────────────────────────────────────────────────────────
 # Cada uno se apaga entero (beans y endpoints) sin tocar código. Las migraciones

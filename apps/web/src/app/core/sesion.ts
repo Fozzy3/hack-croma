@@ -10,6 +10,8 @@ export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 export interface Yo {
   correo: string | null;
   demo: boolean;
+  /** El cargo de ese correo con datos reales. Sin él, con datos reales solo se lee. */
+  cargo?: string | null;
 }
 
 /** Quién está conectado, según `/yo`. `null` mientras no ha respondido. */

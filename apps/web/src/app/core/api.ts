@@ -14,7 +14,7 @@ export const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
     ? `http://${location.hostname}:8080`
     : `https://api.${location.hostname.replace(/^www\./, '')}`;
 
-/** Cargo elegido en la página (los de PERFILES). Queda en la auditoría junto al correo de la sesión; el login no lo fija. */
+/** Cargo elegido en la página (los de PERFILES). Queda en la auditoría junto al correo de la sesión. Con datos reales lo fija el correo (`/yo`). */
 export const rol = signal<string>('coordinador');
 
 /**
@@ -55,7 +55,7 @@ export class Api {
   }
 
   delete<T>(path: string): Promise<T> {
-    return firstValueFrom(this.http.delete<T>(API_BASE + path, { headers: authHeaders(), withCredentials: true }));
+    return firstValueFrom(this.http.delete<T>(API_BASE + path, { headers: { ...authHeaders(), 'X-Rol': rol() }, withCredentials: true }));
   }
 }
 

@@ -55,6 +55,9 @@ export class App {
     api.get<Yo>('/yo').then(
       (y) => {
         yo.set(y);
+        if (y.cargo && PERFILES[y.cargo]) {
+          rol.set(y.cargo);
+        }
         alEntrar();
       },
       (e: { status?: number; error?: { codigo?: string } }) => {
