@@ -3,6 +3,9 @@ package com.hackcroma.asistente.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.hackcroma.BaseDePrueba;
+import com.hackcroma.facturas.application.FacturaService;
+import com.hackcroma.facturas.domain.SolicitudFactura;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -11,6 +14,9 @@ class ContextoEmergenciaTest extends BaseDePrueba {
 
     @Autowired
     ContextoEmergencia contexto;
+
+    @Autowired
+    FacturaService facturas;
 
     @Test
     void resumeCupoRubrosActoresYProveedores() {
@@ -24,6 +30,16 @@ class ContextoEmergenciaTest extends BaseDePrueba {
         assertThat(resumen).contains("$ 1.000.000.000", "Agua: 30 %", "$ 300.000.000", "$ 290.000.000",
                 "Entidad de prueba", "Empresa 999000001", "ALERTAS ABIERTAS", "FACTURAS", "más que no caben");
         assertThat(resumen.length()).isLessThanOrEqualTo(ContextoEmergencia.MAXIMO);
+    }
+
+    @Test
+    void unaFacturaBloqueadaNoFiguraListaParaPagar() {
+        long contrato = asignar(proveedor, 10, M).id();
+        // El CUFE en ceros no existe en la DIAN simulada.
+        facturas.registrar(new SolicitudFactura(contrato, "999000001", "F-1", "0".repeat(96), LocalDate.of(2026, 8, 20),
+                1, M, null, null), ROL);
+
+        assertThat(contexto.resumen()).contains("pago frenado: el control la bloqueó, regla F6").doesNotContain("lista para pagar");
     }
 
     @Test

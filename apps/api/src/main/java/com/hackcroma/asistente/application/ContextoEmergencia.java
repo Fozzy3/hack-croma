@@ -119,8 +119,9 @@ public class ContextoEmergencia implements Contexto {
                 .append(". Por factura: proveedor | total | estado | qué falta (quién)\n");
         lista(s, pendientes, f -> {
             Asignacion a = asignaciones.get(f.asignacionId());
-            String pend = f.pendientes().isEmpty() ? "nada, lista para pagar"
-                    : f.pendientes().stream().map(p -> p.motivo() + " (" + p.responsable() + ", " + p.dias() + " días)")
+            String pend = f.estado().equals("bloqueada") ? "pago frenado: el control la bloqueó, regla " + f.regla()
+                    : f.pendientes().isEmpty() ? "nada, lista para pagar"
+                    : "pago frenado: " + f.pendientes().stream().map(p -> p.motivo() + " (" + p.responsable() + ", " + p.dias() + " días)")
                             .collect(Collectors.joining("; "));
             return "#%d %s, %s: %s | %s | %s".formatted(f.id(), f.numero(), a == null ? "?" : a.proveedor() + ", " + a.item(),
                     pesos(f.total()), f.estado(), pend);
