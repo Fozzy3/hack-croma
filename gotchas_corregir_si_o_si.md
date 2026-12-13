@@ -263,3 +263,22 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Telegram:** la orientación del recibo de `/reportar` solo se probó contra el servidor simulado.
 - [ ] **Hash del bloque en la denuncia:** se busca por el texto `llamada #<id> |`. Si cambia ese formato, el borrador sale sin hash.
 - [ ] **Sin autenticación:** `GET /llamadas/{id}/denuncia` está abierto. Sin datos de la familia, pero se puede leer adivinando el id.
+
+## 23. Modo observación SECOP (`/observacion`, `GET /analisis/observacion`)
+
+- [ ] **⚠️ Tiempo contra la bodega real:** las consultas solo se probaron en un Postgres local con datos de juguete. La API local apuntaba al checkout principal, así que el endpoint nuevo no se midió contra la bodega. Lo pesado es una lectura de `core.fact_contrato` desde el 10 de agosto (no hay índice solo por `fecha_firma`), y puede tardar lo mismo que `v_contratos_sismo`, unos 8 s en frío. El límite es de 15 s. Si se pasa, la respuesta trae `incompleto` con la concentración por entidad, y ese resultado no se guarda en la caché. La respuesta trae `tiempos_ms`: mirarlo en la primera llamada.
+- [ ] **Umbral de cuantía:** el warehouse no trae el umbral de mínima y menor cuantía de cada entidad, así que la señal de fraccionamiento es la repetición (3 o más contratos en un mes, misma entidad, proveedor y clase UNSPSC), no "justo debajo del umbral".
+- [ ] **Umbrales propuestos:** 5 proveedores o más, $1.000 M o más y HHI desde 2.500. No están calibrados.
+- [ ] **Municipio:** es el de la entidad que contrata (`fact_contrato.municipio`), no el lugar de la obra.
+- [ ] **Nombres de departamento:** el back quita tildes y pasa a mayúsculas. No se comprobó que "Distrito Capital de Bogotá" ni "San Andrés, Providencia y Santa Catalina" coincidan con lo que guarda el warehouse.
+- [ ] **Navegador:** la pantalla no se abrió en un navegador, solo compila.
+- [ ] **Pitch:** decir "señal para revisar", nunca "corrupción" ni "fraccionamiento ilegal". Son entidades y empresas reales.
+
+## 24. Cuadre a cualquier fecha (`GET /cupo/cuadre?fecha=`, tarjeta en `/cupo`)
+
+- [ ] **⚠️ Historia desde la migración V26:** antes de aplicarla no había historia de topes ni de compromisos. Lo que ya existía entra con su estado de ese día: actor, compromiso y rubro con fecha `-infinity`; asignación y factura con su `creada_en`, pero con el estado de ese día. Para fechas anteriores a la migración la respuesta trae `exacto: false` y una nota. **En producción, el cuadre solo es exacto desde el redeploy.** Se podría rehacer más atrás leyendo los textos de los bloques de la cadena, pero no se hizo.
+- [ ] **Hora de la transacción:** cada foto lleva `now()`, la hora en que empezó la transacción. Si una operación empezó antes del instante pedido y terminó después, cuenta como hecha antes.
+- [ ] **Integridad:** `historia_cuadre` no entra en la huella de `Movimientos`. Un disparador impide UPDATE y DELETE, pero un superusuario puede desactivarlo. Lo que se puede verificar es el último bloque de la cadena hasta esa fecha, que viene en la respuesta.
+- [ ] **TRUNCATE:** si se vacía una tabla vigilada, se borra su historia (lo usan las pruebas). En producción nadie debería hacerlo.
+- [ ] **Migración V26 sin V22 a V25:** se creó con ese número a pedido. Ver la sección 16 sobre Flyway y el orden de las migraciones. Solo corrió en una base de prueba.
+- [ ] **Navegador:** el selector de fecha y hora de `/cupo` no se abrió en un navegador, solo compila.

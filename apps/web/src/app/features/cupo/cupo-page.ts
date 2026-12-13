@@ -16,6 +16,7 @@ import { ColusionResultado } from '../colusion/colusion-resultado';
 import { CotizacionesEditor } from '../colusion/cotizaciones-editor';
 import { PrecioGeografico } from './precio-geografico';
 import { PrecioReferencia, Asignacion, Compromiso, Cupo, Fase, Rubro, Simulacion } from './cupo.service';
+import { CuadreEnFecha } from './cuadre-en-fecha';
 import { LimiteReputacion } from './limite-reputacion';
 
 type Dialogo =
@@ -53,7 +54,7 @@ function sumarDias(fecha: string, dias: number): string {
 
 @Component({
   selector: 'app-cupo-page',
-  imports: [ColusionResultado, CotizacionesEditor, LimiteReputacion, Paginador, PrecioGeografico, RouterLink],
+  imports: [ColusionResultado, CotizacionesEditor, CuadreEnFecha, LimiteReputacion, Paginador, PrecioGeografico, RouterLink],
   templateUrl: './cupo-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

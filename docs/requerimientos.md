@@ -280,6 +280,7 @@ Los contratos de SECOP y los precios de referencia están en el data warehouse d
 | `POST /ai/facturas` (PDF) · `GET /facturas` · `POST /facturas` · `POST /facturas/{id}/recibido` · `POST /facturas/{id}/pagar` | R5 |
 | `GET /alertas` · `POST /alertas/{id}/liberar` · `POST /alertas/{id}/confirmar` | R6 |
 | `GET /cuadre` | R7 |
+| `GET /cupo/cuadre?fecha=AAAA-MM-DDTHH:mm` | R7 a cualquier fecha (hora de Bogotá): topes, compromisos por actor, asignado, facturado, pagado y saldos como estaban en ese instante, desde `historia_cuadre` (V26). Sin fecha da lo mismo que `GET /cuadre`. En `/cupo`, «Ver el cuadre como estaba el…» |
 | `GET /ledger` · `GET /ledger/verify` | R8 (ya funciona) |
 | `GET /geo/contratos?capa=&rubro=&bbox=` | R9 |
 | `GET /analisis/avisos/{codigo}` · `GET /analisis/contratos/{id}` · `GET /analisis/proveedores/{nit}` | R10 y R11 |
