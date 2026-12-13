@@ -25,7 +25,7 @@ import java.util.Set;
 
 /**
  * Sello de tiempo RFC 3161 sin librerías: arma la solicitud (TimeStampReq) y lee y comprueba la respuesta
- * (TimeStampResp) con lo que trae Java. Solo DER, que es lo que devuelven las TSA (freetsa.org, openssl ts).
+ * (TimeStampResp) con lo que trae Java. Solo DER, que es lo que devuelven las TSA (DigiCert, openssl ts).
  *
  * Qué se comprueba:
  * - Que el token sella exactamente nuestro hash (messageImprint) con SHA-256, y el nonce de la solicitud.

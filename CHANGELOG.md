@@ -29,9 +29,14 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - Con datos reales solo escribe quien esté en `CARGOS_REALES`, con un cargo por correo; los demás miran.
 - Política de datos personales y normas en `/privacidad`, enlazada desde la portada, el ingreso, el menú, la llamada, el asistente, el QR y el bot de Telegram. El marco legal suma el Decreto 1377 de 2013, la Ley 1712 de 2014 y la Ley 527 de 1999.
 - Una factura endosada o con reclamo en RADIAN responde con su propio código: `factura_endosada` (F8) y `factura_con_reclamo` (F9).
+- Rutas de acción ciudadana: si la familia no recibió o recibió menos, la llamada explica la petición, la veeduría y la tutela, y abre un caso con número y borrador en PDF. La persona lo autoriza y lo presenta; KUPO no lo hace por ella ([detalle](docs/ciudadania.md)).
+- `/ciudadania`: cada persona ve sus ayudas, reporta novedades y sigue sus casos. El servidor decide quién es; el caso de otra responde 404.
+- Documentación en `docs/` con MkDocs Material (`make docs-serve`) y diagramas de arquitectura, recorrido del dinero, llamada, modelo de datos y despliegue.
 - Documentación del back: [guía](apps/api/README.md), [endpoints](docs/api.md), [reglas](docs/reglas.md) y [modelo de datos](docs/modelo-datos.md).
 
 ### Cambiado
+- Con datos reales, una factura que no se pudo consultar en la DIAN queda sin verificar. Antes respondía la simulación.
+- El sello de tiempo de la cadena lo da la TSA pública de DigiCert: freetsa.org dejó de responder.
 - Pantallas más cortas, con pestañas y páginas, y sin textos de relleno.
 - El menú pasa de 13 pantallas a 7 entradas. La auditoría se puede ver por contrato.
 - El celular del beneficiario está dentro del contrato y **Llamar** conecta de una vez con el asistente. Ya no hay aviso flotante ni espera.

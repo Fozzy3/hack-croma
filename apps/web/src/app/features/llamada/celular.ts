@@ -4,6 +4,7 @@ import { faviconEnLlamada } from '../../core/favicon';
 import type { Conversation } from '@elevenlabs/client';
 
 import { Api, apiError, rol } from '../../core/api';
+import { Ciudadania } from '../ciudadania/ciudadania';
 import { Gasto } from '../../core/gasto';
 import { Dicho, Pregunta, VozDispositivo } from './voz-dispositivo';
 
@@ -30,6 +31,8 @@ const ESPERA_VOZ = 8000;
 export class Celular implements OnDestroy {
   private readonly api = inject(Api);
   private readonly gasto = inject(Gasto);
+  private readonly ciudadania = inject(Ciudadania);
+  private conPase = false;
 
   readonly factura = input.required<number>();
   readonly item = input('');
@@ -174,7 +177,9 @@ export class Celular implements OnDestroy {
       return;   // colgó o contestó con los botones
     }
     if (dicho && (await this.guardar(dicho))) {
-      await voz.despedir();
+      // Si no le llegó, sigue la conversación sobre qué puede hacer; si no, se despide igual para todos.
+      if (this.conPase) await this.ciudadania.conversar(voz);
+      else await voz.despedir();
       this.terminar();
     } else {
       this.voz.set('no');
@@ -199,8 +204,10 @@ export class Celular implements OnDestroy {
   private async guardar(dicho: Dicho): Promise<boolean> {
     this.guardando.set(true);
     try {
-      await this.api.post(`/llamadas/${this.llamada()?.id}/respuesta`, dicho);
+      const r = await this.api.post<{ pase?: string } | null>(`/llamadas/${this.llamada()?.id}/respuesta`, dicho);
       this.respondida = true;
+      this.conPase = !!r?.pase;
+      if (r?.pase) this.ciudadania.iniciar({ factura: this.factura(), pase: r.pase, hechos: this.hechos(dicho) });
       return true;
     } catch (err) {
       this.aviso.set(`${apiError(err)}.`);
@@ -208,6 +215,13 @@ export class Celular implements OnDestroy {
     } finally {
       this.guardando.set(false);
     }
+  }
+
+  /** Lo que contó en la llamada, para el borrador. Lo puede cambiar antes de abrir el caso. */
+  private hechos(dicho: Dicho): string {
+    const { item, unidad } = this.llamada()!;
+    return dicho.cantidad ? `En la llamada de verificación dije que me llegaron ${dicho.cantidad} ${unidad} de «${item}», menos de lo que me correspondía.`
+      : `En la llamada de verificación dije que no me llegó «${item}».`;
   }
 
   colgar(): void {

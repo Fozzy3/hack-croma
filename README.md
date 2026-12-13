@@ -82,7 +82,7 @@ En la app, *Poner a prueba* corre cinco fraudes contra las reglas reales y desha
 |---|---|
 | **Impacto público** (30 %) | *Contratos*: cada compra de principio a fin, con lo que la frena. *Presupuesto*: el cuadre por rubro, al instante |
 | **Solución técnica** (25 %) | El cupo de arriba, y [las pruebas](#qué-tan-probado-está) |
-| **Innovación** (20 %) | [Se le pregunta a la familia antes de pagar](docs/llamada.md), con una cantidad que se compara con la factura. También: [fases que endurecen las reglas](docs/requerimientos.md#fases-de-la-urgencia-la-urgencia-que-se-vence) a medida que la urgencia pasa |
+| **Innovación** (20 %) | [Se le pregunta a la familia antes de pagar](docs/llamada.md), con una cantidad que se compara con la factura. Si no le llegó, [la misma llamada le explica la petición, la veeduría y la tutela y le deja un borrador](docs/ciudadania.md). También: [fases que endurecen las reglas](docs/requerimientos.md#fases-de-la-urgencia-la-urgencia-que-se-vence) a medida que la urgencia pasa |
 | **Viabilidad** (15 %) | Complementa a SECOP, no lo reemplaza. El marco legal dice [de qué norma sale cada regla](docs/legal.md#de-la-norma-a-la-regla) y qué es lectura nuestra |
 | **Pitch** (10 %) | La [demo](https://kupo.lumak.co/demo) trae un recorrido guiado por todo el ciclo |
 
@@ -200,9 +200,20 @@ El ciclo completo de la demo funciona sin claves. Para lo demás se agregan al `
 
 La API se documenta sola en http://localhost:8080/swagger-ui.html. Para trabajar en el back: [guía](apps/api/README.md) · [endpoints](docs/api.md) · [reglas y alertas](docs/reglas.md) · [modelo de datos](docs/modelo-datos.md).
 
+## Documentación
+
+Está en `docs/` y se compila con MkDocs Material (necesita Docker):
+
+```bash
+make docs-serve   # http://127.0.0.1:8000, recarga al guardar
+make docs-build   # genera site/ y falla con cualquier enlace roto
+```
+
+No se publica en GitHub Pages: con el repositorio privado, Pages exige un plan de pago. Los `.md` de `docs/` se leen igual en GitHub.
+
 ## Más
 
-[La llamada](docs/llamada.md) · [Cómo se paga hoy](docs/como-se-paga.md) · [Datos](docs/datos.md) · [Extensión sobre SECOP](apps/extension/README.md) · [Bot de Telegram](apps/telegram/README.md) · [Radar ciudadano](docs/radar-ciudadano.md) · [Quién hace qué y dónde](docs/tres-w.md) · [MCP para agentes](apps/mcp/README.md) · [Despliegue](despliegue/README.md)
+[La llamada](docs/llamada.md) · [Ciudadanía](docs/ciudadania.md) · [Cómo se paga hoy](docs/como-se-paga.md) · [Datos](docs/datos.md) · [Extensión sobre SECOP](apps/extension/README.md) · [Bot de Telegram](apps/telegram/README.md) · [Radar ciudadano](docs/radar-ciudadano.md) · [Quién hace qué y dónde](docs/tres-w.md) · [MCP para agentes](apps/mcp/README.md) · [Despliegue](despliegue/README.md)
 
 ## Seguridad y licencia
 

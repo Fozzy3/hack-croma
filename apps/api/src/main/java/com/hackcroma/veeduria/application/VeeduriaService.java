@@ -104,7 +104,7 @@ public class VeeduriaService {
 
     public Recibo reportar(Pedido p) {
         if (secreto.length == 0) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "la veeduría no tiene VEEDURIA_TOKEN configurado");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "los reportes ciudadanos no están disponibles en este momento");
         }
         String texto = Saneador.limpiar(p.texto());
         if (texto.length() < 3) {

@@ -4,7 +4,7 @@ import java.util.Set;
 
 /**
  * Estado de una factura electrónica ante la DIAN y sus eventos RADIAN. Con `CROMA_API_KEY` se consulta en vivo por
- * medio de Croma; sin ella, se simula.
+ * medio de Croma; sin ella, la demo la simula y con datos reales queda sin verificar.
  */
 public interface VerificadorDian {
 

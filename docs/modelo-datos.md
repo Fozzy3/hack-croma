@@ -1,6 +1,6 @@
 # Modelo de datos
 
-La base principal es Postgres y su esquema lo crean las migraciones de [`db/migration`](../apps/api/src/main/resources/db/migration). La bodega con los datos de SECOP es otra base, de solo lectura: está en [datos.md](datos.md).
+La base principal es Postgres y su esquema lo crean las migraciones de [`db/migration`](https://github.com/Fozzy3/hack-croma/tree/main/apps/api/src/main/resources/db/migration). La bodega con los datos de SECOP es otra base, de solo lectura: está en [datos.md](datos.md).
 
 ## El recorrido del dinero
 

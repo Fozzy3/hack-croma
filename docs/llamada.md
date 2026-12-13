@@ -80,9 +80,15 @@ fechas, ni acuses a nadie. Si cuenta un problema o una emergencia, lamenta la si
 que debe comunicarse con su alcaldía. No hables de otros temas.
 ```
 
+## Si no llegó: qué puede hacer la persona
+
+Con `no_recibio` o `entrega_incompleta`, la llamada sigue: explica el derecho de petición, la veeduría y la tutela, deja elegir y abre un caso con borrador. Está en [Ciudadanía](ciudadania.md).
+
 ## A quién se llama: sorteo verificable
 
-Ningún funcionario escoge. Se llama a **toda entrega desde `LLAMADAS_MONTO_SIEMPRE` pesos** (50 millones por defecto) **y, del resto, a cada una con probabilidad `LLAMADAS_PORCENTAJE` % × su peso de riesgo** (10 % × peso, hasta 100 %), por sorteo con compromiso previo.
+El sorteo dice, a la vista de todos, a quién le toca la llamada. **Hoy es una recomendación verificable: no lanza ni impide llamadas.** Con cualquier factura, la llamada sigue siendo obligatoria para pagar.
+
+Según la regla, se llama a **toda entrega desde `LLAMADAS_MONTO_SIEMPRE` pesos** (50 millones por defecto) **y, del resto, a cada una con probabilidad `LLAMADAS_PORCENTAJE` % × su peso de riesgo** (10 % × peso, hasta 100 %), por sorteo con compromiso previo.
 
 **Peso de riesgo** (`PesoRiesgo`), con los datos del momento de comprometer:
 
@@ -94,7 +100,7 @@ Ningún funcionario escoge. Se llama a **toda entrega desde `LLAMADAS_MONTO_SIEM
 | Precio unitario sobre la referencia / más de 30 % sobre ella | 1 / 2 |
 | Total desde la mitad de `LLAMADAS_MONTO_SIEMPRE` | 1 |
 
-Peso = 1 + señales, hasta 6. Sin señales, peso 1: la regla de antes. Una señal no es un fraude; solo sube la probabilidad de verificar.
+Peso = 1 + señales, hasta 6. Sin señales, peso 1. Una señal no es un fraude; solo sube la probabilidad de verificar.
 
 1. **Comprometer** (`POST /llamadas/sorteos`, coordinador): fija la lista de entregas que cubre (facturas sin bloqueo) con su peso, y sella en la cadena el SHA-256 de una semilla al azar de 32 bytes, la huella de la lista y la **huella de los pesos**. Los pesos quedan congelados: abrir o cerrar alertas después no cambia a quién le toca. La semilla no sale por la API.
 2. **Revelar** (`POST /llamadas/sorteos/{id}/revelar`, supervisor): sella la semilla y la huella de la selección.

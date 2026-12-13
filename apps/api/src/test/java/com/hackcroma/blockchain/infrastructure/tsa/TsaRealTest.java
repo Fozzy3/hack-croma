@@ -10,14 +10,14 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 /**
  * Una llamada real a la TSA, solo a mano: SELLO_TSA_REAL=1 mvn test -Dtest=TsaRealTest.
- * Manda un hash al azar (ningún dato) a SELLO_TSA_URL o, si no está, a freetsa.org.
+ * Manda un hash al azar (ningún dato) a SELLO_TSA_URL o, si no está, a la de DigiCert.
  */
 @EnabledIfEnvironmentVariable(named = "SELLO_TSA_REAL", matches = "1")
 class TsaRealTest {
 
     @Test
     void laTsaPublicaSellaUnHashAlAzar() throws Exception {
-        String url = System.getenv().getOrDefault("SELLO_TSA_URL", "https://freetsa.org/tsr");
+        String url = System.getenv().getOrDefault("SELLO_TSA_URL", "http://timestamp.digicert.com");
         byte[] hash = new byte[32];
         new SecureRandom().nextBytes(hash);
         BigInteger nonce = new BigInteger(64, new SecureRandom());

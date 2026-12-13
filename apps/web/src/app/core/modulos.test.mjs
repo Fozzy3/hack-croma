@@ -4,8 +4,9 @@ import { test } from 'node:test';
 
 import { ETAPAS, MENU, moduloDe, pantallaDe } from './modulos.ts';
 
+// /ciudadania es de quien recibe la ayuda: no es una pantalla de la entidad y no lleva menú.
 const texto = readFileSync(new URL('../app.routes.ts', import.meta.url), 'utf8');
-const rutas = [...texto.matchAll(/path: '([\w-]+)',\n\s+title/g)].map((m) => `/${m[1]}`).filter((r) => r !== '/inicio').sort();
+const rutas = [...texto.matchAll(/path: '([\w-]+)',\n\s+title/g)].map((m) => `/${m[1]}`).filter((r) => r !== '/inicio' && r !== '/ciudadania').sort();
 
 test('cada pantalla está una sola vez en el menú y una sola vez en la portada', () => {
   assert.deepEqual(MENU.flatMap((m) => m.pantallas.map((p) => p.ruta)).sort(), rutas);

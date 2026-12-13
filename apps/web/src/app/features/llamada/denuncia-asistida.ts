@@ -40,8 +40,8 @@ interface Borrador {
     @if (borrador(); as b) {
       @if (b.aplica) {
         <section class="card" aria-labelledby="t-denuncia">
-          <h2 id="t-denuncia">¿No llegó lo que le correspondía?</h2>
-          <p class="small">Puede presentar una queja. Estas son las entidades y cuándo acudir a cada una:</p>
+          <h2 id="t-denuncia">Denunciar ante un órgano de control</h2>
+          <p class="small">Cuándo acudir a cada uno:</p>
           <ul class="small">
             @for (e of b.entidades; track e.codigo) {
               <li><strong>{{ e.nombre }}</strong>{{ e.recomendada ? ' (recomendada)' : '' }}: {{ e.cuando }} {{ e.canal }}

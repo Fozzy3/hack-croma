@@ -5,18 +5,18 @@
 #   scripts/sellar_cadena.sh sellar           pide un sello nuevo directo a la TSA, con openssl, para la cabeza de ahora
 #
 # Qué se sella: SHA-256 del texto «cadena <hash del último bloque> | estado <huella>», igual que SelloService.mensaje.
-# Solo ese hash sale hacia la TSA. La raíz de freetsa se descarga de freetsa.org (o pasar TSA_CA=archivo.pem).
+# Solo ese hash sale hacia la TSA. La raíz de DigiCert se descarga de digicert.com (o pasar TSA_CA=archivo.pem).
 #
-# Variables: API (http://localhost:8080), TSA_URL (https://freetsa.org/tsr), TSA_CA, API_TOKEN.
+# Variables: API (http://localhost:8080), TSA_URL (http://timestamp.digicert.com), TSA_CA, API_TOKEN.
 set -euo pipefail
 API=${API:-http://localhost:8080}
-TSA_URL=${TSA_URL:-https://freetsa.org/tsr}
+TSA_URL=${TSA_URL:-http://timestamp.digicert.com}
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 
 raiz() {
   if [ -n "${TSA_CA:-}" ]; then echo "$TSA_CA"; return; fi
-  curl -fsS -o "$dir/cacert.pem" https://freetsa.org/files/cacert.pem
+  curl -fsS -o "$dir/cacert.pem" https://cacerts.digicert.com/DigiCertTrustedRootG4.crt.pem
   echo "$dir/cacert.pem"
 }
 

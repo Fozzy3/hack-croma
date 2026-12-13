@@ -383,7 +383,7 @@ public class RadarService {
     private void exigirSecreto() {
         if (secreto.length == 0) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "el radar ciudadano necesita VEEDURIA_SECRETO o VEEDURIA_TOKEN configurado");
+                    "los reportes ciudadanos no están disponibles en este momento");
         }
     }
 

@@ -1,0 +1,187 @@
+site_name: KUPO
+site_description: Control previo del gasto de la emergencia, antes de asignar y antes de pagar
+site_author: Equipo KUPO
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+strict: true
+exclude_docs: |
+  /mkdocs.yml
+  /hooks/
+  /overrides/
+  /demo/
+  /video/
+  /guion-video.md
+  /guias/ciudadania.md
+  /diagramas/README.md
+  # notas locales que no están en git
+  /bitacora*.md
+  /monitoreo*.md
+watch:
+  - docs/overrides
+  - docs/hooks
+
+hooks:
+  - docs/hooks/diagramas.py
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: info
+    unrecognized_links: warn
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  language: es
+  font: false
+  logo: assets/images/isotipo.svg
+  favicon: assets/images/favicon.svg
+  icon:
+    repo: fontawesome/brands/git-alt
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Usar modo claro
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Usar modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Seguir al sistema
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+extra_css:
+  - assets/stylesheets/kupo.css
+
+extra_javascript:
+  - assets/javascripts/kupo.js
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Fozzy3/hack-croma
+      name: GitHub
+    - icon: fontawesome/solid/globe
+      link: https://kupo.lumak.co
+      name: kupo.lumak.co
+
+copyright: >-
+  KUPO · GPL-2.0-or-later · <a href="https://kupo.lumak.co/privacidad">Datos personales</a>
+
+plugins:
+  - search:
+      lang: es
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Inicio: index.md
+  - Visión general: vision-general.md
+  - Empezar: empezar.md
+  - Guía por rol:
+      - guias/index.md
+      - Coordinador: guias/coordinador.md
+      - Ordenador del gasto: guias/ordenador.md
+      - Supervisor: guias/supervisor.md
+      - Tesorero: guias/tesorero.md
+  - Funciones:
+      - funciones/index.md
+      - Comprar: funciones/comprar.md
+      - Entregar: funciones/entregar.md
+      - Pagar: funciones/pagar.md
+      - Rendir cuentas: funciones/rendir-cuentas.md
+      - Poner a prueba: funciones/poner-a-prueba.md
+      - La llamada: llamada.md
+      - Ciudadanía: ciudadania.md
+      - Cómo se paga hoy: como-se-paga.md
+      - Asistente: asistente.md
+      - Rendición en audio: rendicion.md
+      - Colusión en el front: front-colusion.md
+  - Reglas de control:
+      - Reglas y alertas: reglas.md
+      - Cuando una regla bloquea: bloqueos.md
+      - Requerimientos: requerimientos.md
+      - Reputación del proveedor: reputacion.md
+      - Decisiones del diferenciador: decisiones.md
+  - Diseño:
+      - Arquitectura: arquitectura.md
+      - Quién hace qué dónde: tres-w.md
+  - API y datos:
+      - Endpoints: api.md
+      - Operación de la API: api-operacion.md
+      - Modelo de datos: modelo-datos.md
+      - Datos abiertos: datos.md
+      - Guía del back: desarrollo-api.md
+  - Seguridad y marco legal:
+      - Seguridad: seguridad.md
+      - Marco legal: legal.md
+      - Entregas y datos personales: beneficiarios.md
+      - Radar ciudadano: radar-ciudadano.md
+      - Veeduría: veeduria.md
+  - Despliegue:
+      - Despliegue en una VM: despliegue.md
+  - Pruebas y calidad:
+      - Pruebas: pruebas.md
+      - Blindaje técnico: blindaje.md
+      - Agente atacante: red-team.md
+  - Qué es simulado: simulado.md

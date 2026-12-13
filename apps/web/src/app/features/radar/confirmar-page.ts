@@ -45,6 +45,7 @@ const OPCIONES = [
             Si varias personas dicen que no llegó, un supervisor lo mira antes de que se le pague al proveedor.
           </p>
           <p class="muted">{{ r.aviso }}</p>
+          @if (respuesta() !== 'llego') { <p><a href="/ciudadania">Ver qué más puedes hacer</a></p> }
         } @else {
           <p>Orden de entrega: <strong>{{ e.cantidad }} {{ e.unidad }} de {{ e.item }}</strong> en {{ e.municipio }}.</p>
           <fieldset>

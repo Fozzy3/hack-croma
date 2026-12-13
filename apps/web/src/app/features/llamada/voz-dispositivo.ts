@@ -29,7 +29,7 @@ export interface Dicho {
 
 /** La conversación con la voz y el oído del propio celular: sin costo, sin cuenta y con guion fijo. */
 export class VozDispositivo {
-  private viva = true;
+  viva = true;
   private oido: Reconocedor | null = null;
 
   constructor(private readonly alCambiar: (modo: 'habla' | 'escucha') => void) {}
@@ -81,11 +81,16 @@ export class VozDispositivo {
 
   colgar(): void {
     this.viva = false;
+    this.callar();
+  }
+
+  /** Corta lo que dice o escucha ahora; la conversación sigue. */
+  callar(): void {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     this.oido?.abort();
   }
 
-  private decir(texto: string): Promise<void> {
+  decir(texto: string): Promise<void> {
     return new Promise((listo) => {
       if (!this.viva) {
         return listo();
@@ -107,7 +112,7 @@ export class VozDispositivo {
   }
 
   /** Lo que dijo la persona; vacío si calló, si no hay permiso o si el navegador no sabe escuchar. */
-  private escuchar(): Promise<string> {
+  escuchar(): Promise<string> {
     return new Promise((listo) => {
       const ventana = window as unknown as Record<string, (new () => Reconocedor) | undefined>;
       const Clase = ventana['SpeechRecognition'] ?? ventana['webkitSpeechRecognition'];

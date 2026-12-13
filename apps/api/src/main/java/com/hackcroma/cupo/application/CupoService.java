@@ -380,8 +380,8 @@ public class CupoService {
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("no existe el proveedor " + id));
     }
 
-    @Transactional(readOnly = true)
     /** Se calcula en cada consulta: «tiempo para saber cuánto se ha ejecutado» = inmediato, con cada registro. */
+    @Transactional(readOnly = true)
     public MetricaReto metricaReto() {
         return jdbc.queryForObject("""
                 WITH f AS (
@@ -404,6 +404,7 @@ public class CupoService {
         });
     }
 
+    @Transactional(readOnly = true)
     public Cuadre cuadre() {
         // Una sola sentencia: total, porcentajes y asignado salen del mismo instante.
         long[] total = {0};
