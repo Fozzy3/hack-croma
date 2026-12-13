@@ -2,6 +2,11 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.7 · 2026-12-13
+
+- «Probar KUPO» lleva al ingreso, donde se escoge entre Google (datos reales) y la demo.
+- Abrir el ingreso cierra la demo. Antes, quien la había probado seguía en ella 8 horas aunque entrara con Google.
+
 ## 0.4.6 · 2026-12-13
 
 - Cada sección de la portada tiene su propio fondo, de borde a borde, y se distingue de la siguiente.

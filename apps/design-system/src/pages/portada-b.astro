@@ -86,7 +86,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
         <nav class="barra__nav" aria-label="Secciones">
           {secciones.map(([a, t]) => <a href={a}>{t}</a>)}
         </nav>
-        <a class="btn" href={DEMO}>Probar KUPO</a>
+        <a class="btn" href="/ingresar">Probar KUPO</a>
         <details class="menu" data-menu>
           <summary>Menú</summary>
           <nav aria-label="Menú">{secciones.map(([a, t]) => <a href={a}>{t}</a>)}</nav>
@@ -95,7 +95,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     </header>
 
     <main id="contenido">
-      <Gioconda demo={DEMO} />
+      <Gioconda />
 
       <div class="pantalla doble">
       <section class="problema" id="problema" aria-labelledby="problema-t">
@@ -135,8 +135,8 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
         <div class="wrap cierre__in">
           <div>
             <h2 class="titular" id="cierre-t">Intenta que pase <em class="s">un peso de más.</em></h2>
-            <p class="entrada">Entra a la demo sin registrarte.</p>
-            <a class="btn" href={DEMO}>Probar KUPO</a>
+            <p class="entrada">Con Google ves los datos reales. La demo no pide cuenta.</p>
+            <a class="btn" href="/ingresar">Probar KUPO</a>
           </div>
           <p class="equipo">
             Lo hicieron <a href="https://juferoga.pro" rel="noopener">Juan Felipe Rodríguez</a> (<a href="https://github.com/Juferoga" rel="noopener" aria-label="GitHub de Juan Felipe Rodríguez">GitHub</a>) y{' '}

@@ -30,6 +30,11 @@
 	}
 }
 
+(borra_demo) {
+	header Set-Cookie "hack_demo=; Domain={$DOMINIO}; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"
+	header Cache-Control no-store
+}
+
 (cookie_demo) {
 	header Set-Cookie "hack_demo=1; Domain={$DOMINIO}; Path=/; Max-Age=28800; Secure; HttpOnly; SameSite=Lax"
 	header Cache-Control no-store
@@ -106,9 +111,15 @@
 	}
 
 	handle /demo/salir {
-		header Set-Cookie "hack_demo=; Domain={$DOMINIO}; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"
-		header Cache-Control no-store
+		import borra_demo
 		redir * / 302
+	}
+
+	# Elegir cómo entrar cierra la demo: con su cookie puesta, la API ignora la sesión de Google.
+	handle /ingresar {
+		import borra_demo
+		rewrite * /ingresar.html
+		file_server
 	}
 
 	handle {
@@ -116,8 +127,6 @@
 		redir /portada-b / 301
 		@inicio path /
 		rewrite @inicio /inicio.html
-		@ingresar path /ingresar
-		rewrite @ingresar /ingresar.html
 		@privacidad path /privacidad
 		rewrite @privacidad /privacidad.html
 		@legal path /terminos /cookies /accesibilidad /seguridad

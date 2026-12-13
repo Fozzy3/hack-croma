@@ -5,7 +5,6 @@ import grande from '../../assets/portada/gioconda-entera-1342.avif';
 import chica from '../../assets/portada/gioconda-entera-760.avif';
 import { obra } from '../../data/obras';
 
-const { demo } = Astro.props;
 const gioconda = obra('gioconda');
 const titulo = { recto: ['Ningún', 'peso', 'avanza'], cursiva: ['si', 'no', 'cumple', 'las', 'reglas.'] };
 ---
@@ -25,7 +24,7 @@ const titulo = { recto: ['Ningún', 'peso', 'avanza'], cursiva: ['si', 'no', 'cu
       </h1>
       <p class="entrada intro" style="--d: 1.1s">KUPO revisa cada gasto de una emergencia antes de contratar y antes de pagar. Y le pregunta a la familia si la ayuda llegó.</p>
       <p class="botones intro" style="--d: 1.25s">
-        <a class="btn" href={demo}>Probar KUPO</a>
+        <a class="btn" href="/ingresar">Probar KUPO</a>
         <a class="btn out" href="#como">Ver cómo funciona</a>
       </p>
     </div>
