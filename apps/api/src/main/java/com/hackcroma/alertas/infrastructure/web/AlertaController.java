@@ -1,10 +1,15 @@
 package com.hackcroma.alertas.infrastructure.web;
 
 import com.hackcroma.alertas.application.AlertaService;
+import com.hackcroma.alertas.application.ExpedienteMarkdown;
+import com.hackcroma.alertas.application.ExpedienteService;
 import com.hackcroma.alertas.domain.Alerta;
 import com.hackcroma.alertas.domain.PrecisionRegla;
 import java.util.List;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AlertaController {
 
     private final AlertaService alertas;
+    private final ExpedienteService expedientes;
 
-    public AlertaController(AlertaService alertas) {
+    public AlertaController(AlertaService alertas, ExpedienteService expedientes) {
         this.alertas = alertas;
+        this.expedientes = expedientes;
     }
 
     @GetMapping
@@ -49,5 +56,27 @@ public class AlertaController {
 
     /** `motivo` es obligatorio: riesgo_confirmado, sin_soporte, falso_positivo, justificado, dato_erroneo u otro. */
     public record Justificacion(String motivo, String justificacion) {
+    }
+
+    /**
+     * Expediente para la Contraloría, de una alerta abierta o resuelta: hechos, partes, evidencia, línea de tiempo,
+     * cadena de custodia y normativa, con el SHA-256 de su contenido. Sin datos de personas naturales.
+     * Lo exporta el revisor o el coordinador (`X-Rol`); RolesConfig solo mira los POST, por eso se revisa aquí.
+     */
+    @GetMapping(value = "/{id}/expediente.json", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ExpedienteService.Expediente> expedienteJson(@PathVariable long id,
+                                                                      @RequestHeader(value = "X-Rol", required = false) String rol) {
+        ExpedienteService.exigirRol(rol);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"expediente-alerta-%d.json\"".formatted(id))
+                .body(expedientes.armar(id));
+    }
+
+    /** El mismo expediente en Markdown para imprimir, con la sección de cómo recalcular los hashes. */
+    @GetMapping(value = "/{id}/expediente.md", produces = "text/markdown;charset=UTF-8")
+    public ResponseEntity<String> expedienteMarkdown(@PathVariable long id,
+                                                     @RequestHeader(value = "X-Rol", required = false) String rol) {
+        ExpedienteService.exigirRol(rol);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"expediente-alerta-%d.md\"".formatted(id))
+                .body(ExpedienteMarkdown.de(expedientes.armar(id), "/alertas/%d/expediente.json".formatted(id)));
     }
 }

@@ -16,6 +16,9 @@
       @if (rol() !== 'revisor') {
         <p class="notice">Solo el revisor resuelve alertas. Cambia el rol en «Actúas como».</p>
       }
+      @if (!puedeExportar()) {
+        <p class="notice">El expediente para la Contraloría lo exportan el revisor o el coordinador.</p>
+      }
       <ul class="plain">
         @for (a of abiertas(); track a.id) {
           <li class="fila">
@@ -33,6 +36,8 @@
               @if (!explicaciones()[a.id]) {
                 <button type="button" class="ghost" [attr.aria-label]="'Explicar alerta de ' + a.sobre" (click)="explicar(a)">Explicar</button>
               }
+              <button type="button" class="ghost" [disabled]="!puedeExportar() || exportando() === a.id"
+                      [attr.aria-label]="'Exportar expediente Contraloría de ' + a.sobre" (click)="exportar(a)">Exportar expediente Contraloría</button>
               <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Rechazar ' + a.sobre"
                       (click)="abrir(a, false)">Rechazar</button>
               <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Liberar alerta de ' + a.sobre"
@@ -84,13 +89,15 @@
       <div class="card-head"><h2 id="t-resueltas">Resueltas</h2></div>
       <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-resueltas">
         <table>
-          <thead><tr><th scope="col">Alerta</th><th scope="col">Decisión</th><th scope="col">Evidencia</th></tr></thead>
+          <thead><tr><th scope="col">Alerta</th><th scope="col">Decisión</th><th scope="col">Evidencia</th><th scope="col">Expediente</th></tr></thead>
           <tbody>
             @for (a of resueltas(); track a.id) {
               <tr>
                 <td>{{ tipos[a.tipo] ?? a.tipo }}<small>{{ a.sobre }}</small></td>
                 <td>{{ a.estado === 'liberada' ? 'Liberada' : 'Rechazada' }}@if (a.motivo) {<small>{{ motivos[a.motivo] ?? a.motivo }}</small>}<small>{{ a.justificacion }}</small></td>
                 <td class="motivos">{{ a.evidencia }}</td>
+                <td><button type="button" class="ghost" [disabled]="!puedeExportar() || exportando() === a.id"
+                            [attr.aria-label]="'Exportar expediente Contraloría de ' + a.sobre" (click)="exportar(a)">Exportar expediente Contraloría</button></td>
               </tr>
             }
           </tbody>

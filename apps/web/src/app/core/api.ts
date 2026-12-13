@@ -42,6 +42,17 @@ export class Api {
     );
   }
 
+  /** GET como texto y con el rol: lo que solo lee un rol, como el expediente para la Contraloría. */
+  textoConRol(path: string): Promise<string> {
+    return firstValueFrom(
+      this.http.get(API_BASE + path, {
+        headers: { ...authHeaders(), 'X-Rol': rol() },
+        withCredentials: true,
+        responseType: 'text',
+      }),
+    );
+  }
+
   delete<T>(path: string): Promise<T> {
     return firstValueFrom(this.http.delete<T>(API_BASE + path, { headers: authHeaders(), withCredentials: true }));
   }

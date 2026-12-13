@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, injec
 import { apiError, rol } from '../../core/api';
 import { campos } from '../../core/formulario';
 import { Alerta, Gasto } from '../../core/gasto';
+import { paginaImprimible } from '../../core/imprimible';
 import { pesos } from '../../core/pesos';
 import { ReportesCiudadanos } from '../veeduria/reportes-ciudadanos';
 
@@ -65,6 +66,9 @@ export class AlertasPage implements OnInit {
   readonly precision = this.gasto.precision;
   readonly motivosDe = (liberar: boolean): string[] => (liberar ? AL_LIBERAR : AL_CONFIRMAR);
   readonly rol = rol;
+  /** El expediente para la Contraloría lo exportan el revisor y el coordinador. */
+  readonly puedeExportar = computed(() => rol() === 'revisor' || rol() === 'coordinador');
+  readonly exportando = signal<number | null>(null);
   readonly abiertas = computed(() => this.gasto.alertas().filter((a) => a.estado === 'abierta'));
   readonly resueltas = computed(() => this.gasto.alertas().filter((a) => a.estado !== 'abierta'));
 
@@ -121,6 +125,34 @@ export class AlertasPage implements OnInit {
     }
   }
 
+  /**
+   * Descarga el JSON (con su SHA-256) y abre la vista para imprimir. La ventana se abre antes de esperar a la API:
+   * si se abre después, el navegador la toma por una ventana emergente y la bloquea.
+   */
+  async exportar(alerta: Alerta): Promise<void> {
+    const vista = window.open('', '_blank');
+    this.exportando.set(alerta.id);
+    this.errorCarga.set('');
+    try {
+      const [json, md] = await Promise.all([this.gasto.expediente(alerta.id, 'json'), this.gasto.expediente(alerta.id, 'md')]);
+      descargar(json, `expediente-alerta-${alerta.id}.json`, 'application/json');
+      const pagina = URL.createObjectURL(
+        new Blob([paginaImprimible(md, `Expediente alerta #${alerta.id}`)], { type: 'text/html;charset=utf-8' }),
+      );
+      if (vista) {
+        vista.location.href = pagina;
+      } else {
+        descargar(md, `expediente-alerta-${alerta.id}.md`, 'text/markdown');
+      }
+      setTimeout(() => URL.revokeObjectURL(pagina), 60_000);
+    } catch (err) {
+      vista?.close();
+      this.errorCarga.set(`No se pudo exportar el expediente: ${apiError(err)}.`);
+    } finally {
+      this.exportando.set(null);
+    }
+  }
+
   abrir(alerta: Alerta, liberar: boolean): void {
     this.error.set('');
     this.decision.set({ alerta, liberar });
@@ -149,4 +181,13 @@ export class AlertasPage implements OnInit {
       this.enviando.set(false);
     }
   }
+}
+
+function descargar(contenido: string, nombre: string, tipo: string): void {
+  const url = URL.createObjectURL(new Blob([contenido], { type: `${tipo};charset=utf-8` }));
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombre;
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

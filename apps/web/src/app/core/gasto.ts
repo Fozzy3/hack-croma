@@ -134,6 +134,11 @@ export class Gasto {
     this.llamadas.set(await this.api.get<Llamada[]>('/llamadas'));
   }
 
+  /** El expediente de una alerta para la Contraloría: `json` para descargar, `md` para imprimir. */
+  expediente(alertaId: number, formato: 'json' | 'md'): Promise<string> {
+    return this.api.textoConRol(`/alertas/${alertaId}/expediente.${formato}`);
+  }
+
   enviar<T>(ruta: string, cuerpo: unknown = {}): Promise<T> {
     return this.api.post<T>(ruta, cuerpo);
   }
