@@ -7,7 +7,7 @@ Cuando una familia contesta que la ayuda no llegó o llegó incompleta, KUPO no 
 | Ruta | Para qué | Cuándo se recomienda |
 |---|---|---|
 | Derecho de petición | Pedirle a la entidad información o una respuesta | Por defecto: es gratis y deja prueba |
-| Veeduría ciudadana | Vigilar entre varias personas la entrega y el gasto | Cuando les pasó a varias familias (la API la recomienda con `colectivo=true`; la página todavía no lo pregunta) |
+| Veeduría ciudadana | Vigilar entre varias personas la entrega y el gasto | Cuando les pasó a varias familias |
 | Acción de tutela | Pedirle a un juez que proteja un derecho fundamental | Solo con un riesgo urgente o con una petición vencida |
 
 [![Página de Ciudadanía en un celular: las tres rutas, con la recomendada para el caso, y el botón para pedir hablar con una persona](assets/capturas/demo-ciudadania.png){ width="300" }](assets/capturas/demo-ciudadania.png)
@@ -20,9 +20,10 @@ Con la voz del navegador, la conversación y la pantalla mueven el mismo estado 
 
 1. Ofrece explicar las opciones.
 2. Pregunta si hay un riesgo urgente. Si lo hay, primero dice que llame al 123.
-3. Explica las tres rutas y deja elegir.
-4. Pide autorización. Sin un sí, no se guarda nada.
-5. Abre el caso y dice el número.
+3. Si no lo hay, pregunta si les pasó lo mismo a otras familias.
+4. Explica las tres rutas, recomienda una y deja elegir.
+5. Pide autorización. Sin un sí, no se guarda nada.
+6. Abre el caso y dice el número.
 
 | Si pasa esto | Qué hace |
 |---|---|
