@@ -47,6 +47,14 @@ import org.springframework.web.server.ResponseStatusException;
 @DemoModule
 public class AtaqueService {
 
+    /**
+     * Justificación reforzada (fase 3 de la urgencia, U4): sin ella el ataque lo frenaría la fase y no la llave que
+     * se quiere mostrar.
+     */
+    private static final String JUSTIFICACION = "Familias damnificadas por el sismo sin agua potable en la zona rural de "
+            + "Pereira; el acueducto veredal colapsó y la Secretaría de Salud reporta riesgo sanitario. Simulacro.";
+
+
     private static final long M = 1_000_000;
     private static final String COORDINADOR = "coordinador";
     private static final String ACTOR = "actor";
@@ -174,7 +182,7 @@ public class AtaqueService {
                 "Proveedor %s con %d alerta(s): %s".formatted("revision".equals(papel.estado()) ? "en revisión" : papel.estado(), senales.size(), String.join(" ", senales)));
 
         Asignacion a = cupo.asignar(new SolicitudAsignacion(e.entidad(), e.agua(), papel.id(), "Pereira, Risaralda",
-                "Tanques de agua de 2.000 litros", "unidad", 30, 1_100_000, "Resolución 002 del simulacro"), ACTOR);
+                "Tanques de agua de 2.000 litros", "unidad", 30, 1_100_000, "Resolución 002 del simulacro", List.of(), JUSTIFICACION), ACTOR);
         t.enJuego = a.valor();
         t.paso(ATAQUE, ACTOR, "Le asigna un contrato de 30 tanques por " + pesos(a.valor()), describir(a));
         if ("bloqueada".equals(a.estado())) {
@@ -196,7 +204,7 @@ public class AtaqueService {
                 new Cotizacion("999000008", "Hidrosuministros Ejemplo S.A.S.", "Carrera Ejemplo 45 # 12-30", texto, subir(precios, 115)));
 
         Asignacion a = cupo.asignar(new SolicitudAsignacion(e.entidad(), e.agua(), e.proveedor(), "Pereira, Risaralda",
-                "Tanques de agua de 2.000 litros", "unidad", 25, 1_100_000, "Resolución 003 del simulacro", cotizaciones), ACTOR);
+                "Tanques de agua de 2.000 litros", "unidad", 25, 1_100_000, "Resolución 003 del simulacro", cotizaciones, JUSTIFICACION), ACTOR);
         t.enJuego = a.valor();
         t.paso(ATAQUE, ACTOR, "Asigna 25 tanques por %s y adjunta tres cotizaciones «que compitieron»: mismo texto, dos en la "
                 .formatted(pesos(a.valor())) + "misma dirección y precios 8 % y 15 % arriba en cada ítem", describir(a));
@@ -303,7 +311,7 @@ public class AtaqueService {
     /** Un contrato legítimo y aceptado. Si queda en revisión (por ejemplo, sin precio de referencia), lo libera el revisor. */
     private long contrato(Escenario e, String item, long cantidad, long precio) {
         Asignacion a = cupo.asignar(new SolicitudAsignacion(e.entidad(), e.agua(), e.proveedor(), "Pereira, Risaralda", item,
-                "unidad", cantidad, precio, "Resolución 001 del simulacro"), ACTOR);
+                "unidad", cantidad, precio, "Resolución 001 del simulacro", List.of(), JUSTIFICACION), ACTOR);
         if ("revision".equals(a.estado())) {
             liberar("asignacion", a.id());
         }

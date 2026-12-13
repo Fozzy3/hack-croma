@@ -46,6 +46,10 @@ async function facturas(c: Contexto): Promise<Factura[]> {
 const seguida = async (c: Contexto) => (await facturas(c)).find((f) => f.id === c.factura);
 const enFactura = (c: Contexto) => (c.factura ? `[data-tour="factura-${c.factura}"]` : '[data-tour="facturas"]');
 
+/** Justificación reforzada: hoy la emergencia va en la fase 3 de la urgencia y sin ella la asignación iría a revisión (U4). */
+const JUSTIFICACION = 'Familias damnificadas por el sismo en Risaralda siguen sin techo ni agua potable; la Secretaría de '
+  + 'Gestión del Riesgo reporta el daño en su censo y no hay otro proveedor disponible en la zona.';
+
 async function datosCupo(c: Contexto): Promise<{ cuadre: Cuadre; asignaciones: Asignacion[] }> {
   await c.cupo.cargar();
   await c.gasto.cargarProveedores();
@@ -108,7 +112,7 @@ export const PASOS: Paso[] = [
       const a = await c.cupo.enviar<Asignacion>('/asignaciones', {
         actorId: actorConSaldo(c), rubroId: rubro(cuadre, 'Vivienda').id, proveedorId: proveedor(c, '999000003'),
         municipio: 'Pereira, Risaralda', item: 'Tejas de zinc', unidad: 'unidad', cantidad: 100, precioUnitario: 80000,
-        acto: 'Resolución 230 de 2026',
+        acto: 'Resolución 230 de 2026', justificacion: JUSTIFICACION,
       }).catch((err) => {
         const b = bloqueo(err);
         if (b) throw new Error(`se bloqueó por ${b.regla}: ${b.error}`);
@@ -135,7 +139,7 @@ export const PASOS: Paso[] = [
         const a = await c.cupo.enviar<Asignacion>('/asignaciones', {
           actorId: actorConSaldo(c), rubroId: agua.id, proveedorId: proveedor(c, '999000001'),
           municipio: 'Dosquebradas, Risaralda', item: 'Bolsas de agua potable', unidad: 'unidad', cantidad, precioUnitario: 2000,
-          acto: 'Resolución 236 de 2026',
+          acto: 'Resolución 236 de 2026', justificacion: JUSTIFICACION,
         });
         return `Esta vez no se bloqueó: quedó ${a.estado}. Alguien ya le dio más cupo a Agua.`;
       } catch (err) {
