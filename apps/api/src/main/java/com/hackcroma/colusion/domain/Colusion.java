@@ -19,6 +19,8 @@ import java.util.Set;
  * proveedores se pusieron de acuerdo. Señala un riesgo: la decisión es de una persona.
  *
  * `nivel`: verde sin señales; amarillo con alguna; rojo si un mismo par junta dos o más.
+ * Señales: misma dirección, texto copiado, precios calcados y mismo representante legal (este último
+ * solo por la huella SHA-256 del documento, que nunca sale en la evidencia).
  */
 public record Colusion(String nivel, List<Senal> senales) {
 
@@ -72,6 +74,10 @@ public record Colusion(String nivel, List<Senal> senales) {
         if (precios != null) {
             senales.add(new Senal("precios_calcados", nombres, precios));
         }
+        if (a.representante() != null && a.representante().equals(b.representante())) {
+            senales.add(new Senal("mismo_representante", nombres,
+                    "Las dos empresas tienen el mismo representante legal (se comparó la huella del documento, no el número)."));
+        }
         return senales;
     }
 
@@ -100,7 +106,8 @@ public record Colusion(String nivel, List<Senal> senales) {
     }
 
     /** Una cotización ya revisada y lista para comparar. */
-    private record Lista(String nit, String nombre, String direccion, Set<String> frases, Map<String, Long> precios) {
+    private record Lista(String nit, String nombre, String direccion, Set<String> frases, Map<String, Long> precios,
+                         String representante) {
 
         static Lista de(Cotizacion c) {
             if (c == null || c.precios() == null || c.precios().isEmpty()) {
@@ -120,7 +127,8 @@ public record Colusion(String nivel, List<Senal> senales) {
                 }
             });
             return new Lista(Nit.normalizar(c.nit()), texto(c.razonSocial(), "la razón social"),
-                    Parecido.direccion(texto(c.direccion(), "la dirección")), frases(propuesta), precios);
+                    Parecido.direccion(texto(c.direccion(), "la dirección")), frases(propuesta), precios,
+                    Cotizacion.huellaRepresentante(c.representante()));
         }
 
         private static Set<String> frases(String texto) {
