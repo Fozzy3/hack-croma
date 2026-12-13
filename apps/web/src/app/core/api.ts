@@ -28,19 +28,37 @@ export function authHeaders(): Record<string, string> {
   return token ? { 'X-Api-Token': token } : {};
 }
 
+/** Dónde guarda este celular la clave de la persona en la demo. Con datos reales no hay: manda la sesión de Google. */
+export const CLAVE_CIUDADANO = 'kupo-ciudadano';
+
+/** La clave viaja solo a sus rutas, y ahí no va ningún cargo. */
+function cabeceras(path: string, conRol = false): Record<string, string> {
+  if (!path.startsWith('/ciudadania')) return conRol ? { ...authHeaders(), 'X-Rol': rol() } : authHeaders();
+  const clave = localStorage.getItem(CLAVE_CIUDADANO);
+  return clave ? { ...authHeaders(), 'X-Ciudadano': clave } : authHeaders();
+}
+
 /** Envoltorio mínimo sobre HttpClient: promesas, para usar async/await con signals. */
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
 
   get<T>(path: string, params: Record<string, string | number | boolean> = {}): Promise<T> {
-    return firstValueFrom(this.http.get<T>(API_BASE + path, { params, headers: authHeaders(), withCredentials: true }));
+    return firstValueFrom(this.http.get<T>(API_BASE + path, { params, headers: cabeceras(path), withCredentials: true }));
   }
 
   post<T>(path: string, body: unknown): Promise<T> {
     return firstValueFrom(
-      this.http.post<T>(API_BASE + path, body, { headers: { ...authHeaders(), 'X-Rol': rol() }, withCredentials: true }),
+      this.http.post<T>(API_BASE + path, body, { headers: cabeceras(path, true), withCredentials: true }),
     );
+  }
+
+  put<T>(path: string, body: unknown): Promise<T> {
+    return firstValueFrom(this.http.put<T>(API_BASE + path, body, { headers: cabeceras(path, true), withCredentials: true }));
+  }
+
+  archivo(path: string): Promise<Blob> {
+    return firstValueFrom(this.http.get(API_BASE + path, { headers: cabeceras(path), withCredentials: true, responseType: 'blob' }));
   }
 
   /** GET como texto y con el rol: lo que solo lee un rol, como el expediente para la Contraloría. */
@@ -55,7 +73,7 @@ export class Api {
   }
 
   delete<T>(path: string): Promise<T> {
-    return firstValueFrom(this.http.delete<T>(API_BASE + path, { headers: { ...authHeaders(), 'X-Rol': rol() }, withCredentials: true }));
+    return firstValueFrom(this.http.delete<T>(API_BASE + path, { headers: cabeceras(path, true), withCredentials: true }));
   }
 }
 

@@ -40,8 +40,9 @@ export class App {
 
   readonly perfil = computed(() => PERFILES[rol()]);
 
-  /** La página del QR de una entrega la abre cualquier vecino desde el celular: no pide sesión ni muestra el menú. */
-  readonly publica = location.pathname.startsWith('/confirmar/');
+  /** El QR de una entrega y la página de la ciudadanía se abren desde el celular: sin menú ni cargo.
+   *  Antes de la primera navegación el router dice «/»: manda la barra de direcciones. */
+  readonly publica = computed(() => /^\/(confirmar\/|ciudadania\b)/.test(this.ruta() === '/' ? location.pathname : this.ruta()));
   readonly abrirTour = abrirTour;
 
   /**
@@ -50,7 +51,7 @@ export class App {
    */
   constructor() {
     iniciarFavicon();
-    if (this.publica) {
+    if (this.publica()) {
       return;
     }
     const api = inject(Api);

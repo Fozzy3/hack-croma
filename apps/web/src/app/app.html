@@ -1,5 +1,5 @@
-@if (publica) {
-<!-- Página pública (QR de una entrega): sin menú, sin sesión y sin pedir /yo. -->
+@if (publica()) {
+<!-- QR de una entrega y ciudadanía: sin menú y sin pedir /yo. -->
 <main class="publica"><router-outlet />
     <footer class="pie-legal" aria-label="Información legal">
       <a href="/privacidad">Datos personales</a><a href="/terminos">Términos</a><a href="/cookies">Cookies</a><a href="/accesibilidad">Accesibilidad</a><a href="/seguridad">Seguridad</a><span>Software libre · GPL-2.0-or-later</span>
@@ -42,6 +42,13 @@
         </svg>
         Ayuda
       </button>
+      <a class="guia-boton" href="/ciudadania">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+        </svg>
+        Ciudadanía
+      </a>
       @if (yo()?.demo && !datosReales()) {
         <button type="button" class="guia-boton" (click)="abrirTour()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

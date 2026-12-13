@@ -15,6 +15,8 @@ import { AlertaAbierta } from '../alertas/alerta-abierta';
 import { Asignacion, Cupo, porQueNo } from '../cupo/cupo.service';
 import { RegistrarFactura } from '../facturas/registrar-factura';
 import { porQueBloqueada, respuestas, verificada } from '../facturas/textos';
+import { Ciudadania } from '../ciudadania/ciudadania';
+import { RutasPanel } from '../ciudadania/rutas-panel';
 import { Celular } from '../llamada/celular';
 import { DenunciaAsistida } from '../llamada/denuncia-asistida';
 import { EnlacesQr, hojaQr } from '../radar/hoja-qr';
@@ -22,7 +24,7 @@ import { EnlacesQr, hojaQr } from '../radar/hoja-qr';
 /** Un contrato de principio a fin: a la izquierda el recorrido, a la derecha solo el paso que sigue. */
 @Component({
   selector: 'app-contrato-page',
-  imports: [AlertaAbierta, Celular, DenunciaAsistida, MarcaPaso, RegistrarFactura, RouterLink, SeguirComo],
+  imports: [AlertaAbierta, Celular, DenunciaAsistida, MarcaPaso, RegistrarFactura, RouterLink, RutasPanel, SeguirComo],
   templateUrl: './contrato-page.html',
   styleUrl: './contrato-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +33,7 @@ export class ContratoPage implements OnInit {
   private readonly api = inject(Api);
   private readonly gasto = inject(Gasto);
   private readonly cupo = inject(Cupo);
+  readonly ciudadania = inject(Ciudadania);
 
   /** De la dirección: /contrato/:id. */
   readonly id = input.required<string>();
@@ -125,7 +128,7 @@ export class ContratoPage implements OnInit {
   /** Sin cantidades: quien contesta después no debe saber cuánto dijeron las otras. */
   dijo(l: Llamada): string {
     const texto = { si: 'Le llegó', no: 'No le llegó', incompleto: 'Le llegó menos', no_sabe: 'No sabe', no_contesta: 'No contestó' };
-    return l.respuesta ? texto[l.respuesta] + (l.simulada ? ' (simulada)' : '') : 'Falta que conteste';
+    return l.respuesta ? texto[l.respuesta] + (l.simulada ? ' (simulada)' : '') + (l.pidioPersona ? '. Pide que la llame una persona' : '') : 'Falta que conteste';
   }
 
   /** Si se bloqueó, el formulario sigue abierto con el motivo. */

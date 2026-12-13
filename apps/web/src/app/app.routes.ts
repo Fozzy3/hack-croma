@@ -82,5 +82,11 @@ export const routes: Routes = [
     title: '¿Llegó la ayuda?',
     loadComponent: () => import('./features/radar/confirmar-page').then((m) => m.ConfirmarPage),
   },
+  {
+    // La persona que recibe la ayuda: sus entregas, novedades y casos. Sin menú ni cargo.
+    path: 'ciudadania',
+    title: 'Su ayuda',
+    loadComponent: () => import('./features/ciudadania/ciudadania-page').then((m) => m.CiudadaniaPage),
+  },
   { path: '**', redirectTo: 'inicio' },
 ];

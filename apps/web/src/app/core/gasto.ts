@@ -102,6 +102,8 @@ export interface Llamada {
   veredicto?: 'confirmado' | 'entrega_incompleta' | 'atributo_distinto' | 'no_recibio' | null;
   /** Familias con el mismo teléfono de contacto (comparado por HMAC). */
   familiasMismoTelefono?: number;
+  /** Quien contestó quiere que le hable una persona. */
+  pidioPersona?: boolean;
 }
 
 /** Proveedores, alertas y facturas: lo que comparten las pantallas de control previo. */

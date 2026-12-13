@@ -101,6 +101,8 @@
       @if (error(); as mensaje) { <p class="notice bad" role="alert">{{ mensaje }}</p> }
     </section>
 
+    @if (ciudadania.entrega()?.factura && ciudadania.entrega()?.factura === factura()?.id) { <app-rutas /> }
+
     <footer>
       @if (verificada(); as texto) { <p class="muted small">{{ texto }}</p> }
       <p class="enlaces">
