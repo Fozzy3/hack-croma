@@ -42,6 +42,10 @@ Producción: <https://kupo.lumak.co/demo?rd=%2Finicio> entra a la demo sin cuent
 - Nada de escudos ni logos de la universidad, la DIAN, SECOP ni entidades reales que den a entender respaldo.
 - Música de uso libre (Biblioteca de audio de YouTube).
 
+## Créditos del equipo
+
+Para el cierre del video o el texto del post: Juan Felipe Rodríguez Galindo (juferoga.pro, LinkedIn `juferoga`) y Carlos Mora (carlosmora.page, GitHub `Fozzy3`).
+
 ## Al terminar
 
 1. Exportar 1920 × 1080 (o 1080 × 1920 si va solo a redes), H.264, y verlo completo en otro celular con y sin sonido.
