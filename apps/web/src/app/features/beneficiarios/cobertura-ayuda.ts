@@ -20,7 +20,7 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
     :host { display: block; margin-top: 1rem; }
     .filtros { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin-bottom: .75rem; font-size: var(--t-small); }
     .filtros label { display: flex; align-items: center; gap: .5rem; }
-    .filtros select { width: auto; }
+    .filtros select, .filtros input { width: auto; }
     .leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0 0 .75rem; padding: 0; list-style: none; font-size: var(--t-small); }
     .leyenda li { display: flex; align-items: center; gap: .4rem; }
     .signo { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; font-weight: 700;

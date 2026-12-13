@@ -61,7 +61,7 @@
     @for (bloque of bloques(); track bloque.id) {
       <li>
         <div class="row" style="justify-content: space-between; align-items: baseline">
-          <span>{{ bloque.content }}</span>
+          <span style="min-width: 0; overflow-wrap: anywhere">{{ bloque.content }}</span>
           <time class="muted small" [dateTime]="bloque.createdAt">{{ bloque.createdAt | date: 'short' }}</time>
         </div>
         <button type="button" class="link mono small" (click)="abrirContrato(bloque)"
