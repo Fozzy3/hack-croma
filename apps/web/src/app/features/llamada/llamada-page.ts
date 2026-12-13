@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
 import type { Conversation } from '@elevenlabs/client';
 
@@ -35,6 +36,15 @@ const ESPERA_VOZ = 8000;
 export class LlamadaPage implements OnDestroy {
   private readonly api = inject(Api);
 
+  /**
+   * Desde el aviso del app («Contestar aquí») se llega con `?contestar=<id>`: el toque ya pasó,
+   * así que se contesta directo, sin la pantalla de «Esperar llamada».
+   */
+  constructor() {
+    const id = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('contestar'));
+    if (id) void this.contestarDirecto(id);
+  }
+
   readonly respuestas = RESPUESTAS;
   readonly fase = signal<'inicio' | 'esperando' | 'sonando' | 'hablando'>('inicio');
   readonly llamada = signal<Entrante | null>(null);
@@ -55,6 +65,23 @@ export class LlamadaPage implements OnDestroy {
     void this.sesion?.endSession();
     this.dispositivo?.colgar();
     void this.audio?.close();
+  }
+
+  private async contestarDirecto(id: number): Promise<void> {
+    this.nombre = 'Marta';
+    this.audio ??= new AudioContext();
+    void this.audio.resume();
+    try {
+      const entrante = await this.api.get<Entrante | null>('/llamadas/entrante');
+      if (entrante && entrante.id === id) {
+        this.llamada.set(entrante);
+        await this.contestar();
+        return;
+      }
+      this.aviso.set('Esa llamada ya no está sonando.');
+    } catch (err) {
+      this.aviso.set(`Sin conexión con el sistema: ${apiError(err)}.`);
+    }
   }
 
   /** El navegador solo deja sonar y usar el micrófono después de un toque. */

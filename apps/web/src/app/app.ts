@@ -6,6 +6,7 @@ import { PERFILES } from './core/perfiles';
 import { LOCAL, Yo, rutaDeSalida, yo } from './core/sesion';
 import { AsistentePanel } from './features/asistente/asistente-panel';
 import { Fumo } from './shared/fumo';
+import { Timbre } from './shared/timbre';
 
 /** Portada pública: en local la sirve el sistema de diseño en :4321. */
 const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
@@ -13,7 +14,7 @@ const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
 /** Cascarón: navegación entre módulos y el outlet donde se cargan. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo, AsistentePanel],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo, AsistentePanel, Timbre],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
