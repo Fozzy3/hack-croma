@@ -79,8 +79,9 @@
                   @if (sonando() && rol() === 'supervisor') {
                     <button type="button" class="ghost" [disabled]="enviando()" (click)="cerrarLlamadas()">No contestan</button>
                   }
+                  @if (datosReales()) { <p class="muted">La llamada usa respuestas simuladas: solo está en la demo.</p> }
                 </div>
-                <app-celular [factura]="factura()!.id" [item]="c.item" (colgada)="colgada($event)" />
+                @if (!datosReales()) { <app-celular [factura]="factura()!.id" [item]="c.item" (colgada)="colgada($event)" /> }
               </div>
             }
             @case ('pago') {

@@ -25,6 +25,8 @@ services:
       DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
       CORS_ORIGINS: https://${DOMINIO}
       SERVER_ERROR_INCLUDE_STACKTRACE: never
+      # Quien entra con Google ve solo datos reales: se rechaza todo lo que inventa datos (409 solo_en_demo).
+      MODO_DATOS: real
     mem_limit: 1g
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -46,6 +48,7 @@ services:
       DATABASE_URL: jdbc:postgresql://db:5432/${DEMO_DB:-hack_demo}
       CORS_ORIGINS: https://${DOMINIO}
       SERVER_ERROR_INCLUDE_STACKTRACE: never
+      MODO_DATOS: demo
     mem_limit: 768m
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -75,6 +78,20 @@ services:
       retries: 40
     depends_on:
       db: { condition: service_healthy }
+
+  # Llena UNA vez la base principal con el escenario real del sismo (SECOP II y RUES de la bodega), por la API.
+  # Si la base ya tiene actores o la API no tiene bodega (ANALISIS_DB_*), no hace nada y termina: nunca inventa datos.
+  real:
+    image: ${IMAGENES}/real:${VERSION}
+    restart: unless-stopped
+    environment:
+      API: http://api:8080
+      API_TOKEN: ${API_TOKEN:-}
+    mem_limit: 128m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api: { condition: service_healthy }
 
   # Inicio de sesión con Google. No reenvía tráfico: solo le responde a Caddy si la cookie vale.
   oauth2-proxy:

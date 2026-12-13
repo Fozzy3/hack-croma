@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 
 import { esUno, verConteo } from '../../core/conteo';
 import { pesos } from '../../core/pesos';
+import { datosReales } from '../../core/sesion';
 import { SIN_VERIFICAR, Veeduria } from './veeduria';
 
 /**
@@ -46,6 +47,11 @@ import { SIN_VERIFICAR, Veeduria } from './veeduria';
           }
         </ul>
       </section>
+    } @else if (datosReales() && !error()) {
+      <section class="card" aria-labelledby="t-ciudadanos">
+        <div class="card-head"><h2 id="t-ciudadanos">Veeduría ciudadana</h2></div>
+        <p class="empty">Aún no hay reportes ciudadanos reales. Llegan por el bot de Telegram con /reportar.</p>
+      </section>
     }
   `,
 })
@@ -56,6 +62,7 @@ export class ReportesCiudadanos implements OnInit {
   readonly esUno = esUno;
   readonly sinVerificar = SIN_VERIFICAR;
   readonly error = signal(false);
+  readonly datosReales = datosReales;
 
   ngOnInit(): void {
     // Sin el módulo (404) o sin conexión, la sección simplemente no aparece.

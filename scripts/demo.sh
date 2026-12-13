@@ -10,6 +10,8 @@ enviar() {
     ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} -d "$2" > /dev/null || { echo "falló $1: $2" >&2; exit 1; }
 }
 
+# Todo esto es inventado: nunca contra una API con datos reales (MODO_DATOS=real, la de quien entra con Google).
+[ "$(curl -fsS "$API/modo" 2>/dev/null | jq -r .modo 2>/dev/null)" != real ] || { echo 'La API sirve datos reales: la demo se carga en api-demo.' >&2; exit 1; }
 # Si ya hay actores no se toca nada: los ids de abajo suponen una base vacía.
 [ "$(curl -fsS "$API/actores")" = '[]' ] || { echo 'La base ya tiene datos; usa `make reset` para empezar de cero.' >&2; exit 1; }
 

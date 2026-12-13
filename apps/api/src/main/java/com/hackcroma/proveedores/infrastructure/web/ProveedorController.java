@@ -4,6 +4,7 @@ import com.hackcroma.proveedores.application.ProveedorService;
 import com.hackcroma.proveedores.application.ProveedorService.Politica;
 import com.hackcroma.proveedores.domain.Proveedor;
 import com.hackcroma.proveedores.domain.SolicitudProveedor;
+import com.hackcroma.shared.modo.ModoDatos;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProveedorController {
 
     private final ProveedorService proveedores;
+    private final ModoDatos modo;
 
-    public ProveedorController(ProveedorService proveedores) {
+    public ProveedorController(ProveedorService proveedores, ModoDatos modo) {
         this.proveedores = proveedores;
+        this.modo = modo;
     }
 
     @GetMapping
@@ -32,6 +35,7 @@ public class ProveedorController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Proveedor inscribir(@RequestBody SolicitudProveedor s, @RequestHeader("X-Rol") String rol) {
+        modo.sinEmpresasFicticias(s.nit());
         return proveedores.inscribir(s, rol);
     }
 

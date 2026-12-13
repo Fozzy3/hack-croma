@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 
 import { Api, apiError } from '../../core/api';
+import { datosReales } from '../../core/sesion';
 import { BANDERAS, Nodo, Red, VINCULOS, acomodar, etiqueta, soloCotizan } from './red';
 
 const ANCHO = 100;
@@ -26,7 +27,9 @@ const ALTO = 80;
       </div>
       <div class="row">
         <button [disabled]="cargando()">{{ cargando() ? 'Buscando…' : 'Ver red' }}</button>
-        <button type="button" class="link" (click)="cargar('999000001')">Ejemplo con empresas ficticias</button>
+        @if (!datosReales()) {
+          <button type="button" class="link" (click)="cargar('999000001')">Ejemplo con empresas ficticias</button>
+        }
       </div>
     </form>
 
@@ -170,6 +173,7 @@ export class RedProveedores implements OnInit {
   /** NIT con el que arranca (por ejemplo, desde /proveedores). */
   readonly nit = input<string | null | undefined>(null);
 
+  readonly datosReales = datosReales;
   readonly ancho = ANCHO;
   readonly alto = ALTO;
   readonly vinculos = VINCULOS;

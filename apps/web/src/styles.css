@@ -120,6 +120,15 @@ button.link {
   font-weight: 600; font-size: 1.125rem; letter-spacing: -.02em; color: #fff; text-decoration: none;
 }
 .brand svg { width: 1.75rem; height: 1.75rem; color: #fff; }
+/* De dónde salen los datos: reales (SECOP/RUES, con Google) o ficticios (demo). Discreto, bajo la marca. */
+.modo-datos {
+  margin: 0 .65rem .75rem; padding: .25rem .5rem;
+  font: 500 .6875rem/1.35 var(--mono); letter-spacing: .02em; color: #b7bec5;
+  border: 1px solid #5b636b; border-radius: var(--r-control);
+}
+.modo-datos--real { color: #8db4d9; border-color: #8db4d9; }
+@media (min-width: 861px) { .brand:has(+ .modo-datos) { margin-bottom: .35rem; } }
+@media (max-width: 860px) { .modo-datos { order: 5; flex: 1 1 100%; margin: 0; padding: 0; border: 0; } }
 /* En pantallas bajas se desplaza el menú; el rol y «Salir» siempre quedan a la vista. */
 .nav { display: flex; flex-direction: column; gap: .1rem; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5b636b transparent; }
 .nav > *, .side > :not(.nav) { flex-shrink: 0; }

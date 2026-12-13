@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 
 import { Api, apiError, rol } from '../../core/api';
 import { hoy } from '../../core/formulario';
+import { datosReales } from '../../core/sesion';
 import { normalizar, seudonimo } from '../../core/seudonimo';
 import { cortar } from '../../core/paginas';
 import { Paginador } from '../../shared/paginador';
@@ -39,6 +40,8 @@ export class EntregasPage implements OnInit {
   private readonly api = inject(Api);
 
   readonly rol = rol;
+  /** Con datos reales no hay demo sintética y las listas vacías lo dicen. */
+  readonly datosReales = datosReales;
   readonly tipos = Object.entries(TIPOS);
   readonly lugar = lugar;
   readonly tipoNombre = (t: string): string => TIPOS[t] ?? t;

@@ -97,10 +97,12 @@
     </div>
     <app-paginador nombre="entregas" [hoja]="hojaEntregas()" [total]="entregas().length" [(pagina)]="pagEntregas" [(porPagina)]="porPagina" />
   } @else {
-    <p class="empty">Todavía no hay entregas.</p>
+    <p class="empty">{{ datosReales() ? 'Aún no hay entregas reales: las registra cada actor.' : 'Todavía no hay entregas.' }}</p>
   }
+  @if (!datosReales()) {
   <p class="row demo"><button type="button" class="link" [disabled]="rol() !== 'coordinador'" (click)="cargarDemo()">Cargar demo sintética</button>
     <span class="muted small" role="status">{{ demo() || 'Solo quien coordina, una vez.' }}</span></p>
+  }
 </section>
 
 <section class="card" id="v-duplicadas" role="tabpanel" aria-labelledby="p-duplicadas" [hidden]="vista() !== 'duplicadas'">
@@ -145,6 +147,6 @@
     </div>
     <app-paginador nombre="lotes" [hoja]="hojaLotes()" [total]="lotes().length" [(pagina)]="pagLotes" [(porPagina)]="porPagina" />
   } @else {
-    <p class="empty">Todavía no hay lotes.</p>
+    <p class="empty">{{ datosReales() ? 'Aún no hay lotes reales.' : 'Todavía no hay lotes.' }}</p>
   }
 </section>

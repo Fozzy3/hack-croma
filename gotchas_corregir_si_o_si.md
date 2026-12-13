@@ -323,3 +323,19 @@ Estado al 12 de diciembre de 2026, noche.
 - [x] **Carga completa sin errores:** `core` tiene el histórico de SECOP I y II (15,6 M contratos) y no hay ningún documento que no sea de empresa en `core.fact_contrato`.
 - [ ] **⚠️ `/analisis/sismo` en frío tarda unos 12 s**, cerca del límite de 15 s de la consulta. Después queda en caché. **Abrirlo una vez antes de la demo para calentarlo.** Si se pasa del límite, subir el timeout o materializar `mart.v_contratos_sismo`.
 - [ ] **`core.corte` volvió a llenarse** con 16 tablas. Ver si la pantalla de la máquina del tiempo ya muestra las fuentes.
+
+## 29. Datos reales al entrar con Google (`MODO_DATOS`, `GET /modo`, servicio `real`)
+
+- [x] **Probado de punta a punta contra la bodega real**, con una base vacía y `MODO_DATOS=real`. Se cargaron:
+  - 5 actores, con $151.880 M comprometidos.
+  - 6 rubros.
+  - 65 proveedores, todos con RUES: 47 aprobados y 18 en revisión.
+  - 78 asignaciones: **0 aceptadas**, 23 en revisión por falta de precio de referencia y **55 bloqueadas** (45 por U2, el tope de la fase, y 10 por P1).
+- [ ] **⚠️ Con Google ninguna asignación real queda aceptada sola, así que la carga inicial trae 0 facturas.** Para ver facturas reales, el supervisor libera contratos y luego se corre `escenario_sismo.py --solo-facturas` (está en `despliegue/README.md`). Probado: un contrato liberado cargó 5 facturas reales con su CUFE. **Para el pitch: "de 78 contratos reales del sismo, nuestras reglas habrían bloqueado 55 y mandado 23 a revisión".**
+- [ ] **Llamadas solo en demo:** con Google, la llamada a beneficiarios devuelve 409 `solo_en_demo`, porque crea respuestas simuladas. En modo real ninguna factura llega a pagarse por ese camino. Es a propósito.
+- [ ] **⚠️ La carga tarda unos 25 minutos.** Cada proveedor tarda unos 20 s en verificarse, porque `ProveedoresWarehouse.consultar` recorre todo `core.dim_proveedor` con una regexp para contar "misma dirección". Pasa también con cada inscripción manual. Si la carga se corta, no se repite sola: hay que vaciar la base.
+- [ ] **Servicio `real` sin probar en Docker:** no se construyó la imagen `docker/real` ni se probó el servicio dentro de compose (con `--wait`, con una base que no está vacía, sin bodega).
+- [ ] **Navegador:** no se vieron en un navegador la etiqueta de modo, los botones ocultos ni los mensajes de pantalla vacía.
+- [ ] **Agente atacante:** sus corridas se guardan en la base real, rotuladas como simulacro en el panel.
+- [ ] **Texto de la alerta de SECOP:** las facturas reales muestran "ya se cobró en SECOP". Es cierto, pero el texto dice "en otro contrato" cuando es el mismo.
+- [ ] **⚠️ Cualquiera que entre con Google puede escribir en la base con datos reales**, porque el rol se elige en pantalla.

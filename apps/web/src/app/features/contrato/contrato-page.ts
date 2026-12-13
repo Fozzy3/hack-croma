@@ -7,6 +7,7 @@ import { campos, hoy } from '../../core/formulario';
 import { Gasto, Llamada } from '../../core/gasto';
 import { Paso, alertasDe, facturaQueManda, hilo, sigue } from '../../core/hilo';
 import { aPesos, pesos } from '../../core/pesos';
+import { datosReales } from '../../core/sesion';
 import { MarcaPaso } from '../../shared/hilo';
 import { SeguirComo } from '../../shared/seguir-como';
 import { AlertaAbierta } from '../alertas/alerta-abierta';
@@ -34,6 +35,8 @@ export class ContratoPage implements OnInit {
   readonly id = input.required<string>();
 
   readonly pesos = pesos;
+  /** La llamada trae cuatro respuestas simuladas: con datos reales la API la rechaza. */
+  readonly datosReales = datosReales;
   readonly hoy = hoy();
   readonly rol = rol;
   readonly porQueNo = porQueNo;

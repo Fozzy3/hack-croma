@@ -2,8 +2,12 @@
 
 Lee los contratos del sismo y los proveedores desde la bodega (módulo analisis, datos abiertos de SECOP y
 RUES, solo empresas) y arma: actores (las entidades que más contrataron), sus compromisos (lo que de verdad
-contrataron), rubros por tipo de gasto (UNSPSC), proveedores (NIT, matrícula, CIIU y dirección del RUES) y
-una asignación por contrato. Las reglas del control previo deciden qué pasa y qué queda en revisión.
+contrataron), rubros por tipo de gasto (UNSPSC), proveedores (NIT, matrícula, CIIU y dirección del RUES),
+una asignación por contrato y, en los contratos aceptados, las facturas que SECOP II publica en su plan de
+pagos, con su número, fecha, valor y CUFE reales. Las reglas del control previo deciden qué pasa y qué queda
+en revisión. No inventa nada: ni beneficiarios, ni llamadas, ni reportes ciudadanos, ni recibidos.
+
+En el despliegue lo corre solo el servicio `real` (docker/real) sobre la base principal vacía.
 
 Corre dentro de la red de la API, con la base vacía:
     docker run --rm --network hack_default -v "$PWD/scripts:/s:ro" \
@@ -13,12 +17,14 @@ Corre dentro de la red de la API, con la base vacía:
 import argparse
 import json
 import math
+import os
 import sys
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 
 QUIEN = "escenario-sismo@kupo.lumak.co"
@@ -46,17 +52,23 @@ class Api:
     def __init__(self, base):
         self.base = base.rstrip("/")
 
-    def _pedir(self, metodo, ruta, cuerpo=None, rol=None):
+    def _pedir(self, metodo, ruta, cuerpo=None, rol=None, intentos=8):
         datos = None if cuerpo is None else json.dumps(cuerpo).encode()
         cab = {"Remote-User": QUIEN, "Content-Type": "application/json"}
         if rol:
             cab["X-Rol"] = rol
+        if os.environ.get("API_TOKEN"):
+            cab["X-Api-Token"] = os.environ["API_TOKEN"]
         req = urllib.request.Request(self.base + ruta, data=datos, method=metodo, headers=cab)
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 texto = r.read().decode()
                 return r.status, json.loads(texto) if texto else None
         except urllib.error.HTTPError as e:
+            # La API limita las escrituras por minuto e IP (LimitesFilter): se espera lo que pide y se repite.
+            if e.code == 429 and intentos > 0:
+                time.sleep(int(e.headers.get("Retry-After") or 10) + 1)
+                return self._pedir(metodo, ruta, cuerpo, rol, intentos - 1)
             texto = e.read().decode()
             try:
                 return e.code, json.loads(texto)
@@ -96,8 +108,19 @@ def main():
     p.add_argument("--municipios", default="/m/municipios.json")
     p.add_argument("--simular", action="store_true", help="arma el plan y lo imprime sin escribir nada")
     p.add_argument("--faltantes", action="store_true", help="reintenta los contratos del plan que no quedaron registrados")
+    p.add_argument("--sin-facturas", action="store_true", help="no carga las facturas del plan de pagos de SECOP II")
+    p.add_argument("--solo-facturas", action="store_true",
+                   help="sobre una base ya cargada: las facturas de SECOP II de los contratos aceptados que aún no las tienen")
     a = p.parse_args()
     api = Api(a.api)
+
+    if a.solo_facturas:
+        resumen = defaultdict(int)
+        facturas(api, lambda e, c, cuerpo: resumen.__setitem__(f"{e} {c}", resumen[f"{e} {c}"] + 1))
+        for clave, n in sorted(resumen.items()):
+            print(f"  {clave}: {n}")
+        totales(api)
+        return
 
     if api.get("/actores") and not (a.simular or a.faltantes):
         sys.exit("La base ya tiene actores: el escenario se carga sobre una base vacía.")
@@ -216,10 +239,57 @@ def main():
                 "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": f"{c['sistema']} {c['id_contrato']}",
                 "justificacion": JUSTIFICACION}, "ordenador"))
 
+    if not a.sin_facturas:
+        facturas(api, anota)
+
     print("Resultado:")
     for clave, n in sorted(resumen.items()):
         print(f"  {clave}: {n}")
+    totales(api)
     print("Cadena:", api.get("/ledger/verify"))
+
+
+def facturas(api, anota):
+    """Facturas reales de SECOP II (fact_pago: número, fecha, valor y CUFE) de cada contrato aceptado.
+
+    Solo hay contratos aceptados cuando pasaron todas las reglas o el supervisor liberó su alerta: el script no decide
+    por el supervisor. Pasan por las mismas reglas que cualquier factura: el CUFE en la DIAN, el NIT del proveedor y el
+    saldo del contrato (F2). Como ya se cobraron en SECOP, quedan con esa alerta y el pago retenido: es lo que muestran
+    los datos. Un CUFE ya registrado no se vuelve a mandar.
+    """
+    nit_de = {p["id"]: p["nit"] for p in api.get("/proveedores")}
+    ya = {f.get("cufe") for f in api.get("/facturas")}
+    for asig in api.get("/asignaciones"):
+        acto = asig.get("acto") or ""
+        if asig.get("estado") != "aceptada" or not acto.startswith("SECOP II ") or asig.get("proveedorId") not in nit_de:
+            continue
+        codigo, d = api._pedir("GET", "/analisis/contratos/" + urllib.parse.quote(acto.removeprefix("SECOP II ")))
+        if codigo != 200 or not isinstance(d, dict):
+            anota("contrato sin detalle en la bodega", codigo, None)
+            continue
+        for pago in sorted(d.get("pagos") or [], key=lambda x: x.get("fecha_emision") or ""):
+            cufe = (pago.get("cufe") or "").strip().lower()
+            valor = int(float(pago.get("valor_total") or 0))
+            if cufe in ya:
+                continue
+            if len(cufe) != 96 or valor < 1 or not pago.get("fecha_emision") or not pago.get("numero_factura"):
+                anota("pago sin CUFE válido", 0, None)
+                continue
+            codigo, f = api.post("/facturas", {
+                "asignacionId": asig["id"], "nit": nit_de[asig["proveedorId"]], "numero": str(pago["numero_factura"])[:60],
+                "cufe": cufe, "fecha": str(pago["fecha_emision"])[:10], "cantidad": 1, "precioUnitario": valor,
+                "maquinas": None, "dias": None}, "ordenador")
+            estado = f" {f.get('estado')}{' ' + f['regla'] if f.get('regla') else ''}" if isinstance(f, dict) and f.get("estado") else ""
+            anota("factura" + estado, codigo, f)
+
+
+def totales(api):
+    """Lo que quedó en la base, contado por la API."""
+    estados = lambda filas: ", ".join(f"{k} {v}" for k, v in sorted(Counter(f.get("estado") for f in filas).items()))
+    asignaciones, facturas_ = api.get("/asignaciones"), api.get("/facturas")
+    print(f"Cargado: {len(api.get('/actores'))} actores, {len(api.get('/cuadre')['rubros'])} rubros, "
+          f"{len(api.get('/proveedores'))} proveedores ({estados(api.get('/proveedores'))}), "
+          f"{len(asignaciones)} asignaciones ({estados(asignaciones)}), {len(facturas_)} facturas ({estados(facturas_)}).")
 
 
 if __name__ == "__main__":

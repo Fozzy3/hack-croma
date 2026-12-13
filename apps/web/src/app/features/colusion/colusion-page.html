@@ -14,7 +14,9 @@
   <section class="card" aria-labelledby="t-comparar">
     <div class="card-head">
       <h2 id="t-comparar">La misma compra</h2>
-      <button type="button" class="link" (click)="ejemplo()">Cargar ejemplo</button>
+      @if (!datosReales()) {
+        <button type="button" class="link" (click)="ejemplo()">Cargar ejemplo</button>
+      }
       <button type="button" class="link" (click)="limpiar()">Limpiar</button>
     </div>
     <form class="campos" (submit)="comparar($event)">

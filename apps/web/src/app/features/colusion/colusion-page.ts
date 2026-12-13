@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { Router, RouterLink } from '@angular/router';
 
 import { Api, apiError } from '../../core/api';
+import { datosReales } from '../../core/sesion';
 import { Pestana, Pestanas } from '../../shared/pestanas';
 import { Comparacion, EJEMPLO, NIVELES } from './colusion';
 import { ColusionResultado } from './colusion-resultado';
@@ -39,6 +40,8 @@ export class ColusionPage implements OnInit {
   ]);
 
   readonly niveles = NIVELES;
+  /** El ejemplo usa empresas ficticias: con datos reales no se ofrece. */
+  readonly datosReales = datosReales;
   readonly resultado = signal<Comparacion | null>(null);
   readonly guardadas = signal<Comparacion[]>([]);
   readonly abierta = signal<number | null>(null);

@@ -5,7 +5,8 @@ import { Api, rol } from './core/api';
 import { abrirTour, alEntrar } from './core/guia';
 import { MENU, Modulo, moduloDe } from './core/modulos';
 import { PERFILES } from './core/perfiles';
-import { LOCAL, Yo, rutaDeSalida, yo } from './core/sesion';
+import { Modo, rotuloModo } from './core/modo';
+import { LOCAL, Yo, datosReales, modo, rutaDeSalida, yo } from './core/sesion';
 import { AsistentePanel } from './features/asistente/asistente-panel';
 import { Ayuda } from './shared/ayuda';
 import { Fumo } from './shared/fumo';
@@ -30,6 +31,9 @@ export class App {
   private readonly ruta = rutaAbierta();
   readonly abierto = computed(() => moduloDe(this.ruta()));
   readonly yo = yo;
+  readonly modo = modo;
+  readonly datosReales = datosReales;
+  readonly rotuloModo = computed(() => rotuloModo(modo()));
 
   readonly perfil = computed(() => PERFILES[rol()]);
 
@@ -45,7 +49,10 @@ export class App {
     if (this.publica) {
       return;
     }
-    inject(Api).get<Yo>('/yo').then(
+    const api = inject(Api);
+    // Una vez: el distintivo de la cabecera y qué se esconde con datos reales. Si falla, todo queda como antes.
+    api.get<Modo>('/modo').then((m) => modo.set(m), () => undefined);
+    api.get<Yo>('/yo').then(
       (y) => {
         yo.set(y);
         alEntrar();
