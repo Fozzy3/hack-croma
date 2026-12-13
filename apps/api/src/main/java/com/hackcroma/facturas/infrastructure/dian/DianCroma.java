@@ -4,6 +4,7 @@ import com.hackcroma.facturas.domain.VerificadorDian;
 import com.hackcroma.shared.croma.ConCroma;
 import com.hackcroma.shared.croma.CromaCliente;
 import com.hackcroma.shared.croma.CromaMapper;
+import com.hackcroma.shared.modo.ModoDatos;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,21 +24,26 @@ public class DianCroma implements VerificadorDian {
     private static final Logger LOG = LoggerFactory.getLogger(DianCroma.class);
 
     private final CromaCliente croma;
-    private final DianSimulada demo = new DianSimulada();
+    private final DianSimulada demo;
 
-    public DianCroma(CromaCliente croma) {
+    public DianCroma(CromaCliente croma, ModoDatos modo) {
         this.croma = croma;
+        this.demo = new DianSimulada(modo);
     }
 
     /** Solo NIT de empresa (legal.md); las ficticias de la demo no existen en la DIAN. */
     @Override
     public boolean simulada(String nit) {
+        return demo.simulada(nit) && sinDian(nit);
+    }
+
+    private static boolean sinDian(String nit) {
         return nit == null || nit.startsWith("999") || !nit.matches("[89]\\d{8}");
     }
 
     @Override
     public Consulta consultar(String cufe, String nit) {
-        if (simulada(nit)) {
+        if (sinDian(nit)) {
             return demo.consultar(cufe, nit);
         }
         try {

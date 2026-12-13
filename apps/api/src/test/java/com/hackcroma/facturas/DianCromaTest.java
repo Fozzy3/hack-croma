@@ -35,7 +35,7 @@ class DianCromaTest {
     void preparar() {
         RestClient.Builder builder = RestClient.builder();
         servidor = MockRestServiceServer.bindTo(builder).build();
-        dian = new DianCroma(new CromaCliente(builder, "croma_test_123", "https://croma.prueba"));
+        dian = new DianCroma(new CromaCliente(builder, "croma_test_123", "https://croma.prueba"), new com.hackcroma.shared.modo.ModoDatos("demo"));
     }
 
     @Test

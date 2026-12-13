@@ -67,7 +67,7 @@ Leído en la compilación de la Cancillería el 12 de diciembre de 2026. Quien c
 - La auditoría es pública y no lleva el correo de quien hizo cada movimiento, sino una huella con llave secreta (`persona:…`). En los bloques de antes, el correo sale tapado.
 - Ser público no elimina las obligaciones: quien usa datos sin autorización previa igual debe cumplir la ley (art. 10).
 - Los bloques de la cadena no llevan datos personales, porque no se pueden borrar.
-- El sello de tiempo externo (freetsa.org, fuera de Colombia) solo recibe un SHA-256 de la cabeza de la cadena y la huella del estado: no es un dato personal ni permite reconstruir datos.
+- El sello de tiempo externo (DigiCert, fuera de Colombia) solo recibe un SHA-256 de la cabeza de la cadena y la huella del estado: no es un dato personal ni permite reconstruir datos.
 - A ClickHouse Cloud y Croma no se envían datos de las personas que usan KUPO. La voz sí sale del país (ElevenLabs, DeepInfra o el servicio de voz del navegador), y por eso se pide autorización antes de hablar (art. 26, literal a).
 - Antes de cada llamada a DeepInfra, un filtro determinista tapa cédulas, teléfonos y correos (`[CEDULA]`, `[TEL]`, `[EMAIL]`) y deja NIT, valores y CUFE: [blindaje.md](blindaje.md#2-datos-personales-tapados-antes-de-la-ia). El audio que va a Whisper no pasa por ese filtro.
 - La consulta de la Contraloría en Croma no recibe NIT, solo documentos de personas. Queda por fuera del mínimo.

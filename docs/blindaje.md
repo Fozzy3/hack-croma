@@ -88,11 +88,11 @@ Sin motivo, o con uno que no corresponde a la decisión: `400 datos_invalidos`. 
 La cadena prueba que nadie cambió un bloque sin romper los siguientes, pero quien tenga la base podría reescribirla **entera**. Para eso hay un testigo de afuera: una autoridad de sellado de tiempo (TSA) pública firma, con su fecha, el hash de la cabeza de la cadena.
 
 - **Qué sale del servidor:** solo `SHA-256("cadena <hash del último bloque> | estado <huella de Movimientos>")`. Ningún dato.
-- **A dónde:** `SELLO_TSA_URL`, por defecto `https://freetsa.org/tsr`. Solicitud RFC 3161 con SHA-256, nonce y `certReq`.
+- **A dónde:** `SELLO_TSA_URL`, por defecto `http://timestamp.digicert.com` (sin cuenta ni costo; el token va firmado, así que viaja por HTTP como es costumbre en RFC 3161). Solicitud RFC 3161 con SHA-256, nonce y `certReq`.
 - **Cuándo:** cada `SELLO_CADA_MINUTOS` (60) si la cadena o el estado cambiaron desde el último sello (`SELLO_PROGRAMADO=false` lo apaga; en las pruebas está apagado), y a mano con `POST /cadena/sellos` (coordinador o supervisor).
 - **Qué se guarda:** la respuesta DER de la TSA tal cual, con la cabeza, la huella, el hash sellado y la fecha firmada (tabla `sello_tiempo`, migración `V22`). Si la TSA no responde o lo que devuelve no sella nuestro hash o nuestro nonce, no se guarda nada y queda una línea en el log; `POST` responde 503.
 - **Cómo se verifica en la API** (`GET /cadena/sellos`, cada vez que se lee): el hash guardado corresponde a la cabeza y la huella; el token sella ese hash; la firma CMS cuadra con el certificado de la TSA incluido en el token (uso `timeStamping`, vigente en esa fecha). La cadena de certificados hasta la raíz solo se comprueba si se configura `SELLO_TSA_CA` (PEM de la raíz). Sin CRL ni OCSP. Todo con Java, sin librerías nuevas.
-- **Cómo se verifica sin la API:** `GET /cadena/sellos/{id}/tsr` descarga el token, y `scripts/sellar_cadena.sh verificar [id]` lo comprueba con `openssl ts -verify` contra la raíz de freetsa. `scripts/sellar_cadena.sh sellar` pide un sello directo a la TSA con openssl, sin pasar por el servidor.
+- **Cómo se verifica sin la API:** `GET /cadena/sellos/{id}/tsr` descarga el token, y `scripts/sellar_cadena.sh verificar [id]` lo comprueba con `openssl ts -verify` contra la raíz pública de DigiCert (DigiCert Trusted Root G4). `scripts/sellar_cadena.sh sellar` pide un sello directo a la TSA con openssl, sin pasar por el servidor.
 - **Qué no prueba:** que los datos sean ciertos, solo que en esa fecha la cadena terminaba así. Entre dos sellos, una reescritura sigue siendo posible; el sello acota la ventana a una hora.
 
 La pantalla `/cadena` muestra el último sello y su verificación.

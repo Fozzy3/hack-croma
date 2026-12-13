@@ -11,7 +11,7 @@ import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/** RFC 3161 por HTTP (sección 3.4): POST con `application/timestamp-query`. Por defecto, freetsa.org. */
+/** RFC 3161 por HTTP (sección 3.4): POST con `application/timestamp-query`. Por defecto, la pública de DigiCert. */
 @Component
 @BlockchainModule
 public class TsaHttp implements Tsa {
@@ -24,7 +24,7 @@ public class TsaHttp implements Tsa {
     private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NORMAL).build();
 
-    public TsaHttp(@Value("${sello.tsa-url:https://freetsa.org/tsr}") String url) {
+    public TsaHttp(@Value("${sello.tsa-url:http://timestamp.digicert.com}") String url) {
         this.url = url;
     }
 
