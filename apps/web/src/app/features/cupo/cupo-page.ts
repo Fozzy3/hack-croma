@@ -18,6 +18,7 @@ import { PrecioGeografico } from './precio-geografico';
 import { PrecioReferencia, Asignacion, Compromiso, Cupo, Fase, Rubro, Simulacion } from './cupo.service';
 import { CuadreEnFecha } from './cuadre-en-fecha';
 import { LimiteReputacion } from './limite-reputacion';
+import { enVivo } from '../../core/vivo';
 
 type Dialogo =
   | { tipo: 'actor' }
@@ -144,6 +145,9 @@ export class CupoPage implements OnInit {
       ? 'Todos los rubros tienen cupo.'
       : `${llenos} de ${rubros.length} rubros no ${llenos === 1 ? 'tiene' : 'tienen'} cupo.`;
   });
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['cupo', 'proveedores', 'alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

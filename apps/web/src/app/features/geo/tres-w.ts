@@ -6,6 +6,7 @@ import { Api, apiError } from '../../core/api';
 import { millones, pesos } from '../../core/pesos';
 import { Cupo } from '../cupo/cupo.service';
 import { Conteo, verConteo } from '../../core/conteo';
+import { enVivo } from '../../core/vivo';
 
 /** Una fila del 3W: quién hace qué, cuánto y cuándo. `fuente` dice si es un contrato o una entrega reportada. */
 export interface Actividad3W {
@@ -186,6 +187,9 @@ export class TresWCapa implements OnDestroy {
     .flatMap((m) => m.duplicadas.map((d) => ({ municipio: m.departamento ? `${m.municipio}, ${m.departamento}` : m.municipio, d }))));
 
   private readonly capa = L.layerGroup();
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['cupo', 'beneficiarios'], () => this.cargar());
 
   constructor() {
     effect(() => {

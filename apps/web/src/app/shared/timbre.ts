@@ -3,6 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { Api } from '../core/api';
+import { Vivo, enVivo } from '../core/vivo';
 
 interface Entrante {
   id: number;
@@ -40,6 +41,9 @@ export class Timbre {
   readonly enlace = `${location.host}/llamada`;
   private reloj = 0;
   private enLlamada = this.router.url.startsWith('/llamada');
+  private readonly vivo = inject(Vivo);
+  /** La llamada suena apenas la API lo avisa por /vivo; la consulta periódica queda de respaldo. */
+  private readonly enVivo = enVivo(['llamadas'], () => this.consultar());
 
   constructor() {
     const sub = this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
@@ -53,8 +57,14 @@ export class Timbre {
     });
   }
 
-  /** Cada 3 s mientras la pestaña está visible; 204 cuando no suena nada. */
+  /** De respaldo: cada 3 s solo si /vivo no está conectado; si lo está, una vez por minuto. */
   private async revisar(): Promise<void> {
+    await this.consultar();
+    this.reloj = window.setTimeout(() => void this.revisar(), this.vivo.estado() === 'en-vivo' ? 60_000 : 3000);
+  }
+
+  /** 204 cuando no suena nada. */
+  private async consultar(): Promise<void> {
     if (!document.hidden && !this.enLlamada) {
       try {
         this.llamada.set(await this.api.get<Entrante | null>('/llamadas/entrante'));
@@ -62,7 +72,6 @@ export class Timbre {
         this.llamada.set(null);
       }
     }
-    this.reloj = window.setTimeout(() => void this.revisar(), 3000);
   }
 
   contestar(l: Entrante): void {

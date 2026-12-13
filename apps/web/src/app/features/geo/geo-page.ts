@@ -16,6 +16,7 @@ import { CoberturaAyuda } from '../beneficiarios/cobertura-ayuda';
 import { RendicionMunicipio } from '../rendicion/rendicion-municipio';
 import { ProtegidoBanner } from '../alertas/protegido-banner';
 import { TresWCapa } from './tres-w';
+import { enVivo } from '../../core/vivo';
 
 interface ContratoSecop {
   id_contrato: string;
@@ -163,6 +164,9 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   private readonly circulos = L.layerGroup();
   private readonly medidor = new ResizeObserver(() => this.mapa?.invalidateSize());
   private marcas = new Map<Municipio, L.CircleMarker[]>();
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['cupo', 'alertas'], () => Promise.all([this.cupo.cargar(), this.gasto.cargarAlertas()]));
 
   constructor() {
     effect(() => this.pintar(this.lugares()));

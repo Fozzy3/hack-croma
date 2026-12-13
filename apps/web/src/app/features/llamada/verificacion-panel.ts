@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
 import { Api, apiError } from '../../core/api';
+import { enVivo } from '../../core/vivo';
 
 interface Seleccion {
   facturaId: number;
@@ -96,6 +97,9 @@ export class VerificacionPanel implements OnInit {
   readonly sorteo = signal<Sorteo | null>(null);
   readonly ocupado = signal(false);
   readonly error = signal('');
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['llamadas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

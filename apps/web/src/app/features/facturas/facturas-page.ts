@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 
 import { Api, apiError, rol } from '../../core/api';
 import { campos, haceDias, hoy } from '../../core/formulario';
@@ -8,6 +8,7 @@ import { datosReales } from '../../core/sesion';
 import { Asignacion, Cupo } from '../cupo/cupo.service';
 import { EnlacesQr, hojaQr } from '../radar/hoja-qr';
 import { FacturaLeida, leerFactura } from './factura-xml';
+import { enVivo } from '../../core/vivo';
 
 const BLOQUEOS: Record<string, string> = {
   F1: 'CUFE repetido',
@@ -30,7 +31,7 @@ const ICONOS = { rojo: 'm9 9 6 6m0-6-6 6', amarillo: 'M12 7v5l3 2', verde: 'm8 1
   templateUrl: './facturas-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FacturasPage implements OnInit, OnDestroy {
+export class FacturasPage implements OnInit {
   private readonly gasto = inject(Gasto);
   private readonly cupo = inject(Cupo);
   private readonly api = inject(Api);
@@ -68,20 +69,13 @@ export class FacturasPage implements OnInit, OnDestroy {
     return `${frenadas} con el pago frenado y ${listas} ${listas === 1 ? 'lista' : 'listas'} para pagar.`;
   });
 
-  private reloj = 0;
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['facturas', 'llamadas', 'cupo', 'alertas'], () => this.cargar());
+
 
   ngOnInit(): void {
+    // Lo demás llega por /vivo: también la respuesta de una llamada en curso, sin consultar cada 2 s.
     void this.cargar();
-    // Mientras una llamada espera respuesta, la pantalla se actualiza sola.
-    this.reloj = window.setInterval(() => {
-      if (this.gasto.llamadas().some((l) => l.respuesta === null)) {
-        void this.cargar();
-      }
-    }, 2000);
-  }
-
-  ngOnDestroy(): void {
-    clearInterval(this.reloj);
   }
 
   async cargar(): Promise<void> {

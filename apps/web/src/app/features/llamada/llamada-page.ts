@@ -5,6 +5,7 @@ import type { Conversation } from '@elevenlabs/client';
 import { Api, apiError } from '../../core/api';
 import { abrirTour } from '../../core/guia';
 import { yo } from '../../core/sesion';
+import { Vivo, enVivo } from '../../core/vivo';
 import { VerificacionPanel } from './verificacion-panel';
 import { CotejoPanel } from './cotejo-panel';
 import { DenunciaAsistida } from './denuncia-asistida';
@@ -59,6 +60,9 @@ export class LlamadaPage implements OnDestroy {
   private dispositivo: VozDispositivo | null = null;
   private audio: AudioContext | null = null;
   private reloj = 0;
+  private readonly vivo = inject(Vivo);
+  /** La llamada entra apenas la API lo avisa por /vivo; la consulta periódica queda de respaldo. */
+  private readonly enVivo = enVivo(['llamadas'], () => this.buscar(false));
 
   ngOnDestroy(): void {
     this.fase.set('inicio');
@@ -110,7 +114,7 @@ export class LlamadaPage implements OnDestroy {
     void this.buscar();
   }
 
-  private async buscar(): Promise<void> {
+  private async buscar(seguir = true): Promise<void> {
     if (this.fase() !== 'esperando') {
       return;
     }
@@ -125,7 +129,10 @@ export class LlamadaPage implements OnDestroy {
     } catch (err) {
       this.aviso.set(`Sin conexión con el sistema: ${apiError(err)}. Sigue intentando.`);
     }
-    this.reloj = window.setTimeout(() => void this.buscar(), 2000);
+    if (seguir) {
+      // Cada 2 s solo si /vivo no está conectado; si lo está, una vez por minuto por si acaso.
+      this.reloj = window.setTimeout(() => void this.buscar(), this.vivo.estado() === 'en-vivo' ? 60_000 : 2000);
+    }
   }
 
   /** Dos tonos de un segundo cada tres, como un teléfono. */

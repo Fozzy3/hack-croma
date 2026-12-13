@@ -7,6 +7,7 @@ import { hoy } from '../../core/formulario';
 import { datosReales } from '../../core/sesion';
 import { normalizar, seudonimo } from '../../core/seudonimo';
 import { AlertaAyuda, Config, Lote, Registro, TIPOS, Zona, lugar } from './beneficiarios';
+import { enVivo } from '../../core/vivo';
 
 interface Actor {
   id: number;
@@ -60,6 +61,9 @@ export class EntregasPage implements OnInit {
   readonly demo = signal('');
 
   readonly puedeRegistrar = computed(() => this.rol() === 'actor' || this.rol() === 'coordinador');
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['beneficiarios', 'cupo'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

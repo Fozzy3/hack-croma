@@ -6,6 +6,7 @@ import { abrirAyuda, abrirTour, alEntrar } from './core/guia';
 import { PERFILES } from './core/perfiles';
 import { Modo, rotuloModo } from './core/modo';
 import { LOCAL, Yo, datosReales, modo, rutaDeSalida, yo } from './core/sesion';
+import { Vivo } from './core/vivo';
 import { AsistentePanel } from './features/asistente/asistente-panel';
 import { Fumo } from './shared/fumo';
 import { PrimerosPasos } from './shared/primeros-pasos';
@@ -29,6 +30,7 @@ export class App {
   readonly modo = modo;
   readonly datosReales = datosReales;
   readonly rotuloModo = computed(() => rotuloModo(modo()));
+  readonly vivo = inject(Vivo);
 
   readonly perfil = computed(() => PERFILES[rol()]);
 
@@ -52,11 +54,13 @@ export class App {
       (y) => {
         yo.set(y);
         alEntrar();
+        this.vivo.iniciar();
       },
       (e: { status?: number; error?: { codigo?: string } }) => {
         if (!(e?.status === 401 && e.error?.codigo === 'sin_sesion')) {
           yo.set({ correo: null, demo: false });
           alEntrar();
+          this.vivo.iniciar();
         }
       },
     );

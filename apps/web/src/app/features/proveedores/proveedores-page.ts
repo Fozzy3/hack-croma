@@ -8,6 +8,7 @@ import { Gasto, Proveedor } from '../../core/gasto';
 import { aPesos, pesos } from '../../core/pesos';
 import { ReputacionProveedor } from './reputacion';
 import { VozComunidad } from './voz-comunidad';
+import { enVivo } from '../../core/vivo';
 
 const ESTADOS = { aprobado: 'Aprobado', revision: 'En revisión', rechazado: 'Rechazado' };
 
@@ -42,6 +43,9 @@ export class ProveedoresPage implements OnInit {
       ? 'Solo los proveedores aprobados reciben contratos.'
       : `${enRevision} en revisión: no ${enRevision === 1 ? 'recibe' : 'reciben'} contratos hasta que el revisor decida.`;
   });
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['proveedores', 'alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();

@@ -8,6 +8,7 @@ import { paginaImprimible } from '../../core/imprimible';
 import { pesos } from '../../core/pesos';
 import { ReportesCiudadanos } from '../veeduria/reportes-ciudadanos';
 import { ProtegidoBanner } from './protegido-banner';
+import { enVivo } from '../../core/vivo';
 
 const TIPOS: Record<string, string | undefined> = {
   antecedentes: 'Antecedentes',
@@ -82,6 +83,9 @@ export class AlertasPage implements OnInit {
   readonly error = signal('');
   /** Texto de la IA por alerta, o «…» mientras llega. */
   readonly explicaciones = signal<Record<number, string | undefined>>({});
+
+  /** En vivo: cuando la API avisa un cambio en estas áreas, se vuelve a pedir en silencio. */
+  private readonly enVivo = enVivo(['alertas'], () => this.cargar());
 
   ngOnInit(): void {
     void this.cargar();
