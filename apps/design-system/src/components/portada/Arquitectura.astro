@@ -41,7 +41,7 @@
         <i class="hilo hilo--sale" style="--n: 4" aria-hidden="true"></i>
         <p><b>Datos abiertos</b> SECOP I y II, RUES, SIIF, Tienda Virtual, UNGRD y APC. Solo lectura.</p>
         <p><b>Otros servicios</b> Google, OpenStreetMap y DigiCert, que sella la hora del registro.</p>
-        <p><b>Solo si se configuran</b> Croma (DIAN, RUES, Procuraduría), DeepInfra, ElevenLabs y Telegram.</p>
+        <p><b>Solo si se configuran</b> Croma, que consulta DIAN, RUES y Procuraduría; DeepInfra, ElevenLabs y Telegram.</p>
       </div>
       <figcaption class="sr-only">
         Diagrama de KUPO en producción. Las personas entran por el navegador; la extensión de Chrome y los agentes de IA consultan la misma API.
@@ -56,10 +56,11 @@
         <p><b>Un solo motor.</b> La web, la extensión, el bot y los agentes usan las mismas reglas.</p>
         <p><b>La plata se mueve de a uno.</b> Dos contratos a la vez no gastan el mismo saldo.</p>
         <p><b>La IA nunca decide un pago.</b> Lee facturas y explica alertas.</p>
+        <p><b>Los datos salen abiertos.</b> Contratos y pagos se leen en OCDS 1.1, el estándar de contratación abierta.</p>
       </div>
       <details class="ficha" open data-ficha><summary>Tecnologías y pruebas</summary><dl>
         <div><dt>Hecho con</dt><dd>Angular 22, Astro 7, Java 25, Spring Boot 4, PostgreSQL 18, PostGIS, Caddy, Docker Compose y GitHub Actions.</dd></div>
-        <div><dt>Probado con</dt><dd>Más de 500 pruebas en la API y 300 en la web. Un agente atacante lanzó 500 intentos de fraude: 231 bloqueados, 172 retenidos y 97 pasaron. Cada hueco quedó con una regla propuesta.</dd></div>
+        <div><dt>Probado con</dt><dd>Más de 500 pruebas en la API y 300 en la web. Un programa nuestro ataca a KUPO: de 500 intentos de fraude, 231 quedaron bloqueados, 172 retenidos y 97 pasaron. Cada hueco quedó con una regla propuesta.</dd></div>
       </dl></details>
     </div>
   </div>
