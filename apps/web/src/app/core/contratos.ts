@@ -38,9 +38,14 @@ const plano = (texto: string): string => texto.normalize('NFD').replace(/\p{M}/g
 
 export const sumar = (puntos: Punto[]): number => puntos.reduce((suma, p) => suma + (p.cuenta ? p.valor : 0), 0);
 
-export function coincide(p: Punto, buscado: string): boolean {
-  const texto = plano(`${p.quien} ${p.proveedor} ${p.objeto} ${p.lugar} ${p.detalle} ${p.estado}`);
+/** Todas las palabras buscadas, en cualquier orden y sin importar tildes ni mayúsculas. */
+export function contiene(frase: string, buscado: string): boolean {
+  const texto = plano(frase);
   return plano(buscado).split(/\s+/).every((palabra) => texto.includes(palabra));
+}
+
+export function coincide(p: Punto, buscado: string): boolean {
+  return contiene(`${p.quien} ${p.proveedor} ${p.objeto} ${p.lugar} ${p.detalle} ${p.estado}`, buscado);
 }
 
 /** De mayor a menor valor. Lo que no tiene municipio reconocible queda por fuera. */

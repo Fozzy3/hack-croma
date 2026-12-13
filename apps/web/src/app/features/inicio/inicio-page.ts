@@ -11,6 +11,7 @@ import { PERFILES } from '../../core/perfiles';
 import { enVivo } from '../../core/vivo';
 import { MarcaPaso } from '../../shared/hilo';
 import { Cupo } from '../cupo/cupo.service';
+import { ElegirContrato } from './elegir-contrato';
 
 /** La métrica de éxito que propone el reto (GET /metricas/reto). */
 interface MetricaReto {
@@ -25,7 +26,7 @@ interface MetricaReto {
 /** La portada: cada pantalla en el orden en que se gasta la ayuda, y en qué va el contrato que se sigue. */
 @Component({
   selector: 'app-inicio-page',
-  imports: [MarcaPaso, NgTemplateOutlet, RouterLink],
+  imports: [ElegirContrato, MarcaPaso, NgTemplateOutlet, RouterLink],
   templateUrl: './inicio-page.html',
   styleUrl: './inicio-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +42,8 @@ export class InicioPage {
   readonly aparte = ETAPAS.filter((e) => e.aparte);
   readonly mias = computed(() => new Set(PERFILES[rol()].rutas));
 
-  readonly contratos = computed(() => this.cupo.asignaciones()
+  readonly asignaciones = this.cupo.asignaciones;
+  readonly contratos = computed(() => this.asignaciones()
     .map((c) => ({ c, pasos: hilo(c, facturaQueManda(c.id, this.gasto.facturas()), this.gasto.alertas()) })));
   readonly elegido = signal<number | null>(null);
   /** El elegido; si no, el primero al que todavía le falta algo. */

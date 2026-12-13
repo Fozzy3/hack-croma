@@ -4,13 +4,7 @@
   </div>
   @if (contrato(); as x) {
     <div class="seguir" data-tour="seguir">
-      <label>Sigue un contrato
-        <select #s (change)="elegido.set(+s.value)">
-          @for (o of contratos(); track o.c.id) {
-            <option [value]="o.c.id" [selected]="o.c.id === x.c.id">{{ o.c.item }} · {{ o.c.municipio }}</option>
-          }
-        </select>
-      </label>
+      <app-elegir-contrato [contratos]="asignaciones()" [elegido]="x.c" (elegir)="elegido.set($event)" />
       <a class="abrir" [routerLink]="['/contrato', x.c.id]">Abrir</a>
     </div>
   }
