@@ -17,8 +17,9 @@ services:
       - "127.0.0.1:5432:5432"
     # Sin esto `docker compose up --wait` devuelve apenas arranca el contenedor,
     # la app le pega antes de tiempo y Flyway muere con "connection refused".
+    # Por TCP: al crear la base, el servidor temporal solo oye en el socket y contestaría antes de tiempo.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hack -d hack"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U hack -d hack"]
       interval: 2s
       timeout: 3s
       retries: 15

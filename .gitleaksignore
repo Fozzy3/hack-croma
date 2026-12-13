@@ -1,0 +1,3 @@
+# Falsas alarmas: una variable llamada Token y la clave inventada de una prueba.
+663eedc517ff0ee5cfc14a072090fc2b4a8a3f05:apps/api/src/main/java/com/hackcroma/blockchain/domain/Rfc3161.java:generic-api-key:233
+52aeb14b943769400914b71771b5957c5b4fa0a2:apps/api/src/test/java/com/hackcroma/facturas/VerificadorDianBeanTest.java:generic-api-key:29
