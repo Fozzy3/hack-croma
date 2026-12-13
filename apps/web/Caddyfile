@@ -23,7 +23,8 @@
 			SecRequestBodyLimit 5242880
 			SecRequestBodyLimitAction ProcessPartial
 			SecAuditEngine RelevantOnly
-			SecAuditLogParts ABHZ
+			# Sin la parte B: son los encabezados, con la cookie de sesión y la clave de la ciudadanía.
+			SecAuditLogParts AHZ
 			SecAuditLog /dev/stdout
 		`
 	}
