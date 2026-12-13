@@ -1,0 +1,163 @@
+1
+00:00:00,800 --> 00:00:02,900
+Hay algo curioso en las emergencias:
+
+2
+00:00:02,900 --> 00:00:05,200
+el dinero puede estar perfectamente justificado
+
+3
+00:00:05,200 --> 00:00:07,300
+en los documentos… y aun así no llegar
+
+4
+00:00:07,300 --> 00:00:09,100
+a quienes lo necesitan.
+
+5
+00:00:09,200 --> 00:00:12,200
+Después del sismo se firmaron 1.215 contratos.
+
+6
+00:00:12,200 --> 00:00:15,300
+El 89 % del valor se contrató sin concurso.
+
+7
+00:00:15,600 --> 00:00:17,900
+Y cuando hay tanto dinero en movimiento,
+
+8
+00:00:17,900 --> 00:00:20,100
+una pregunta resulta inevitable:
+
+9
+00:00:20,100 --> 00:00:22,100
+¿cómo seguimos su rastro?
+
+10
+00:00:22,300 --> 00:00:24,900
+Creamos KUPO para responder esa pregunta.
+
+11
+00:00:24,900 --> 00:00:27,200
+Una plataforma que permite controlar los recursos
+
+12
+00:00:27,200 --> 00:00:29,200
+antes de contratar y antes de pagar.
+
+13
+00:00:30,100 --> 00:00:32,250
+Empecemos por el presupuesto.
+
+14
+00:00:32,250 --> 00:00:34,400
+¿Qué pasa si alguien intenta comprometer
+
+15
+00:00:34,400 --> 00:00:37,050
+más dinero del disponible?
+
+16
+00:00:37,050 --> 00:00:38,200
+KUPO lo bloquea.
+
+17
+00:00:38,900 --> 00:00:40,650
+¿Y si los recursos cambian?
+
+18
+00:00:40,650 --> 00:00:42,150
+El presupuesto se actualiza.
+
+19
+00:00:43,400 --> 00:00:45,600
+Después vienen las pruebas.
+
+20
+00:00:45,600 --> 00:00:49,150
+Cinco formas de intentar desviar los recursos.
+
+21
+00:00:51,000 --> 00:00:52,650
+Cinco intentos detectados.
+
+22
+00:00:52,800 --> 00:00:56,400
+178 millones y medio en juego.
+
+23
+00:00:56,400 --> 00:00:58,750
+Cero pesos girados.
+
+24
+00:00:59,300 --> 00:01:01,200
+—¿Usted recibió la ayuda?
+
+25
+00:01:01,500 --> 00:01:03,600
+—No. No me ha llegado nada.
+
+26
+00:01:04,100 --> 00:01:06,300
+Entonces aparece una contradicción.
+
+27
+00:01:06,300 --> 00:01:08,100
+Los documentos dicen que la entrega se hizo.
+
+28
+00:01:08,100 --> 00:01:11,100
+Y la familia dice que nunca recibió nada.
+
+29
+00:01:11,200 --> 00:01:12,550
+El pago se detiene.
+
+30
+00:01:12,550 --> 00:01:14,600
+Una persona debe revisar y decidir.
+
+31
+00:01:15,600 --> 00:01:18,100
+Pero la investigación no termina ahí.
+
+32
+00:01:18,100 --> 00:01:20,500
+La ciudadanía también puede actuar.
+
+33
+00:01:20,900 --> 00:01:23,000
+KUPO explica las alternativas,
+
+34
+00:01:23,000 --> 00:01:25,500
+prepara un borrador y permite hacer seguimiento.
+
+35
+00:01:25,500 --> 00:01:28,150
+La decisión siempre es de la persona.
+
+36
+00:01:28,600 --> 00:01:31,600
+Y si alguien intenta alterar la información,
+
+37
+00:01:31,600 --> 00:01:32,950
+queda registrado.
+
+38
+00:01:32,950 --> 00:01:34,700
+Cada movimiento deja una huella.
+
+39
+00:01:35,400 --> 00:01:37,360
+Software libre. Código documentado.
+
+40
+00:01:37,360 --> 00:01:39,030
+Una solución que ya funciona.
+
+41
+00:01:42,900 --> 00:01:45,600
+Porque seguir el dinero no debería ser un misterio.
