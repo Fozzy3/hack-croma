@@ -71,7 +71,7 @@ def main(plan, salida, borrador):
     else: filtro.append('[voz][ambiente]amix=inputs=2:normalize=0[mez]')
     ff(*ent, '-filter_complex', ';'.join(filtro), '-map', '[mez]', '-t', fin, tmp / 'mezcla.wav')
     n = json.loads(re.findall(r'\{[^{}]+\}', ff('-i', tmp / 'mezcla.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'))[-1])
-    norma = f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={n['input_i']}:measured_TP={n['input_tp']}:measured_LRA={n['input_lra']}:measured_thresh={n['input_thresh']}:offset={n['target_offset']}:linear=true"
+    norma = f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={n['input_i']}:measured_TP={n['input_tp']}:measured_LRA={n['input_lra']}:measured_thresh={n['input_thresh']}:offset={n['target_offset']}:linear=true" if n['input_i'] != '-inf' else 'anull'    # sin voz ni sonido no hay qué nivelar
     ff('-i', tmp / 'imagen.mp4', '-i', tmp / 'mezcla.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', norma, '-ar', 48000, '-c:a', 'aac', '-b:a', '192k', '-t', fin, '-map_metadata', -1, '-movflags', '+faststart', salida)
     t = lambda s: f'{int(s) // 3600:02}:{int(s) // 60 % 60:02}:{int(s) % 60:02},{round(s % 1 * 1000):03}'
     salida.with_suffix('.srt').write_text('\n'.join(f"{k}\n{t(s['de'])} --> {t(s['a'])}\n{s['texto']}\n" for k, s in enumerate(m.get('subtitulos', []), 1)))

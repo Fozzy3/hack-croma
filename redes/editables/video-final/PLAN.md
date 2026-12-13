@@ -88,7 +88,7 @@ Abre cada PNG antes de usarlo. Si trae un lema que no está en el guion, haz uno
 - `ffmpeg` 8.1.2 **no trae** `drawtext`, `subtitles` ni `zscale`. Todo texto se pone como PNG.
 - La cadena de limpieza de voz de la fase 4 **está probada** con una voz a la que se le agregó ruido: el fondo bajó unos 18 dB respecto a la voz. **No está probada con las tomas reales.**
 - `montar.py` **está probado** con clips del Claustro, una captura, voz, ambiente, música, rótulo y subtítulos: sale a −14 LUFS y, con 40 cortes, con todos los cuadros en su lugar. **No está probado con las tomas reales.**
-- `whisper.cpp` está en `~/Documents/repos/lumak-manicita-social/herramientas/whisper/`. El comando de la fase 2 está probado con una frase: dio el tiempo de cada palabra.
+- `whisper.cpp` está en `~/Documents/repos/lumak-manicita-social/herramientas/whisper/` en el equipo de Fozzy3. En el Mac de Juferoga, el modelo está en `~/.cache/whisper-models/`. El comando de la fase 2 está probado con una frase: dio el tiempo de cada palabra.
 - El comando `eza` se queda colgado en algunas carpetas. Usa `command ls`.
 - A `ffmpeg` pásale siempre `-nostdin`.
 

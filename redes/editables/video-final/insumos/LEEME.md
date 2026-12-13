@@ -13,6 +13,7 @@ Tomadas de https://kupo.lumak.co el 13 de diciembre de 2026, en 3840 × 2160: ag
 | 08 | `08a-auditoria` → `08b-huella` | «Cada movimiento deja una huella» |
 
 - `04c`, `04d` y `04e` son de la portada, sección «Ponlo a prueba». Tienen las mismas cifras de la demo.
+- `02` son los motivos de retención, no las cifras del guion. Pon `cifra-contratos` y `cifra-sin-concurso` sobre la toma a cámara, no sobre esta captura. KUPO analiza 1.320 contratos con un filtro más amplio que el de los 1.215: no muestres las dos cifras juntas.
 - **Faltan** la respuesta «no» y el pago frenado de la escena 06. Hacerlas en la demo compartida cambiaría el contrato que va a abrir el jurado. Mientras tanto sirven `docs/video/pantallas/13` a `17`, que son de ayer.
 
 ## Rótulos y animación
@@ -29,6 +30,6 @@ PNG transparentes de 1920 × 1080, en `rotulos/`. Reemplazan a los de `docs/vide
 | 09 | `conexiones-09.mp4`: 6 s. Si hay menos tiempo, usa los últimos segundos. Lo punteado está programado, pero sin validar |
 | 10 | `cierre` |
 
-Las cifras van abajo a la izquierda, sobre los subtítulos. Los avisos van arriba a la derecha. Para rehacerlos: `node hacer.mjs`, con `playwright-core` instalado.
+Las cifras van abajo a la izquierda, sobre los subtítulos. Los avisos van arriba, en un hueco que ninguna captura usa. Para rehacerlos: `node hacer.mjs`, con `playwright-core` instalado.
 
 **Ojo:** se está preparando un cambio para que la demo en línea muestre datos reales y solo permita consultar. Estas capturas son anteriores y sí usan datos ficticios: no las mezcles con otras nuevas.
