@@ -29,3 +29,15 @@ Instala Pillow y ten ffmpeg y ffprobe en PATH. Usa Python en modo UTF-8. Con el 
     python -X utf8 mezclar.py
 
 La exportación original usó Arial Bold en Windows. En otro sistema puedes definir KUPO_FONT con la ruta de una fuente TTF compatible. Revisa el ancho de los subtítulos si cambias la fuente.
+
+## V3 · Versión recomendada
+
+Usa **redes/entregables/video-final/kupo-v3.mp4** y **kupo-v3.srt**. Conserva los cortes de voz del commit 888d360 y la estructura de pantallas explicativas de main (3b39ece). Los siete clips provienen de video/pantallas-aplicativo (5d1de31). Se ajustó la velocidad de cada pantalla para mantener la voz original en sus tiempos. Se mantuvo el aviso de llamada simulada. Los clips de la rama de pantallas omiten el aviso general de datos ficticios. Las pruebas que se ven son de demostración.
+
+El cierre en 01:53 adapta el shader de humo de apps/design-system/src/scripts/humo.ts a NumPy. Usa la Gioconda de la portada, con el logo, la URL y la aclaración sobre SECOP. La ganancia de Czardas sube de 0,13 a 0,285 y la compresión por voz se reduce a 2,2:1.
+
+Para reconstruir V3 con los originales ya descritos, instala también NumPy y ejecuta en redes/editables/video-final los siguientes comandos. El último genera montaje-v3.json desde el montaje de voz corregido e integra la música directamente. Evita aplicar mezclar.py a V3, pues duplicaría la música.
+
+    python -X utf8 armar.py
+    python -X utf8 humo.py
+    python -X utf8 v3.py

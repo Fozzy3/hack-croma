@@ -27,14 +27,14 @@ def ff(*a):
     return r.stderr
 
 
-def subtitulo(texto, png):
+def subtitulo(texto, png, altura=985):
     """Uno o dos renglones, blanco sobre negro, abajo y centrado."""
     f = ImageFont.truetype(str(LETRA), 50); im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); filas = [texto]
     if d.textlength(texto, f) > 1500:
         p = texto.split(); k = min(range(1, len(p)), key=lambda k: abs(d.textlength(' '.join(p[:k]), f) - d.textlength(' '.join(p[k:]), f))); filas = [' '.join(p[:k]), ' '.join(p[k:])]
     assert max(d.textlength(x, f) for x in filas) < 1700, f'subtítulo muy largo, pártelo: {texto}'
     for i, x in enumerate(filas):
-        y = 985 - (len(filas) - 1 - i) * 72; w = d.textlength(x, f) / 2
+        y = altura - (len(filas) - 1 - i) * 72; w = d.textlength(x, f) / 2
         d.rectangle((960 - w - 20, y - 36, 960 + w + 20, y + 36), fill=(14, 14, 14, 215)); d.text((960, y), x, 'white', f, anchor='mm')
     im.save(png)
 
@@ -56,7 +56,7 @@ def main(plan, salida, borrador):
         if hay != n: p.unlink(); raise SystemExit(f'{c["archivo"]}: desde {c.get("entra", 0)} s solo hay {hay} cuadros y se piden {n}')
     (tmp / 'lista.txt').write_text(''.join(f"file '{p.resolve()}'\n" for p in partes))
     capas = [(r['de'], r['a'], ruta(r['png'])) for r in m.get('rotulos', [])]
-    for k, s in enumerate(m.get('subtitulos', [])): subtitulo(s['texto'], p := tmp / f'sub{k:03}.png'); capas.append((s['de'], s['a'], p))
+    for k, s in enumerate(m.get('subtitulos', [])): subtitulo(s['texto'], p := tmp / f'sub{k:03}.png', 806 if m.get('mezcla_v3') and s['de'] >= 113 else 985); capas.append((s['de'], s['a'], p))
     ent, filtro, v = ['-f', 'concat', '-safe', 0, '-i', tmp / 'lista.txt'], [f'[0:v]setpts=N/{FPS}/TB[base]'], 'base'    # por número de cuadro: las uniones no desfasan la voz
     for k, (a, b, png) in enumerate(capas, 1):      # cada PNG se lee una vez: el instante lo fija «enable»
         ent += ['-i', png]; filtro.append(f"[{k}:v]scale={W}:{H}[c{k}];[{v}][c{k}]overlay=enable='between(t,{a},{b - .001})'[v{k}]"); v = f'v{k}'
@@ -72,6 +72,8 @@ def main(plan, salida, borrador):
         filtro += ['[voz]asplit[voz1][llave]', f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={m['musica']['vol']},atrim=0:{fin},afade=t=in:d=2,afade=t=out:st={fin - 2.5}:d=2.5[mu]",
                    '[mu][llave]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=500[mus]', '[voz1][ambiente][mus]amix=inputs=3:normalize=0[mez]']
     else: filtro.append('[voz][ambiente]amix=inputs=2:normalize=0[mez]')
+    if m.get('mezcla_v3'):
+        filtro = [f.replace('threshold=0.02:ratio=8', 'threshold=0.05:ratio=2.2').replace('afade=t=in:d=2,', 'afade=t=in:d=0.55,') for f in filtro]
     ff(*ent, '-filter_complex', ';'.join(filtro), '-map', '[mez]', '-t', fin, tmp / 'mezcla.wav')
     n = json.loads(re.findall(r'\{[^{}]+\}', ff('-i', tmp / 'mezcla.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'))[-1])
     norma = f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={n['input_i']}:measured_TP={n['input_tp']}:measured_LRA={n['input_lra']}:measured_thresh={n['input_thresh']}:offset={n['target_offset']}:linear=true" if n['input_i'] != '-inf' else 'anull'    # sin voz ni sonido no hay qué nivelar
