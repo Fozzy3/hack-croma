@@ -2,7 +2,6 @@ package com.hackcroma.colusion.infrastructure.web;
 
 import com.hackcroma.colusion.application.ColusionService;
 import com.hackcroma.colusion.application.ColusionService.Comparacion;
-import com.hackcroma.colusion.domain.Colusion;
 import com.hackcroma.colusion.domain.Cotizacion;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -31,7 +30,7 @@ public class ColusionController {
     public Object analizar(@RequestBody List<Cotizacion> cotizaciones,
                            @RequestHeader(value = "X-Rol", required = false) String rol) {
         if (rol == null || rol.isBlank()) {
-            return Colusion.analizar(cotizaciones);
+            return colusiones.analizar(cotizaciones);
         }
         return colusiones.comparar(cotizaciones, rol);
     }

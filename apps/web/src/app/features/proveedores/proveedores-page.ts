@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { apiError } from '../../core/api';
 import { campos, hoy } from '../../core/formulario';
@@ -10,7 +11,7 @@ const ESTADOS = { aprobado: 'Aprobado', revision: 'En revisión', rechazado: 'Re
 
 @Component({
   selector: 'app-proveedores-page',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './proveedores-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -17,7 +17,7 @@ export interface Cotizacion {
 }
 
 export interface Senal {
-  tipo: 'misma_direccion' | 'texto_copiado' | 'precios_calcados' | 'mismo_representante';
+  tipo: 'misma_direccion' | 'texto_copiado' | 'precios_calcados' | 'mismo_representante' | 'red_vinculada';
   proveedores: string[];
   evidencia: string;
 }
@@ -57,6 +57,7 @@ export const SENALES: Record<Senal['tipo'], string> = {
   texto_copiado: 'Texto copiado',
   precios_calcados: 'Precios calcados',
   mismo_representante: 'Mismo representante legal',
+  red_vinculada: 'Vinculadas en el registro',
 };
 
 export const vacia = (items: number): EmpresaBorrador => ({

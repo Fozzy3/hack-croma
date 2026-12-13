@@ -20,7 +20,9 @@ import java.util.Set;
  *
  * `nivel`: verde sin señales; amarillo con alguna; rojo si un mismo par junta dos o más.
  * Señales: misma dirección, texto copiado, precios calcados y mismo representante legal (este último
- * solo por la huella SHA-256 del documento, que nunca sale en la evidencia).
+ * solo por la huella SHA-256 del documento, que nunca sale en la evidencia). La quinta, `red_vinculada`, sale del
+ * registro y no de lo que trae la cotización: las dos empresas comparten representante, socio, teléfono o dirección
+ * registrada (ver {@link Red}). Cuenta como una señal más del par; no repite lo que ya dijeron las otras.
  */
 public record Colusion(String nivel, List<Senal> senales) {
 
@@ -35,7 +37,25 @@ public record Colusion(String nivel, List<Senal> senales) {
     public record Senal(String tipo, List<String> proveedores, String evidencia) {
     }
 
+    /** Lo que comparten dos empresas (por NIT) según sus registros. */
+    @FunctionalInterface
+    public interface Vinculos {
+
+        Vinculos NINGUNO = (a, b) -> List.of();
+
+        List<Red.Vinculo> entre(String nitA, String nitB);
+    }
+
+    private static final Map<String, String> EN_LA_RED = Map.of("mismo_representante", "tienen el mismo representante legal",
+            "socio_comun", "comparten un socio", "mismo_telefono", "registran el mismo teléfono",
+            "misma_direccion", "registran la misma dirección");
+
+    /** Sin mirar los registros: solo lo que traen las cotizaciones. */
     public static Colusion analizar(List<Cotizacion> cotizaciones) {
+        return analizar(cotizaciones, Vinculos.NINGUNO);
+    }
+
+    public static Colusion analizar(List<Cotizacion> cotizaciones, Vinculos red) {
         if (cotizaciones.size() < 2 || cotizaciones.size() > MAXIMO_COTIZACIONES) {
             throw new IllegalArgumentException("se comparan entre 2 y %d cotizaciones".formatted(MAXIMO_COTIZACIONES));
         }
@@ -47,7 +67,7 @@ public record Colusion(String nivel, List<Senal> senales) {
         String nivel = "verde";
         for (int i = 0; i < listas.size(); i++) {
             for (int j = i + 1; j < listas.size(); j++) {
-                List<Senal> par = comparar(listas.get(i), listas.get(j));
+                List<Senal> par = comparar(listas.get(i), listas.get(j), red);
                 senales.addAll(par);
                 if (par.size() > 1) {
                     nivel = "rojo";
@@ -59,7 +79,7 @@ public record Colusion(String nivel, List<Senal> senales) {
         return new Colusion(nivel, senales);
     }
 
-    private static List<Senal> comparar(Lista a, Lista b) {
+    private static List<Senal> comparar(Lista a, Lista b, Vinculos red) {
         List<String> nombres = List.of(a.nombre(), b.nombre());
         List<Senal> senales = new ArrayList<>();
         if (a.direccion().equals(b.direccion())) {
@@ -77,6 +97,14 @@ public record Colusion(String nivel, List<Senal> senales) {
         if (a.representante() != null && a.representante().equals(b.representante())) {
             senales.add(new Senal("mismo_representante", nombres,
                     "Las dos empresas tienen el mismo representante legal (se comparó la huella del documento, no el número)."));
+        }
+        Set<String> dichas = new HashSet<>(senales.stream().map(Senal::tipo).toList());
+        List<String> vinculos = red.entre(a.nit(), b.nit()).stream().map(Red.Vinculo::tipo).distinct()
+                .filter(t -> EN_LA_RED.containsKey(t) && !dichas.contains(t)).map(EN_LA_RED::get).toList();
+        if (!vinculos.isEmpty()) {
+            String lista = vinculos.size() == 1 ? vinculos.getFirst()
+                    : String.join(", ", vinculos.subList(0, vinculos.size() - 1)) + " y " + vinculos.getLast();
+            senales.add(new Senal("red_vinculada", nombres, "Según el registro, las dos empresas " + lista + "."));
         }
         return senales;
     }

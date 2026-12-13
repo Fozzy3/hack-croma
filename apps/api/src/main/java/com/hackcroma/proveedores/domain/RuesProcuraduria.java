@@ -11,4 +11,12 @@ public interface RuesProcuraduria {
 
     /** Registros con antecedentes disciplinarios en la Procuraduría; 0 si no tiene. */
     int antecedentes(String nit);
+
+    /**
+     * La empresa en el RUES para la red de proveedores: representantes, socios y teléfonos solo como huellas. Usa la
+     * misma consulta (y la misma caché) que la matrícula. Vacío si no aparece.
+     */
+    default Optional<FichaRegistro> ficha(String nit) {
+        return Optional.empty();
+    }
 }

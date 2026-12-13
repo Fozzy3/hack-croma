@@ -1,5 +1,6 @@
 package com.hackcroma.proveedores.infrastructure.registro;
 
+import com.hackcroma.proveedores.domain.FichaRegistro;
 import com.hackcroma.proveedores.domain.RuesProcuraduria;
 import com.hackcroma.shared.croma.ConCroma;
 import com.hackcroma.shared.croma.CromaCache;
@@ -34,6 +35,17 @@ public class RuesProcuraduriaCroma implements RuesProcuraduria {
     public Optional<LocalDate> matricula(String nit) {
         return CromaMapper.matricula(cache.consultar(empresa(nit), "rues",
                 () -> croma.consultar(RUES, Map.of("document_number", nit))));
+    }
+
+    @Override
+    public Optional<FichaRegistro> ficha(String nit) {
+        CromaMapper.Rues r = CromaMapper.rues(cache.consultar(empresa(nit), "rues",
+                () -> croma.consultar(RUES, Map.of("document_number", nit))));
+        if (!r.encontrada()) {
+            return Optional.empty();
+        }
+        return Optional.of(new FichaRegistro(nit, r.razonSocial(), r.matricula(), r.ciiu(), r.direccion(), r.representantes(),
+                r.socios(), r.telefonos(), null, "RUES (Croma)"));
     }
 
     @Override

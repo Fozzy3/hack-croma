@@ -31,7 +31,7 @@ import { Comparacion, NIVELES, SENALES, porPar } from './colusion';
         }
       </ul>
     } @else {
-      <p class="muted small">Verde no garantiza que no haya acuerdo: solo que estas cuatro pruebas no encontraron nada.</p>
+      <p class="muted small">Verde no garantiza que no haya acuerdo: solo que estas cinco pruebas no encontraron nada.</p>
     }
     @if (r.huella) {
       <p class="muted small">Comparación {{ r.id }} sellada en la auditoría. Huella de la evidencia:

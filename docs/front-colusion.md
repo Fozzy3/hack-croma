@@ -11,6 +11,8 @@ Las respuestas de este documento salieron del motor, no son inventadas.
 | Guardar la comparación y dejarla en la auditoría | **Hecho.** Con `X-Rol` se guarda y se sella en la cadena; la pantalla lista las guardadas. |
 | Que un resultado en rojo mande el contrato a revisión | **Hecho.** Al asignar con cotizaciones en `/cupo`, rojo retiene la asignación; amarillo solo alerta. |
 | Cuarta señal: mismo representante legal | **Hecha.** Campo opcional; solo se compara la huella SHA-256 del documento. |
+| Quinta señal: vinculadas en el registro | **Hecha.** Sale de la red de proveedores, no del formulario. Ver «Red de proveedores». |
+| Pestaña «Red» en `/colusion` y enlace desde `/proveedores` | **Hecha.** Grafo SVG a mano, sin librerías, y la misma información en texto. |
 
 Código: `apps/web/src/app/features/colusion/` (página, editor de cotizaciones y resultado). El editor se usa también dentro de «Nueva asignación» en `/cupo`, en un bloque plegable «Cotizaciones que compitieron (opcional)».
 
@@ -39,7 +41,7 @@ interface Cotizacion {
 interface Comparacion {
   nivel: 'verde' | 'amarillo' | 'rojo';
   senales: {
-    tipo: 'misma_direccion' | 'texto_copiado' | 'precios_calcados' | 'mismo_representante';
+    tipo: 'misma_direccion' | 'texto_copiado' | 'precios_calcados' | 'mismo_representante' | 'red_vinculada';
     proveedores: string[];         // razón social de las dos empresas
     evidencia: string;             // frase lista para mostrar
   }[];
@@ -70,6 +72,41 @@ Sin cédulas (docs/legal.md). El documento se normaliza (sin puntos, guiones ni 
 - Si ya llega una huella (64 hex, como la puede mandar el RUES por Croma), se usa tal cual.
 - La evidencia dice «Las dos empresas tienen el mismo representante legal (se comparó la huella del documento, no el número).» No muestra ni el número ni la huella.
 - No se guarda ni el documento ni su huella: la huella de un número de diez dígitos se puede revertir probando todos.
+
+## Red de proveedores
+
+`GET /analisis/red?nit=900123456&unspsc=24` (`unspsc` opcional: lo que se compra ahora, segmento de 2 dígitos o código de 8). Solo lectura, no guarda nada, no necesita `X-Rol`. Responde lo que haya aunque no estén ni el warehouse ni Croma.
+
+```ts
+interface Red {
+  raiz: string;                    // el NIT consultado, normalizado
+  nodos: { nit: string; razonSocial: string | null; nivel: 0 | 1 | 2; matricula: string | null; ciiu: string | null;
+           actividad: string | null; fuente: string;
+           banderas: { tipo: 'creada_despues_sismo' | 'objeto_incoherente'; evidencia: string }[] }[];
+  aristas: { origen: string; destino: string;
+             vinculos: { tipo: 'mismo_representante' | 'socio_comun' | 'mismo_telefono' | 'misma_direccion' | 'cotizan_juntas';
+                         evidencia: string }[] }[];
+  fuentes: string[];               // «Registro simulado», «RUES (Croma)», «Datos abiertos (SECOP, RUES)»…
+  recortada: boolean;              // más de 40 empresas: se muestran las primeras
+}
+```
+
+| Vínculo | De dónde sale |
+|---|---|
+| `mismo_representante`, `socio_comun`, `mismo_telefono` | RUES por Croma (con clave; en vivo para la raíz y 5 vecinas como máximo, el resto desde la caché de 24 h) o el registro simulado. Solo huellas SHA-256: ni el documento, ni el número, ni la huella salen en la respuesta. Un representante de una que es socio de otra cuenta como socio común. |
+| `misma_direccion` | RUES por Croma, `mart.v_direccion_repetida` del warehouse (2 a 20 empresas), lo declarado al inscribirse o el registro simulado. Se normaliza como en la comparación. |
+| `cotizan_juntas` | Comparaciones guardadas en `comparacion_colusion`. Solo con la empresa consultada. Es normal entre competidores: la línea va punteada y no cuenta para la quinta señal. |
+
+Las ficticias (999…) solo se ligan con ficticias; las reales, con reales. La red llega hasta dos saltos desde la consultada.
+
+**Banderas** (por empresa):
+
+- `creada_despues_sismo`: matrícula el 10 de agosto de 2026 o después. Fuente: RUES por Croma, `core.dim_proveedor.fecha_matricula` o, si no hay más, la fecha de creación declarada al inscribirse.
+- `objeto_incoherente`: la actividad CIIU no corresponde a lo que vende (segmentos UNSPSC de sus últimos 50 contratos en SECOP, o `unspsc` para la consultada). Tabla en `colusion/domain/ObjetoSocial.java`, **conservadora**: solo evalúa servicios especializados (software 62-63, edición y medios 58-60, finanzas 64-66, inmobiliarias 68, jurídicas y consultoría 69-70, publicidad 73, veterinarias 75, viajes 79, educación 85, salud 86, arte, juegos y deporte 90-93) contra bienes físicos, obras y servicios operativos (UNSPSC 10-31, 40-42, 46-53, 56, 70-78). El comercio (45-47), la industria, la construcción y las ONG nunca se marcan; tecnología, oficina y servicios profesionales (43-45, 55, 60, 80-95) tampoco. Ejemplo: CIIU 6201 (software) vendiendo UNSPSC 24 (tanques).
+
+**Quinta señal en la comparación**: si dos cotizantes están ligados en el registro (representante, socio, teléfono o dirección registrada), sale `red_vinculada` con la evidencia «Según el registro, las dos empresas tienen el mismo representante legal y comparten un socio.» No repite lo que ya dijo otra señal del par (si ya salió `misma_direccion` por el formulario, no la vuelve a contar) y cuenta como una señal más para el nivel. Solo mira vínculos directos, no los de dos saltos. Aplica también en la compuerta al asignar.
+
+**Demo**: el registro simulado trae un anillo de cuatro ficticias. `999000001` Acueductos y `999000002` Filtros comparten representante y dirección; Filtros y `999000007` Software, un socio y el teléfono; Software y `999000008` Tanques, dirección y un socio; Tanques y Acueductos, el teléfono. Software se matriculó en septiembre de 2026 y vende tanques con CIIU 6201. El botón «Cargar ejemplo» de la comparación (Acueductos y Filtros) ya sale con la quinta señal.
 
 ## La compuerta al asignar
 
@@ -152,7 +189,7 @@ Sin señales responde `{"nivel":"verde","senales":[]}`.
 - El nivel se escribe, no solo se pinta: el color solo no le sirve a quien no lo distingue.
 - Las señales se agrupan por par, primero el que junta más. `evidencia` se muestra tal como llega.
 - Son señales de riesgo, no pruebas. Evitar «colusión comprobada», «fraude» o «culpables». La decisión es de una persona.
-- Verde tampoco garantiza que no haya acuerdo: solo que estas cuatro pruebas no encontraron nada.
+- Verde tampoco garantiza que no haya acuerdo: solo que estas cinco pruebas no encontraron nada.
 - La comparación suelta en `/colusion` no retiene ningún contrato; la pantalla lo dice y manda a `/cupo`.
 - Para la demo, solo empresas ficticias.
 

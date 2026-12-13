@@ -1,11 +1,26 @@
 <header class="page-head">
   <div class="grow">
     <h1>Cotizaciones</h1>
-    <p class="lead">Compara las ofertas de una misma compra y busca señales de que las empresas se pusieron de acuerdo.
-      Son señales de riesgo, no pruebas: decide una persona.</p>
+    <p class="lead">Compara las ofertas de una misma compra y busca señales de que las empresas se pusieron de acuerdo,
+      también en el registro: representante, socios, teléfono o dirección compartidos. Son señales de riesgo, no pruebas:
+      decide una persona.</p>
   </div>
 </header>
 
+<div class="pestanas" role="tablist" aria-label="Vista">
+  <button type="button" role="tab" class="ghost" id="p-comparar" aria-controls="v-comparar"
+          [attr.aria-selected]="pestana() === 'comparar'" (click)="cambiar('comparar')">Comparar</button>
+  <button type="button" role="tab" class="ghost" id="p-red" aria-controls="v-red"
+          [attr.aria-selected]="pestana() === 'red'" (click)="cambiar('red')">Red</button>
+</div>
+
+@if (pestana() === 'red') {
+<section class="card" id="v-red" role="tabpanel" aria-labelledby="p-red">
+  <div class="card-head"><h2>Red de proveedores</h2></div>
+  <app-red-proveedores [nit]="nit()" />
+</section>
+} @else {
+<div id="v-comparar" role="tabpanel" aria-labelledby="p-comparar">
 <div class="tablero">
   <section class="card" aria-labelledby="t-comparar">
     <div class="card-head">
@@ -68,3 +83,5 @@
     <p class="empty">Todavía no hay comparaciones. Cada una queda aquí y en la <a routerLink="/cadena">auditoría</a>.</p>
   }
 </section>
+</div>
+}

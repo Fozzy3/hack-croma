@@ -27,16 +27,26 @@ public class ColusionService {
 
     private static final java.util.Map<String, String> SENALES = java.util.Map.of("misma_direccion", "misma dirección",
             "texto_copiado", "texto copiado", "precios_calcados", "precios calcados",
-            "mismo_representante", "mismo representante legal");
+            "mismo_representante", "mismo representante legal", "red_vinculada", "vinculadas en el registro");
 
     private final JdbcTemplate jdbc;
     private final Movimientos movimientos;
     private final ObjectMapper json;
+    private final RedService red;
 
-    public ColusionService(JdbcTemplate jdbc, Movimientos movimientos, ObjectMapper json) {
+    public ColusionService(JdbcTemplate jdbc, Movimientos movimientos, ObjectMapper json, RedService red) {
         this.jdbc = jdbc;
         this.movimientos = movimientos;
         this.json = json;
+        this.red = red;
+    }
+
+    /** Compara sin guardar, con la quinta señal: si las empresas están vinculadas en el registro (red de proveedores). */
+    public Colusion analizar(List<Cotizacion> cotizaciones) {
+        if (cotizaciones == null) {
+            throw new IllegalArgumentException("faltan las cotizaciones");
+        }
+        return Colusion.analizar(cotizaciones, red.vinculos(cotizaciones));
     }
 
     /** Solo datos de empresa: el representante legal no sale de aquí. */
@@ -51,7 +61,7 @@ public class ColusionService {
     /** Compara, guarda y sella. Sin contrato: la comparación hecha desde la pantalla de colusión. */
     @Transactional
     public Comparacion comparar(List<Cotizacion> cotizaciones, String rol) {
-        Colusion resultado = Colusion.analizar(cotizaciones);
+        Colusion resultado = analizar(cotizaciones);
         movimientos.bloquear();
         return registrar(cotizaciones, resultado, null, rol);
     }

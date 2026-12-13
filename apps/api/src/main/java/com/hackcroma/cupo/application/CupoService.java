@@ -194,7 +194,7 @@ public class CupoService {
                     .formatted(pesos(s.precioUnitario()), pesos(referencia.mediana()), referencia.item()));
         }
         // Las cotizaciones que compitieron: si los datos no sirven, 400 antes de tocar nada.
-        Colusion colusion = s.conCotizaciones() ? Colusion.analizar(s.cotizaciones()) : null;
+        Colusion colusion = s.conCotizaciones() ? colusiones.analizar(s.cotizaciones()) : null;
         boolean colusionRoja = colusion != null && "rojo".equals(colusion.nivel());
 
         movimientos.bloquear();

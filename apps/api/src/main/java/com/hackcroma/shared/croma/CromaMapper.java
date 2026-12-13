@@ -1,7 +1,10 @@
 package com.hackcroma.shared.croma;
 
+import com.hackcroma.shared.Huella;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -15,7 +18,9 @@ import tools.jackson.databind.JsonNode;
  * <ul>
  *   <li>DIAN: {@code found}, {@code validations[] {name, result, detail}}, {@code events[] {code, name, description}}.
  *       No hay un campo de estado: la anulación se deduce (supuesto) de una validación o un evento que la mencione.</li>
- *   <li>RUES: {@code found}, {@code entity.registration_date} (fecha de matrícula, aaaa-mm-dd).</li>
+ *   <li>RUES: {@code found}, {@code entity.registration_date} (fecha de matrícula, aaaa-mm-dd). Para la red de
+ *       proveedores, {@link #rues} busca además representantes, socios, teléfonos, CIIU y dirección con nombres
+ *       supuestos (NO COMPROBADO: Croma no los documenta).</li>
  *   <li>Procuraduría: {@code found}, {@code has_records}, {@code records[]}.</li>
  * </ul>
  */
@@ -60,6 +65,155 @@ public final class CromaMapper {
         } catch (DateTimeParseException e) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * Lo del RUES que sirve para la red de proveedores. Las personas salen ya como huellas ({@link Huella}): el documento
+     * y el teléfono no pasan de este método. Todo puede faltar.
+     */
+    public record Rues(boolean encontrada, String razonSocial, LocalDate matricula, String ciiu, String direccion,
+                       Set<String> representantes, Set<String> socios, Set<String> telefonos) {
+
+        @Override
+        public String toString() {
+            return "Rues[encontrada=%s, razonSocial=%s]".formatted(encontrada, razonSocial);
+        }
+    }
+
+    /**
+     * RUES para la red. NO COMPROBADO: la documentación de Croma solo muestra {@code entity.name},
+     * {@code registration_status}, {@code registration_date} y {@code last_renewed_year}. Representantes, socios,
+     * teléfono, CIIU y dirección se buscan con varios nombres posibles (en inglés y en español) y, si no están, quedan
+     * vacíos: la red sigue con lo que haya. Ver la lista de nombres en {@code REPRESENTANTES}, {@code SOCIOS}, etc.
+     */
+    public static Rues rues(JsonNode data) {
+        if (data == null || !data.path("found").asBoolean(true)) {
+            return new Rues(false, null, null, null, null, Set.of(), Set.of(), Set.of());
+        }
+        JsonNode entidad = data.path("entity");
+        if (entidad.isArray()) {
+            entidad = entidad.path(0);
+        }
+        JsonNode[] donde = {entidad, data};
+        Set<String> representantes = personas(donde, REPRESENTANTES);
+        Set<String> socios = personas(donde, SOCIOS);
+        Set<String> telefonos = new TreeSet<>();
+        for (JsonNode nodo : nodos(donde, TELEFONOS)) {
+            for (String t : textos(nodo, "number", "numero", "value", "phone")) {
+                // Un campo puede traer varios: "601 555 0101 / 310 555 0101".
+                for (String parte : t.split("[/;,|]")) {
+                    String huella = Huella.telefono(parte);
+                    if (huella != null) {
+                        telefonos.add(huella);
+                    }
+                }
+            }
+        }
+        String ciiu = null;
+        for (JsonNode nodo : nodos(donde, CIIU)) {
+            for (String t : textos(nodo, "code", "codigo", "ciiu", "id")) {
+                var m = java.util.regex.Pattern.compile("(?<!\\d)(\\d{4})(?!\\d)").matcher(t);
+                if (ciiu == null && m.find()) {
+                    ciiu = m.group(1);
+                }
+            }
+        }
+        String direccion = null;
+        for (JsonNode nodo : nodos(donde, DIRECCION)) {
+            for (String t : textos(nodo, "address", "street", "line", "direccion", "value")) {
+                if (direccion == null && !t.isBlank()) {
+                    direccion = t.strip();
+                }
+            }
+        }
+        String razonSocial = null;
+        for (JsonNode nodo : nodos(donde, RAZON_SOCIAL)) {
+            if (razonSocial == null && nodo.isString() && !nodo.asString().isBlank()) {
+                razonSocial = nodo.asString().strip();
+            }
+        }
+        return new Rues(true, razonSocial, matricula(data).orElse(null), ciiu, direccion, representantes, socios, telefonos);
+    }
+
+    // Nombres posibles de cada campo del RUES. Supuestos: Croma no los documenta (NO COMPROBADO).
+    static final List<String> REPRESENTANTES = List.of("legal_representatives", "legal_representative", "representatives",
+            "representantes_legales", "representante_legal", "representantes");
+    static final List<String> SOCIOS = List.of("partners", "shareholders", "members", "associates", "socios", "accionistas");
+    static final List<String> TELEFONOS = List.of("phones", "phone", "telephone", "telephones", "mobile_phone",
+            "commercial_phone", "phone_number", "telefono", "telefonos", "telefono_comercial_1", "telefono_comercial_2",
+            "telefono_comercial_3");
+    static final List<String> CIIU = List.of("ciiu", "ciiu_code", "economic_activity", "main_activity", "economic_activities",
+            "activities", "actividad_economica", "cod_ciiu_act_econ_pri");
+    static final List<String> DIRECCION = List.of("commercial_address", "address", "business_address", "direccion_comercial",
+            "direccion");
+    static final List<String> RAZON_SOCIAL = List.of("name", "business_name", "company_name", "razon_social");
+    private static final List<String> DOCUMENTO = List.of("document_number", "document", "id_number", "identification",
+            "identification_number", "numero_identificacion", "documento", "numero_documento", "nit");
+
+    /** Huellas de los documentos de una lista de personas. Sin documento (solo el nombre) no se compara: homónimos. */
+    private static Set<String> personas(JsonNode[] donde, List<String> campos) {
+        Set<String> huellas = new TreeSet<>();
+        for (JsonNode nodo : nodos(donde, campos)) {
+            for (JsonNode persona : elementos(nodo)) {
+                String documento = null;
+                if (persona.isObject()) {
+                    for (String campo : DOCUMENTO) {
+                        String d = persona.path(campo).asString("");
+                        if (documento == null && d.replaceAll("\\D", "").length() >= 5) {
+                            documento = d;
+                        }
+                    }
+                } else if (persona.isValueNode() && persona.asString("").replaceAll("\\D", "").length() >= 5
+                        && persona.asString("").matches("[\\d.\\-\\s]+")) {
+                    documento = persona.asString();
+                }
+                String huella = Huella.documento(documento);
+                if (huella != null) {
+                    huellas.add(huella);
+                }
+            }
+        }
+        return huellas;
+    }
+
+    private static List<JsonNode> nodos(JsonNode[] donde, List<String> campos) {
+        List<JsonNode> encontrados = new ArrayList<>();
+        for (JsonNode n : donde) {
+            for (String campo : campos) {
+                JsonNode v = n.path(campo);
+                if (!v.isMissingNode() && !v.isNull()) {
+                    encontrados.add(v);
+                }
+            }
+        }
+        return encontrados;
+    }
+
+    /** Un valor suelto, un arreglo de valores o de objetos con alguno de los `campos`. */
+    private static List<String> textos(JsonNode nodo, String... campos) {
+        List<String> salida = new ArrayList<>();
+        for (JsonNode v : elementos(nodo)) {
+            if (v.isValueNode()) {
+                salida.add(v.asString(""));
+            } else if (v.isObject()) {
+                for (String campo : campos) {
+                    if (v.path(campo).isValueNode()) {
+                        salida.add(v.path(campo).asString(""));
+                    }
+                }
+            }
+        }
+        return salida;
+    }
+
+    private static List<JsonNode> elementos(JsonNode nodo) {
+        List<JsonNode> lista = new ArrayList<>();
+        if (nodo.isArray()) {
+            nodo.forEach(lista::add);
+        } else {
+            lista.add(nodo);
+        }
+        return lista;
     }
 
     /** Antecedentes en la Procuraduría: cuántos registros trae. Con `has_records` y sin detalle, cuenta uno. */

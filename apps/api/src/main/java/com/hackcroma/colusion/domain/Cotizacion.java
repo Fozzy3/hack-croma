@@ -1,11 +1,7 @@
 package com.hackcroma.colusion.domain;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.util.Locale;
+import com.hackcroma.shared.Huella;
 import java.util.Map;
 
 /**
@@ -37,22 +33,6 @@ public record Cotizacion(String nit, String razonSocial, String direccion, Strin
      * huella de 64 caracteres hexadecimales (así puede mandarla el RUES por Croma) se usa tal cual. Null si no hay.
      */
     public static String huellaRepresentante(String documento) {
-        if (documento == null || documento.isBlank()) {
-            return null;
-        }
-        String limpio = documento.strip().toLowerCase(Locale.ROOT);
-        if (limpio.matches("[0-9a-f]{64}")) {
-            return limpio;
-        }
-        String normalizado = documento.replaceAll("[^0-9A-Za-z]", "").toUpperCase(Locale.ROOT);
-        if (normalizado.isEmpty()) {
-            return null;
-        }
-        try {
-            byte[] huella = MessageDigest.getInstance("SHA-256").digest(normalizado.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(huella);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+        return Huella.documento(documento);
     }
 }

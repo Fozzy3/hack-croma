@@ -7,6 +7,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.hackcroma.colusion.application.ColusionService;
+import com.hackcroma.colusion.domain.Colusion;
 import com.hackcroma.colusion.infrastructure.web.ColusionController;
 import com.hackcroma.shared.web.ApiErrorHandler;
 import org.junit.jupiter.api.Test;
@@ -20,8 +26,15 @@ class ColusionControllerTest {
     private static final String UNA = """
             {"nit":"900000001","razonSocial":"Uno Ejemplo","direccion":"Calle 1 # 2-3","propuesta":"","precios":{"Tanque":100}}""";
 
-    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new ColusionController(null))
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new ColusionController(sinRegistro()))
             .setControllerAdvice(new ApiErrorHandler()).build();
+
+    /** Sin base: la quinta señal (red) se prueba en RedTest y RedControllerTest. */
+    private static ColusionService sinRegistro() {
+        ColusionService servicio = mock(ColusionService.class);
+        when(servicio.analizar(any())).thenAnswer(i -> Colusion.analizar(i.getArgument(0)));
+        return servicio;
+    }
 
     @Test
     void respondeElNivelYLaEvidencia() throws Exception {
