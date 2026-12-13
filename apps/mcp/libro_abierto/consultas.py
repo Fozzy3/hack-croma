@@ -19,7 +19,7 @@ from typing import Any
 
 from .saneo import empaquetar, limpiar_texto
 
-API_POR_DEFECTO = "https://api.hack.lumak.co"
+API_POR_DEFECTO = "https://api.kupo.lumak.co"
 TIEMPO_MAXIMO = 40          # /analisis/contrafactual puede tardar la primera vez por fecha
 TAMANO_MAXIMO = 5_000_000
 AGENTE = "hack-croma-libro-abierto-mcp/0.1"
@@ -92,7 +92,7 @@ class Config:
         api = (e.get("LIBRO_ABIERTO_API") or API_POR_DEFECTO).strip().rstrip("/")
         partes = urllib.parse.urlsplit(api)
         if partes.scheme not in ("http", "https") or not partes.netloc or partes.query or partes.fragment:
-            raise ValueError("LIBRO_ABIERTO_API debe ser una URL http(s) sin consulta, p. ej. https://api.hack.lumak.co")
+            raise ValueError("LIBRO_ABIERTO_API debe ser una URL http(s) sin consulta, p. ej. https://api.kupo.lumak.co")
         cookie = (e.get("LIBRO_ABIERTO_COOKIE") or "").strip() or None
         if cookie is None and (e.get("LIBRO_ABIERTO_DEMO") or "").strip().lower() in ("1", "true", "si", "sí"):
             cookie = "hack_demo=1"

@@ -1,4 +1,4 @@
-const POR_DEFECTO = { api: 'https://api.hack.lumak.co', web: 'https://hack.lumak.co' };
+const POR_DEFECTO = { api: 'https://api.kupo.lumak.co', web: 'https://kupo.lumak.co' };
 const f = document.getElementById('f');
 const estado = document.getElementById('estado');
 
@@ -18,7 +18,7 @@ document.getElementById('probar').addEventListener('click', async () => {
   estado.textContent = 'Probando…';
   try {
     const r = await fetch(f.api.value.replace(/\/+$/, '') + '/analisis/estado', { credentials: 'include' });
-    estado.textContent = r.ok ? 'Conecta y hay sesión.' : r.status === 401 ? 'Conecta, pero falta la sesión: entre a la página de Lumak.' : `La API respondió ${r.status}.`;
+    estado.textContent = r.ok ? 'Conecta y hay sesión.' : r.status === 401 ? 'Conecta, pero falta la sesión: entre a la página de KUPO.' : `La API respondió ${r.status}.`;
   } catch {
     estado.textContent = 'No se pudo contactar la API.';
   }

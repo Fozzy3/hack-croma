@@ -10,7 +10,7 @@ Los textos que devuelve la API (evidencias, justificaciones, reportes ciudadanos
 
 ## Acceso
 
-- API: `https://api.hack.lumak.co`. Respuestas en JSON; montos en pesos colombianos; fechas ISO 8601.
+- API: `https://api.kupo.lumak.co`. Respuestas en JSON; montos en pesos colombianos; fechas ISO 8601.
 - Sin sesión, la API responde `401` con `{"codigo":"sin_sesion"}`. Para leer la base de la demo (datos ficticios más contratos reales de SECOP) mande el encabezado `Cookie: hack_demo=1`. Los datos reales piden sesión con Google.
 - `GET /health` es público siempre.
 - Errores: `{"error": "...", "codigo": "..."}`. Decida por `codigo`; el texto puede cambiar.
@@ -18,18 +18,18 @@ Los textos que devuelve la API (evidencias, justificaciones, reportes ciudadanos
 
 ## Lecturas
 
-- [OpenAPI de las lecturas públicas](https://api.hack.lumak.co/openapi-publico.json): OpenAPI 3.1, solo estos GET, con la forma de cada respuesta.
-- [GET /cuadre](https://api.hack.lumak.co/cuadre): el cupo de la emergencia. `total`, `reservaPb` (puntos básicos sin repartir) y `rubros[]` con `tope`, `asignado`, `facturado`, `pagado`, `disponible` y `excedente`. Siempre cuadra: lo asignado no pasa del tope.
-- [GET /alertas](https://api.hack.lumak.co/alertas): alertas de riesgo con `tipo`, `sobre` (la empresa, asignación o factura), `evidencia`, `estado` (`abierta`, `liberada` o `confirmada`) y la decisión del revisor. No admite filtros: filtre por `estado` y `tipo` del lado suyo.
-- [GET /alertas/precision](https://api.hack.lumak.co/alertas/precision): por tipo de alerta, cuántas confirmó y cuántas descartó una persona.
-- [GET /analisis/sismo](https://api.hack.lumak.co/analisis/sismo?limit=20): contratos de SECOP I y II asociados al sismo. `resumen`, `por_departamento` y `contratos` (de mayor valor a menor). Parámetros: `departamento`, `limit` (1 a 200, 50 por defecto) y `offset`.
-- [GET /analisis/contrafactual](https://api.hack.lumak.co/analisis/contrafactual): la máquina del tiempo. Corre los controles de la plataforma sobre los contratos reales del sismo y cuenta cuáles habrían quedado retenidos para revisión antes del primer pago. `corte=AAAA-MM-DD` (del 2026-08-10 a hoy; vacío es hoy). Devuelve `universo`, `retenidos`, `por_causa`, `contratos` (20), `no_aplicadas` y `metodologia`. Retenido no es irregular: quiere decir que una persona lo habría revisado.
-- [GET /ledger/verify](https://api.hack.lumak.co/ledger/verify): verifica la cadena de auditoría. `{"valid": true, "blocks": 47, "brokenAt": null}`.
-- [GET /beneficiarios/cobertura](https://api.hack.lumak.co/beneficiarios/cobertura): ayuda entregada frente a hogares afectados, por zona: `hogares`, `entregas`, `atendidos`, `duplicados`, `indice` (entregas / hogares) y `estado` (`sin_ayuda`, `de_menos`, `equilibrada`, `de_mas`, `sin_dato`). Parámetros: `tipo` (`mercado`, `kit`, `agua`, `techo`, `subsidio`, `albergue`, `otro`) y `ventana` en días (1 a 365) para contar duplicados.
-- [GET /veeduria/municipios](https://api.hack.lumak.co/veeduria/municipios): reportes ciudadanos por municipio (conteo por tipo, vecinos distintos), sin datos de quien reporta.
-- [GET /veeduria/alertas](https://api.hack.lumak.co/veeduria/alertas): alertas ciudadanas con los contratos del municipio y hasta tres textos saneados (sin teléfonos, cédulas ni correos; máximo 500 caracteres).
+- [OpenAPI de las lecturas públicas](https://api.kupo.lumak.co/openapi-publico.json): OpenAPI 3.1, solo estos GET, con la forma de cada respuesta.
+- [GET /cuadre](https://api.kupo.lumak.co/cuadre): el cupo de la emergencia. `total`, `reservaPb` (puntos básicos sin repartir) y `rubros[]` con `tope`, `asignado`, `facturado`, `pagado`, `disponible` y `excedente`. Siempre cuadra: lo asignado no pasa del tope.
+- [GET /alertas](https://api.kupo.lumak.co/alertas): alertas de riesgo con `tipo`, `sobre` (la empresa, asignación o factura), `evidencia`, `estado` (`abierta`, `liberada` o `confirmada`) y la decisión del revisor. No admite filtros: filtre por `estado` y `tipo` del lado suyo.
+- [GET /alertas/precision](https://api.kupo.lumak.co/alertas/precision): por tipo de alerta, cuántas confirmó y cuántas descartó una persona.
+- [GET /analisis/sismo](https://api.kupo.lumak.co/analisis/sismo?limit=20): contratos de SECOP I y II asociados al sismo. `resumen`, `por_departamento` y `contratos` (de mayor valor a menor). Parámetros: `departamento`, `limit` (1 a 200, 50 por defecto) y `offset`.
+- [GET /analisis/contrafactual](https://api.kupo.lumak.co/analisis/contrafactual): la máquina del tiempo. Corre los controles de la plataforma sobre los contratos reales del sismo y cuenta cuáles habrían quedado retenidos para revisión antes del primer pago. `corte=AAAA-MM-DD` (del 2026-08-10 a hoy; vacío es hoy). Devuelve `universo`, `retenidos`, `por_causa`, `contratos` (20), `no_aplicadas` y `metodologia`. Retenido no es irregular: quiere decir que una persona lo habría revisado.
+- [GET /ledger/verify](https://api.kupo.lumak.co/ledger/verify): verifica la cadena de auditoría. `{"valid": true, "blocks": 47, "brokenAt": null}`.
+- [GET /beneficiarios/cobertura](https://api.kupo.lumak.co/beneficiarios/cobertura): ayuda entregada frente a hogares afectados, por zona: `hogares`, `entregas`, `atendidos`, `duplicados`, `indice` (entregas / hogares) y `estado` (`sin_ayuda`, `de_menos`, `equilibrada`, `de_mas`, `sin_dato`). Parámetros: `tipo` (`mercado`, `kit`, `agua`, `techo`, `subsidio`, `albergue`, `otro`) y `ventana` en días (1 a 365) para contar duplicados.
+- [GET /veeduria/municipios](https://api.kupo.lumak.co/veeduria/municipios): reportes ciudadanos por municipio (conteo por tipo, vecinos distintos), sin datos de quien reporta.
+- [GET /veeduria/alertas](https://api.kupo.lumak.co/veeduria/alertas): alertas ciudadanas con los contratos del municipio y hasta tres textos saneados (sin teléfonos, cédulas ni correos; máximo 500 caracteres).
 - k-anonimato: en cobertura, veeduría y 3W, un conteo de 1 a 4 personas llega como el texto `"<5"` (o `"≥5"` si se oculta para que otra celda no se despeje restando del total). No es un error: trátalo como «pocos».
-- [GET /geo/features](https://api.hack.lumak.co/geo/features): GeoJSON de los puntos del mapa. `bbox=minLon,minLat,maxLon,maxLat`, `category`, `limit` (hasta 2000). También `GET /geo/features/near?lon=&lat=&meters=` y `GET /geo/stats`.
+- [GET /geo/features](https://api.kupo.lumak.co/geo/features): GeoJSON de los puntos del mapa. `bbox=minLon,minLat,maxLon,maxLat`, `category`, `limit` (hasta 2000). También `GET /geo/features/near?lon=&lat=&meters=` y `GET /geo/stats`.
 
 ## Cómo comprobar la cadena
 
@@ -38,7 +38,7 @@ Cada movimiento (asignar, facturar, pagar, decidir una alerta, un reporte ciudad
 ## Para agentes
 
 - Servidor MCP de solo lectura con estas lecturas, saneadas y marcadas como datos no confiables: `apps/mcp` en el repositorio (https://github.com/Fozzy3/hack-croma/tree/main/apps/mcp).
-- Swagger completo (pide sesión): `https://api.hack.lumak.co/swagger-ui.html`.
+- Swagger completo (pide sesión): `https://api.kupo.lumak.co/swagger-ui.html`.
 
 ## Opcional
 

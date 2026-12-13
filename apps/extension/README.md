@@ -1,6 +1,6 @@
 # Extensión de Chrome sobre SECOP (R11)
 
-Sobre una página de SECOP II muestra, sin salir de ahí, el análisis del contrato que hace Lumak: precio frente a la mediana, proveedor, facturas y señales de colusión, con un semáforo. Es Manifest V3, de solo lectura y sin dependencias ni compilación.
+Sobre una página de SECOP II muestra, sin salir de ahí, el análisis del contrato que hace KUPO: precio frente a la mediana, proveedor, facturas y señales de colusión, con un semáforo. Es Manifest V3, de solo lectura y sin dependencias ni compilación.
 
 ## Cómo funciona
 
@@ -26,15 +26,15 @@ Son hechos y comparaciones, no un juicio de sospecha (R11):
 
 1. Abrir `chrome://extensions` y activar el **Modo de desarrollador**.
 2. **Cargar extensión sin empaquetar** y elegir esta carpeta, `apps/extension`.
-3. Entrar a <https://hack.lumak.co> con Google o con **Probar la demo**. La extensión usa esa sesión: sin ella la API responde 401 y el panel dice «inicie sesión».
+3. Entrar a <https://kupo.lumak.co> con Google o con **Probar la demo**. La extensión usa esa sesión: sin ella la API responde 401 y el panel dice «inicie sesión».
 
-Por defecto consulta `https://api.hack.lumak.co`. Para usar otra API (por ejemplo `http://localhost:8080` con `make` en local), clic en el ícono de la extensión, cambiar la dirección y **Guardar**. Chrome pide permiso para esa dirección.
+Por defecto consulta `https://api.kupo.lumak.co`. Para usar otra API (por ejemplo `http://localhost:8080` con `make` en local), clic en el ícono de la extensión, cambiar la dirección y **Guardar**. Chrome pide permiso para esa dirección.
 
 ## Demo
 
 1. Abrir <https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.11157244&isFromPublicArea=True&isModal=False>.
-2. Aparece la píldora «Lumak: Revisar con prioridad» en rojo. Al abrirla: contrato `CO1.PCCNTR.10163039` de la Secretaría de Bienestar Social de Cali, 401 veces la mediana de su código UNSPSC, 9 % sobre el precio base y un solo oferente.
-3. **Abrir el análisis completo en Lumak** lleva a la página.
+2. Aparece la píldora «KUPO: Revisar con prioridad» en rojo. Al abrirla: contrato `CO1.PCCNTR.10163039` de la Secretaría de Bienestar Social de Cali, 401 veces la mediana de su código UNSPSC, 9 % sobre el precio base y un solo oferente.
+3. **Abrir el análisis completo en KUPO** lleva a la página.
 
 ### Sin acceso a SECOP
 

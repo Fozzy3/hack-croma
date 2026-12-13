@@ -35,7 +35,7 @@ Nada de esto vuelve confiable el contenido: el modelo igual debe tratarlo como e
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
-| `LIBRO_ABIERTO_API` | `https://api.hack.lumak.co` | Otra API, p. ej. `http://localhost:8080` |
+| `LIBRO_ABIERTO_API` | `https://api.kupo.lumak.co` | Otra API, p. ej. `http://localhost:8080` |
 | `LIBRO_ABIERTO_DEMO` | vacío | `1` manda `Cookie: hack_demo=1`: lee la base de la demo sin iniciar sesión |
 | `LIBRO_ABIERTO_COOKIE` | vacío | Encabezado `Cookie` completo de una sesión (p. ej. `_hack_sesion=…`), para los datos reales |
 | `LIBRO_ABIERTO_TOKEN` | vacío | Va en `X-Api-Token`. Las lecturas no lo piden |

@@ -29,16 +29,16 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 4. Extensión de Chrome sobre SECOP II
 
-- [ ] **Enlace "Abrir el análisis completo en Lumak":** lleva a `/alertas?contrato=<id>`, pero esa ruta no existe en la web y `/alertas` ignora el parámetro. Falta una ruta de detalle de contrato.
+- [ ] **Enlace "Abrir el análisis completo en KUPO":** lleva a `/alertas?contrato=<id>`, pero esa ruta no existe en la web y `/alertas` ignora el parámetro. Falta una ruta de detalle de contrato.
 - [ ] **Requerimiento R11:** en `docs/requerimientos.md` describe un panel lateral que no lee la página. Lo que se construyó es una insignia flotante que lee el texto si la URL no trae el código. Hay que actualizar R11 o avisarle al equipo.
-- [ ] **Sesión:** la extensión usa la sesión del navegador en hack.lumak.co. Sin iniciar sesión, la API responde 401.
+- [ ] **Sesión:** la extensión usa la sesión del navegador en kupo.lumak.co. Sin iniciar sesión, la API responde 401.
 - [ ] **Páginas reales de SECOP:** se probó con Chromium contra producción y una página local que imita SECOP. Falta probar más páginas reales de community.secop.gov.co, que cambian de estructura.
 
 ## 5. Datos y bodega
 
 - [ ] **Proveedores con matrícula del RUES:** `core.dim_proveedor` tiene matrícula en 144.402 de 269.714 empresas. Los demás no tienen fecha.
 - [ ] **Hechos del corte del sismo:** procesos, facturas y pagos en la bodega todavía son el corte desde el 10 de agosto de 2026. El histórico completo depende de la descarga de contratos de SECOP II que sigue en curso en Pavilion.
-- [ ] **⚠️ Despliegue:** hack.lumak.co corre una versión vieja (faltan `/cupo/fase` y `/analisis/contrafactual`). Además pide usuario y contraseña del navegador (401) en todas las páginas, también en la demo: quitarlo o darle la clave al jurado.
+- [ ] **⚠️ Despliegue:** kupo.lumak.co corre una versión vieja (faltan `/cupo/fase` y `/analisis/contrafactual`). Además pide usuario y contraseña del navegador (401) en todas las páginas, también en la demo: quitarlo o darle la clave al jurado.
 
 ## 6. Veeduría ciudadana por Telegram
 
@@ -75,7 +75,7 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 8. Modo "Ataca el sistema" (`/ataca`)
 
-- [ ] **Producción:** no se abrió en hack.lumak.co ni contra la API desplegada, detrás de Caddy, con la sesión demo ni con `API_TOKEN` puesto. Sí se vio en local con Chrome headless, en escritorio y en celular.
+- [ ] **Producción:** no se abrió en kupo.lumak.co ni contra la API desplegada, detrás de Caddy, con la sesión demo ni con `API_TOKEN` puesto. Sí se vio en local con Chrome headless, en escritorio y en celular.
 - [ ] **`CREATE SCHEMA`:** cada ataque crea un esquema `simulacro_*` dentro de una transacción que se revierte. **El usuario de la base en producción necesita el permiso `CREATE SCHEMA`.** No se revisó.
 - [ ] **Bodega y Croma:** no se probó con el warehouse ni con `CROMA_API_KEY` conectados.
 - [ ] **Candado de la cadena:** cada ataque toma el candado de la cadena durante 130 a 650 ms. Una escritura real que llegue en ese momento tiene que esperar. No se midió con carga.
@@ -195,8 +195,8 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **⚠️ Legal: `GET /ledger` expone datos personales.** Cada bloque lleva `quien <correo>` o `telegram:<id>`, que pone `Movimientos.sellar`. Eso contradice `docs/legal.md` ("los bloques no llevan datos personales"). Se dejó por fuera de llms.txt, de OpenAPI y del MCP, pero el endpoint sigue abierto. **Hay que guardar una huella del correo, no el correo.**
 - [ ] **⚠️ Personas naturales en `/analisis/sismo` en producción:** el subagente vio que la API desplegada devuelve `doc_proveedor` y `proveedor` de contratistas que son personas naturales. La bodega de Pavilion está limpia: 0 documentos que no sean de empresa en `core.fact_contrato` y en `mart.v_contratos_sismo`, el 12 de diciembre de 2026. **Revisar a qué base apunta producción.**
 - [ ] **Producción detrás de login:**
-  - [ ] Sin sesión, `api.hack.lumak.co` responde 401, salvo `/health`. Un agente anónimo solo lee los datos de demo, con la cookie `hack_demo=1`.
-  - [ ] `hack.lumak.co` está detrás de autenticación básica, desde un proxy que no está en el repo, así que `/llms.txt` responde 401. Solo el dominio `api.` lo serviría, y eso después de un redeploy con el Caddyfile nuevo.
+  - [ ] Sin sesión, `api.kupo.lumak.co` responde 401, salvo `/health`. Un agente anónimo solo lee los datos de demo, con la cookie `hack_demo=1`.
+  - [ ] `kupo.lumak.co` está detrás de autenticación básica, desde un proxy que no está en el repo, así que `/llms.txt` responde 401. Solo el dominio `api.` lo serviría, y eso después de un redeploy con el Caddyfile nuevo.
 - [ ] **Producción desactualizada:** `/analisis/contrafactual`, `/beneficiarios/cobertura`, `/veeduria/*` y `/alertas/precision` dan 404 allá. Esas partes del OpenAPI y del MCP no se probaron con respuestas reales de producción.
 - [ ] **Sin límite de lecturas por IP:** un agente podría martillar `/analisis/contrafactual`, que es pesado.
 - [ ] **Springdoc:** `/v3/api-docs` le pone a `/alertas` el esquema `Alerta` de beneficiarios, porque hay dos records con el mismo nombre.
@@ -280,7 +280,7 @@ Estado al 12 de diciembre de 2026, noche.
 - [x] **Corrida real** el 12 de diciembre de 2026, contra una base de prueba con la API corriendo: 500 intentos en 9,6 s, 231 frenados, 172 retenidos, 97 pasaron, 0 errores (semilla `2544305357535201`).
 - [ ] **⚠️ Pitch: pasan 97 de 500, no 3.** Son huecos reales (ver `docs/red-team.md`): fraccionamiento, justificación de relleno o copiada, colusión con ruido, factura duplicada con número alterado, cómplice que contesta la llamada y tolerancias de diseño. Decir «el agente los encontró y están en la cola», no «todo se frena».
 - [ ] **Navegador:** el panel (marcador, ráfaga en vivo, cola con aceptar y descartar) no se abrió en un navegador. Solo compila y pasa el build.
-- [ ] **Producción:** no se corrió en hack.lumak.co. Necesita el mismo permiso `CREATE SCHEMA` de la sección 8.
+- [ ] **Producción:** no se corrió en kupo.lumak.co. Necesita el mismo permiso `CREATE SCHEMA` de la sección 8.
 - [ ] **Candado de la cadena:** cada tanda de 25 intentos tiene el candado unos 0,5 s; una corrida de 500 lo toma 20 veces. No se midió con escrituras reales al mismo tiempo.
 - [ ] **Precios fijos:** el agente usa su propio catálogo de precios (`CatalogoEnsayo`), no la bodega. Un ítem real sin referencia en la TVEC no se prueba aquí.
 - [ ] **Registro simulado:** las empresas de papel con NIT 999 al azar no están en el registro simulado y caen por `sin_verificar`. Con NIT real y Croma no se probó.

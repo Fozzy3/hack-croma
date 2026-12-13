@@ -1,4 +1,4 @@
-# hack-croma
+# KUPO
 
 Control previo del gasto de una emergencia: revisa proveedores, topes y facturas **antes** de asignar y de pagar.
 

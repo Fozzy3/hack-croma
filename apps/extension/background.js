@@ -3,7 +3,7 @@
 // tiene host_permissions sobre la API. No lleva ninguna clave de Croma: esa vive
 // solo en el back. Lo único que sale es el código consultado (R11).
 
-const POR_DEFECTO = { api: 'https://api.hack.lumak.co', web: 'https://hack.lumak.co' };
+const POR_DEFECTO = { api: 'https://api.kupo.lumak.co', web: 'https://kupo.lumak.co' };
 
 async function config() {
   const c = await chrome.storage.sync.get(POR_DEFECTO);

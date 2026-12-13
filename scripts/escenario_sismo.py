@@ -21,7 +21,7 @@ import urllib.request
 from collections import defaultdict
 from datetime import date
 
-QUIEN = "escenario-sismo@hack.lumak.co"
+QUIEN = "escenario-sismo@kupo.lumak.co"
 ENTIDADES = 5
 # Desde el día 91 de la emergencia (fase 3) la asignación directa pide justificación reforzada; ver /cupo/fase.
 # Los contratos de más del tope de la fase (U2) quedan bloqueados: es lo que muestra el control por fases.

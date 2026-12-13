@@ -20,7 +20,7 @@
 
   const pesos = (v) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(v);
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  const TITULO = { rojo: 'Revisar con prioridad', amarillo: 'Revisar', verde: 'Sin señales en los datos', gris: 'Lumak' };
+  const TITULO = { rojo: 'Revisar con prioridad', amarillo: 'Revisar', verde: 'Sin señales en los datos', gris: 'KUPO' };
 
   const host = document.createElement('div');
   host.id = 'lumak-secop';
@@ -37,13 +37,13 @@
     ul { padding: 0; margin: 8px 0; list-style: none; } li { display: flex; gap: 8px; margin: 6px 0; } li .luz { flex: none; margin-top: 3px; }
     .sec { color: #444; font-size: 12px; } a { color: #1f4fd1; } .fila { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
     input { font: inherit; padding: 4px; width: 60%; } .err { color: #8a1c1c; }
-  </style><div class="caja"><div class="panel" hidden></div><button class="pildora" aria-expanded="false"><span class="luz gris"></span><span class="txt">Lumak: analizando…</span></button></div>`;
+  </style><div class="caja"><div class="panel" hidden></div><button class="pildora" aria-expanded="false"><span class="luz gris"></span><span class="txt">KUPO: analizando…</span></button></div>`;
   const panel = raiz.querySelector('.panel');
   const pildora = raiz.querySelector('.pildora');
 
   function pintarPildora(color, texto) {
     pildora.querySelector('.luz').className = `luz ${color}`;
-    pildora.querySelector('.txt').textContent = `Lumak: ${texto}`;
+    pildora.querySelector('.txt').textContent = `KUPO: ${texto}`;
   }
 
   function contrato(r, pagina) {
@@ -57,7 +57,7 @@
       <div><strong>Valor:</strong> ${r.valor !== null ? pesos(r.valor) : 'sin datos'}</div>${comparar}
       <ul>${r.senales.map((s) => `<li><span class="luz ${s.nivel}" aria-hidden="true"></span><span><strong>${esc(s.tipo)}:</strong> ${esc(s.texto)}</span></li>`).join('') || '<li>Sin señales en los datos abiertos.</li>'}</ul>
       <div class="sec">Hechos y comparaciones sobre SECOP datos abiertos, no un juicio. Corte: ${esc(corte)}.</div>
-      <div class="fila"><a href="${esc(r.enlaces.web)}" target="_blank" rel="noopener">Abrir el análisis completo en Lumak</a><a href="${esc(r.enlaces.json)}" target="_blank" rel="noopener">Datos (JSON)</a></div>`;
+      <div class="fila"><a href="${esc(r.enlaces.web)}" target="_blank" rel="noopener">Abrir el análisis completo en KUPO</a><a href="${esc(r.enlaces.json)}" target="_blank" rel="noopener">Datos (JSON)</a></div>`;
   }
 
   function lista(r) {
@@ -76,8 +76,8 @@
       if (chrome.runtime.lastError || !res) { panel.innerHTML = '<p class="err">La extensión no respondió. Recargue la página.</p>'; pintarPildora('gris', 'sin respuesta'); return; }
       if (!res.ok) {
         const sesion = res.codigo === 'sin_sesion'
-          ? `<p>Abra una sesión en Lumak (con Google o <a href="${esc(res.web)}/demo" target="_blank" rel="noopener">«Probar la demo»</a>) y vuelva a cargar esta página.</p>` : '';
-        panel.innerHTML = `<p class="err">${esc(res.codigo === 'sin_datos' ? 'Lumak no tiene datos de ' + (pedido.codigo || pedido.q) : res.error)}</p>${sesion}${buscador(pagina, 'Buscar otro')}`;
+          ? `<p>Abra una sesión en KUPO (con Google o <a href="${esc(res.web)}/demo" target="_blank" rel="noopener">«Probar la demo»</a>) y vuelva a cargar esta página.</p>` : '';
+        panel.innerHTML = `<p class="err">${esc(res.codigo === 'sin_datos' ? 'KUPO no tiene datos de ' + (pedido.codigo || pedido.q) : res.error)}</p>${sesion}${buscador(pagina, 'Buscar otro')}`;
         pintarPildora('gris', res.codigo === 'sin_sesion' ? 'inicie sesión' : 'sin datos');
         return;
       }
