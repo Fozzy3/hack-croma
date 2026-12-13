@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Tamaño máximo del cuerpo y peticiones por minuto de cada IP, en `/ai`, `/asistente` y en las
+ * Tamaño máximo del cuerpo y peticiones por minuto de cada IP, en `/ai`, `/asistente`, `/rendicion` y en las
  * escrituras. El asistente gasta créditos como `/ai`: cuenta en el mismo límite, menos su
  * `GET /asistente/config`, que es una lectura.
  *
@@ -57,7 +57,9 @@ public class LimitesFilter extends OncePerRequestFilter {
         }
         String ruta = request.getRequestURI();
         boolean esIa = ruta.startsWith("/ai/")
-                || (ruta.equals("/asistente") || ruta.startsWith("/asistente/")) && "POST".equals(request.getMethod());
+                || (ruta.equals("/asistente") || ruta.startsWith("/asistente/")) && "POST".equals(request.getMethod())
+                // La rendición puede llamar al modelo y a ElevenLabs aunque sea un GET; su audio ya generado no.
+                || ruta.startsWith("/rendicion/") && !ruta.startsWith("/rendicion/audio/");
         boolean lectura = switch (request.getMethod()) {
             case "GET", "HEAD", "OPTIONS" -> true;
             default -> false;

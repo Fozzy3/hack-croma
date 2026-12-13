@@ -44,6 +44,11 @@ input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; acc
 
 .lugares { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--control) transparent; scrollbar-width: thin; }
 .lugares .empty { padding: 1rem; }
+.lugares li { position: relative; }
+.lugares li button.lugar { padding-right: 3rem; }
+button.escuchar { position: absolute; top: .3rem; right: .4rem; min-height: 0; padding: .3rem; line-height: 0; }
+button.escuchar[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--control); }
+.panel-titulo .link + .link { margin-left: -.25rem; }
 button.lugar {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; width: 100%; padding: .55rem 1rem;
   color: inherit; background: none; clip-path: none; font-weight: 400; font-size: .875rem; text-align: left; outline-offset: -2px;

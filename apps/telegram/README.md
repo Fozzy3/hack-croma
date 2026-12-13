@@ -4,7 +4,8 @@ Un canal más del asistente ([contrato](../../docs/asistente.md)): pasa cada men
 
 - **Quién ve qué.** Si el ID de Telegram está en `TELEGRAM_IDS_REALES`, pregunta a `api` con `Remote-User: telegram:<id>`; si no, a `api-demo` como `demo`. `/start` le dice a cada quien qué ve y cuál es su ID.
 - **Notas de voz.** Las baja (máximo 2 MB), las transcribe con `POST /asistente/voz/texto`, muestra «🎙️ Entendí: …» y pregunta con ese texto.
-- **Comandos.** `/start`, `/nueva` (otra conversación), `/rol coordinador|actor|revisor`, `/reportar`, `/cancelar` y `/ayuda`.
+- **Comandos.** `/start`, `/nueva` (otra conversación), `/rol coordinador|actor|revisor`, `/reportar`, `/resumen`, `/cancelar` y `/ayuda`.
+- **Rendición de cuentas.** `/resumen Pereira, Risaralda` (o el código DIVIPOLA) pide `GET /rendicion/{municipio}` a la misma API que el asistente (real o demo según la lista) y responde el guion verificado, cuántas frases descartó el verificador y la huella sellada; si la API generó el MP3, lo manda con `sendAudio`. Ver [docs/rendicion.md](../../docs/rendicion.md).
 - **Veeduría ciudadana.** `/reportar`, o compartir la ubicación, abre un reporte para todos, estén o no en la lista: pide la ubicación con el botón de Telegram (o «municipio, departamento») y qué pasó, lo manda a `POST /veeduria/reportes` de la API real y responde con el ticket y cuántos vecinos reportaron lo mismo. El ID del chat no sale del bot (va una huella) y la ubicación y el texto solo viven en memoria. Ver [docs/veeduria.md](../../docs/veeduria.md).
 - **Límites.** 10 mensajes por minuto por chat, 1000 caracteres por mensaje. Solo chats privados: en un grupo, los datos reales se verían por todos.
 - **Estado.** Conversación y rol de cada chat en `/datos/estado.json`.

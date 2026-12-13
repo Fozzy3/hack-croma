@@ -45,7 +45,8 @@
     <div class="panel">
       <div class="panel-titulo">
         <h2>{{ elegido() ? nombre(elegido()!) : 'Todos los municipios' }}</h2>
-        @if (elegido()) {
+        @if (elegido(); as lugar) {
+          <button type="button" class="link" (click)="rendicion.set(lugar)">Escuchar rendición de cuentas</button>
           <button type="button" class="link" (click)="elegir(undefined)">Ver todos</button>
         }
       </div>
@@ -80,6 +81,10 @@
               </span>
               @if (l.alerta) { <span class="sr-only">Con alerta abierta</span> }
             </button>
+            <button type="button" class="ghost escuchar" [attr.aria-label]="'Escuchar rendición de cuentas de ' + nombre(l.donde)"
+                    title="Escuchar rendición de cuentas" [attr.aria-pressed]="rendicion() === l.donde" (click)="rendicion.set(l.donde)">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
+            </button>
           </li>
         } @empty {
           @if (cargado() && !cargandoSecop()) {
@@ -95,6 +100,10 @@
     <div #mapa class="mapa"></div>
   </div>
 </section>
+
+@if (rendicion(); as lugar) {
+  <app-rendicion-municipio [municipio]="lugar" (cerrar)="rendicion.set(undefined)" />
+}
 
 <app-cobertura-ayuda [mapa]="mapaListo()" />
 

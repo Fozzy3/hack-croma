@@ -13,6 +13,7 @@ import { Paginador } from '../../shared/paginador';
 import { Cupo } from '../cupo/cupo.service';
 import { Veeduria, capaReportesCiudadanos } from '../veeduria/veeduria';
 import { CoberturaAyuda } from '../beneficiarios/cobertura-ayuda';
+import { RendicionMunicipio } from '../rendicion/rendicion-municipio';
 
 interface ContratoSecop {
   id_contrato: string;
@@ -42,7 +43,7 @@ const quieto = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').mat
 
 @Component({
   selector: 'app-geo-page',
-  imports: [Paginador, CoberturaAyuda],
+  imports: [Paginador, CoberturaAyuda, RendicionMunicipio],
   templateUrl: './geo-page.html',
   styleUrl: './geo-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +75,8 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   private readonly verPropios = signal(true);
   private readonly verSecop = signal(true);
   readonly elegido = signal<Municipio | undefined>(undefined);
+  /** El municipio cuya rendición de cuentas se está escuchando. */
+  readonly rendicion = signal<Municipio | undefined>(undefined);
   /** El municipio bajo el cursor, en la lista o en el mapa. */
   readonly senalado = signal<Municipio | undefined>(undefined);
 

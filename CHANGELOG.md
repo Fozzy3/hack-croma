@@ -15,6 +15,7 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - Aviso cuando otro actor ya compró lo mismo para el mismo municipio.
 - El precio de referencia se encuentra aunque el ítem esté escrito de otra manera.
 - Geovisor de contratos y consulta de precios de referencia.
+- Rendición de cuentas en audio por municipio (`GET /rendicion/{municipio}`, botón en el geovisor y `/resumen` en Telegram): cada cifra del guion se comprueba contra los datos y la huella queda sellada ([detalle](docs/rendicion.md)).
 - Cobertura de pruebas, análisis de seguridad e imágenes firmadas.
 
 ### Seguridad

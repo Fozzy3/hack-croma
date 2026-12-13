@@ -13,7 +13,9 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import uuid
 from collections import deque
 
 log = logging.getLogger("telegram")
@@ -21,6 +23,7 @@ log = logging.getLogger("telegram")
 ROLES = ("coordinador", "actor", "revisor")
 MAX_TEXTO = 1000
 MAX_AUDIO = 2 * 1024 * 1024
+MAX_MP3 = 10 * 1024 * 1024  # el audio de la rendición de cuentas; Telegram acepta hasta 50 MB
 MAX_MENSAJE_TELEGRAM = 4000  # el límite real es 4096
 ESPERA_LARGA = 50  # timeout de getUpdates
 INTENTOS = 3
@@ -99,6 +102,33 @@ class Telegram:
             pausa = (r.get("parameters") or {}).get("retry_after") or 2 ** intento
             self._dormir(min(pausa, 30))
         return None
+
+    def subir(self, metodo, campos, archivo, nombre, datos, tipo, espera=60):
+        """Un método del Bot API con un archivo (multipart/form-data), p. ej. sendAudio. Un solo intento:
+        si falla, el texto ya llegó y el audio es un extra."""
+        limite = uuid.uuid4().hex
+        partes = []
+        for clave, valor in campos.items():
+            partes.append(f'--{limite}\r\nContent-Disposition: form-data; name="{clave}"\r\n\r\n{valor}\r\n'.encode())
+        partes.append(
+            f'--{limite}\r\nContent-Disposition: form-data; name="{archivo}"; filename="{nombre}"\r\n'
+            f"Content-Type: {tipo}\r\n\r\n".encode() + datos + b"\r\n"
+        )
+        partes.append(f"--{limite}--\r\n".encode())
+        req = urllib.request.Request(
+            self._api + metodo, data=b"".join(partes),
+            headers={"Content-Type": f"multipart/form-data; boundary={limite}"},
+        )
+        try:
+            estado, cuerpo = _http(req, espera)
+        except (OSError, ValueError) as e:
+            log.warning("telegram %s fallo=%s", metodo, type(e).__name__)
+            raise ErrorApi(0, "telegram")
+        r = _json(cuerpo)
+        if estado == 200 and r.get("ok"):
+            return r.get("result")
+        log.warning("telegram %s estado=%s", metodo, estado)
+        raise ErrorApi(estado, "telegram")
 
     def descargar(self, ruta, maximo):
         req = urllib.request.Request(self._archivos + ruta)
@@ -194,6 +224,86 @@ class Veeduria:
         return {}
 
 
+class Rendicion:
+    """Cliente de GET /rendicion/{municipio} y de su MP3. Contrato en docs/rendicion.md."""
+
+    def __init__(self, api_token="", dormir=time.sleep):
+        self._api_token = api_token
+        self._dormir = dormir
+
+    def _get(self, url, usuario, timeout, maximo=None):
+        cabeceras = {"Remote-User": usuario, "Accept": "application/json, audio/mpeg"}
+        if self._api_token:
+            cabeceras["X-Api-Token"] = self._api_token
+        for intento in range(1, INTENTOS + 1):
+            req = urllib.request.Request(url, headers=cabeceras)
+            try:
+                if maximo is None:
+                    estado, crudo = _http(req, timeout)
+                else:
+                    with urllib.request.urlopen(req, timeout=timeout) as r:
+                        estado, crudo = r.status, r.read(maximo + 1)
+                    if len(crudo) > maximo:
+                        raise ErrorApi(413, "audio_grande")
+            except urllib.error.HTTPError as e:
+                e.close()
+                estado, crudo = e.code, b""
+            except (OSError, ValueError) as e:
+                log.warning("rendicion fallo=%s intento=%d", type(e).__name__, intento)
+                estado, crudo = None, b""
+            if estado == 200:
+                return crudo
+            r = _json(crudo) if maximo is None else {}
+            codigo = r.get("codigo") if isinstance(r, dict) else None
+            if estado is not None:
+                log.warning("rendicion estado=%s codigo=%s intento=%d", estado, codigo, intento)
+            reintentable = estado is None or (estado >= 500 and estado != 503)
+            if not reintentable or intento == INTENTOS:
+                raise ErrorApi(estado or 0, codigo)
+            self._dormir(2 ** intento)
+        return b""
+
+    def pedir(self, base, usuario, municipio):
+        url = f"{base}/rendicion/{urllib.parse.quote(municipio, safe='')}"
+        return _json(self._get(url, usuario, 120))
+
+    def audio(self, base, usuario, ruta):
+        if not ruta.startswith("/rendicion/audio/"):
+            raise ErrorApi(0, "ruta_invalida")
+        return self._get(base + ruta, usuario, 60, MAX_MP3)
+
+
+def _resumen(r):
+    """Texto de /resumen: el guion verificado, qué se descartó y la huella sellada."""
+    lugar = ", ".join(x for x in (r.get("municipio"), r.get("departamento")) if x)
+    v = r.get("verificacion") or {}
+    cifras = len(v.get("cifras") or [])
+    lineas = [f"🔊 Rendición de cuentas de {lugar}", "", r.get("guion") or ""]
+    lineas.append("")
+    lineas.append(f"Verificación: {cifras} {'cifra' if cifras == 1 else 'cifras'}, todas en los datos del municipio.")
+    descartadas = len(v.get("rechazadas") or [])
+    if descartadas:
+        lineas.append(
+            f"Se {'descartó' if descartadas == 1 else 'descartaron'} {descartadas} "
+            f"{'frase' if descartadas == 1 else 'frases'} del borrador de la IA por traer cifras que no estaban en los datos."
+        )
+    if v.get("fuente") == "plantilla":
+        lineas.append("Guion de plantilla, sin IA.")
+    sello = "sellada en la cadena" if r.get("sellado") else "sin sellar"
+    lineas.append(f"Huella: {r.get('huella')} ({sello})")
+    return "\n".join(lineas)
+
+
+def _mensaje_resumen(e):
+    if e.estado == 404:
+        return "No reconozco ese municipio. Escribe «municipio, departamento», por ejemplo: /resumen Pereira, Risaralda"
+    if e.estado == 400:
+        return "Escribe un municipio o su código DIVIPOLA, por ejemplo: /resumen Pereira, Risaralda"
+    if e.estado == 429:
+        return "Hay muchas consultas en este momento. Espera un minuto y vuelve a intentar."
+    return "No pude preparar la rendición de cuentas ahora. Intenta de nuevo en un momento."
+
+
 def _huella(*partes):
     """SHA-256 con el token del bot adelante, como sal: el ID del chat no sale del bot y no se adivina
     probando IDs. La API además le aplica su propio HMAC antes de guardarlo."""
@@ -253,6 +363,7 @@ AYUDA = (
     "Pregúntame por el gasto de la emergencia: cupo, rubros, proveedores, facturas, alertas o auditoría. "
     "Puedes escribir o mandar una nota de voz.\n\n"
     "/reportar: cuéntanos si la ayuda no llegó a tu vereda (veeduría ciudadana, abierta a todos)\n"
+    "/resumen municipio, departamento: rendición de cuentas del municipio, en texto y audio, con su huella\n"
     "/nueva: empieza una conversación nueva\n"
     "/rol coordinador|actor|revisor: cambia el rol con el que pregunto\n"
     "/start: qué soy y qué datos ves\n"
@@ -325,6 +436,7 @@ class Bot:
         self.estado = Estado(config.datos)
         self.limite = Limite(config.limite, reloj=reloj)
         self.veeduria = Veeduria(config.veeduria_api, config.veeduria_token, config.api_token, dormir)
+        self.rendicion = Rendicion(config.api_token, dormir)
         self._reloj = reloj
         # Solo en memoria: ni la ubicación ni el texto del reporte tocan el disco del bot.
         self._flujos = {}
@@ -406,13 +518,16 @@ class Bot:
         cmd = partes[0][1:].split("@")[0].lower()
         arg = partes[1].lower() if len(partes) > 1 else ""
         clave = self._clave(chat, usuario)
-        conocidos = ("start", "nueva", "rol", "ayuda", "help", "reportar", "cancelar")
+        conocidos = ("start", "nueva", "rol", "ayuda", "help", "reportar", "cancelar", "resumen")
         log.info("evento=comando comando=%s", cmd if cmd in conocidos else "otro")
         if cmd == "reportar":
             # «/reportar no llegó nada» ya trae el texto: solo falta la ubicación.
             resto = texto.split(maxsplit=1)[1].strip() if len(partes) > 1 else None
             self._flujos[chat] = {"desde": self._reloj(), "texto": resto}
             return self.enviar(chat, PIDE_UBICACION, TECLADO_UBICACION)
+        if cmd == "resumen":
+            resto = texto.split(maxsplit=1)[1].strip() if len(partes) > 1 else ""
+            return self._resumen(chat, usuario, resto)
         if cmd == "cancelar":
             self._flujos.pop(chat, None)
             return self.enviar(chat, "Listo, no enviamos nada.", SIN_TECLADO)
@@ -500,6 +615,34 @@ class Bot:
         except ErrorApi as e:
             return self.enviar(chat, _mensaje_veeduria(e), SIN_TECLADO)
         self.enviar(chat, _recibo(r), SIN_TECLADO)
+
+    # ── Rendición de cuentas ──────────────────────────────
+    def _resumen(self, chat, usuario, municipio):
+        if not municipio:
+            return self.enviar(chat, "¿De qué municipio? Por ejemplo: /resumen Pereira, Risaralda")
+        if len(municipio) > 120:
+            return self.enviar(chat, _mensaje_resumen(ErrorApi(400)))
+        base, remoto, nombre = self.destino(usuario)
+        log.info("evento=resumen destino=%s", nombre)
+        listo = threading.Event()
+        threading.Thread(target=self._escribiendo, args=(chat, listo), daemon=True).start()
+        try:
+            r = self.rendicion.pedir(base, remoto, municipio)
+        except ErrorApi as e:
+            return self.enviar(chat, _mensaje_resumen(e))
+        finally:
+            listo.set()
+        self.enviar(chat, _resumen(r))
+        if not r.get("audio"):
+            return None
+        try:
+            mp3 = self.rendicion.audio(base, remoto, r["audio"])
+            huella = (r.get("huella") or "")[:8]
+            self.tg.subir("sendAudio", {"chat_id": chat, "title": f"Rendición de cuentas de {r.get('municipio')}",
+                                        "caption": f"Huella {huella}"}, "audio", "rendicion.mp3", mp3, "audio/mpeg")
+        except ErrorApi as e:
+            log.warning("evento=resumen_sin_audio estado=%s", e.estado)
+        return None
 
     def _responder(self, chat, usuario, texto):
         base, remoto, nombre = self.destino(usuario)

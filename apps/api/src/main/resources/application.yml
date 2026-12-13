@@ -162,6 +162,19 @@ llamadas:
     sal: ${LLAMADAS_SAL_TELEFONO:solo-para-desarrollo-cambiar}
     umbral-familias: ${LLAMADAS_UMBRAL_FAMILIAS:3}
 
+# ─── Rendición de cuentas por municipio (docs/rendicion.md) ─────────────────
+# El guion lo escribe DeepInfra (sin key, una plantilla) y cada cifra se comprueba contra los hechos.
+# Con más frases descartadas que `maximo-rechazos`, se lee la plantilla. El audio es de ElevenLabs solo si
+# está activo y hay voz; si no, la web usa la voz del navegador.
+rendicion:
+  maximo-rechazos: ${RENDICION_MAXIMO_RECHAZOS:2}
+  elevenlabs:
+    activa: ${RENDICION_ELEVENLABS:${LLAMADAS_ELEVENLABS:false}}
+    api-key: ${ELEVENLABS_API_KEY:}
+    voz: ${RENDICION_ELEVENLABS_VOZ:}
+    modelo: ${RENDICION_ELEVENLABS_MODELO:eleven_multilingual_v2}
+    url: ${ELEVENLABS_BASE_URL:https://api.elevenlabs.io}
+
 # ─── Veeduría ciudadana (reportes por el bot, docs/veeduria.md) ─────────────
 # El bot manda X-Veeduria-Token. Vacío = POST /veeduria/reportes responde 503.
 # `secreto` firma el HMAC de quien reporta (nunca se guarda el ID del chat). Vacío = usa el token.

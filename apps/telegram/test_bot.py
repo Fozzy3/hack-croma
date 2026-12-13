@@ -37,6 +37,17 @@ class Falso(BaseHTTPRequestHandler):
         s = self.server
         if self.path == f"/file/bot{TOKEN}/voice/nota.ogg":
             return self._responder(200, s.audio, "audio/ogg")
+        destino, _, ruta = self.path[1:].partition("/")
+        if ruta.startswith("rendicion/"):
+            s.api.append({"destino": destino, "ruta": "/" + ruta, "usuario": self.headers.get("Remote-User"),
+                          "metodo": "GET", "cabeceras": dict(self.headers)})
+            if ruta.startswith("rendicion/audio/"):
+                if s.mp3 is None:
+                    return self._responder(404, {"error": "x", "codigo": "no_encontrado"})
+                return self._responder(200, s.mp3, "audio/mpeg")
+            if s.rendicion_estado != 200:
+                return self._responder(s.rendicion_estado, {"error": "x", "codigo": "y"})
+            return self._responder(200, s.rendicion)
         self._responder(404, {})
 
     def do_POST(self):
@@ -44,6 +55,9 @@ class Falso(BaseHTTPRequestHandler):
         cuerpo = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if self.path.startswith(f"/bot{TOKEN}/"):
             metodo = self.path.rsplit("/", 1)[1]
+            if (self.headers.get("Content-Type") or "").startswith("multipart/form-data"):
+                s.telegram.append((metodo, {"multipart": cuerpo}))
+                return self._responder(200, {"ok": True, "result": True})
             params = json.loads(cuerpo or b"{}")
             s.telegram.append((metodo, params))
             if metodo == "getUpdates":
@@ -93,6 +107,13 @@ class Base(unittest.TestCase):
         self.srv.fallos_api = self.srv.fallos_telegram = 0
         self.srv.veeduria_estado, self.srv.vecinos = 201, 0
         self.srv.audio = b"OggS" + b"\0" * 100
+        self.srv.rendicion_estado, self.srv.mp3 = 200, None
+        self.srv.rendicion = {
+            "municipio": "Pereira", "departamento": "Risaralda", "guion": "En la plataforma hay 1 contrato aceptado.",
+            "huella": "ab" * 32, "sellado": True, "audio": None,
+            "verificacion": {"fuente": "deepinfra", "cifras": [{"texto": "1"}],
+                             "rechazadas": [{"frase": "Se ahorraron 500 millones.", "motivo": "x"}]},
+        }
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{self.srv.server_port}"
         self.dir = tempfile.TemporaryDirectory()
@@ -387,6 +408,68 @@ class Veeduria(Base):
     def test_ayuda_lo_menciona(self):
         self.mandar(OTRO, "/ayuda")
         self.assertIn("/reportar", self.enviados()[-1])
+
+
+class Resumen(Base):
+    def rendiciones(self):
+        return [a for a in self.srv.api if a["ruta"].startswith("/rendicion/")]
+
+    def test_texto_con_verificacion_y_huella(self):
+        self.mandar(OTRO, "/resumen Pereira, Risaralda")
+        a = self.rendiciones()[-1]
+        self.assertEqual((a["destino"], a["ruta"], a["usuario"]), ("demo", "/rendicion/Pereira%2C%20Risaralda", "demo"))
+        texto = self.enviados()[-1]
+        self.assertIn("Rendición de cuentas de Pereira, Risaralda", texto)
+        self.assertIn("En la plataforma hay 1 contrato aceptado.", texto)
+        self.assertIn("1 cifra, todas en los datos", texto)
+        self.assertIn("Se descartó 1 frase", texto)
+        self.assertIn("Huella: " + "ab" * 32 + " (sellada en la cadena)", texto)
+        self.assertNotIn("sendAudio", [m for m, _ in self.srv.telegram])
+
+    def test_lista_blanca_va_a_la_api_real(self):
+        self.mandar(REAL, "/resumen 66001")
+        a = self.rendiciones()[-1]
+        self.assertEqual((a["destino"], a["ruta"], a["usuario"]), ("real", "/rendicion/66001", f"telegram:{REAL}"))
+
+    def test_con_mp3_manda_el_audio(self):
+        self.srv.mp3 = b"ID3" + b"\0" * 50
+        self.srv.rendicion = dict(self.srv.rendicion, audio="/rendicion/audio/" + "ab" * 32)
+        self.mandar(OTRO, "/resumen Pereira")
+        self.assertEqual(self.rendiciones()[-1]["ruta"], "/rendicion/audio/" + "ab" * 32)
+        audios = [p for m, p in self.srv.telegram if m == "sendAudio"]
+        self.assertEqual(len(audios), 1)
+        cuerpo = audios[0]["multipart"]
+        self.assertIn(self.srv.mp3, cuerpo)
+        self.assertIn(f'name="chat_id"\r\n\r\n{OTRO}'.encode(), cuerpo)
+        self.assertIn(b"Huella abababab", cuerpo)
+        self.assertIn(b'filename="rendicion.mp3"', cuerpo)
+
+    def test_si_el_audio_falla_queda_el_texto(self):
+        self.srv.rendicion = dict(self.srv.rendicion, audio="/rendicion/audio/" + "cd" * 32)
+        self.mandar(OTRO, "/resumen Pereira")
+        self.assertIn("Huella:", self.enviados()[-1])
+        self.assertNotIn("sendAudio", [m for m, _ in self.srv.telegram])
+
+    def test_sin_municipio_pide_uno(self):
+        self.mandar(OTRO, "/resumen")
+        self.assertIn("¿De qué municipio?", self.enviados()[-1])
+        self.assertEqual(self.rendiciones(), [])
+
+    def test_municipio_desconocido(self):
+        self.srv.rendicion_estado = 404
+        self.mandar(OTRO, "/resumen Ciudad Gótica")
+        self.assertIn("No reconozco ese municipio", self.enviados()[-1])
+        self.assertEqual(len(self.rendiciones()), 1)  # un 404 no se reintenta
+
+    def test_reintenta_si_la_api_falla(self):
+        self.srv.rendicion_estado = 500
+        self.mandar(OTRO, "/resumen Pereira")
+        self.assertEqual(len(self.rendiciones()), bot.INTENTOS)
+        self.assertIn("No pude preparar", self.enviados()[-1])
+
+    def test_ayuda_lo_menciona(self):
+        self.mandar(OTRO, "/ayuda")
+        self.assertIn("/resumen", self.enviados()[-1])
 
 
 class SinToken(unittest.TestCase):
