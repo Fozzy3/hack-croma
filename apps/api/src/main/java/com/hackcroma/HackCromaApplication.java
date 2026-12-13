@@ -4,9 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * Cada módulo (blockchain, ai, geo) vive en su propio paquete con su hexágono
- * adentro y se prende o apaga con `modules.<nombre>.enabled`. Para desprender
- * uno: borrá su carpeta y su migración Flyway; nada fuera de ella lo referencia.
+ * Cada módulo vive en su propio paquete, con `domain`, `application` e `infrastructure`. Algunos se apagan con
+ * `modules.<nombre>.enabled`. Cómo está armado y cómo se cambia: apps/api/README.md.
  */
 @SpringBootApplication
 public class HackCromaApplication {

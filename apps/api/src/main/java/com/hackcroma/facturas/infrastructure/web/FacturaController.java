@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** La factura, de su registro al pago. El servicio guarda la que se bloquea; el 409 sale aquí, ya con la evidencia en la base. */
 @RestController
 @RequestMapping("/facturas")
 public class FacturaController {

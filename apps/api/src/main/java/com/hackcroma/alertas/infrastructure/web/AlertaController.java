@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Las alertas: listarlas, resolverlas, medir qué tanto acierta cada regla y exportar el expediente. */
 @RestController
 @RequestMapping("/alertas")
 public class AlertaController {

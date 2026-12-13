@@ -4,6 +4,7 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+/** La base principal en `/health`. Es la única que deja la API en DOWN: sin ella no hay nada que responder. */
 @Component
 class PostgresHealthIndicator extends Sonda {
 

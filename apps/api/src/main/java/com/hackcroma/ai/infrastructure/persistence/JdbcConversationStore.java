@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/** Los turnos de cada conversación, en `ai_messages` y en el orden en que se dijeron. */
 @Repository
 @AiModule
 class JdbcConversationStore implements ConversationStore {

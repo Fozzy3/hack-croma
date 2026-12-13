@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** La ronda de llamadas a los beneficiarios, que debe cerrarse antes de pagar una factura. */
 @RestController
 public class LlamadaController {
 

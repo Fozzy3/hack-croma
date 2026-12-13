@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+/** El cliente HTTP de DeepInfra. Sin llave también se crea: la API arranca y el módulo responde 503 al usarlo. */
 @Configuration
 @AiModule
 @EnableConfigurationProperties(DeepInfraProperties.class)

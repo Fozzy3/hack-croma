@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Inscripción de proveedores y la política para los que se inscriben después de la fecha de corte. */
 @RestController
 @RequestMapping("/proveedores")
 public class ProveedorController {
