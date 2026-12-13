@@ -2,6 +2,10 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.3 · 2026-12-13
+
+- El humo de la portada A y de `/ingresar` vuelve a la versión de su autor; la mejora para equipos sin tarjeta gráfica queda como propuesta.
+
 ## 0.4.2 · 2026-12-13
 
 - Las rutas ciudadanas preguntan si les pasó a otras familias; si es así, recomiendan la veeduría.

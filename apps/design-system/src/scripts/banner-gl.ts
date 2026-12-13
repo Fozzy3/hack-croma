@@ -309,7 +309,7 @@ const geometria = /* glsl */ `#version 300 es
 export interface QuadroGL { src: string; ancho: number; alto: number }
 
 export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL, quadro?: QuadroGL): () => void {
-  let fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer: Renderer;
   try {
     renderer = new Renderer({ dpr: Math.min(devicePixelRatio, tipo === 'chiostro' ? 1 : 1.5), webgl: 2, alpha: false });
@@ -346,7 +346,7 @@ export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL, quadro?:
       uniformi.uImg.value.image = immagine;
       uniformi.uHaImg.value = 1;
       caricata = performance.now();
-      if (fermo && vivo) disegnaFermo();
+      if (fermo && vivo) disegna(8);
     }, () => {});
   }
 
@@ -370,7 +370,7 @@ export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL, quadro?:
     renderer.setSize(width, height);
     uniformi.uRes.value = [width, height];
   };
-  const ro = new ResizeObserver(() => { ridimensiona(); if (fermo) disegnaFermo(); });
+  const ro = new ResizeObserver(ridimensiona);
   ro.observe(contenitore);
   ridimensiona();
 
@@ -386,13 +386,7 @@ export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL, quadro?:
     if (scene[1]) renderer.render({ scene: scene[1], clear: false });
   };
 
-  /** El cuadro terminado, sin animación. */
-  const disegnaFermo = () => {
-    uniformi.uIntro.value = uniformi.uRicostr.value = 1;
-    disegna(tipo === 'geometria' ? 12 : 8);
-  };
-
-  let raf = 0, ultimo = 0, lentos = 0, visibile = true;
+  let raf = 0, ultimo = 0, visibile = true;
   const io = new IntersectionObserver(([e]) => { visibile = e.isIntersecting; });
   io.observe(contenitore);
   const t0 = performance.now();
@@ -401,9 +395,6 @@ export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL, quadro?:
     if (!visibile || document.hidden) return;
     const sec = (t - t0) / 1000;
     if (t - ultimo < (sec < 2.6 || (caricata >= 0 && t - caricata < 6500) ? 16 : 33)) return;
-    // Equipo sin tarjeta gráfica: tres cuadros seguidos lentos y queda la pintura quieta, para no trabar la página.
-    lentos = ultimo && t - ultimo > 100 ? lentos + 1 : 0;
-    if (lentos > 2) { cancelAnimationFrame(raf); fermo = true; disegnaFermo(); return; }
     ultimo = t;
     mouse[0] += (meta[0] - mouse[0]) * 0.06;
     mouse[1] += (meta[1] - mouse[1]) * 0.06;
@@ -414,7 +405,7 @@ export function avviaBannerGL(contenitore: HTMLElement, tipo: BannerGL, quadro?:
     }
     disegna(sec);
   };
-  if (fermo) disegnaFermo();
+  if (fermo) disegna(tipo === 'geometria' ? 12 : 8);
   else raf = requestAnimationFrame(ciclo);
 
   return () => {
