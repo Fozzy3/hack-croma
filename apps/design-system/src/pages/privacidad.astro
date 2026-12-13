@@ -1,0 +1,122 @@
+---
+// Política de tratamiento (Decreto 1377 de 2013, art. 13) y normas que sigue KUPO. El detalle está en docs/legal.md.
+import '../styles/monolito.css';
+
+const CORREO = 'lumak.colombia@lumak.co';
+const NORMOGRAMA = 'https://cancilleria.gov.co/normograma/compilacion/docs/';
+
+const datos = [
+  ['Entras con Google', 'Tu correo', 'Abrir la sesión, saber qué cargo tienes y dejar rastro de quién hizo cada movimiento. La auditoría muestra una huella, no el correo. Google también entrega tu nombre y tu foto de perfil; no los usamos.'],
+  ['Pruebas la demo', 'Nada que te identifique', 'Los datos son ficticios. Una cookie recuerda por 8 horas que estás en la demo.'],
+  ['Hablas en la llamada o con el asistente', 'Tu voz, mientras dura, y lo que respondes', 'Entender la respuesta. KUPO guarda la respuesta y el texto de la conversación, no el audio.'],
+  ['Escribes al asistente o al bot de Telegram', 'El texto y, en Telegram, el número de tu chat', 'Responderte y seguir la conversación. Antes de mandar el texto a la IA se tapan cédulas, teléfonos y correos.'],
+  ['Respondes el código QR o reportas un problema', 'Tu respuesta, el municipio o la ubicación aproximada y una foto si la mandas', 'Revisar si la ayuda llegó. Tu IP o tu chat se vuelven una huella con llave para no contarte dos veces. A la foto se le quitan el GPS y los datos del celular, y solo la ve el supervisor.'],
+  ['Recibes ayuda que registra una entidad', 'Un seudónimo de tu cédula', 'Detectar ayudas repetidas. La cédula se convierte en el navegador de quien registra y no llega al servidor.'],
+];
+
+const normas = [
+  ['Ley 1581 de 2012', 'ley_1581_2012', 'Datos personales', 'Esta política, los avisos antes de recoger datos y las huellas en lugar de correos y cédulas.'],
+  ['Decreto 1377 de 2013', 'decreto_1377_2013', 'Autorización y aviso de privacidad (compilado en el Decreto 1074 de 2015)', 'Qué debe decir esta página y cómo se pide la autorización.'],
+  ['Ley 1712 de 2014', 'ley_1712_2014', 'Transparencia y acceso a la información pública', 'La auditoría y los datos del gasto se pueden consultar. Lo que toca la intimidad de una persona sale agregado o tapado.'],
+  ['Ley 527 de 1999', 'ley_0527_1999', 'Mensajes de datos', 'Cada movimiento queda encadenado para comprobar que nadie lo cambió después.'],
+  ['Ley 1523 de 2012', 'ley_1523_2012', 'Gestión del riesgo de desastres', 'Contratos del desastre con control fiscal.'],
+  ['Decreto 1420 de 2026', 'decreto_1420_2026', 'Contratación directa por el sismo, con las condiciones de la Sentencia C-394 de 2026', 'Cada contrato pide el acto que lo justifica, y el tiempo de la urgencia se cuenta.'],
+  ['Decreto 1379 de 2026', 'decreto_1379_2026', 'Fondo Milagro', 'Trazabilidad y requisitos antes de pedir un pago.'],
+  ['Ley 80 de 1993', 'ley_0080_1993', 'Contratación estatal', 'Cada alerta arma su expediente para el control fiscal.'],
+  ['Decreto 111 de 1996', 'decreto_0111_1996', 'Presupuesto', 'Sin respaldo presupuestal no hay compromiso.'],
+  ['Ley 1474 de 2011', 'ley_1474_2011', 'Supervisión de contratos', 'Quien contrata no confirma la entrega ni paga.'],
+];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Datos personales y normas · KUPO</title>
+    <meta name="description" content="Qué datos personales trata KUPO, para qué, cómo ejercer tus derechos y qué normas colombianas sigue." />
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <header class="su-nero">
+      <div class="wrap barra"><a href="/" class="marca" aria-label="KUPO, inicio">KUPO</a></div>
+    </header>
+
+    <main id="contenido" class="wrap texto">
+      <h1>Datos personales y normas</h1>
+      <p>Vigente desde el 13 de diciembre de 2026.</p>
+
+      <h2>Quién responde por tus datos</h2>
+      <p>El equipo de KUPO, en Colombia. Para consultas, reclamos o para retirar tu autorización escribe a <a href={`mailto:${CORREO}`}>{CORREO}</a>.</p>
+
+      <h2>Qué datos usamos y para qué</h2>
+      <dl>
+        {datos.map(([cuando, que, para]) => (
+          <div><dt>{cuando}</dt><dd><strong>{que}.</strong> {para}</dd></div>
+        ))}
+      </dl>
+      <p>No vendemos datos ni los usamos para publicidad. Las únicas cookies son las de la sesión.</p>
+      <p>Los contratos de SECOP que muestra KUPO son datos abiertos. Las personas naturales salen como «Persona natural», sin documento.</p>
+
+      <h2>Lo que decides tú</h2>
+      <p>La voz, la foto y la ubicación son opcionales: la llamada se puede contestar en la pantalla, y el reporte se puede hacer sin foto y escribiendo el municipio. No mandes fotos donde se reconozcan personas, y menos niñas o niños.</p>
+
+      <h2>Quién más los recibe</h2>
+      <p>Estos servicios funcionan fuera de Colombia. Al usar la función que los necesita autorizas que reciban ese dato:</p>
+      <ul>
+        <li><strong>Google:</strong> el inicio de sesión.</li>
+        <li><strong>ElevenLabs:</strong> la voz de la llamada y del asistente, cuando está activado.</li>
+        <li><strong>El servicio de voz de tu navegador o DeepInfra:</strong> la voz, para volverla texto, cuando no está ElevenLabs.</li>
+        <li><strong>DeepInfra:</strong> el texto del asistente y los documentos que subes para leerlos.</li>
+        <li><strong>Telegram:</strong> lo que escribes al bot.</li>
+        <li><strong>OpenStreetMap:</strong> tu dirección IP, al abrir el mapa.</li>
+      </ul>
+
+      <h2>Cuánto tiempo se guardan</h2>
+      <p>La sesión dura 8 horas. Lo demás se guarda mientras dure el piloto de KUPO y se borra cuando termine, o antes si lo pides. Los registros de la auditoría no se borran, porque borrar uno rompería la cadena; por eso llevan huellas. En los primeros registros el correo sigue en la base, pero sale tapado.</p>
+
+      <h2>Tus derechos</h2>
+      <ul>
+        <li>Conocer, actualizar y corregir tus datos.</li>
+        <li>Pedir prueba de la autorización que diste.</li>
+        <li>Saber cómo los hemos usado.</li>
+        <li>Retirar la autorización o pedir que los borremos, salvo que haya un deber legal de conservarlos.</li>
+        <li>Consultarlos gratis.</li>
+        <li>Quejarte ante la Superintendencia de Industria y Comercio, después de reclamarnos a nosotros.</li>
+      </ul>
+      <p>Escribe al correo de arriba y cuenta quién eres, qué pasó y dónde te respondemos. Las <strong>consultas</strong> se responden en máximo 10 días hábiles y los <strong>reclamos</strong> en máximo 15. Si necesitamos más tiempo te decimos por qué: hasta 5 días hábiles más para una consulta y 8 para un reclamo.</p>
+
+      <h2 id="normas">Qué normas sigue KUPO</h2>
+      <dl>
+        {normas.map(([norma, doc, tema, regla]) => (
+          <div><dt><a href={`${NORMOGRAMA}${doc}.htm`} rel="noopener">{norma}</a></dt><dd><strong>{tema}.</strong> {regla}</dd></div>
+        ))}
+      </dl>
+      <p>KUPO es un prototipo que ayuda a comprobar estas reglas antes de asignar y de pagar. No es un concepto jurídico, no reemplaza a SECOP ni a SIIF y no hace control fiscal. Una alerta señala un riesgo, no un fraude. La <a href="https://github.com/Fozzy3/hack-croma/blob/main/docs/legal.md" rel="noopener">explicación completa</a> dice de qué artículo sale cada regla y qué es lectura nuestra.</p>
+
+      <h2>Cambios</h2>
+      <p>Si cambia algo importante, lo publicamos aquí con su nueva fecha antes de aplicarlo.</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  .salto { position: absolute; left: -999px; }
+  .salto:focus { left: 12px; top: 12px; z-index: 5; padding: 8px 12px; background: var(--m-ink); color: var(--m-on-ink); }
+  .su-nero { background: var(--m-ink); color: var(--m-on-ink); }
+  .barra { display: flex; align-items: center; min-height: var(--m-bar); }
+  .marca { text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
+  .texto { padding-block: clamp(40px, 7vw, 88px); line-height: 1.6; }
+  .texto > * { max-width: 72ch; }
+  h1 { font-size: clamp(36px, 5vw, 60px); margin-bottom: 16px; }
+  h2 { font-size: 24px; margin: 48px 0 12px; }
+  p + p, ul + p, dl + p { margin-top: 12px; }
+  ul { padding-left: 20px; }
+  p + ul { margin-top: 12px; }
+  li + li { margin-top: 4px; }
+  a { overflow-wrap: anywhere; }
+  dl > div { display: grid; grid-template-columns: 16rem 1fr; gap: 4px 24px; padding-block: 14px; border-top: 1px solid var(--m-line); }
+  dt { font-weight: 600; }
+  @media (max-width: 640px) { dl > div { grid-template-columns: 1fr; } }
+</style>

@@ -67,6 +67,7 @@
 .entrada { display: grid; gap: .6rem; }
 .entrada textarea { min-height: 3.25rem; max-height: 10rem; font: inherit; font-size: .9375rem; resize: none; }
 .entrada .row { justify-content: space-between; }
+.datos { margin: 0; font-size: .75rem; color: var(--muted); }
 .hablar { display: flex; align-items: center; gap: .45rem; }
 .hablar svg { width: 1.05rem; height: 1.05rem; }
 

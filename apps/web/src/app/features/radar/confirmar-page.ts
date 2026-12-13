@@ -64,13 +64,14 @@ const OPCIONES = [
           @if (error(); as err) {
             <p class="notice bad" role="alert">{{ err }}</p>
           }
-          <button type="button" [disabled]="!respuesta() || enviando()" (click)="enviar()">
-            {{ enviando() ? 'Enviando…' : 'Enviar respuesta' }}
+          <button type="button" [disabled]="!respuesta() || enviando() || preparando()" (click)="enviar()">
+            {{ preparando() ? 'Preparando la foto…' : enviando() ? 'Enviando…' : 'Enviar respuesta' }}
           </button>
           @if (e.telegram) {
             <p class="muted">¿Prefieres Telegram? <a [href]="e.telegram" rel="noopener">Responde con el bot</a>.</p>
           }
-          <p class="muted">Tu respuesta es anónima: no pedimos nombre, teléfono ni cédula. {{ e.aviso }}</p>
+          <p class="muted">No pedimos nombre, teléfono ni cédula. Al enviar autorizas guardar tu respuesta, la foto si la pones y una huella de tu conexión, para no contarte dos veces. <a href="/privacidad" target="_blank">Datos personales</a></p>
+          <p class="muted">{{ e.aviso }}</p>
         }
       } @else {
         <p class="notice bad" role="alert">{{ error() ?? 'Ese código de entrega no existe o ya no sirve.' }}</p>
@@ -98,6 +99,7 @@ export class ConfirmarPage implements OnInit {
   readonly error = signal<string | null>(null);
   readonly cargando = signal(true);
   readonly enviando = signal(false);
+  readonly preparando = signal(false);
   private foto: string | null = null;
 
   async ngOnInit(): Promise<void> {
@@ -117,10 +119,13 @@ export class ConfirmarPage implements OnInit {
     if (!archivo) {
       return;
     }
+    this.preparando.set(true);
     try {
       this.foto = await achicarFoto(archivo);
     } catch {
       this.error.set('No pude leer esa foto. Prueba con otra o envía sin foto.');
+    } finally {
+      this.preparando.set(false);
     }
   }
 

@@ -169,6 +169,7 @@ button.link {
 }
 .quien { margin: .9rem .65rem 0; font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #8b949e; }
 .quien span { display: block; margin-top: .25rem; font: 400 .8125rem/1.35 var(--sans); text-transform: none; letter-spacing: 0; color: #fff; overflow-wrap: anywhere; }
+.privacidad { margin: .5rem .65rem 0; font-size: .75rem; color: #8b949e; }
 .side :focus-visible { outline-color: #8db4d9; }
 .salto { position: absolute; left: -999px; z-index: 10; padding: .6rem 1rem; background: var(--card); }
 .salto:focus { left: .75rem; top: .75rem; }

@@ -32,7 +32,7 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
     <main id="contenido" class="wrap ingresar">
       <p class="eyebrow">Control previo del gasto</p>
       <h1>Entra <em class="s">al tablero.</em></h1>
-      <p class="lead">Con Google, cada movimiento queda en la auditoría con tu correo. La demo usa datos ficticios que se reinician solos.</p>
+      <p class="lead">Con Google, cada movimiento queda en la auditoría con una huella de tu correo. La demo usa datos ficticios que se reinician solos.</p>
 
       <div class="azioni">
         <a class="btn" href="/oauth2/start?rd=%2Finicio" data-google>
@@ -45,6 +45,7 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
       </div>
 
       <p class="nota">La demo no pide cuenta y no ve lo que registran las personas que entran con Google.</p>
+      <p class="nota">Al continuar con Google autorizas al equipo de KUPO a usar tu correo para la sesión y la auditoría, según la <a href="/privacidad">política de datos personales</a>.</p>
     </main>
 
     <p class="wrap credito eyebrow">{gioconda.titulo} · {gioconda.autor}</p>
@@ -72,7 +73,7 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
     .ingresar > :nth-child(2) { animation-delay: 120ms; }
     .ingresar > :nth-child(3) { animation-delay: 240ms; }
     .ingresar > :nth-child(4) { animation-delay: 360ms; }
-    .ingresar > :nth-child(5) { animation-delay: 480ms; }
+    .ingresar > :nth-child(n + 5) { animation-delay: 480ms; }
   }
   @keyframes entra { to { opacity: 1; transform: none; filter: none; } }
 </style>
@@ -81,7 +82,8 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
   import { avviaBannerGL } from '../scripts/banner-gl';
 
   const rd = new URLSearchParams(location.search).get('rd') ?? '';
-  const destino = rd.startsWith('/') && !rd.startsWith('//') && !rd.includes('\\') && !rd.startsWith('/oauth2') ? rd : '/inicio';
+  // La misma regla de /demo en el Caddyfile: solo rutas propias, sin espacios ni controles.
+  const destino = /^\/([A-Za-z0-9][!-\[\]-~]*)?$/.test(rd) && !rd.startsWith('/oauth2') ? rd : '/inicio';
   document.querySelector<HTMLAnchorElement>('[data-google]')!.href = '/oauth2/start?rd=' + encodeURIComponent(destino);
   document.querySelector<HTMLAnchorElement>('[data-demo]')!.href = '/demo?rd=' + encodeURIComponent(destino);
 

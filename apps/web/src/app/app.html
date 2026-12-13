@@ -49,8 +49,8 @@
       }
     </div>
 
-    <label class="rol" data-tour="rol">Actúas como
-      <select #selector (change)="rol.set(selector.value)">
+    <label class="rol" data-tour="rol">{{ datosReales() && !yo()?.cargo ? 'Solo lectura' : 'Actúas como' }}
+      <select #selector [disabled]="datosReales()" (change)="rol.set(selector.value)">
         @for (c of cargos; track c[0]) {
           <option [value]="c[0]" [attr.data-hace]="c[1].hace" [selected]="c[0] === rol()">{{ c[1].nombre }}</option>
         }
@@ -68,6 +68,7 @@
       </svg>
       Salir
     </button>
+    <a class="privacidad" href="/privacidad" target="_blank">Datos personales</a>
   </aside>
 
   <main #contenido tabindex="-1">

@@ -16,8 +16,10 @@ En esta emergencia se puede contratar directo y rápido, pero **hay que justific
 | [Decreto 1420 de 2026](https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1420_2026.htm) | Contratación directa para atender el sismo | Avalado con condiciones, Sentencia C-394 de 2026 |
 | [Ley 1523 de 2012](https://cancilleria.gov.co/normograma/compilacion/docs/ley_1523_2012.htm), art. 66 | Contratos del desastre bajo reglas entre particulares; los territoriales, con el control fiscal de la urgencia manifiesta | Vigente |
 | [Ley 80 de 1993](https://cancilleria.gov.co/normograma/compilacion/docs/ley_0080_1993.htm), arts. 40 y 43 | Tope de 50 % en adiciones; envío inmediato del expediente al control fiscal | Vigente |
-| [Ley 1581 de 2012](https://cancilleria.gov.co/normograma/compilacion/docs/ley_1581_2012.htm) | Datos personales | Vigente |
-| Resolución 0075 de 2026, Contraloría | Plan especial de vigilancia, con analítica y alertas | Solo vimos prensa, no el texto |
+| [Ley 1581 de 2012](https://cancilleria.gov.co/normograma/compilacion/docs/ley_1581_2012.htm) | Datos personales: autorización, aviso (art. 12), consultas y reclamos (arts. 14 y 15) y envío a otros países (art. 26) | Vigente |
+| [Decreto 1377 de 2013](https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1377_2013.htm) | Cómo se autoriza (art. 7), política (art. 13) y aviso de privacidad (arts. 14 y 15) | Compilado en el Decreto 1074 de 2015, arts. 2.2.2.25.2.4 y 2.2.2.25.3.1 a 3.3 |
+| [Ley 1712 de 2014](https://cancilleria.gov.co/normograma/compilacion/docs/ley_1712_2014.htm) | La información pública se presume abierta (art. 3), salvo lo que dañe la intimidad (art. 18) | Vigente |
+| [Ley 527 de 1999](https://cancilleria.gov.co/normograma/compilacion/docs/ley_0527_1999.htm) | Un registro electrónico vale como prueba (art. 10); pesa si se puede comprobar su integridad (arts. 9 y 11) | Vigente |
 
 La Sentencia C-394 es del 26 de noviembre. La leímos en las notas de la compilación de la Cancillería, que citan el comunicado de prensa, no la sentencia completa.
 
@@ -58,12 +60,15 @@ Leído en la compilación de la Cancillería el 12 de diciembre de 2026. Quien c
 
 ## Datos personales
 
+- **Política y responsable.** El responsable es el equipo KUPO (lumak.colombia@lumak.co). La política está en `/privacidad` (`apps/design-system/src/pages/privacidad.astro`): qué se recoge, para qué, quién lo recibe, cuánto dura y cómo reclamar. Si cambia lo que se guarda, hay que cambiarla en el mismo commit.
+- **Autorización.** Se avisa antes de recoger: al entrar con Google, al llamar, en el asistente, en el QR y en el bot. Entendemos que seguir después del aviso es una conducta inequívoca (Decreto 1377, art. 7) **(lectura nuestra)**.
+- **Falta:** domicilio, dirección y teléfono del responsable, que pide el art. 13 del Decreto 1377; guardar prueba de cada autorización (Ley 1581, arts. 12 y 17); contratos de transmisión con los proveedores de fuera del país (Decreto 1377, art. 25); y un plazo de borrado automático para las conversaciones del asistente.
 - Cargar solo datos de empresas. Nada de cédulas, cuentas bancarias, teléfonos ni correos.
 - La auditoría es pública y no lleva el correo de quien hizo cada movimiento, sino una huella con llave secreta (`persona:…`). En los bloques de antes, el correo sale tapado.
 - Ser público no elimina las obligaciones: quien usa datos sin autorización previa igual debe cumplir la ley (art. 10).
 - Los bloques de la cadena no llevan datos personales, porque no se pueden borrar.
 - El sello de tiempo externo (freetsa.org, fuera de Colombia) solo recibe un SHA-256 de la cabeza de la cadena y la huella del estado: no es un dato personal ni permite reconstruir datos.
-- A ClickHouse Cloud, Croma y el modelo de IA no se envían datos personales: la ley limita transferirlos a otros países (art. 26).
+- A ClickHouse Cloud y Croma no se envían datos de las personas que usan KUPO. La voz sí sale del país (ElevenLabs, DeepInfra o el servicio de voz del navegador), y por eso se pide autorización antes de hablar (art. 26, literal a).
 - Antes de cada llamada a DeepInfra, un filtro determinista tapa cédulas, teléfonos y correos (`[CEDULA]`, `[TEL]`, `[EMAIL]`) y deja NIT, valores y CUFE: [blindaje.md](blindaje.md#2-datos-personales-tapados-antes-de-la-ia). El audio que va a Whisper no pasa por ese filtro.
 - La consulta de la Contraloría en Croma no recibe NIT, solo documentos de personas. Queda por fuera del mínimo.
 - **Excepción acotada: entregas de ayuda a hogares.** Para cruzar beneficiarios entre actores, el hogar entra como HMAC-SHA256 de la cédula con una sal que comparten los actores y que el servidor no conoce. La cédula se convierte en el navegador y nunca llega a la API. Es seudonimización, no anonimización: si la sal se filtra, las cédulas se recuperan en minutos, así que el seudónimo sigue siendo dato personal **(lectura nuestra)**. Qué protege y qué no: [beneficiarios.md](beneficiarios.md).
@@ -77,8 +82,8 @@ Leído en la compilación de la Cancillería el 12 de diciembre de 2026. Quien c
 - El monto menor para proveedores tardíos viene del reto, no de una norma. Debe ser una política que fija quien coordina, con criterios públicos **(lectura nuestra)**.
 - Decir "complementa a SECOP". Publicar en nuestra plataforma no reemplaza publicar allá.
 
-## Para el pitch
+## En la práctica
 
-Cómo funciona en la práctica y qué frases evitar: [como-se-paga.md](como-se-paga.md).
+Cómo se paga hoy: [como-se-paga.md](como-se-paga.md).
 
 El Decreto 1379 le asigna al gerente del Fondo Milagro tres tareas que este sistema apoya: **garantizar la trazabilidad** (art. 9, num. 10), **solicitar la orden de pago cuando se acrediten los requisitos** (num. 6; el gerente no gira) y **proponer medidas para corregir sobrecostos** (num. 9).

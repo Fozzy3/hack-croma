@@ -22,5 +22,6 @@ COPY --from=landing /build/dist/obras /srv/obras
 COPY --from=landing /build/dist/favicon.svg /srv/favicon.svg
 COPY --from=landing /build/dist/landing/index.html /srv/inicio.html
 COPY --from=landing /build/dist/ingresar/index.html /srv/ingresar.html
+COPY --from=landing /build/dist/privacidad/index.html /srv/privacidad.html
 COPY --from=build /build/dist/web/browser /srv
 USER caddy

@@ -22,8 +22,8 @@ h1{font-size:1.8rem;margin:0 0 .5rem}svg{width:16rem;height:16rem;display:block;
 .pie{font-size:.85rem;color:#444}</style></head><body>
 <h1>¿Llegó la ayuda?</h1>
 <p><strong>${escapar(que)}</strong></p>
-<p>Escanea el código con la cámara del celular y cuéntanos si llegó, si no llegó o si llegó incompleto. Es anónimo:
-no pedimos nombre, teléfono ni cédula.</p>
+<p>Escanea el código con la cámara del celular y cuéntanos si llegó, si no llegó o si llegó incompleto.
+No pedimos nombre, teléfono ni cédula.</p>
 ${limpio}
 <p class="pie">O abre: ${escapar(enlaces.web)}</p>
 ${enlaces.telegram ? `<p class="pie">Por Telegram: ${escapar(enlaces.telegram)}</p>` : ''}

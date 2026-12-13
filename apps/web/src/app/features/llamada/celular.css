@@ -33,6 +33,8 @@ svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-
 .celular[data-voz=no] { gap: .6rem; padding-block: 1.25rem .75rem; }
 
 .aviso { font-size: var(--t-small); color: #f0b4ac; }
+.datos { margin: 0; font-size: var(--t-small); color: #b7bec5; }
+.datos a { color: inherit; }
 details { width: 100%; }
 summary { padding: .5rem; color: #b7bec5; cursor: pointer; }
 .opciones { display: grid; gap: .6rem; margin-top: .5rem; text-align: left; }

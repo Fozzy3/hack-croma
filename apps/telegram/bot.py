@@ -431,12 +431,14 @@ TECLADO_UBICACION = {
     "one_time_keyboard": True,
 }
 SIN_TECLADO = {"remove_keyboard": True}
+PRIVACIDAD = "https://kupo.lumak.co/privacidad"
 PIDE_UBICACION = (
     "Veeduría ciudadana: cuéntanos si la ayuda de la emergencia no llegó, llegó incompleta, llegó en mal estado "
     "o si te cobraron por ella. Tu reporte abre una revisión de los contratos de tu municipio.\n\n"
     "1. Toca «" + BOTON_UBICACION + "» (solo usamos el municipio; guardamos la ubicación redondeada a 1 km), "
     "o escribe «municipio, departamento».\n"
-    "No guardamos tu número ni tu ID de Telegram."
+    "Con el reporte no guardamos tu número ni tu ID de Telegram, solo una huella para no contarte dos veces. "
+    "Al enviarlo autorizas ese uso: " + PRIVACIDAD
 )
 PIDE_TEXTO = "2. Ahora cuéntanos en pocas palabras qué pasó. Por ejemplo: «En mi vereda no llegó nada»."
 
@@ -501,7 +503,8 @@ TECLADO_QR = {
 TECLADO_FOTO = {"keyboard": [[{"text": SIN_FOTO}], [{"text": BOTON_CANCELAR}]], "resize_keyboard": True, "one_time_keyboard": True}
 PIDE_FOTO = (
     "¿Tienes una foto de la entrega (o del lugar donde debía llegar)? Mándala ahora o toca «" + SIN_FOTO + "».\n"
-    "Antes de guardarla le quitamos la ubicación GPS y los datos del celular. Procura que no salgan caras."
+    "Antes de guardarla le quitamos la ubicación GPS y los datos del celular. Procura que no salgan caras.\n"
+    "Al mandarla autorizas que la vea el supervisor: " + PRIVACIDAD
 )
 
 
@@ -674,7 +677,8 @@ class Bot:
                 "Hola. Soy el asistente de KUPO: respondo preguntas sobre el gasto de la emergencia "
                 "(cupo, rubros, proveedores, facturas, alertas y auditoría). Solo leo datos: no registro, "
                 f"asigno ni pago nada.\n\n{datos}\nTu ID de Telegram: {usuario}\n\n"
-                "¿La ayuda no llegó a tu vereda? Repórtalo con /reportar.\nEscribe /ayuda para ver los comandos.",
+                "¿La ayuda no llegó a tu vereda? Repórtalo con /reportar.\nEscribe /ayuda para ver los comandos.\n\n"
+                f"Si sigues, autorizas guardar el número de este chat y lo que escribas para responderte: {PRIVACIDAD}",
             )
         elif cmd == "nueva":
             self.estado.cambiar(clave, conversacion=None)

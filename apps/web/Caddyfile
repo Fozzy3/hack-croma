@@ -41,7 +41,8 @@
 
 	handle /demo {
 		import cookie_demo
-		@destino expression `{query.rd}.startsWith('/') && !{query.rd}.startsWith('//') && !{query.rd}.contains('\\')`
+		# Solo rutas propias. Sin espacios ni controles: el navegador borra un tabulador y `/<tab>/otro.com` sale del sitio.
+		@destino expression `{query.rd}.matches('^/([A-Za-z0-9][!-\\[\\]-~]*)?$')`
 		redir @destino {query.rd} 302
 		redir * /inicio 302
 	}
@@ -57,6 +58,8 @@
 		rewrite @inicio /inicio.html
 		@ingresar path /ingresar
 		rewrite @ingresar /ingresar.html
+		@privacidad path /privacidad
+		rewrite @privacidad /privacidad.html
 		try_files {path} /index.html
 		file_server
 	}
