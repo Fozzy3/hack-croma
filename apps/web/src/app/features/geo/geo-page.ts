@@ -10,11 +10,12 @@ import { Municipio, cargarMunicipios, ubicador } from '../../core/municipios';
 import { cortar } from '../../core/paginas';
 import { millones, pesos } from '../../core/pesos';
 import { Paginador } from '../../shared/paginador';
+import { Pestana, Pestanas } from '../../shared/pestanas';
+import { ESTADOS as ESTADOS_AYUDA, ORDEN_ESTADOS } from '../beneficiarios/beneficiarios';
 import { Cupo } from '../cupo/cupo.service';
 import { Veeduria, capaReportesCiudadanos } from '../veeduria/veeduria';
 import { CoberturaAyuda } from '../beneficiarios/cobertura-ayuda';
 import { RendicionMunicipio } from '../rendicion/rendicion-municipio';
-import { ProtegidoBanner } from '../alertas/protegido-banner';
 import { TresWCapa } from './tres-w';
 
 interface ContratoSecop {
@@ -45,7 +46,7 @@ const quieto = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').mat
 
 @Component({
   selector: 'app-geo-page',
-  imports: [Paginador, CoberturaAyuda, RendicionMunicipio, ProtegidoBanner, TresWCapa],
+  imports: [Paginador, Pestanas, CoberturaAyuda, RendicionMunicipio, TresWCapa],
   templateUrl: './geo-page.html',
   styleUrl: './geo-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,7 +57,8 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   private readonly gasto = inject(Gasto);
   private readonly veeduria = inject(Veeduria);
   private readonly contenedor = viewChild.required<ElementRef<HTMLDivElement>>('mapa');
-  private readonly visor = viewChild.required<ElementRef<HTMLElement>>('visor');
+  private readonly cajon = viewChild.required<ElementRef<HTMLElement>>('cajon');
+  private readonly abrir = viewChild.required<ElementRef<HTMLElement>>('abrir');
 
   readonly pesos = pesos;
   readonly millones = millones;
@@ -64,18 +66,28 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   readonly contratos = (n: number): string => `${NUMERO.format(n)} ${n === 1 ? 'contrato' : 'contratos'}`;
   readonly nombre = (m: Municipio): string => `${m[0]}, ${m[1]}`;
   readonly fecha = (dia: string): string => FECHA.format(new Date(dia));
-  readonly enPantallaCompleta = (): Element | null => document.fullscreenElement;
+  readonly estados = ESTADOS_AYUDA;
+  readonly ordenEstados = ORDEN_ESTADOS;
 
+  readonly conTabla = signal(false);
+  readonly vista = signal('contratos');
+  readonly pestanas: Pestana[] = [
+    { id: 'contratos', nombre: 'Contratos' },
+    { id: 'tresw', nombre: 'Quién hace qué' },
+    { id: 'cobertura', nombre: 'Ayuda por zona' },
+  ];
   readonly cargado = signal(false);
   readonly cargandoSecop = signal(true);
   readonly error = signal('');
   readonly errorSecop = signal('');
-  readonly completa = signal(false);
 
   readonly filtro = signal('');
   readonly soloAlertas = signal(false);
   private readonly verPropios = signal(true);
   private readonly verSecop = signal(true);
+  readonly verReportes = signal(true);
+  /** Reportes ciudadanos sin verificar; sin reportes no hay capa. */
+  readonly reportes = signal<L.LayerGroup | undefined>(undefined);
   readonly elegido = signal<Municipio | undefined>(undefined);
   /** El municipio cuya rendición de cuentas se está escuchando. */
   readonly rendicion = signal<Municipio | undefined>(undefined);
@@ -167,27 +179,32 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => this.pintar(this.lugares()));
     effect(() => this.resaltar());
+    effect(() => {
+      const capa = this.reportes();
+      if (capa && this.mapa) {
+        this.verReportes() ? capa.addTo(this.mapa) : capa.remove();
+      }
+    });
   }
 
   ngAfterViewInit(): void {
-    this.mapa = L.map(this.contenedor().nativeElement, { zoomControl: false, scrollWheelZoom: false }).setView([4.8, -75.2], 7);
+    this.mapa = L.map(this.contenedor().nativeElement, { zoomControl: false }).setView([4.8, -75.2], 7);
     this.mapa.attributionControl.setPrefix(false).setPosition('bottomleft');
     L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(this.mapa);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(this.mapa);
-    // La rueda hace zoom solo con el mapa activo; si no, atraparía el desplazamiento de la página.
-    this.mapa.on('focus', () => this.mapa?.scrollWheelZoom.enable()).on('blur', () => this.mapa?.scrollWheelZoom.disable());
     this.circulos.addTo(this.mapa);
     this.mapaListo.set(this.mapa);
     this.medidor.observe(this.contenedor().nativeElement);
     void this.cargar();
-    // Reportes ciudadanos sin verificar: capa y leyenda propias, aparte de los contratos.
-    void capaReportesCiudadanos(this.mapa, this.veeduria);
+    void capaReportesCiudadanos(this.mapa, this.veeduria).then((capa) => this.reportes.set(capa));
   }
 
   ngOnDestroy(): void {
     clearInterval(this.reloj);
     this.medidor.disconnect();
     this.mapa?.remove();
+    // Lo que llegue después (SECOP tarda) ya no tiene dónde pintarse.
+    this.mapa = undefined;
   }
 
   async cargar(): Promise<void> {
@@ -221,15 +238,19 @@ export class GeoPage implements AfterViewInit, OnDestroy {
     this.elegido.set(lugar);
     if (lugar && this.mapa) {
       const zoom = Math.max(this.mapa.getZoom(), 10);
-      this.mapa.flyTo([lugar[2], lugar[3]], zoom, { animate: !quieto(), duration: .8 });
+      // El municipio queda bajo el centro: encima va el globo con sus contratos de SECOP.
+      const centro = this.mapa.unproject(this.mapa.project([lugar[2], lugar[3]], zoom).subtract([0, 90]), zoom);
+      this.mapa.flyTo(centro, zoom, { animate: !quieto(), duration: .8 });
+      this.abrirGlobo(lugar);
     } else {
+      this.mapa?.closePopup();
       this.encuadrar(!quieto());
     }
   }
 
   ubicarEnMapa(lugar: Municipio): void {
+    this.verTabla(false);
     this.elegir(lugar);
-    this.visor().nativeElement.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' });
   }
 
   verFuente(fuente: Fuente): void {
@@ -265,8 +286,11 @@ export class GeoPage implements AfterViewInit, OnDestroy {
     }, CUADRO);
   }
 
-  pantallaCompleta(): void {
-    void (document.fullscreenElement ? document.exitFullscreen() : this.visor().nativeElement.requestFullscreen());
+  /** El foco entra con el cajón y vuelve al botón que lo abrió. */
+  verTabla(abierta: boolean): void {
+    this.rendicion.set(undefined);
+    this.conTabla.set(abierta);
+    setTimeout(() => (abierta ? this.cajon() : this.abrir()).nativeElement.focus());
   }
 
   private pausar(): void {
@@ -317,6 +341,34 @@ export class GeoPage implements AfterViewInit, OnDestroy {
       const suyo = lugar === activo || lugar === this.elegido();
       marcas.forEach((m) => m.setStyle({ weight: suyo || m.options.dashArray ? 3 : 1.25, fillOpacity: suyo ? .75 : activo ? .15 : .38 }));
     }
+  }
+
+  /** Los contratos de SECOP de mayor valor del municipio, cada uno con su ficha oficial. */
+  private abrirGlobo(lugar: Municipio): void {
+    const mayores = ordenar(this.verSecop() ? this.deSecop().filter((p) => p.url) : [], 'valor', -1).slice(0, 3);
+    if (!mayores.length) {
+      this.mapa?.closePopup();
+      return;
+    }
+    const poner = (padre: HTMLElement, etiqueta: string, texto = ''): HTMLElement => {
+      const nodo = padre.appendChild(document.createElement(etiqueta));
+      nodo.textContent = texto;
+      return nodo;
+    };
+    const caja = document.createElement('div');
+    poner(caja, 'strong', `${this.nombre(lugar)}: los de mayor valor`);
+    const lista = poner(caja, 'ul');
+    for (const p of mayores) {
+      const item = poner(lista, 'li');
+      poner(item, 'span', p.objeto).title = p.objeto;
+      const pie = poner(item, 'p', `${millones(p.valor)} · `);
+      const enlace = poner(pie, 'a', 'Ver en SECOP') as HTMLAnchorElement;
+      enlace.href = p.url!;
+      enlace.target = '_blank';
+      enlace.rel = 'noopener';
+      enlace.setAttribute('aria-label', `Ver en SECOP: ${p.objeto}`);
+    }
+    L.popup({ autoPan: false, maxWidth: 260, minWidth: 220 }).setLatLng([lugar[2], lugar[3]]).setContent(caja).openOn(this.mapa!);
   }
 
   /** Con textContent: lo que viene de SECOP nunca se interpreta como HTML. */
