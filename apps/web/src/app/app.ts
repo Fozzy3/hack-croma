@@ -5,6 +5,7 @@ import { Api, rol } from './core/api';
 import { abrirTour, alEntrar } from './core/guia';
 import { MENU, Modulo, moduloDe } from './core/modulos';
 import { PERFILES } from './core/perfiles';
+import { iniciarFavicon } from './core/favicon';
 import { Modo, rotuloModo } from './core/modo';
 import { LOCAL, Yo, datosReales, modo, rutaDeSalida, yo } from './core/sesion';
 import { Vivo } from './core/vivo';
@@ -48,6 +49,7 @@ export class App {
    * Cualquier otro error (la API caída, en local) deja entrar igual.
    */
   constructor() {
+    iniciarFavicon();
     if (this.publica) {
       return;
     }
