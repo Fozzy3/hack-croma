@@ -288,3 +288,24 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Cola sin deduplicar:** cada noche suma unas 100 propuestas, muchas del mismo hueco. Falta agrupar por tipo y variante.
 - [ ] **Hora de la corrida nocturna:** la de las 2:00 no se vio correr; solo se probó que está apagada en las pruebas.
 - [ ] **Migración V27:** solo corrió en una base de prueba. Las ramas en paralelo pueden traer V22 a V26 después: revisar la sección 16.
+
+## 26. Radar ciudadano contra entregas fantasma (QR por entrega, fotos sin EXIF, regla F10, k-anonimato)
+
+- [ ] **⚠️ Riesgo de abuso:** basta que 3 personas digan "no llegó", por el QR o por veeduría, para frenar **todos** los pagos del proveedor (F10). Los reportes de veeduría cuentan para cualquier entrega con recibido del mismo municipio, no solo para la reportada. El GET del QR solo pide `X-Rol`, que se declara y no se autentica. **Acordarlo con el equipo antes del pitch.**
+- [ ] **Navegador:** no se abrieron `/confirmar/{token}`, el botón "QR para la comunidad" de `/facturas` con su hoja imprimible, ni los "<5" en `/geo`, `/alertas` y cobertura.
+- [ ] **QR impreso:** no se escaneó con un celular. Solo se decodificó con ZXing en las pruebas.
+- [ ] **Telegram:** `/start <código>`, el teclado de respuestas y las fotos solo se probaron contra el servidor simulado.
+- [ ] **Producción:** la ruta `@radar` de Caddy y la excepción del `ApiTokenFilter` no se probaron detrás de Caddy ni de oauth2-proxy.
+- [ ] **Demo:** el QR impreso desde la demo apunta a `api-demo`. Un celular sin la cookie `hack_demo` llega a la API real y recibe 404. **Abrir `/demo` en el celular antes.**
+- [ ] **Variables de entorno:**
+  - [ ] El QR depende de `VEEDURIA_SECRETO` o `VEEDURIA_TOKEN`. Si cambian, todos los QR impresos dejan de servir. Sin ellas, los endpoints del QR dan 503.
+  - [ ] `RADAR_WEB_URL` apunta a localhost por defecto y `TELEGRAM_BOT_USUARIO` viene vacía. Ninguna está puesta en producción.
+- [ ] **Identidad por IP en la web:** vecinos detrás de la misma red cuentan como uno solo.
+- [ ] **Una sola vez por factura:** si el revisor libera la alerta `entrega_fantasma`, esa factura no la vuelve a abrir aunque lleguen reportes nuevos.
+- [ ] **Fotos:**
+  - [ ] Se pierde la orientación EXIF, así que la foto puede salir de lado.
+  - [ ] Se rechazan JPEG en CMYK, HEIC y WebP.
+  - [ ] La foto puede mostrar caras o casas.
+- [ ] **k-anonimato:** k = 5 es una propuesta. No cubre `/beneficiarios/entregas`, `/rendicion` ni los textos de las alertas, que llevan conteos exactos.
+- [ ] **Nueva dependencia:** `com.google.zxing:core:3.5.3`. El build de Docker la descarga.
+- [ ] **Migración V28:** solo corrió en bases de prueba y en la base local de desarrollo.
