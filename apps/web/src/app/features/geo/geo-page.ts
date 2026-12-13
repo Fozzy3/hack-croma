@@ -11,6 +11,7 @@ import { cortar } from '../../core/paginas';
 import { millones, pesos } from '../../core/pesos';
 import { Paginador } from '../../shared/paginador';
 import { Cupo } from '../cupo/cupo.service';
+import { Veeduria, capaReportesCiudadanos } from '../veeduria/veeduria';
 
 interface ContratoSecop {
   id_contrato: string;
@@ -49,6 +50,7 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   private readonly api = inject(Api);
   private readonly cupo = inject(Cupo);
   private readonly gasto = inject(Gasto);
+  private readonly veeduria = inject(Veeduria);
   private readonly contenedor = viewChild.required<ElementRef<HTMLDivElement>>('mapa');
   private readonly visor = viewChild.required<ElementRef<HTMLElement>>('visor');
 
@@ -169,6 +171,8 @@ export class GeoPage implements AfterViewInit, OnDestroy {
     this.circulos.addTo(this.mapa);
     this.medidor.observe(this.contenedor().nativeElement);
     void this.cargar();
+    // Reportes ciudadanos sin verificar: capa y leyenda propias, aparte de los contratos.
+    void capaReportesCiudadanos(this.mapa, this.veeduria);
   }
 
   ngOnDestroy(): void {

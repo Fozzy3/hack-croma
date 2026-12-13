@@ -62,10 +62,18 @@ class Falso(BaseHTTPRequestHandler):
             "usuario": self.headers.get("Remote-User"),
             "tipo": self.headers.get("Content-Type"),
             "cuerpo": cuerpo,
+            "cabeceras": dict(self.headers),
         })
         if s.fallos_api:
             s.fallos_api -= 1
             return self._responder(500, {"error": "x", "codigo": "error_interno"})
+        if ruta == "veeduria/reportes":
+            if s.veeduria_estado != 201:
+                return self._responder(s.veeduria_estado, {"error": "x", "codigo": "y"})
+            s.vecinos += 1
+            return self._responder(201, {"ticket": "VC-000042", "tipo": "no_llego", "tipoNombre": "No llegó",
+                                         "municipio": "Pereira", "departamento": "Risaralda", "reportes": s.vecinos,
+                                         "vecinos": s.vecinos, "contratos": 2, "nueva": s.vecinos == 1})
         if ruta == "asistente/voz/texto":
             return self._responder(200, {"texto": "¿cuánto cupo le queda a agua?"})
         if ruta == "asistente":
@@ -83,6 +91,7 @@ class Base(unittest.TestCase):
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), Falso)
         self.srv.updates, self.srv.telegram, self.srv.api = [], [], []
         self.srv.fallos_api = self.srv.fallos_telegram = 0
+        self.srv.veeduria_estado, self.srv.vecinos = 201, 0
         self.srv.audio = b"OggS" + b"\0" * 100
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{self.srv.server_port}"
@@ -94,6 +103,7 @@ class Base(unittest.TestCase):
             "ASISTENTE_API_DEMO": url + "/demo",
             "TELEGRAM_API": url,
             "TELEGRAM_DATOS": self.dir.name,
+            "VEEDURIA_TOKEN": "token-veeduria",
         }
         self.ahora = [0.0]
         self.bot = self.nuevo_bot()
@@ -107,13 +117,15 @@ class Base(unittest.TestCase):
     def nuevo_bot(self):
         return bot.Bot(bot.Config(self.env), dormir=lambda s: None, reloj=lambda: self.ahora[0])
 
-    def mandar(self, usuario, texto=None, voz=None, tipo="private"):
+    def mandar(self, usuario, texto=None, voz=None, tipo="private", ubicacion=None):
         self._id += 1
         m = {"message_id": self._id, "from": {"id": usuario}, "chat": {"id": usuario, "type": tipo}}
         if texto is not None:
             m["text"] = texto
         if voz is not None:
             m["voice"] = voz
+        if ubicacion is not None:
+            m["location"] = {"latitude": ubicacion[0], "longitude": ubicacion[1]}
         self.srv.updates.append({"update_id": self._id, "message": m})
         self.bot.ciclo(esperar=True)
 
@@ -122,6 +134,9 @@ class Base(unittest.TestCase):
 
     def preguntas(self):
         return [a for a in self.srv.api if a["ruta"] == "/asistente"]
+
+    def reportes(self):
+        return [a for a in self.srv.api if a["ruta"] == "/veeduria/reportes"]
 
 
 class Ruteo(Base):
@@ -262,6 +277,116 @@ class Voz(Base):
         self.mandar(OTRO, voz={"file_id": "f1"})
         self.assertEqual(self.srv.api, [])
         self.assertIn("2 MB", self.enviados()[-1])
+
+
+class Veeduria(Base):
+    """/reportar: abierto a todos, separado de la lista blanca del asistente, y sin IDs hacia la API."""
+
+    def envios(self):
+        return [p for m, p in self.srv.telegram if m == "sendMessage"]
+
+    def test_reportar_pide_ubicacion_con_boton_y_luego_el_texto(self):
+        self.mandar(OTRO, "/reportar")
+        pedido = self.envios()[-1]
+        boton = pedido["reply_markup"]["keyboard"][0][0]
+        self.assertTrue(boton["request_location"])
+        self.mandar(OTRO, ubicacion=(4.80123, -75.72345))
+        self.assertIn("qué pasó", self.enviados()[-1])
+        self.assertEqual(self.reportes(), [])
+        self.mandar(OTRO, "En mi vereda no llegó nada")
+        r = self.reportes()[-1]
+        self.assertEqual(r["destino"], "real")  # la veeduría va a la API real aunque no esté en la lista
+        cuerpo = json.loads(r["cuerpo"])
+        self.assertEqual(cuerpo["texto"], "En mi vereda no llegó nada")
+        self.assertEqual((cuerpo["lat"], cuerpo["lon"], cuerpo["canal"]), (4.80123, -75.72345, "telegram"))
+        self.assertEqual(r["cabeceras"]["X-Veeduria-Token"], "token-veeduria")
+        self.assertTrue(r["cabeceras"]["Idempotency-Key"].startswith("tg-"))
+        self.assertNotIn("Remote-User", r["cabeceras"])
+        respuesta = self.enviados()[-1]
+        self.assertIn("VC-000042", respuesta)
+        self.assertIn("sin verificar", respuesta)
+        self.assertIn("Pereira, Risaralda", respuesta)
+        self.assertIn("primera persona", respuesta)
+        self.assertEqual(self.envios()[-1]["reply_markup"], {"remove_keyboard": True})
+        self.assertEqual(self.preguntas(), [])  # nada de esto pasó por el asistente
+
+    def test_no_manda_el_id_del_chat_a_la_api(self):
+        self.mandar(REAL, "/reportar no llegó nada")
+        self.mandar(REAL, ubicacion=(4.8, -75.7))
+        r = self.reportes()[-1]
+        crudo = r["cuerpo"].decode() + json.dumps(r["cabeceras"])
+        self.assertNotIn(str(REAL), crudo)
+        self.assertRegex(json.loads(r["cuerpo"])["reportante"], "^[0-9a-f]{64}$")
+        # El mismo chat da la misma huella (para el límite); otro chat, otra.
+        self.mandar(REAL, "/reportar otra vez no llegó")
+        self.mandar(REAL, ubicacion=(4.8, -75.7))
+        self.mandar(OTRO, "/reportar no llegó")
+        self.mandar(OTRO, ubicacion=(4.8, -75.7))
+        huellas = [json.loads(x["cuerpo"])["reportante"] for x in self.reportes()]
+        self.assertEqual(huellas[0], huellas[1])
+        self.assertNotEqual(huellas[0], huellas[2])
+
+    def test_ubicacion_sin_comando_abre_el_reporte_y_cuenta_vecinos(self):
+        self.mandar(OTRO, ubicacion=(4.8, -75.7))
+        self.mandar(OTRO, "nos cobraron el mercado")
+        self.mandar(DEMO, "/reportar")
+        self.mandar(DEMO, ubicacion=(4.8, -75.7))
+        self.mandar(DEMO, "a mí también me cobraron")
+        self.assertEqual(len(self.reportes()), 2)
+        self.assertIn("1 vecino más lo reportó", self.enviados()[-1])
+
+    def test_municipio_escrito_en_vez_de_ubicacion(self):
+        self.mandar(OTRO, "/reportar")
+        self.mandar(OTRO, "Pereira, Risaralda")
+        self.mandar(OTRO, "llegó incompleto")
+        cuerpo = json.loads(self.reportes()[-1]["cuerpo"])
+        self.assertEqual(cuerpo["municipio"], "Pereira, Risaralda")
+        self.assertIsNone(cuerpo["lat"])
+        self.assertEqual(cuerpo["texto"], "llegó incompleto")
+
+    def test_cancelar_y_vencer(self):
+        self.mandar(OTRO, "/reportar")
+        self.mandar(OTRO, "Cancelar")
+        self.mandar(OTRO, "hola")  # ya no es parte del reporte: va al asistente
+        self.assertEqual(self.reportes(), [])
+        self.assertEqual(len(self.preguntas()), 1)
+        self.mandar(OTRO, "/reportar")
+        self.ahora[0] += bot.FLUJO_VENCE + 1
+        self.mandar(OTRO, "hola de nuevo")
+        self.assertEqual(self.reportes(), [])
+        self.assertEqual(len(self.preguntas()), 2)
+
+    def test_errores_de_la_api(self):
+        self.srv.veeduria_estado = 429
+        self.mandar(OTRO, "/reportar no llegó")
+        self.mandar(OTRO, ubicacion=(4.8, -75.7))
+        self.assertIn("última hora", self.enviados()[-1])
+        self.assertEqual(len(self.reportes()), 1)  # un 429 no se reintenta
+        self.srv.veeduria_estado = 400
+        self.mandar(OTRO, "/reportar no llegó")
+        self.mandar(OTRO, ubicacion=(0.0, -30.0))
+        self.assertIn("No pude ubicar", self.enviados()[-1])
+
+    def test_sin_token_no_llama_a_la_api(self):
+        self.env["VEEDURIA_TOKEN"] = ""
+        self.bot = self.nuevo_bot()
+        self.mandar(OTRO, "/reportar no llegó")
+        self.mandar(OTRO, ubicacion=(4.8, -75.7))
+        self.assertEqual(self.reportes(), [])
+        self.assertIn("no está activa", self.enviados()[-1])
+
+    def test_no_registra_texto_ni_ubicacion(self):
+        with self.assertLogs("telegram", level="DEBUG") as cap:
+            self.mandar(OTRO, "/reportar")
+            self.mandar(OTRO, ubicacion=(4.80123, -75.72345))
+            self.mandar(OTRO, "secreto de la vereda")
+        todo = "\n".join(cap.output)
+        for prohibido in ("secreto de la vereda", "4.80123", "75.72345", str(OTRO), "token-veeduria"):
+            self.assertNotIn(prohibido, todo)
+
+    def test_ayuda_lo_menciona(self):
+        self.mandar(OTRO, "/ayuda")
+        self.assertIn("/reportar", self.enviados()[-1])
 
 
 class SinToken(unittest.TestCase):

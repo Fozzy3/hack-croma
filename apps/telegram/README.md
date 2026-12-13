@@ -4,7 +4,8 @@ Un canal más del asistente ([contrato](../../docs/asistente.md)): pasa cada men
 
 - **Quién ve qué.** Si el ID de Telegram está en `TELEGRAM_IDS_REALES`, pregunta a `api` con `Remote-User: telegram:<id>`; si no, a `api-demo` como `demo`. `/start` le dice a cada quien qué ve y cuál es su ID.
 - **Notas de voz.** Las baja (máximo 2 MB), las transcribe con `POST /asistente/voz/texto`, muestra «🎙️ Entendí: …» y pregunta con ese texto.
-- **Comandos.** `/start`, `/nueva` (otra conversación), `/rol coordinador|actor|revisor` y `/ayuda`.
+- **Comandos.** `/start`, `/nueva` (otra conversación), `/rol coordinador|actor|revisor`, `/reportar`, `/cancelar` y `/ayuda`.
+- **Veeduría ciudadana.** `/reportar`, o compartir la ubicación, abre un reporte para todos, estén o no en la lista: pide la ubicación con el botón de Telegram (o «municipio, departamento») y qué pasó, lo manda a `POST /veeduria/reportes` de la API real y responde con el ticket y cuántos vecinos reportaron lo mismo. El ID del chat no sale del bot (va una huella) y la ubicación y el texto solo viven en memoria. Ver [docs/veeduria.md](../../docs/veeduria.md).
 - **Límites.** 10 mensajes por minuto por chat, 1000 caracteres por mensaje. Solo chats privados: en un grupo, los datos reales se verían por todos.
 - **Estado.** Conversación y rol de cada chat en `/datos/estado.json`.
 - **Logs.** Solo eventos y códigos, nunca el texto ni el token.
@@ -20,6 +21,8 @@ Un canal más del asistente ([contrato](../../docs/asistente.md)): pasa cada men
 | `ASISTENTE_API_DEMO` | `http://api-demo:8080` |
 | `API_TOKEN` | Si la API lo pide, va en `X-Api-Token` |
 | `TELEGRAM_LIMITE_MINUTO` | `10` |
+| `VEEDURIA_TOKEN` | Vacío: `/reportar` dice que no está activa |
+| `VEEDURIA_API` | `ASISTENTE_API_REAL` |
 | `TELEGRAM_DATOS` | `/datos` |
 | `TELEGRAM_API` | `https://api.telegram.org` (las pruebas lo cambian) |
 

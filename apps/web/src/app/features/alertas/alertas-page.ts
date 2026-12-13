@@ -5,6 +5,7 @@ import { apiError, rol } from '../../core/api';
 import { campos } from '../../core/formulario';
 import { Alerta, Gasto } from '../../core/gasto';
 import { pesos } from '../../core/pesos';
+import { ReportesCiudadanos } from '../veeduria/reportes-ciudadanos';
 
 const TIPOS: Record<string, string | undefined> = {
   antecedentes: 'Antecedentes',
@@ -35,7 +36,7 @@ const TIPOS: Record<string, string | undefined> = {
 
 @Component({
   selector: 'app-alertas-page',
-  imports: [DatePipe],
+  imports: [DatePipe, ReportesCiudadanos],
   templateUrl: './alertas-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

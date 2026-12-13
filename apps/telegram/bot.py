@@ -4,6 +4,7 @@ Solo librería estándar. Long polling con getUpdates, sin webhook. Contrato en
 docs/asistente.md. Los logs llevan eventos y códigos, nunca el texto ni el token.
 """
 
+import hashlib
 import json
 import logging
 import os
@@ -46,6 +47,9 @@ class Config:
         self.telegram = env.get("TELEGRAM_API", "").strip() or "https://api.telegram.org"
         self.datos = env.get("TELEGRAM_DATOS", "").strip() or "/datos"
         self.limite = int(env.get("TELEGRAM_LIMITE_MINUTO", "") or 10)
+        # Veeduría ciudadana: abierta a todos y siempre a la API real (es un reporte, no una consulta).
+        self.veeduria_api = env.get("VEEDURIA_API", "").strip() or self.api_real
+        self.veeduria_token = env.get("VEEDURIA_TOKEN", "").strip()
 
 
 def _http(req, timeout):
@@ -153,6 +157,49 @@ class Asistente:
         return (r.get("texto") or "").strip()
 
 
+class Veeduria:
+    """Cliente de POST /veeduria/reportes. Contrato en docs/veeduria.md."""
+
+    def __init__(self, base, token, api_token="", dormir=time.sleep):
+        self._url = f"{base.rstrip('/')}/veeduria/reportes"
+        self._token = token
+        self._api_token = api_token
+        self._dormir = dormir
+
+    def reportar(self, texto, lat, lon, municipio, reportante, llave):
+        cuerpo = json.dumps({"texto": texto, "lat": lat, "lon": lon, "municipio": municipio,
+                             "canal": "telegram", "reportante": reportante}).encode()
+        cabeceras = {"Content-Type": "application/json", "Accept": "application/json",
+                     "X-Veeduria-Token": self._token, "Idempotency-Key": llave}
+        if self._api_token:
+            cabeceras["X-Api-Token"] = self._api_token
+        for intento in range(1, INTENTOS + 1):
+            req = urllib.request.Request(self._url, data=cuerpo, headers=cabeceras)
+            try:
+                estado, crudo = _http(req, 30)
+            except (OSError, ValueError) as e:
+                log.warning("veeduria fallo=%s intento=%d", type(e).__name__, intento)
+                estado, crudo = None, b""
+            r = _json(crudo)
+            if estado in (200, 201):
+                return r
+            codigo = r.get("codigo") if isinstance(r, dict) else None
+            if estado is not None:
+                log.warning("veeduria estado=%s codigo=%s intento=%d", estado, codigo, intento)
+            # La Idempotency-Key hace seguro el reintento: la API no cuenta dos veces el mismo mensaje.
+            reintentable = estado is None or (estado >= 500 and estado != 503)
+            if not reintentable or intento == INTENTOS:
+                raise ErrorApi(estado or 0, codigo)
+            self._dormir(2 ** intento)
+        return {}
+
+
+def _huella(*partes):
+    """SHA-256 con el token del bot adelante, como sal: el ID del chat no sale del bot y no se adivina
+    probando IDs. La API además le aplica su propio HMAC antes de guardarlo."""
+    return hashlib.sha256(":".join(str(p) for p in partes).encode()).hexdigest()
+
+
 class Estado:
     """Conversación y rol de cada chat, en un JSON pequeño en el volumen."""
 
@@ -205,11 +252,59 @@ class Limite:
 AYUDA = (
     "Pregúntame por el gasto de la emergencia: cupo, rubros, proveedores, facturas, alertas o auditoría. "
     "Puedes escribir o mandar una nota de voz.\n\n"
+    "/reportar: cuéntanos si la ayuda no llegó a tu vereda (veeduría ciudadana, abierta a todos)\n"
     "/nueva: empieza una conversación nueva\n"
     "/rol coordinador|actor|revisor: cambia el rol con el que pregunto\n"
     "/start: qué soy y qué datos ves\n"
     "/ayuda: esta ayuda"
 )
+
+
+# ─── Veeduría ciudadana ──────────────────────────────────
+FLUJO_VENCE = 15 * 60  # segundos para terminar un /reportar
+BOTON_UBICACION = "📍 Compartir mi ubicación"
+BOTON_CANCELAR = "Cancelar"
+TECLADO_UBICACION = {
+    "keyboard": [[{"text": BOTON_UBICACION, "request_location": True}], [{"text": BOTON_CANCELAR}]],
+    "resize_keyboard": True,
+    "one_time_keyboard": True,
+}
+SIN_TECLADO = {"remove_keyboard": True}
+PIDE_UBICACION = (
+    "Veeduría ciudadana: cuéntanos si la ayuda de la emergencia no llegó, llegó incompleta, llegó en mal estado "
+    "o si te cobraron por ella. Tu reporte abre una revisión de los contratos de tu municipio.\n\n"
+    "1. Toca «" + BOTON_UBICACION + "» (solo usamos el municipio; guardamos la ubicación redondeada a 1 km), "
+    "o escribe «municipio, departamento».\n"
+    "No guardamos tu número ni tu ID de Telegram."
+)
+PIDE_TEXTO = "2. Ahora cuéntanos en pocas palabras qué pasó. Por ejemplo: «En mi vereda no llegó nada»."
+
+
+def _mensaje_veeduria(e):
+    if e.estado == 429:
+        return "Ya recibimos varios reportes tuyos en la última hora. Gracias: intenta más tarde si pasa algo nuevo."
+    if e.estado == 400:
+        return ("No pude ubicar tu municipio. Comparte la ubicación con el botón o escribe «municipio, departamento», "
+                "y vuelve a empezar con /reportar.")
+    return "No pude guardar el reporte en este momento. Intenta de nuevo con /reportar en unos minutos."
+
+
+def _recibo(r):
+    otros = max(int(r.get("vecinos") or 1) - 1, 0)
+    vecinos = (
+        "Eres la primera persona que lo reporta en las últimas 24 horas."
+        if otros == 0
+        else f"{otros} {'vecino más lo reportó' if otros == 1 else 'vecinos más lo reportaron'} en las últimas 24 horas."
+    )
+    lugar = ", ".join(x for x in (r.get("municipio"), r.get("departamento")) if x)
+    contratos = int(r.get("contratos") or 0)
+    return (
+        f"✅ Recibimos tu reporte {r.get('ticket')}.\n"
+        f"Tipo: {r.get('tipoNombre') or r.get('tipo')}. Municipio: {lugar}.\n"
+        f"{vecinos}\n"
+        f"Lo cruzamos con {contratos} {'contrato' if contratos == 1 else 'contratos'} de la emergencia en tu municipio.\n\n"
+        "Es un reporte ciudadano, sin verificar: abre una revisión, no es una acusación. Guarda el número del ticket."
+    )
 
 
 def _mensaje_error(e):
@@ -229,6 +324,10 @@ class Bot:
         self.asistente = Asistente(config.api_token, dormir)
         self.estado = Estado(config.datos)
         self.limite = Limite(config.limite, reloj=reloj)
+        self.veeduria = Veeduria(config.veeduria_api, config.veeduria_token, config.api_token, dormir)
+        self._reloj = reloj
+        # Solo en memoria: ni la ubicación ni el texto del reporte tocan el disco del bot.
+        self._flujos = {}
         self._offset = None
         self._chats = {}
         self._candado = threading.Lock()
@@ -242,10 +341,11 @@ class Bot:
         return self.c.api_demo.rstrip("/"), "demo", "demo"
 
     # ── Telegram ───────────────────────────────────────────
-    def enviar(self, chat, texto):
+    def enviar(self, chat, texto, teclado=None):
         for i in range(0, max(len(texto), 1), MAX_MENSAJE_TELEGRAM):
+            extra = {"reply_markup": teclado} if teclado is not None and i == 0 else {}
             try:
-                self.tg.llamar("sendMessage", chat_id=chat, text=texto[i:i + MAX_MENSAJE_TELEGRAM] or "…")
+                self.tg.llamar("sendMessage", chat_id=chat, text=texto[i:i + MAX_MENSAJE_TELEGRAM] or "…", **extra)
             except ErrorApi:
                 log.error("no se pudo enviar el mensaje")
                 return
@@ -280,6 +380,11 @@ class Bot:
             self.enviar(chat, "Vas muy rápido: el máximo es %d mensajes por minuto. Espera un momento." % self.c.limite)
             return
         texto = m.get("text")
+        if "location" in m:
+            return self._ubicacion(chat, m)
+        flujo = self._flujo(chat)
+        if texto is not None and flujo is not None and not texto.startswith("/"):
+            return self._paso(chat, m, flujo, texto)
         if texto is not None:
             if texto.startswith("/"):
                 return self._comando(chat, usuario, texto)
@@ -301,7 +406,16 @@ class Bot:
         cmd = partes[0][1:].split("@")[0].lower()
         arg = partes[1].lower() if len(partes) > 1 else ""
         clave = self._clave(chat, usuario)
-        log.info("evento=comando comando=%s", cmd if cmd in ("start", "nueva", "rol", "ayuda", "help") else "otro")
+        conocidos = ("start", "nueva", "rol", "ayuda", "help", "reportar", "cancelar")
+        log.info("evento=comando comando=%s", cmd if cmd in conocidos else "otro")
+        if cmd == "reportar":
+            # «/reportar no llegó nada» ya trae el texto: solo falta la ubicación.
+            resto = texto.split(maxsplit=1)[1].strip() if len(partes) > 1 else None
+            self._flujos[chat] = {"desde": self._reloj(), "texto": resto}
+            return self.enviar(chat, PIDE_UBICACION, TECLADO_UBICACION)
+        if cmd == "cancelar":
+            self._flujos.pop(chat, None)
+            return self.enviar(chat, "Listo, no enviamos nada.", SIN_TECLADO)
         if cmd == "start":
             real = self.destino(usuario)[2] == "real"
             datos = (
@@ -314,7 +428,8 @@ class Bot:
                 chat,
                 "Hola. Soy el asistente de hack-croma: respondo preguntas sobre el gasto de la emergencia "
                 "(cupo, rubros, proveedores, facturas, alertas y auditoría). Solo leo datos: no registro, "
-                f"asigno ni pago nada.\n\n{datos}\nTu ID de Telegram: {usuario}\n\nEscribe /ayuda para ver los comandos.",
+                f"asigno ni pago nada.\n\n{datos}\nTu ID de Telegram: {usuario}\n\n"
+                "¿La ayuda no llegó a tu vereda? Repórtalo con /reportar.\nEscribe /ayuda para ver los comandos.",
             )
         elif cmd == "nueva":
             self.estado.cambiar(clave, conversacion=None)
@@ -330,6 +445,61 @@ class Bot:
             self.enviar(chat, AYUDA)
         else:
             self.enviar(chat, "No conozco ese comando.\n\n" + AYUDA)
+
+    # ── Veeduría ciudadana ────────────────────────────────
+    def _flujo(self, chat):
+        flujo = self._flujos.get(chat)
+        if flujo is not None and self._reloj() - flujo["desde"] > FLUJO_VENCE:
+            self._flujos.pop(chat, None)
+            return None
+        return flujo
+
+    def _ubicacion(self, chat, m):
+        """Una ubicación compartida abre el reporte aunque no haya escrito /reportar."""
+        loc = m.get("location") or {}
+        try:
+            lat, lon = float(loc["latitude"]), float(loc["longitude"])
+        except (KeyError, TypeError, ValueError):
+            return self.enviar(chat, "No pude leer esa ubicación. Intenta de nuevo con /reportar.")
+        log.info("evento=veeduria_ubicacion")
+        flujo = self._flujo(chat) or {"desde": self._reloj(), "texto": None}
+        flujo.update(lat=lat, lon=lon, municipio=None)
+        self._flujos[chat] = flujo
+        if flujo.get("texto"):
+            return self._enviar_reporte(chat, m, flujo)
+        self.enviar(chat, PIDE_TEXTO, SIN_TECLADO)
+
+    def _paso(self, chat, m, flujo, texto):
+        if texto.strip().lower() == BOTON_CANCELAR.lower():
+            self._flujos.pop(chat, None)
+            return self.enviar(chat, "Listo, no enviamos nada.", SIN_TECLADO)
+        if len(texto) > MAX_TEXTO:
+            return self.enviar(chat, f"El mensaje es muy largo: el máximo es {MAX_TEXTO} caracteres.")
+        if "lat" not in flujo and not flujo.get("municipio"):
+            # Sin ubicación todavía: lo que escribe es el municipio.
+            log.info("evento=veeduria_municipio")
+            flujo["municipio"] = texto.strip()
+            if flujo.get("texto"):
+                return self._enviar_reporte(chat, m, flujo)
+            return self.enviar(chat, PIDE_TEXTO, SIN_TECLADO)
+        flujo["texto"] = texto.strip()
+        self._enviar_reporte(chat, m, flujo)
+
+    def _enviar_reporte(self, chat, m, flujo):
+        self._flujos.pop(chat, None)
+        if not self.c.veeduria_token:
+            log.warning("evento=veeduria_sin_token")
+            return self.enviar(chat, "La veeduría ciudadana no está activa en este momento.", SIN_TECLADO)
+        log.info("evento=veeduria_reporte")
+        try:
+            r = self.veeduria.reportar(
+                flujo["texto"], flujo.get("lat"), flujo.get("lon"), flujo.get("municipio"),
+                reportante=_huella(self.c.token, "telegram", chat),
+                llave="tg-" + _huella(self.c.token, "veeduria", chat, m.get("message_id"))[:40],
+            )
+        except ErrorApi as e:
+            return self.enviar(chat, _mensaje_veeduria(e), SIN_TECLADO)
+        self.enviar(chat, _recibo(r), SIN_TECLADO)
 
     def _responder(self, chat, usuario, texto):
         base, remoto, nombre = self.destino(usuario)
