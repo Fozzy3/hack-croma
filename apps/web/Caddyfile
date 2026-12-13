@@ -12,6 +12,17 @@
 	header Cache-Control no-store
 }
 
+# TLS poscuántico: intercambio híbrido ML-KEM-768 + X25519, con X25519 solo como respaldo para clientes viejos.
+# Con ESQUEMA=http el TLS lo termina el proxy de afuera, que debe usar las mismas curvas.
+(tls_https) {
+	tls {
+		curves x25519mlkem768 x25519
+		protocols tls1.3
+	}
+}
+(tls_http) {
+}
+
 (cabeceras) {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -23,6 +34,7 @@
 }
 
 {$ESQUEMA:https}://{$DOMINIO} {
+	import tls_{$ESQUEMA:https}
 	import cabeceras
 	# Si el front empieza a llamar a otro servicio, hay que agregarlo en connect-src.
 	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.{$DOMINIO} wss://api.{$DOMINIO} https://api.elevenlabs.io wss://api.elevenlabs.io https://livekit.rtc.elevenlabs.io wss://livekit.rtc.elevenlabs.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
@@ -66,6 +78,7 @@
 }
 
 {$ESQUEMA:https}://api.{$DOMINIO} {
+	import tls_{$ESQUEMA:https}
 	import cabeceras
 	# /vivo es un WebSocket: forward_auth lo revisa como a cualquier GET y reverse_proxy hace el upgrade solo
 	# (probado con caddy:2.11, también con encode). No necesita nada más.

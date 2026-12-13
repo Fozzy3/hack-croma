@@ -39,5 +39,6 @@
     "jsdom": "^31.2.0",
     "typescript": "~6.0.0",
     "vitest": "^4.1.12"
-  }
+  },
+  "license": "GPL-2.0-or-later"
 }
