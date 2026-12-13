@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * Radar ciudadano contra entregas fantasma (QR por orden de entrega). Se apaga con `modules.radar.enabled=false`;
- * la regla F10 de FacturaService sigue mirando las alertas `entrega_fantasma` que ya estén abiertas.
+ * la regla F10 de FacturaService sigue mirando las alertas `entrega_fantasma` que ya estén abiertas (solo retiene esa factura).
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)

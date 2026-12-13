@@ -499,3 +499,6 @@ body:has(.tecla--colgar) .tour { display: none; }
 .pie-legal a:hover { color: var(--text); text-decoration: underline; }
 .pie-legal span { margin-left: auto; }
 @media (max-width: 600px) { .pie-legal span { margin-left: 0; width: 100%; } }
+
+/* Alerta prioritaria (reporte ciudadano: la entrega no llegó) */
+.prioritaria { display: inline-block; margin-right: .5rem; padding: .1rem .45rem; font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--error, #a4332b); vertical-align: .15em; }

@@ -144,10 +144,9 @@ public class FacturaService {
         radianAntesDePagar(antes.cufe(), contrato(antes.asignacionId()).nit());
         movimientos.bloquear();
         Factura f = registrada(id);
-        Long fantasma = entregaFantasma(f.asignacionId());
-        if (fantasma != null) {
-            throw new ReglaIncumplida("F10", "%s: la factura #%d tiene la alerta abierta. Los pagos del proveedor quedan retenidos "
-                    .formatted(mensaje("F10"), fantasma) + "hasta que un supervisor la resuelva", 0).sobre("factura", id);
+        if (entregaFantasma(id)) {
+            throw new ReglaIncumplida("F10", "%s: esta factura tiene la alerta abierta y su pago queda retenido hasta que un supervisor "
+                    .formatted(mensaje("F10")) + "la resuelva. Los demás pagos del proveedor siguen", 0).sobre("factura", id);
         }
         if (!f.pendientes().isEmpty()) {
             throw new ReglaIncumplida("F5", "Pago frenado: " + f.pendientes().stream().map(Pendiente::motivo)
@@ -163,17 +162,14 @@ public class FacturaService {
     }
 
     /**
-     * F10: la comunidad dijo «no llegó» sobre una entrega del mismo proveedor que ya tenía recibido (radar ciudadano,
-     * alerta {@code entrega_fantasma}). Retiene este pago y los siguientes del proveedor, no solo el de esa factura,
-     * hasta que un supervisor la resuelva. Devuelve la factura de la alerta, o null.
+     * F10: la comunidad dijo «no llegó» sobre la entrega de esta factura, que ya tenía recibido (radar ciudadano,
+     * alerta {@code entrega_fantasma}). Retiene solo este pago, hasta que un supervisor resuelva la alerta: tres
+     * reportes sin verificar no deben bastar para congelar todo lo que se le debe a un proveedor.
      */
-    private Long entregaFantasma(long asignacionId) {
-        return jdbc.queryForList("""
-                SELECT l.factura_id FROM alerta l
-                JOIN factura f ON f.id = l.factura_id JOIN asignacion a ON a.id = f.asignacion_id
-                WHERE l.tipo = 'entrega_fantasma' AND l.estado = 'abierta'
-                  AND a.proveedor_id = (SELECT proveedor_id FROM asignacion WHERE id = ?)
-                ORDER BY l.id LIMIT 1""", Long.class, asignacionId).stream().findFirst().orElse(null);
+    private boolean entregaFantasma(long facturaId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM alerta l WHERE l.tipo = 'entrega_fantasma' AND l.estado = 'abierta'
+                               AND l.factura_id = ?)""", Boolean.class, facturaId));
     }
 
     /** Frena el pago si RADIAN tiene un endoso (037) o un reclamo (031), o si la DIAN no responde: sin verificar no se paga. */

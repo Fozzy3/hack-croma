@@ -1,7 +1,7 @@
 @let a = alerta();
 <div class="fila">
   <div class="grow">
-    <h3>{{ tipos[a.tipo] ?? a.tipo }} <span class="sobre">{{ a.sobre }}</span></h3>
+    <h3>@if (a.tipo === 'entrega_fantasma') { <span class="prioritaria">Prioritaria</span> }{{ tipos[a.tipo] ?? a.tipo }} <span class="sobre">{{ a.sobre }}</span></h3>
     <p class="muted small">{{ a.evidencia }} Abierta el {{ a.creadaEn | date: 'dd/MM/yyyy' }}.</p>
     <div role="status">
       @if (explicacion(); as texto) {

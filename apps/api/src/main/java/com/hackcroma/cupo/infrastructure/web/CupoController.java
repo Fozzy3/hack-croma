@@ -1,6 +1,7 @@
 package com.hackcroma.cupo.infrastructure.web;
 
 import com.hackcroma.cupo.application.CupoService;
+import com.hackcroma.cupo.domain.MetricaReto;
 import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.Cuadre;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
@@ -35,6 +36,12 @@ public class CupoController {
 
     public CupoController(CupoService cupo) {
         this.cupo = cupo;
+    }
+
+    /** La métrica de éxito del reto, al instante: % del gasto con proveedor validado, rubro, factura y recibido. */
+    @GetMapping("/metricas/reto")
+    public MetricaReto metricaReto() {
+        return cupo.metricaReto();
     }
 
     @GetMapping("/cuadre")

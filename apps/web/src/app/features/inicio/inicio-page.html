@@ -16,6 +16,27 @@
   }
 </header>
 
+@if (metrica(); as m) {
+  <section class="metrica-reto" aria-labelledby="metrica-t" data-tour="metrica">
+    <div class="metrica-reto__cifra">
+      <p class="metrica-reto__ceja" id="metrica-t">La métrica del reto</p>
+      <p class="metrica-reto__valor">{{ m.porcentaje === null ? '—' : m.porcentaje + ' %' }}</p>
+    </div>
+    <div class="metrica-reto__texto">
+      <p><strong>del gasto tiene proveedor validado, rubro aprobado, factura y recibido.</strong> Meta: 100 %.</p>
+      <p class="muted small">
+        @if (m.facturado > 0) {
+          {{ pesos(m.conSoportes) }} de {{ pesos(m.facturado) }} facturados. Lo pagado, {{ pesos(m.pagado) }}, siempre
+          tiene los cuatro: sin ellos no se puede pagar.
+        } @else {
+          Todavía no hay facturas en contratos aceptados.
+        }
+        Se recalcula con cada registro.
+      </p>
+    </div>
+  </section>
+}
+
 <ol class="proceso">
   @for (e of proceso; track e.nombre; let i = $index) {
     <li class="etapa" [attr.data-tour]="i === 0 ? 'etapas' : null" [class.hecha]="etapas()?.[i]?.estado === 'hecho'">
