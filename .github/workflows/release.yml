@@ -23,6 +23,7 @@ jobs:
           - { nombre: web, contexto: apps, archivo: apps/web/Dockerfile }
           - { nombre: db, contexto: docker/postgres }
           - { nombre: demo, contexto: ., archivo: docker/demo/Dockerfile }
+          - { nombre: real, contexto: ., archivo: docker/real/Dockerfile }
           - { nombre: telegram, contexto: apps/telegram }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

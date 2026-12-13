@@ -139,6 +139,14 @@ button.link:hover { text-decoration-color: currentColor; }
   font-weight: 600; font-size: 1.125rem; letter-spacing: -.02em;
 }
 .brand svg { width: 1.75rem; height: 1.75rem; color: #fff; }
+/* De dónde salen los datos: reales (SECOP/RUES, con Google) o ficticios (demo). Discreto, bajo la marca. */
+.modo-datos {
+  margin: -1rem .65rem 1.25rem; padding: .25rem .5rem; width: fit-content; max-width: 100%;
+  font: 500 .6875rem/1.35 var(--mono); letter-spacing: .02em; color: #b7bec5;
+  border: 1px solid #5b636b; border-radius: var(--r-control);
+}
+.modo-datos--real { color: #8db4d9; border-color: #8db4d9; }
+@media (max-width: 860px) { .modo-datos { margin: 0; } }
 .nav { display: flex; flex-direction: column; gap: .15rem; }
 .nav a {
   display: flex; align-items: center; gap: .6rem;

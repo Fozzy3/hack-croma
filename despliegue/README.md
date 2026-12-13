@@ -2,7 +2,7 @@
 
 Caddy recibe el tráfico, saca los certificados y sirve el front; la API y Postgres quedan en la red interna. ClickHouse no va: la API no lo usa.
 
-> **Antes de abrirlo al público:** se entra con Google o con «Probar la demo», pero el rol (coordinador, actor o revisor) se elige en pantalla. Cualquiera que entre puede registrar movimientos. Úsalo solo con datos ficticios.
+> **Antes de abrirlo al público:** se entra con Google o con «Probar la demo», pero el rol (coordinador, actor o revisor) se elige en pantalla. Cualquiera que entre puede registrar movimientos, también sobre la base con datos reales (ver [Datos reales](#datos-reales)).
 
 ## Qué hace falta
 
@@ -17,7 +17,7 @@ Caddy recibe el tráfico, saca los certificados y sirve el front; la API y Postg
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-El workflow `release` construye las imágenes `api`, `web`, `db` y `demo`, las publica en GHCR con su SBOM y las firma. La primera vez GitHub las crea privadas: hay que hacerlas públicas en *Packages* o iniciar sesión en la VM con `docker login ghcr.io`.
+El workflow `release` construye las imágenes `api`, `web`, `db`, `demo`, `real` y `telegram`, las publica en GHCR con su SBOM y las firma. La primera vez GitHub las crea privadas: hay que hacerlas públicas en *Packages* o iniciar sesión en la VM con `docker login ghcr.io`.
 
 Sin el workflow, las imágenes se construyen a mano desde la raíz del repo:
 
@@ -26,6 +26,7 @@ docker build -t hack/api:0.1.0 apps/api
 docker build -t hack/web:0.1.0 -f apps/web/Dockerfile apps
 docker build -t hack/db:0.1.0 docker/postgres
 docker build -t hack/demo:0.1.0 -f docker/demo/Dockerfile .
+docker build -t hack/real:0.1.0 -f docker/real/Dockerfile .
 docker build -t hack/telegram:0.1.0 apps/telegram
 ```
 
@@ -51,7 +52,8 @@ En el `.env` se llenan al menos:
 | `OAUTH2_PROXY_COOKIE_SECRET` | `openssl rand -base64 32 \| tr -- '+/' '-_'` |
 | `API_TOKEN` | Vacío: el navegador no lo manda y Caddy ya exige sesión |
 | `LLAMADAS_ELEVENLABS`, `ELEVENLABS_AGENT_ID` | Opcionales: sin ellas habla la voz del celular ([detalle](../docs/llamada.md)) |
-| `ANALISIS_DB_*`, `DEEPINFRA_API_KEY` | Opcionales: sin ellas esos módulos responden 503 |
+| `ANALISIS_DB_*` | La bodega de datos abiertos. Sin ella el análisis responde 503 y la base de Google queda vacía ([Datos reales](#datos-reales)) |
+| `DEEPINFRA_API_KEY` | Opcional: sin ella la IA responde 503 |
 
 ## 3. Verificar la firma (opcional)
 
@@ -74,12 +76,49 @@ Debe responder `"status":"UP"`. Si algo falla: `docker compose logs api` o `dock
 
 La página `/ingresar` ofrece dos entradas:
 
-- **Google.** oauth2-proxy guarda la sesión en una cookie cifrada para `DOMINIO` y sus subdominios. Caddy le pregunta por cada petición a `api.DOMINIO` y, si vale, le pasa a la API el correo en `Remote-User`. La API lo agrega a cada bloque de la auditoría y lo muestra en `/yo`. El rol se sigue eligiendo en la página.
-- **Demo.** `/demo` deja la cookie `hack_demo` y Caddy manda esas peticiones a `api-demo`, la misma imagen sobre la base `DEMO_DB`. El contenedor `demo` la llena con `scripts/demo.sh`, guarda una plantilla y la restaura cada `DEMO_REINICIO_HORAS`. Lo que se haga en la demo no toca la base principal.
+- **Google.** oauth2-proxy guarda la sesión en una cookie cifrada para `DOMINIO` y sus subdominios. Caddy le pregunta por cada petición a `api.DOMINIO` y, si vale, le pasa a la API el correo en `Remote-User`. La API lo agrega a cada bloque de la auditoría y lo muestra en `/yo`. El rol se sigue eligiendo en la página. Esa API (`api`) corre con `MODO_DATOS=real`: **solo datos reales**.
+- **Demo.** `/demo` deja la cookie `hack_demo` y Caddy manda esas peticiones a `api-demo`, la misma imagen sobre la base `DEMO_DB` y con `MODO_DATOS=demo`. El contenedor `demo` la llena con `scripts/demo.sh` (datos ficticios), guarda una plantilla y la restaura cada `DEMO_REINICIO_HORAS`. Lo que se haga en la demo no toca la base principal.
 
 Sin sesión, la API responde 401 con `codigo: sin_sesion` y el front manda a `/ingresar`. La landing, `/ingresar`, los archivos del front y `/health` son públicos. Caddy borra cualquier `Remote-User` que mande el navegador y la API no publica puertos, así que solo cree lo que escribe Caddy.
 
 Para el cliente de Google: en Google Cloud, una credencial OAuth de tipo aplicación web con `https://DOMINIO/oauth2/callback` como URI de redirección, y el dominio entre los autorizados de la pantalla de consentimiento. Con los scopes `openid email profile` no hace falta verificación.
+
+## Datos reales
+
+Quien entra con Google ve solo datos reales; solo la demo tiene datos ficticios. Lo separa `MODO_DATOS`, que `compose.yml` fija por servicio:
+
+| Servicio | `MODO_DATOS` | Base | Qué tiene |
+|---|---|---|---|
+| `api` (Google) | `real` | `POSTGRES_DB` | El escenario real del sismo, cargado por el servicio `real` |
+| `api-demo` («Probar la demo») | `demo` | `DEMO_DB` | La demo ficticia de `scripts/demo.sh`, igual que antes |
+
+`GET /modo` responde `{modo, fuente, corte}`. La web lo lee al entrar y pone en la barra lateral «Datos reales · SECOP/RUES (corte …)» o «Demo con datos ficticios». El corte es el de `core.corte` en la bodega o, si no lo trae, la firma del contrato del sismo más reciente.
+
+En modo `real` la API rechaza con **409 `solo_en_demo`** todo lo que inventa datos: la demo sintética de entregas (`POST /beneficiarios/demo`), la llamada a las familias con respuestas simuladas (`POST /facturas/{id}/llamadas`), inscribir empresas ficticias (NIT `999…`) y guardar comparaciones de colusión con ellas. La web esconde esos botones, el tour de la demo y los ejemplos con empresas ficticias. Los simulacros (`/demo/ataques`, `/demo/reputacion`, `/demo/redteam`) siguen en los dos modos: se revierten y no tocan los datos del negocio. El agente atacante guarda el resumen de sus corridas y su cola de propuestas, y el panel las marca como simulacro.
+
+**Carga automática.** El servicio `real` (imagen `docker/real`) espera a que `api` esté sana y:
+
+1. Si la API no tiene la bodega (`ANALISIS_DB_*` vacías o sin respuesta: `/analisis/estado` no dice `configurado: true`), lo escribe en el log y no hace nada. La base principal queda vacía; nunca se llena con datos ficticios.
+2. Si la base principal ya tiene actores, no hace nada. Nunca vuelve a cargar sobre datos.
+3. Si está vacía, corre `scripts/escenario_sismo.py` contra `http://api:8080` una sola vez: las 5 entidades que más contrataron por el sismo como actores, sus compromisos reales, rubros por UNSPSC, los proveedores con su matrícula, CIIU y dirección del RUES, una asignación por contrato y, en los aceptados, las facturas que SECOP II publica en su plan de pagos (número, fecha, valor y CUFE reales). Todo entra por la API, con las reglas del control previo y sellado en la auditoría. En local tardó unos 25 minutos: cada proveedor se verifica contra la bodega (unos 20 s cada uno) y las escrituras tienen límite por minuto.
+
+Con el corte del 7 de diciembre quedaron 5 actores, 6 rubros, 65 proveedores (47 aprobados, 18 en revisión) y 78 asignaciones: 55 bloqueadas (45 por el tope de la fase, U2, y 10 por proveedor sin aprobar, P1) y 23 en revisión (sin precio de referencia). Ninguna queda aceptada sola, así que la carga inicial no trae facturas: el script no decide por el revisor. Cuando un revisor libere contratos, las facturas reales de esos contratos se cargan con:
+
+```bash
+docker compose run --rm --entrypoint python real -I /real/escenario_sismo.py --api http://api:8080 --solo-facturas
+```
+
+No repite un CUFE ya registrado. Las facturas quedan con la alerta «ya se cobró en SECOP» (es cierto: SECOP ya las pagó) y esperando el recibido.
+
+Al terminar escribe un resumen (`docker compose logs real`) y se queda en espera. No inventa beneficiarios, llamadas, recibidos ni reportes ciudadanos: esas pantallas empiezan vacías y lo dicen («Aún no hay … reales»).
+
+Si la carga falló a medias, no se repite sola. Para empezar de nuevo, con una copia antes:
+
+```bash
+docker compose stop api real
+docker compose exec -T db sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+docker compose up -d --wait
+```
 
 ## Bot de Telegram
 

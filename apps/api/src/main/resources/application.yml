@@ -91,6 +91,13 @@ app:
     base-asignacion-directa: ${FASES_BASE:1500000000}
     justificacion-reforzada: ${FASES_JUSTIFICACION_REFORZADA:150}
 
+# ─── Modo de datos ──────────────────────────────────────────────────────────
+# `real`: la base tiene solo datos reales (cargados desde la bodega por el servicio `real` del despliegue) y se
+# rechaza con 409 `solo_en_demo` todo lo que inventa datos (entregas sintéticas, llamadas simuladas, empresas 999…).
+# `demo`: datos ficticios, como «Probar la demo». En el despliegue `api` va en real y `api-demo` en demo. GET /modo.
+kupo:
+  modo-datos: ${MODO_DATOS:demo}
+
 # ─── Módulos ────────────────────────────────────────────────────────────────
 # Cada uno se apaga entero (beans y endpoints) sin tocar código. Las migraciones
 # Flyway corren igual: para sacar un módulo de raíz, borrá su paquete y su .sql.

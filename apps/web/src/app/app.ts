@@ -4,7 +4,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Api, ROLES, rol } from './core/api';
 import { abrirAyuda, abrirTour, alEntrar } from './core/guia';
 import { PERFILES } from './core/perfiles';
-import { LOCAL, Yo, rutaDeSalida, yo } from './core/sesion';
+import { Modo, rotuloModo } from './core/modo';
+import { LOCAL, Yo, datosReales, modo, rutaDeSalida, yo } from './core/sesion';
 import { AsistentePanel } from './features/asistente/asistente-panel';
 import { Fumo } from './shared/fumo';
 import { PrimerosPasos } from './shared/primeros-pasos';
@@ -25,6 +26,9 @@ export class App {
   readonly roles = ROLES;
   readonly rol = rol;
   readonly yo = yo;
+  readonly modo = modo;
+  readonly datosReales = datosReales;
+  readonly rotuloModo = computed(() => rotuloModo(modo()));
 
   readonly perfil = computed(() => PERFILES[rol()]);
 
@@ -41,7 +45,10 @@ export class App {
     if (this.publica) {
       return;
     }
-    inject(Api).get<Yo>('/yo').then(
+    const api = inject(Api);
+    // Una vez: el distintivo de la cabecera y qué se esconde con datos reales. Si falla, todo queda como antes.
+    api.get<Modo>('/modo').then((m) => modo.set(m), () => undefined);
+    api.get<Yo>('/yo').then(
       (y) => {
         yo.set(y);
         alEntrar();

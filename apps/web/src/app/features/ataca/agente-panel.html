@@ -6,6 +6,8 @@
       <p class="muted">Cada noche genera cientos de fraudes distintos (fraccionar compras, sobrecostos, cotizaciones
         calcadas, facturas repetidas, empresas de papel…) y los corre contra las mismas reglas, en simulacros que se
         borran. Lo que pasa no se esconde: va a la cola para que el revisor decida la regla que lo cierra.</p>
+      <p class="small"><span class="badge">Simulacro</span> Las cifras, intentos y propuestas de este panel son fraudes
+        inventados por el agente: no son contratos, facturas ni datos de la emergencia.</p>
     </div>
     <button type="button" class="agente__boton" [disabled]="corriendo()" (click)="lanzar()">
       {{ corriendo() ? 'Atacando…' : 'Lanzar ráfaga en vivo (' + rafaga + ')' }}

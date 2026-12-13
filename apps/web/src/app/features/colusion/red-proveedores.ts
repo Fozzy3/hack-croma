@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 
 import { Api, apiError } from '../../core/api';
+import { datosReales } from '../../core/sesion';
 import { BANDERAS, Nodo, Red, VINCULOS, acomodar, etiqueta, soloCotizan } from './red';
 
 const ANCHO = 100;
@@ -26,7 +27,9 @@ const ALTO = 80;
       </div>
       <div class="row">
         <button [disabled]="cargando()">{{ cargando() ? 'Buscando…' : 'Ver red' }}</button>
-        <button type="button" class="link" (click)="cargar('999000001')">Ejemplo con empresas ficticias</button>
+        @if (!datosReales()) {
+          <button type="button" class="link" (click)="cargar('999000001')">Ejemplo con empresas ficticias</button>
+        }
       </div>
     </form>
 
@@ -125,7 +128,7 @@ const ALTO = 80;
           se comparan por huella; ni el documento ni el número salen del servidor.</p>
       } @else if (!cargando() && !error()) {
         <p class="empty">Escribe un NIT para ver con qué empresas comparte representante legal, socios, teléfono o
-          dirección, y con cuáles ha cotizado. Prueba con el ejemplo: cuatro empresas ficticias forman un anillo.</p>
+          dirección, y con cuáles ha cotizado.{{ datosReales() ? '' : ' Prueba con el ejemplo: cuatro empresas ficticias forman un anillo.' }}</p>
       }
     </div>
   `,
@@ -172,6 +175,7 @@ export class RedProveedores implements OnInit {
   /** NIT con el que arranca (por ejemplo, desde /proveedores). */
   readonly nit = input<string | null | undefined>(null);
 
+  readonly datosReales = datosReales;
   readonly ancho = ANCHO;
   readonly alto = ALTO;
   readonly vinculos = VINCULOS;

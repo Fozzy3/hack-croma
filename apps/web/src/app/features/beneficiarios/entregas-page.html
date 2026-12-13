@@ -124,7 +124,7 @@
       </table>
     </div>
   } @else {
-    <p class="empty">Todavía no hay lotes.</p>
+    <p class="empty">{{ datosReales() ? 'Aún no hay lotes reales: los registran los actores con sus entregas.' : 'Todavía no hay lotes.' }}</p>
   }
 </section>
 
@@ -143,10 +143,11 @@
       </table>
     </div>
   } @else {
-    <p class="empty">Todavía no hay entregas.</p>
+    <p class="empty">{{ datosReales() ? 'Aún no hay entregas reales. Las bases abiertas no traen hogares atendidos: las registra cada actor.' : 'Todavía no hay entregas.' }}</p>
   }
 </section>
 
+@if (!datosReales()) {
 <section class="card" aria-labelledby="t-demo">
   <div class="card-head"><h2 id="t-demo">Demo sintética</h2></div>
   <p class="muted">Carga tres actores entregando en Pereira, Dosquebradas y Santa Rosa de Cabal, con duplicados y una vereda sin
@@ -156,3 +157,4 @@
   </div>
   <p role="status">{{ demo() }}</p>
 </section>
+}

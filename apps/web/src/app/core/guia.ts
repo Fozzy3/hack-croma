@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 
-import { yo } from './sesion';
+import { datosReales, yo } from './sesion';
 
 /**
  * Las dos guías del app: «Primeros pasos» (la interfaz, una vez por navegador) y el tour del
@@ -45,7 +45,7 @@ export function abrirTour(paso = 'bienvenida'): void {
 }
 
 function ofrecerTour(): void {
-  if (yo()?.demo && tour() === 'cerrado' && !ayuda()) {
+  if (yo()?.demo && !datosReales() && tour() === 'cerrado' && !ayuda()) {
     sessionStorage.setItem(OFRECIDO, '1');
     tour.set('oferta');
   }

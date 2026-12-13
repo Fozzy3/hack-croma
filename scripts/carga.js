@@ -30,6 +30,9 @@ const rubro = (id) => http.get(`${API}/cuadre`).json('rubros').find((r) => r.id 
 const ultimo = (ruta) => Math.max(...http.get(API + ruta).json().map((x) => x.id));
 
 export function setup() {
+  // Crea actores, rubros y un proveedor inventados: nunca contra una API con datos reales (MODO_DATOS=real).
+  const modo = http.get(`${API}/modo`);
+  if (modo.status === 200 && modo.json('modo') === 'real') exec.test.abort('la API sirve datos reales: la carga solo va contra una de demo');
   // Sin precio de referencia el contrato va a revisión y no usa cupo: no habría nada que medir.
   const precios = http.get(`${API}/analisis/precios?item=${__ENV.ITEM || 'cemento'}`);
   const referencia = precios.status === 200 && precios.json()[0];

@@ -5,6 +5,7 @@ import * as L from 'leaflet';
 import { Api, apiError } from '../../core/api';
 import { AlertaAyuda, Cobertura, ESTADOS, ORDEN_ESTADOS, TIPOS, lugar } from './beneficiarios';
 import { aproximar, verConteo } from '../../core/conteo';
+import { datosReales } from '../../core/sesion';
 
 const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 
@@ -97,7 +98,7 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
           </ul>
         }
       } @else if (cargado()) {
-        <p class="empty">Todavía no hay zonas ni entregas registradas.</p>
+        <p class="empty">{{ datosReales() ? 'Aún no hay zonas ni entregas reales: las registran los actores en Entregas.' : 'Todavía no hay zonas ni entregas registradas.' }}</p>
       } @else {
         <p class="empty" role="status">Cargando…</p>
       }
@@ -124,6 +125,7 @@ export class CoberturaAyuda implements OnInit, OnDestroy {
   readonly alertas = signal<AlertaAyuda[]>([]);
   readonly cargado = signal(false);
   readonly error = signal('');
+  readonly datosReales = datosReales;
   readonly sinteticas = computed(() => this.zonas().some((z) => z.sintetica));
 
   private readonly capa = L.layerGroup();

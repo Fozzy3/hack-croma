@@ -13,6 +13,10 @@
       </svg>
       KUPO
     </p>
+    @if (rotuloModo(); as texto) {
+      <p class="modo-datos" [class.modo-datos--real]="datosReales()" role="note"
+         [title]="datosReales() ? 'Contratos, entidades y empresas de los datos abiertos de SECOP II y el RUES. Nada inventado.' : 'Datos inventados que comparten todos los visitantes y se reinician solos.'">{{ texto }}</p>
+    }
 
     <nav class="nav" aria-label="Principal" data-tour="menu">
       <a routerLink="/cupo" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/cupo')">
@@ -123,7 +127,7 @@
         </svg>
         Ayuda
       </button>
-      @if (yo()?.demo) {
+      @if (yo()?.demo && !datosReales()) {
         <button type="button" class="guia-boton" (click)="abrirTour()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -173,7 +177,7 @@
     <router-outlet />
   </main>
   <app-timbre />
-  @if (yo()?.demo) {
+  @if (yo()?.demo && !datosReales()) {
     <app-tour />
   }
 </div>

@@ -1,6 +1,8 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+
+import { Modo } from './modo';
 
 /** En local no hay proxy ni login: la API responde sin correo y nada redirige. */
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -12,6 +14,12 @@ export interface Yo {
 
 /** Quién está conectado, según `/yo`. `null` mientras no ha respondido. */
 export const yo = signal<Yo | null>(null);
+
+/** Qué datos sirve la API, según `/modo`. `null` mientras no ha respondido o si la API es anterior. */
+export const modo = signal<Modo | null>(null);
+
+/** Con datos reales se esconde todo lo que crea registros inventados (tour, demo sintética, ejemplos ficticios). */
+export const datosReales = computed(() => modo()?.modo === 'real');
 
 export function aIngresar(): void {
   location.assign('/ingresar?rd=' + encodeURIComponent(location.pathname + location.search));

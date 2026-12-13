@@ -10,6 +10,7 @@ import com.hackcroma.beneficiarios.domain.Entregas.Lote;
 import com.hackcroma.beneficiarios.domain.Entregas.Registro;
 import com.hackcroma.beneficiarios.domain.Entregas.SolicitudLote;
 import com.hackcroma.beneficiarios.domain.Entregas.Zona;
+import com.hackcroma.shared.modo.ModoDatos;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,11 +42,13 @@ public class BeneficiariosController {
     private final BeneficiariosService servicio;
     private final DemoBeneficiarios demo;
     private final ObjectMapper json;
+    private final ModoDatos modo;
 
-    public BeneficiariosController(BeneficiariosService servicio, DemoBeneficiarios demo, ObjectMapper json) {
+    public BeneficiariosController(BeneficiariosService servicio, DemoBeneficiarios demo, ObjectMapper json, ModoDatos modo) {
         this.servicio = servicio;
         this.demo = demo;
         this.json = json;
+        this.modo = modo;
     }
 
     /** Lo que la página necesita para armar el formulario. */
@@ -128,10 +131,11 @@ public class BeneficiariosController {
         return servicio.alertas();
     }
 
-    /** Carga los datos SINTÉTICOS de la demo (una sola vez). */
+    /** Carga los datos SINTÉTICOS de la demo (una sola vez). Con MODO_DATOS=real responde 409 `solo_en_demo`. */
     @PostMapping("/demo")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> cargarDemo(@RequestHeader("X-Rol") String rol) {
+        modo.soloEnDemo("la carga de entregas sintéticas");
         return demo.cargar(rol);
     }
 }

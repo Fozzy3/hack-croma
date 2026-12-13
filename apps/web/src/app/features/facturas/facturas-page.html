@@ -55,7 +55,9 @@
                   <button type="button" class="ghost" [attr.aria-label]="'Registrar recibido de la factura ' + f.numero"
                           (click)="abrirRecibido(f)">Registrar recibido</button>
                 }
-                @if (f.nivel === 'amarillo' && f.recibida >= f.cantidad && !beneficiarios(f)) {
+                @if (f.nivel === 'amarillo' && f.recibida >= f.cantidad && !beneficiarios(f) && datosReales()) {
+                  <p class="muted small">La llamada a las familias usa respuestas simuladas: solo está en la demo.</p>
+                } @else if (f.nivel === 'amarillo' && f.recibida >= f.cantidad && !beneficiarios(f)) {
                   <button type="button" [disabled]="enviando()"
                           [attr.aria-label]="'Llamar a beneficiarios de la factura ' + f.numero"
                           (click)="llamar(f)">Llamar a beneficiarios</button>
@@ -79,7 +81,7 @@
             }
           </li>
         } @empty {
-          <li class="empty">No hay facturas. Aquí quedan también las que el control bloquea.</li>
+          <li class="empty">{{ datosReales() ? 'Aún no hay facturas reales. Se cargan las que SECOP II publica con su CUFE; aquí quedan también las que el control bloquea.' : 'No hay facturas. Aquí quedan también las que el control bloquea.' }}</li>
         }
       </ul>
     </section>

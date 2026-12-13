@@ -4,6 +4,7 @@ import { Api, apiError, rol } from '../../core/api';
 import { campos, haceDias, hoy } from '../../core/formulario';
 import { Factura, Gasto } from '../../core/gasto';
 import { aPesos, pesos } from '../../core/pesos';
+import { datosReales } from '../../core/sesion';
 import { Asignacion, Cupo } from '../cupo/cupo.service';
 import { EnlacesQr, hojaQr } from '../radar/hoja-qr';
 import { FacturaLeida, leerFactura } from './factura-xml';
@@ -36,6 +37,8 @@ export class FacturasPage implements OnInit, OnDestroy {
   private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
 
   readonly pesos = pesos;
+  /** La llamada trae cuatro respuestas simuladas: con datos reales no se ofrece. */
+  readonly datosReales = datosReales;
   readonly haceDias = haceDias;
   readonly hoy = hoy();
   readonly rol = rol;

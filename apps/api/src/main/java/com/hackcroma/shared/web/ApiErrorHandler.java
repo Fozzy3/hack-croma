@@ -2,6 +2,7 @@ package com.hackcroma.shared.web;
 
 import com.hackcroma.alertas.application.IntentosBloqueados;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
+import com.hackcroma.shared.modo.ModoDatos;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Map;
@@ -77,6 +78,12 @@ public class ApiErrorHandler {
         } catch (RuntimeException falla) {
             log.warn("no se pudo contar el intento bloqueado", falla);
         }
+    }
+
+    /** Con MODO_DATOS=real no se carga nada inventado: la demo vive en otra instancia. */
+    @ExceptionHandler(ModoDatos.SoloEnDemo.class)
+    public ResponseEntity<Map<String, Object>> soloEnDemo(ModoDatos.SoloEnDemo e) {
+        return CodigoError.SOLO_EN_DEMO.respuesta(e.getMessage());
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, TypeMismatchException.class})
