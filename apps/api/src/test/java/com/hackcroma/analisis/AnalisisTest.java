@@ -35,7 +35,7 @@ class AnalisisTest {
         assertThat(AnalisisService.normalizarNit("9001234567")).isEqualTo("900123456");
         assertThat(AnalisisService.normalizarNit("800123456")).isEqualTo("800123456");
         // una cédula no es un NIT de empresa: no se consulta (Ley 1581)
-        assertThatThrownBy(() -> AnalisisService.normalizarNit("1077975304")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> AnalisisService.normalizarNit("1020304050")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> AnalisisService.normalizarNit("")).isInstanceOf(IllegalArgumentException.class);
     }
 

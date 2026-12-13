@@ -30,8 +30,8 @@ public class AnalisisService {
     private static final int MAX_LIMIT = 200;
 
     private final AnalisisDb db;
-    private List<Map<String, Object>> sismo;
-    private Instant sismoLeido;
+    private volatile List<Map<String, Object>> sismo;
+    private volatile Instant sismoLeido;
 
     public AnalisisService(AnalisisDb db) {
         this.db = db;
@@ -223,10 +223,15 @@ public class AnalisisService {
      */
     public synchronized List<Map<String, Object>> contratosSismo() {
         if (sismo == null || sismoLeido.isBefore(Instant.now().minus(Duration.ofHours(1)))) {
-            sismo = db.list("SELECT * FROM mart.v_contratos_sismo ORDER BY valor DESC NULLS LAST, id_contrato", Map.of());
-            sismoLeido = Instant.now();
+            refrescarSismo();
         }
         return sismo;
+    }
+
+    /** Sin candado a propósito: mientras el precalentado lee, los demás siguen con lo que ya estaba en caché. */
+    public void refrescarSismo() {
+        sismo = db.list("SELECT * FROM mart.v_contratos_sismo ORDER BY valor DESC NULLS LAST, id_contrato", Map.of());
+        sismoLeido = Instant.now();
     }
 
     private static BigDecimal sumar(List<Map<String, Object>> contratos) {

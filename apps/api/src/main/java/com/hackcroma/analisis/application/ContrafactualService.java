@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
@@ -151,7 +152,7 @@ public class ContrafactualService {
 
     private final AnalisisService analisis;
     private final AnalisisDb db;
-    private final Map<LocalDate, Calculo> cache = new HashMap<>();
+    private final Map<LocalDate, Calculo> cache = new ConcurrentHashMap<>();
 
     private record Calculo(Map<String, Object> resultado, Instant en) {
     }
@@ -170,6 +171,12 @@ public class ContrafactualService {
             cache.put(corte, c);
         }
         return c.resultado();
+    }
+
+    /** El cálculo de hoy, sin candado: mientras tanto se sigue respondiendo con el anterior. */
+    public void refrescar() {
+        LocalDate hoy = LocalDate.now(BOGOTA);
+        cache.put(hoy, new Calculo(consultar(hoy), Instant.now()));
     }
 
     public static LocalDate leerCorte(String crudo, LocalDate hoy) {

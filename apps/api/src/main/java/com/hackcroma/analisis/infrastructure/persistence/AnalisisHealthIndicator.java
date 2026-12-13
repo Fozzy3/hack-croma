@@ -5,6 +5,7 @@ import com.hackcroma.shared.web.Sonda;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
+/** La bodega en `/health`. Si falla, la API queda DEGRADADO y no DOWN: el control del gasto funciona sin ella. */
 @Component
 @AnalisisModule
 class AnalisisHealthIndicator extends Sonda {

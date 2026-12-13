@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,6 +28,11 @@ import org.springframework.stereotype.Component;
 @Component
 @AnalisisModule
 public class AnalisisDb implements DisposableBean {
+
+    /** «C.C. 1.020.304.050» o «cédula de ciudadanía No. 52.123.456» en el texto libre de un contrato. */
+    private static final Pattern DOCUMENTO = Pattern.compile(
+            "(\\bC\\.?\\s?C\\b\\.?|c[eé]dula(?:\\s+de\\s+(?:ciudadan[ií]a|extranjer[ií]a))?)([\\s:#.]*(?:n[oº°.]*|n[uú]mero)?[\\s:#.]*)\\d[\\d.]{4,}\\d",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private final String url;
     private final String user;
@@ -89,8 +95,13 @@ public class AnalisisDb implements DisposableBean {
     /** Fechas como ISO y arreglos de Postgres como listas, para que el JSON salga limpio. */
     private static Map<String, Object> limpiar(Map<String, Object> fila) {
         Map<String, Object> out = new LinkedHashMap<>();
-        fila.forEach((k, v) -> out.put(k, valor(v)));
+        fila.forEach((k, v) -> out.put(k, k.equals("objeto") && v instanceof String s ? taparDocumento(s) : valor(v)));
         return out;
+    }
+
+    /** Algunas entidades escriben la cédula del contratista en el objeto. ponytail: el nombre no se tapa, no hay cómo reconocerlo. */
+    public static String taparDocumento(String texto) {
+        return DOCUMENTO.matcher(texto).replaceAll("$1$2[documento tapado]");
     }
 
     private static Object valor(Object v) {
