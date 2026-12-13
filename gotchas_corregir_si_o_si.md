@@ -6,7 +6,8 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 1. Croma: DIAN con RADIAN, RUES y Procuraduría
 
-- [x] **Croma de verdad:** el RUES respondió en vivo el 12 de diciembre de 2026. **La Procuraduría y la DIAN siguen sin probarse en vivo.** Falta poner `CROMA_API_KEY` en el `.env` del servidor.
+- [x] **Croma de verdad:** el RUES respondió en vivo el 12 de diciembre de 2026. Falta poner `CROMA_API_KEY` en el `.env` del servidor.
+- [ ] **⚠️ Procuraduría y DIAN en vivo:** la Procuraduría no respondió en tres intentos (Croma avisa que la fuente está caída). Cuando no responde, el proveedor puede quedar **aprobado sin esa consulta**: en la verificación la fuente dice solo "SECOP y RUES". La DIAN no se ha probado: hace falta el CUFE de una factura real y el NIT de quien la emitió.
 - [ ] **Forma de las respuestas.** Se sacó de docs.usecroma.com y de la especificación OpenAPI en api.croma.run, pero no se probó. Todo el parseo está en `shared/croma/CromaMapper.java`. Revisar:
   - [ ] **Factura anulada:** no existe un campo "anulada". Hoy se considera anulada si una validación o un evento dice "anulad".
   - [ ] **Evento 031 = reclamo:** es una suposición, la documentación no lo lista. El 037 (endoso) sí está confirmado.
