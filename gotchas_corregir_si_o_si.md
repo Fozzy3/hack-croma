@@ -132,3 +132,27 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Parámetros:** se leen al arrancar. Cambiarlos exige reiniciar la API.
 - [ ] **Navegador:** la tarjeta nueva de `/cupo` no se abrió en un navegador.
 - [ ] **Prueba ajustada:** el corte de una prueba existente de Pereira subió de 1.300.000 a 1.365.000, porque Pereira ahora tiene factor 1,05.
+
+## 12. Fases de la urgencia que se vence (U1-U4, `/cupo/fase`, `/cupo/simular-fase`)
+
+- [ ] **⚠️ Hoy es fase 3 (día 125):** toda asignación real necesita una justificación de 150 caracteres o más. Sin ella la bloquea U3; con una corta se va a revisión (U4). El tour de la web y "Ataca el sistema" ya mandan una. **Cualquier otro script o cliente que cree asignaciones sin justificación se va a frenar.** Ensayar el tour y `/ataca` con la fecha real.
+- [ ] **Base legal:** las fases y sus límites son una política propuesta por nosotros, no la ley: 15, 90 y 365 días; 100, 50 y 20 %; base de $1.500 M; 150 caracteres. En el código se cita el art. 66 de la Ley 1523 sin volver a leerlo. El límite de 12 meses viene de la sentencia C-394 sobre el Decreto 1420.
+- [ ] **Fecha de la declaratoria:** se sembró el 10 de agosto de 2026, el día del sismo, pero el Decreto 1171 declara el desastre el 11 de agosto. Hay que decidir cuál usar.
+- [ ] **El revisor no revisa la fase:** al aceptar una asignación en revisión no se vuelven a aplicar U1 ni U2, así que podría aceptar una después del día 365.
+- [ ] **Integridad:** `fase`, `dia_emergencia` y `justificacion` no entran en la huella de `Movimientos`. Si se edita una justificación después, la cadena no se rompe.
+- [ ] **Simulador:**
+  - [ ] Cualquier rol lo puede usar.
+  - [ ] Toma el candado de la emergencia y gasta valores de la secuencia, así que quedan huecos en los ids.
+  - [ ] No incluye la colusión en la vista previa.
+- [ ] **Escenario del sismo:** en `escenario_sismo.py`, los contratos reales de más de $300 M ahora los bloquea U2.
+- [ ] **Navegador:** no se abrió en un navegador el banner, el deslizador de días ni el simulador.
+
+## 13. Máquina del tiempo del sismo (`/contrafactual`, `GET /analisis/contrafactual`)
+
+- [ ] **⚠️ Cifras sin comprobar en vivo:** ni retenidos, ni montos, ni desglose, ni lo ya pagado. Comprobarlas con la API conectada a la bodega antes de decirlas en el pitch.
+- [ ] **Tiempo de respuesta:** el límite es de 15 s. `v_direccion_repetida` no está materializada y recorre unas 270 mil filas, así que el primer cálculo en frío podría pasarse.
+- [ ] **El precio atípico es una aproximación:** más de 10 veces la mediana UNSPSC del año, no la regla de la app de +30 % por ítem. Dirección, matrícula y precios se leen como están hoy, no como estaban el día de la firma.
+- [ ] **El monto retenido es el valor total del contrato,** también cuando el control real actuaría sobre una sola factura.
+- [ ] **"Ya pagado":** suma `fact_pago` con `fecha_pago`. Se supone que si tiene fecha, se pagó.
+- [ ] **Fuentes vacías:** `core.corte` está vacía, así que la lista de fuentes llega vacía. La pantalla muestra en su lugar la fecha de descarga.
+- [ ] **Navegador:** la pantalla no se abrió en un navegador.
