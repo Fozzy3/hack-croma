@@ -21,7 +21,7 @@ Cada pantalla tiene su ruta. Con `https://kupo.lumak.co/demo?rd=/cupo` entras di
 
 ## Correrlo en local
 
-Requiere Docker y Node 24. En Linux no hace falta Maven: el `Makefile` usa el de Docker. El script de la demo usa `curl` y `jq`.
+Requiere Docker y Node 24 o 26. En Linux no hace falta Maven: el `Makefile` usa el de Docker. El script de la demo usa `curl` y `jq`.
 
 ```bash
 make dev    # base de datos y API en http://localhost:8080
@@ -30,9 +30,19 @@ make demo   # carga los datos ficticios (con la API arriba y la base vacía)
 make test   # pruebas de la API
 ```
 
+La API está lista cuando `curl -s localhost:8080/health` trae `"status":"UP"`. Abre <http://localhost:4200>: entra en modo demo.
+
+Si ya hay otro Postgres en el puerto 5432, cambia los puertos **en la misma terminal y en todos los comandos**; si no, la API se conecta a la base equivocada:
+
+```bash
+export DB_PORT=55432 CH_PORT=58123 DATABASE_URL=jdbc:postgresql://localhost:55432/hack
+```
+
+`make reset` borra la base de este proyecto de Docker Compose.
+
 `make dev` levanta Postgres y ClickHouse con Docker Compose y arranca la API con Spring Boot. La API se documenta sola en `http://localhost:8080/swagger-ui.html`.
 
-El ciclo completo de la demo funciona sin claves. Para lo demás se agregan al `.env` solo las variables que hagan falta. `env.example` trae valores de producción: no lo copies completo.
+El ciclo completo de la demo funciona sin claves. Para lo demás se crea un archivo `.env` en la raíz, solo con las variables que hagan falta. `env.example` trae valores de producción: no lo copies completo.
 
 | Para | Variable |
 | --- | --- |
@@ -44,7 +54,7 @@ Sin `ANALISIS_DB_*`, lo que lee la bodega responde 503 y los contratos pasan a r
 
 ### Primera prueba
 
-Con la base vacía:
+En lugar de `make demo`, con la base vacía:
 
 ```bash
 curl -s -X POST localhost:8080/actores -H 'Content-Type: application/json' \

@@ -1,7 +1,7 @@
 # Atajos de desarrollo local. `make` sin argumentos lista lo que hay.
 API := http://localhost:8080
 # Sin Maven instalado se usa el de Docker (requiere red de host: Linux).
-MVN := $(or $(shell command -v mvn),docker run --rm --init --network host -u $(shell id -u):$(shell id -g) -v $(CURDIR):/repo -v $(HOME)/.m2:/m2 -w /repo/apps/api maven:3.9-eclipse-temurin-25-alpine mvn -Dmaven.repo.local=/m2/repository -Duser.home=/tmp)
+MVN := $(or $(shell command -v mvn),docker run --rm --init --network host $(if $(DATABASE_URL),-e DATABASE_URL) -u $(shell id -u):$(shell id -g) -v $(CURDIR):/repo -v $(HOME)/.m2:/m2 -w /repo/apps/api maven:3.9-eclipse-temurin-25-alpine mvn -Dmaven.repo.local=/m2/repository -Duser.home=/tmp)
 
 .DEFAULT_GOAL := help
 .PHONY: help hooks dev web db install test carga demo verify break ai geo reset docs-serve docs-build docs-stop

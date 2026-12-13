@@ -181,7 +181,7 @@ Responsable de los datos: equipo KUPO, lumak.colombia@lumak.co.
 
 ## Correr en local
 
-Requiere Docker y Node 24. En Linux no hace falta Maven.
+Requiere Docker, Node 24 o 26, `curl` y `jq`. En Linux no hace falta Maven.
 
 ```bash
 make dev    # base de datos y API en http://localhost:8080
@@ -190,7 +190,9 @@ make demo   # carga los datos ficticios (con la API arriba y la base vacía)
 make test   # pruebas de la API
 ```
 
-El ciclo completo de la demo funciona sin claves. Para lo demás se agregan al `.env` solo las variables que hagan falta ([`env.example`](env.example) trae valores de producción: no lo copies completo):
+Si el puerto 5432 ya está ocupado, mira antes [cómo cambiar los puertos](docs/empezar.md#correrlo-en-local).
+
+El ciclo completo de la demo funciona sin claves. Para lo demás se crea un `.env` en la raíz solo con las variables que hagan falta ([`env.example`](env.example) trae valores de producción: no lo copies completo):
 
 | Para | Variable |
 |---|---|

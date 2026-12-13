@@ -14,7 +14,7 @@ services:
       POSTGRES_PASSWORD: hack
       POSTGRES_DB: hack
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     # Sin esto `docker compose up --wait` devuelve apenas arranca el contenedor,
     # la app le pega antes de tiempo y Flyway muere con "connection refused".
     # Por TCP: al crear la base, el servidor temporal solo oye en el socket y contestaría antes de tiempo.
@@ -35,7 +35,7 @@ services:
       CLICKHOUSE_PASSWORD: hack
       CLICKHOUSE_DB: hack
     ports:
-      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:${CH_PORT:-8123}:8123"
     ulimits:
       nofile: 262144
     healthcheck:
