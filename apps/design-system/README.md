@@ -18,7 +18,7 @@ npm run build
 | `/` | Muestra: hero en claroscuro, principios y galería Flip |
 | `/sistema` | Guía viva: pigmentos, tipografía, proporción, movimiento y componentes |
 | `/laboratorio` | Seis experimentos de interacción para decidir qué técnicas adoptar |
-| `/landing` | Landing de Cupo: el humo del sfumato se asienta y reconstruye *La Gioconda*; el resto de la página emerge con un sfumato leve |
+| `/landing` | Portada pública de KUPO: el humo se retira de *La Gioconda* y un pago de la demo se frena paso a paso |
 
 ## Principios
 
@@ -38,11 +38,14 @@ src/styles/
 src/components/
   Galleria.astro  retícula de obras con detalle por GSAP Flip y parallax interno opcional
   Mecenati.astro  patrocinadores por niveles, logos monocromos y revelado sfumato rápido
+  portada/        secciones de la landing: apertura, escena del pago, acciones y arquitectura
   moto.css        estados iniciales y View Transitions entre páginas
 src/scripts/
   moto.ts         Lenis + GSAP con atributos declarativos (se carga bajo demanda)
   tema.ts         cambio Notte / Carta
   affresco.ts     shader WebGL: velo de humo con domain warping (OGL)
+  humo.ts         velo de humo de la landing (WebGL sin librerías)
+  portada.ts      comportamiento de la landing
 src/data/
   obras.ts        catálogo de obras con punto focal y fuente
   esperimenti.ts  catálogo del laboratorio
@@ -64,9 +67,9 @@ Todo respeta `prefers-reduced-motion`. Una página con `senzaMoto` no descarga L
 
 ## Sfumato
 
-El banner de la landing (`src/scripts/banner-gl.ts`) deforma el dominio de un fbm para dibujar humo de grafito. Al cargar la pintura, el humo se asienta en unos 5,5 s: la obra aparece por parches en el orden de otro ruido, pasa de desenfocada a nítida con los mipmaps de la textura y se funde con el humo en los bordes. El puntero vuelve a enturbiar un poco la zona que toca.
+La landing pone el humo (`src/scripts/humo.ts`) en un lienzo WebGL transparente y de baja resolución encima de una `<img>` real. El humo se retira por parches y despeja primero el rostro. Sin librerías, a 30 cuadros por segundo y solo en pantalla. Sin WebGL, sin JS, con movimiento reducido o en un equipo lento queda la imagen. El porqué está en [docs/decision-landing.md](../../docs/decision-landing.md).
 
-En el resto de la página (`src/scripts/sfumato-pagina.ts`) el efecto es mucho más leve: las pinturas en arco se reconstruyen con turbulencia SVG, desenfoque y gris que se asientan en 1,9 s, y los bloques con `data-sfuma` emergen de un desenfoque de 6 px. Con movimiento reducido no corre nada y el banner muestra la pintura ya reconstruida.
+`/ingresar` usa `src/scripts/banner-gl.ts` (OGL): el mismo humo, con la pintura dentro del shader.
 
 ## Laboratorio
 
