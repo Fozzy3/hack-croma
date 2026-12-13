@@ -1,0 +1,9 @@
+# KUPO: se indexan la portada y las páginas legales; el tablero es una herramienta con sesión.
+User-agent: *
+Allow: /
+Disallow: /confirmar/
+Disallow: /demo
+Disallow: /oauth2/
+Disallow: /pase/
+
+Sitemap: https://kupo.lumak.co/sitemap.xml
