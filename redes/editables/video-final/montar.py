@@ -47,7 +47,7 @@ def main(plan, salida, borrador):
         n = round(c['a'] * FPS) - round(c['de'] * FPS); p = tmp / (sha1(f'{json.dumps(c)}{borrador}{ruta(c["archivo"]).stat().st_mtime}'.encode()).hexdigest()[:12] + '.mp4'); partes.append(p)
         if p.exists(): continue
         z = c.get('zoom', 1); foto = ruta(c['archivo']).suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp')
-        vf = f"scale={W * z:.0f}:{H * z:.0f}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1" + (',' + c['color'] if c.get('color') else '') + ',format=yuv420p'
+        vf = f"scale={W * z:.0f}:{H * z:.0f}:force_original_aspect_ratio=increase:out_color_matrix=bt709:out_range=tv,crop={W}:{H},fps={FPS},setsar=1" + (',' + c['color'] if c.get('color') else '') + ',format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709'
         ff(*(['-loop', 1, '-framerate', FPS] if foto else ['-ss', c.get('entra', 0)]), '-i', ruta(c['archivo']), '-an', '-vf', vf, '-frames:v', n, '-c:v', 'libx264', '-bf', 0, *calidad, p)
         hay = int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout.strip().strip(','))
         if hay != n: p.unlink(); raise SystemExit(f'{c["archivo"]}: desde {c.get("entra", 0)} s solo hay {hay} cuadros y se piden {n}')
@@ -55,8 +55,8 @@ def main(plan, salida, borrador):
     capas = [(r['de'], r['a'], ruta(r['png'])) for r in m.get('rotulos', [])]
     for k, s in enumerate(m.get('subtitulos', [])): subtitulo(s['texto'], p := tmp / f'sub{k:03}.png'); capas.append((s['de'], s['a'], p))
     ent, filtro, v = ['-f', 'concat', '-safe', 0, '-i', tmp / 'lista.txt'], [f'[0:v]setpts=N/{FPS}/TB[base]'], 'base'    # por número de cuadro: las uniones no desfasan la voz
-    for k, (a, b, png) in enumerate(capas, 1):
-        ent += ['-loop', 1, '-framerate', FPS, '-t', fin, '-i', png]; filtro.append(f"[{k}:v]scale={W}:{H}[c{k}];[{v}][c{k}]overlay=enable='between(t,{a},{b - .001})'[v{k}]"); v = f'v{k}'
+    for k, (a, b, png) in enumerate(capas, 1):      # cada PNG se lee 2 veces por segundo: el instante lo fija «enable»
+        ent += ['-loop', 1, '-framerate', 2, '-t', fin, '-i', png]; filtro.append(f"[{k}:v]scale={W}:{H}[c{k}];[{v}][c{k}]overlay=enable='between(t,{a},{b - .001})'[v{k}]"); v = f'v{k}'
     ff(*ent, '-filter_complex', ';'.join(filtro), '-map', f'[{v}]', '-r', FPS, '-frames:v', round(fin * FPS), '-c:v', 'libx264', *calidad, '-pix_fmt', 'yuv420p', tmp / 'imagen.mp4')
 
     ent, filtro, pistas = [], [], {'voz': [], 'ambiente': []}; i = 0
