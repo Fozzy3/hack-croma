@@ -482,3 +482,7 @@ main:has(> app-geo-page) { max-width: none; min-height: 0; padding: 0; }
 body:has(.celular) app-asistente { display: none; }
 main:has(.celular) { padding-bottom: 1rem; }
 body:has(.tecla--colgar) .tour { display: none; }
+
+/* Aviso de solo lectura con Google y datos reales */
+.solo-lectura { margin: 0 0 1.25rem; padding: .7rem 1rem; border-left: 3px solid #8db4d9; background: var(--card); font-size: var(--t-small); color: var(--text); }
+.solo-lectura a { margin-left: .35rem; white-space: nowrap; }

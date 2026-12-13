@@ -19,19 +19,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ModoController {
 
-    public record Modo(String modo, String fuente, String corte) {
+    public record Modo(String modo, String fuente, String corte, boolean soloLectura) {
     }
 
     private static final Duration VIGENCIA = Duration.ofHours(1);
 
     private final ModoDatos modo;
+    private final CargosReales cargos;
     private final ObjectProvider<AnalisisDb> bodega;
     private final ObjectProvider<AnalisisService> analisis;
     private volatile String corte;
     private volatile Instant leido = Instant.EPOCH;
 
-    public ModoController(ModoDatos modo, ObjectProvider<AnalisisDb> bodega, ObjectProvider<AnalisisService> analisis) {
+    public ModoController(ModoDatos modo, CargosReales cargos, ObjectProvider<AnalisisDb> bodega,
+                          ObjectProvider<AnalisisService> analisis) {
         this.modo = modo;
+        this.cargos = cargos;
         this.bodega = bodega;
         this.analisis = analisis;
     }
@@ -39,9 +42,9 @@ public class ModoController {
     @GetMapping("/modo")
     public Modo modo() {
         if (!modo.real()) {
-            return new Modo(ModoDatos.DEMO, "Datos ficticios", null);
+            return new Modo(ModoDatos.DEMO, "Datos ficticios", null, false);
         }
-        return new Modo(ModoDatos.REAL, "SECOP II y RUES (datos abiertos)", corte());
+        return new Modo(ModoDatos.REAL, "SECOP II y RUES (datos abiertos)", corte(), cargos.actual().isEmpty());
     }
 
     /**

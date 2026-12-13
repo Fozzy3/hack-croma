@@ -247,6 +247,6 @@ Todo lo que ataca corre en un simulacro que se revierte.
 | Endpoint | Qué hace |
 |---|---|
 | `GET /yo` | Correo, cargo y si es la demo |
-| `GET /modo` | `demo` o `real`, con la fuente y el corte de los datos |
+| `GET /modo` | `demo` o `real`, con la fuente, el corte de los datos y `soloLectura` si ese correo no tiene cargo |
 | `GET /health`, `GET /health/readiness` | Estado de cada servicio |
 | `GET /v3/api-docs`, `GET /swagger-ui.html` | OpenAPI |

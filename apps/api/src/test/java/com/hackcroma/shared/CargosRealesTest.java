@@ -80,6 +80,12 @@ class CargosRealesTest extends BaseDePrueba {
     }
 
     @Test
+    void modoAvisaQuienSoloLee() throws Exception {
+        mvc.perform(get("/modo").header("Remote-User", "cualquiera@gmail.com")).andExpect(jsonPath("$.soloLectura").value(true));
+        mvc.perform(get("/modo").header("Remote-User", "ordena@ejemplo.co")).andExpect(jsonPath("$.soloLectura").value(false));
+    }
+
+    @Test
     void unaListaMalEscritaNoArranca() {
         assertThatThrownBy(() -> new CargosReales("ana@ejemplo.co:jefe")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new CargosReales("ana@ejemplo.co")).isInstanceOf(IllegalArgumentException.class);

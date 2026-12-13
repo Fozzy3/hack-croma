@@ -78,11 +78,8 @@ jobs:
     needs: publicar
     permissions:
       contents: read
+      packages: read # la VM baja las imágenes con el token del job
+      id-token: write # entrar a GCP por Workload Identity, sin llaves guardadas
     uses: ./.github/workflows/despliegue.yml # zizmor: ignore[self-repository]
     with:
       version: ${{ github.ref_name }}
-    secrets:
-      VM_HOST: ${{ secrets.VM_HOST }}
-      VM_USUARIO: ${{ secrets.VM_USUARIO }}
-      VM_LLAVE_SSH: ${{ secrets.VM_LLAVE_SSH }}
-      VM_HUELLA: ${{ secrets.VM_HUELLA }}

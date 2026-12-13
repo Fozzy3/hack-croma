@@ -7,6 +7,8 @@ export interface Modo {
   fuente: string;
   /** Fecha de corte de la bodega (AAAA-MM-DD), o null si no se pudo leer. */
   corte: string | null;
+  /** Con Google y datos reales, quien no está en la lista de escritores solo mira. */
+  soloLectura?: boolean;
 }
 
 /** Texto del distintivo de la cabecera. */

@@ -1,13 +1,20 @@
 name: despliegue
 
-# Lleva una versión publicada a la VM: baja el compose de ese tag, cambia VERSION en el .env,
-# baja las imágenes firmadas y levanta. Si /health no responde, vuelve a la versión anterior.
+# Lleva una versión publicada a la VM de GCP. La VM no tiene SSH público: se entra por IAP con una
+# cuenta de servicio que solo puede abrir el túnel a esa instancia y leer la llave SSH y la huella
+# de la VM en Secret Manager. Entra con Workload Identity Federation, así que GitHub no guarda
+# ningún secreto: solo las variables de abajo, que no son sensibles. Por el túnel corre
+# despliegue/desplegar.sh, que deja el compose de este checkout, inicia sesión en GHCR con el
+# token del job, baja las imágenes firmadas, levanta y vuelve a sembrar la demo. Si /health no
+# responde, vuelve a lo que había.
 #
 # Corre sola al final de `release` (un tag vX.Y.Z) o a mano con una versión, que sirve para
-# volver atrás. Pide en el repositorio:
-#   secrets  VM_HOST, VM_USUARIO, VM_LLAVE_SSH (privada, solo para esto), VM_HUELLA (línea de known_hosts)
-#   vars     DOMINIO (p. ej. kupo.lumak.co), VM_DIRECTORIO (por defecto /srv/hack)
-# Sin VM_HOST el trabajo se salta y lo dice: el CI sigue verde aunque no haya VM.
+# volver atrás. Pide en el repositorio (ver despliegue/README.md):
+#   vars  GCP_WIF_PROVIDER, GCP_SA, GCP_PROYECTO, GCP_ZONA, GCP_VM, DOMINIO,
+#         VM_DIRECTORIO (por defecto /srv/hack), VM_USUARIO (por defecto l2m)
+# En GCP: los secretos kupo-despliegue-llave (privada ed25519) y kupo-despliegue-huella (línea de
+# known_hosts con el nombre de la VM).
+# Si falta algo el trabajo se salta y lo dice: el CI sigue verde aunque no haya VM.
 
 on:
   workflow_call:
@@ -15,15 +22,6 @@ on:
       version:
         type: string
         required: true
-    secrets:
-      VM_HOST:
-        required: false
-      VM_USUARIO:
-        required: false
-      VM_LLAVE_SSH:
-        required: false
-      VM_HUELLA:
-        required: false
   workflow_dispatch:
     inputs:
       version:
@@ -45,7 +43,11 @@ jobs:
   vm:
     needs: secretos
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read # la VM baja las imágenes privadas con el token de este job
+      id-token: write # entrar a GCP con la identidad del workflow
     environment:
       name: produccion
       url: https://${{ vars.DOMINIO }}
@@ -54,58 +56,102 @@ jobs:
         id: revisar
         env:
           VERSION: ${{ inputs.version }}
-          VM_HOST: ${{ secrets.VM_HOST }}
+          WIF: ${{ vars.GCP_WIF_PROVIDER }}
+          SA: ${{ vars.GCP_SA }}
+          PROYECTO: ${{ vars.GCP_PROYECTO }}
+          ZONA: ${{ vars.GCP_ZONA }}
+          VM: ${{ vars.GCP_VM }}
           DOMINIO: ${{ vars.DOMINIO }}
+          DIRECTORIO: ${{ vars.VM_DIRECTORIO || '/srv/hack' }}
+          USUARIO: ${{ vars.VM_USUARIO || 'l2m' }}
         run: |
           VERSION="${VERSION#v}"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::La versión debe ser X.Y.Z y llegó '$VERSION'"; exit 1
           fi
-          if [ -z "$VM_HOST" ] || [ -z "$DOMINIO" ]; then
-            echo "::notice::Sin VM_HOST o DOMINIO configurados: no se despliega."
+          faltan=""
+          for nombre in WIF SA PROYECTO ZONA VM DOMINIO; do
+            [ -n "${!nombre}" ] || faltan="$faltan $nombre"
+          done
+          if [ -n "$faltan" ]; then
+            echo "::notice::Falta configurar en el repositorio:$faltan. No se despliega (ver despliegue/README.md)."
             echo "listo=no" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # Van a la línea de ssh: solo caracteres que no se puedan interpretar.
+          for nombre in PROYECTO ZONA VM USUARIO DOMINIO DIRECTORIO; do
+            if ! [[ "${!nombre}" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+              echo "::error::$nombre tiene caracteres no permitidos"; exit 1
+            fi
+          done
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "listo=si" >> "$GITHUB_OUTPUT"
 
-      - name: Llave y huella de la VM
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.revisar.outputs.listo == 'si'
+        with:
+          ref: v${{ steps.revisar.outputs.version }}
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: steps.revisar.outputs.listo == 'si'
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        if: steps.revisar.outputs.listo == 'si'
+
+      - name: Llave, huella y túnel
         if: steps.revisar.outputs.listo == 'si'
         env:
-          LLAVE: ${{ secrets.VM_LLAVE_SSH }}
-          HUELLA: ${{ secrets.VM_HUELLA }}
+          PROYECTO: ${{ vars.GCP_PROYECTO }}
+          ZONA: ${{ vars.GCP_ZONA }}
+          VM: ${{ vars.GCP_VM }}
+          USUARIO: ${{ vars.VM_USUARIO || 'l2m' }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$LLAVE" > ~/.ssh/vm && chmod 600 ~/.ssh/vm
-          printf '%s\n' "$HUELLA" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+          ( umask 077
+            gcloud secrets versions access latest --secret kupo-despliegue-llave --project "$PROYECTO" > ~/.ssh/vm
+            gcloud secrets versions access latest --secret kupo-despliegue-huella --project "$PROYECTO" > ~/.ssh/known_hosts )
+          cat > ~/.ssh/config <<EOF
+          Host vm
+            HostName $VM
+            HostKeyAlias $VM
+            User $USUARIO
+            IdentityFile ~/.ssh/vm
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            ServerAliveInterval 30
+            ProxyCommand gcloud compute start-iap-tunnel $VM 22 --listen-on-stdin --project $PROYECTO --zone $ZONA --verbosity warning
+          EOF
+          chmod 600 ~/.ssh/config
+          ssh vm true
+          echo "El túnel por IAP responde"
 
       - name: Desplegar
+        id: desplegar
         if: steps.revisar.outputs.listo == 'si'
         env:
           VERSION: ${{ steps.revisar.outputs.version }}
-          VM_HOST: ${{ secrets.VM_HOST }}
-          VM_USUARIO: ${{ secrets.VM_USUARIO }}
           DIRECTORIO: ${{ vars.VM_DIRECTORIO || '/srv/hack' }}
           REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }}
         run: |
-          # El script viaja por stdin; versión, repo y carpeta van como argumentos ya validados.
-          ssh -i ~/.ssh/vm -o StrictHostKeyChecking=yes -o BatchMode=yes "$VM_USUARIO@$VM_HOST" \
-            bash -s -- "$VERSION" "$REPO" "$DIRECTORIO" <<'REMOTO'
-          set -euo pipefail
-          VERSION=$1 REPO=$2 DIRECTORIO=$3
-          cd "$DIRECTORIO"
-          ANTERIOR=$(sed -n 's/^VERSION=//p' .env)
-          echo "$ANTERIOR" > .version-anterior
-          cp compose.yml compose.yml.anterior 2>/dev/null || true
-          curl -fsSLo compose.yml "https://raw.githubusercontent.com/$REPO/v$VERSION/despliegue/compose.yml"
-          sed -i "s/^VERSION=.*/VERSION=$VERSION/" .env
-          docker compose pull --quiet
-          docker compose up -d --wait --remove-orphans
-          echo "De $ANTERIOR a $VERSION"
-          REMOTO
+          # El script va como argumento en base64 (sin comillas que escapar); por stdin van el token
+          # de GHCR, en la primera línea, y el compose de este tag. Los argumentos ya se validaron.
+          IMAGENES="ghcr.io/${REPO,,}"
+          [[ "$ACTOR" =~ ^[A-Za-z0-9-]+(\[bot\])?$ ]] || ACTOR=github
+          SCRIPT=$(base64 -w0 despliegue/desplegar.sh)
+          REMOTO="bash -c \"\$(echo $SCRIPT | base64 -d)\" desplegar.sh desplegar $VERSION $IMAGENES $DIRECTORIO '$ACTOR'"
+          # shellcheck disable=SC2029 # se expande aquí a propósito
+          { printf '%s\n' "$GHCR_TOKEN"; cat despliegue/compose.yml; } | ssh vm "$REMOTO"
 
       - name: Salud
-        if: steps.revisar.outputs.listo == 'si'
         id: salud
+        if: steps.revisar.outputs.listo == 'si'
         env:
           DOMINIO: ${{ vars.DOMINIO }}
         run: |
@@ -117,23 +163,16 @@ jobs:
           done
           echo "::error::https://api.$DOMINIO/health no respondió UP"; exit 1
 
-      - name: Volver a la versión anterior
-        if: failure() && steps.revisar.outputs.listo == 'si'
+      # Solo si el despliegue empezó: si falló antes (GCP, túnel), la VM sigue como estaba.
+      - name: Volver a lo anterior
+        if: failure() && (steps.desplegar.outcome == 'failure' || steps.salud.outcome == 'failure')
         env:
-          VM_HOST: ${{ secrets.VM_HOST }}
-          VM_USUARIO: ${{ secrets.VM_USUARIO }}
           DIRECTORIO: ${{ vars.VM_DIRECTORIO || '/srv/hack' }}
         run: |
-          ssh -i ~/.ssh/vm -o StrictHostKeyChecking=yes -o BatchMode=yes "$VM_USUARIO@$VM_HOST" \
-            bash -s -- "$DIRECTORIO" <<'REMOTO'
-          set -euo pipefail
-          cd "$1"
-          ANTERIOR=$(cat .version-anterior)
-          [ -f compose.yml.anterior ] && cp compose.yml.anterior compose.yml
-          sed -i "s/^VERSION=.*/VERSION=$ANTERIOR/" .env
-          docker compose up -d --wait --remove-orphans
-          echo "Se volvió a $ANTERIOR"
-          REMOTO
+          SCRIPT=$(base64 -w0 despliegue/desplegar.sh)
+          REMOTO="bash -c \"\$(echo $SCRIPT | base64 -d)\" desplegar.sh volver - - $DIRECTORIO"
+          # shellcheck disable=SC2029 # se expande aquí a propósito
+          printf '\n' | ssh vm "$REMOTO"
 
       - name: Borrar la llave
         if: always()

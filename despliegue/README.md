@@ -17,7 +17,7 @@ Caddy recibe el tráfico, saca los certificados y sirve el front; la API y Postg
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-El workflow `release` construye las imágenes `api`, `web`, `db`, `demo`, `real` y `telegram`, las publica en GHCR con su SBOM y las firma. La primera vez GitHub las crea privadas: hay que hacerlas públicas en *Packages* o iniciar sesión en la VM con `docker login ghcr.io`.
+El workflow `release` construye las imágenes `api`, `web`, `db`, `demo`, `real` y `telegram`, las publica en GHCR con su SBOM y las firma. La primera vez GitHub las crea privadas. El despliegue automático inicia sesión con el token del job; a mano hace falta `docker login ghcr.io`.
 
 Sin el workflow, las imágenes se construyen a mano desde la raíz del repo:
 
@@ -152,25 +152,50 @@ La copia debe guardarse fuera de la VM.
 
 ## Despliegue automático (CD)
 
-Al empujar un tag `vX.Y.Z`, `release` publica las imágenes firmadas y luego `despliegue` las lleva a la VM:
+Al empujar un tag `vX.Y.Z`, `release` publica las imágenes firmadas y luego `despliegue` las lleva a la VM. La VM no tiene SSH público y GitHub no guarda secretos:
 
-1. Baja `despliegue/compose.yml` de ese tag.
-2. Cambia `VERSION` en el `.env`.
-3. Corre `docker compose pull` y `docker compose up -d --wait`.
+1. El job entra a GCP con Workload Identity Federation (el token OIDC del workflow, sin llaves de GCP) como la cuenta `kupo-despliegue`.
+2. Esa cuenta solo puede leer dos secretos de Secret Manager, la llave SSH de despliegue (`kupo-despliegue-llave`) y la huella de la VM (`kupo-despliegue-huella`), y abrir el túnel de IAP a la instancia `l2m-app`.
+3. Por el túnel corre [`desplegar.sh`](desplegar.sh) en la VM. Recibe por stdin el token de GHCR del job y el `compose.yml` del tag, y luego:
+   - deja ese compose y pone `VERSION` e `IMAGENES=ghcr.io/fozzy3/hack-croma` en el `.env`;
+   - inicia sesión en GHCR en una carpeta temporal, que se borra al salir;
+   - con el candado `/srv/hack/.despliegue.lock`, el mismo de los scripts a mano, corre `docker compose pull` y `docker compose up -d --wait --remove-orphans`;
+   - vuelve a sembrar la demo: borra `hack_demo` y su plantilla, y espera «plantilla de la demo guardada».
 4. Espera a que `https://api.<DOMINIO>/health` responda `UP`.
 
-Si `/health` no responde, vuelve a la versión anterior. Para desplegar o volver atrás a mano: *Actions → despliegue → Run workflow* con la versión (p. ej. `0.2.0`).
+Si el despliegue o `/health` fallan, vuelve a la versión, las imágenes y el compose de antes. Para desplegar o volver atrás a mano: *Actions → despliegue → Run workflow* con la versión (p. ej. `0.2.0`).
 
-Hay que configurarlo una vez en *Settings* del repositorio. Sin `VM_HOST`, el trabajo se salta y lo avisa.
+El `compose.override.yml` de la VM (red del proxy de afuera, sin puertos) no se toca: Compose lo suma solo.
 
-| Dónde | Nombre | Valor |
-|---|---|---|
-| Secret | `VM_HOST` | IP o nombre de la VM |
-| Secret | `VM_USUARIO` | Usuario de SSH con permiso sobre Docker |
-| Secret | `VM_LLAVE_SSH` | Llave privada **solo para esto**. Su pública va en `~/.ssh/authorized_keys` de la VM |
-| Secret | `VM_HUELLA` | La línea de `ssh-keyscan -t ed25519 <VM_HOST>`, verificada a mano |
-| Variable | `DOMINIO` | `kupo.lumak.co` |
-| Variable | `VM_DIRECTORIO` | La carpeta del compose; por defecto `/srv/hack` |
-| Environment | `produccion` | Opcional: con revisores obligatorios, cada despliegue espera aprobación |
+### Configuración
+
+En el repositorio hacen falta solo variables (*Settings → Secrets and variables → Actions → Variables*). Ninguna es sensible. Si falta alguna, el trabajo se salta y lo avisa.
+
+| Variable | Valor |
+|---|---|
+| `GCP_WIF_PROVIDER` | `projects/890842997072/locations/global/workloadIdentityPools/github/providers/hack-croma` |
+| `GCP_SA` | `kupo-despliegue@kata-516815.iam.gserviceaccount.com` |
+| `GCP_PROYECTO` | `kata-516815` |
+| `GCP_ZONA` | `us-central1-a` |
+| `GCP_VM` | `l2m-app` |
+| `DOMINIO` | `kupo.lumak.co` |
+| `VM_DIRECTORIO` | `/srv/hack` (por defecto) |
+| `VM_USUARIO` | `l2m` (por defecto) |
+
+El entorno `produccion` es opcional. Si se le ponen revisores obligatorios, cada despliegue espera aprobación.
+
+En GCP (proyecto `kata-516815`) ya está creado:
+
+- el pool `github` con el proveedor OIDC `hack-croma`, que solo acepta tokens de `Fozzy3/hack-croma`;
+- la cuenta `kupo-despliegue`, que el repo puede usar por `roles/iam.workloadIdentityUser`. No tiene roles en el proyecto, solo:
+  - `roles/iap.tunnelResourceAccessor` sobre la instancia `l2m-app`;
+  - `roles/secretmanager.secretAccessor` sobre los dos secretos.
+- la pública de la llave, en la metadata `ssh-keys` de la instancia, para el usuario `l2m`.
+
+Para cambiar la llave:
+
+1. Generar una nueva: `ssh-keygen -t ed25519 -N '' -f llave`.
+2. Subirla con `gcloud secrets versions add kupo-despliegue-llave --data-file llave`.
+3. Agregar `llave.pub` a la metadata `ssh-keys` de la instancia y quitar la vieja.
 
 Las migraciones de Flyway corren al arrancar la API. Volver a una versión anterior no deshace las migraciones: la versión vieja arranca sobre el esquema nuevo.
