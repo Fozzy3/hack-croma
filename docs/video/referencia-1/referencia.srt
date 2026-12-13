@@ -1,0 +1,111 @@
+1
+00:00:00,500 --> 00:00:03,200
+Funcionario: Ochenta tanques de agua. Listo, pago.
+
+2
+00:00:04,300 --> 00:00:06,800
+Croma: Quieto ahí. ¿Y sí llegaron?
+
+3
+00:00:07,300 --> 00:00:10,200
+Croma: Después del sismo se firmaron 1.215 contratos.
+
+4
+00:00:10,400 --> 00:00:13,000
+Croma: El 89 % de la plata, sin concurso.
+
+5
+00:00:13,400 --> 00:00:16,000
+Croma: Esto es hack-croma: revisa antes de pagar.
+
+6
+00:00:16,300 --> 00:00:18,600
+Croma: Cada rubro tiene un tope.
+
+7
+00:00:19,000 --> 00:00:21,200
+Funcionario: ¿Cincuenta tanques más?
+
+8
+00:00:21,900 --> 00:00:24,600
+Croma: No caben. Contrato bloqueado.
+
+9
+00:00:25,000 --> 00:00:28,000
+Croma: Llega una donación, alguien la verifica
+
+10
+00:00:28,100 --> 00:00:30,800
+Croma: y el tope sube.
+
+11
+00:00:31,200 --> 00:00:34,000
+Croma: Esta empresa dice que tuvo diez contratos.
+
+12
+00:00:34,100 --> 00:00:36,600
+Croma: Aparecen cero. A revisión.
+
+13
+00:00:37,000 --> 00:00:39,400
+Funcionario: Esta factura. Y esta otra.
+
+14
+00:00:39,800 --> 00:00:42,200
+Croma: Es la misma. Bloqueada.
+
+15
+00:00:42,600 --> 00:00:45,600
+Croma: Y esta ya se cobró en otro contrato.
+
+16
+00:00:46,000 --> 00:00:48,200
+Funcionario: Papeles en regla. ¿Ahora sí?
+
+17
+00:00:48,500 --> 00:00:50,600
+Croma: Falta preguntarle a alguien.
+
+18
+00:00:53,600 --> 00:00:57,000
+Lucía: Nos informan que ya entregaron los tanques de agua en Pereira.
+
+19
+00:00:57,100 --> 00:00:59,200
+Lucía: ¿Usted recibió lo suyo?
+
+20
+00:01:00,000 --> 00:01:02,200
+Marta: No. No me ha llegado nada.
+
+21
+00:01:05,000 --> 00:01:07,400
+Croma: El pago se frena.
+
+22
+00:01:07,800 --> 00:01:10,400
+Croma: Y decide una persona.
+
+23
+00:01:10,800 --> 00:01:13,200
+Croma: Todo queda encadenado:
+
+24
+00:01:13,400 --> 00:01:16,600
+Croma: si alguien cambia algo, se nota.
+
+25
+00:01:17,000 --> 00:01:19,400
+Funcionario: ¿Qué pagos están frenados y por qué?
+
+26
+00:01:19,800 --> 00:01:22,800
+Croma: Pregúntele al asistente. Le responde con los datos.
+
+27
+00:01:24,200 --> 00:01:25,800
+Croma: hack-croma.
+
+28
+00:01:25,900 --> 00:01:28,600
+Croma: Valida antes, no después.
