@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es-CO" data-resolution="portrait"
+  data-composition-variables='[{"id":"pregunta","type":"string","label":"Pregunta de apertura","default":"¿Y el recibo?"},{"id":"lema","type":"string","label":"Lema de KUPO","default":"Ningún peso de la emergencia avanza si no cumple las reglas"}]'>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <title>La Gioconda pide el recibo · KUPO</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        --negro: #0e0e0e;
+        --papel: #f5f5f2;
+        --lapislazuli: #8db4d9;
+        --ultramar: #1f3a6b;
+        --cinabrio: #a4332b;
+        --sans: "IBM Plex Sans", sans-serif;
+        --serif: "IBM Plex Serif", serif;
+        --mono: "JetBrains Mono", monospace;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("assets/fonts/ibm-plex-sans-400.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("assets/fonts/ibm-plex-sans-600.woff2") format("woff2");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "IBM Plex Serif";
+        src: url("assets/fonts/ibm-plex-serif-400-italic.woff2") format("woff2");
+        font-style: italic;
+        font-weight: 400;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body, #root { width: 1080px; height: 1920px; overflow: hidden; }
+      #root {
+        position: relative; isolation: isolate;
+        font: 400 44px/1.16 var(--sans); color: var(--negro);
+        background: var(--papel);
+      }
+      .clip { position: absolute; inset: 0; }
+      .grid {
+        position: absolute; inset: 0; pointer-events: none;
+        background-image: linear-gradient(90deg, currentColor 1px, transparent 1px),
+                          linear-gradient(currentColor 1px, transparent 1px);
+        background-size: 96px 96px; background-position: 32px 16px;
+        opacity: .09;
+      }
+      .italic { font: italic 400 104px/1.06 var(--serif); letter-spacing: -.04em; }
+      .brand { display: flex; justify-content: center; align-items: center; gap: 20px; font: 600 132px/1 var(--sans); letter-spacing: -.05em; }
+      .brand svg { width: 150px; height: 150px; flex: none; }
+      .url { color: var(--lapislazuli); margin-top: 12px; font: 600 68px/1.1 var(--sans); letter-spacing: -.025em; }
+      #root { color: var(--papel); background: var(--negro); }
+      .frame {
+        position: absolute; left: 200px; top: 284px; width: 680px; height: 900px;
+        padding: 12px; border: 2px solid var(--lapislazuli); border-radius: 999px 999px 0 0;
+      }
+      .window {
+        position: relative; height: 100%; width: 100%; overflow: hidden;
+        border-radius: 999px 999px 0 0; background: var(--ultramar);
+      }
+      .portrait { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 19%; }
+      .mist { position: absolute; inset: 0; pointer-events: none; }
+      .mist-base { background: var(--ultramar); opacity: .68; }
+      .mist-left {
+        background: radial-gradient(ellipse at 17% 73%, var(--negro) 3%, rgb(14 14 14 / .95) 22%, transparent 69%);
+      }
+      .mist-right {
+        background: radial-gradient(ellipse at 88% 36%, var(--lapislazuli) 0%, rgb(141 180 217 / .45) 27%, transparent 70%);
+      }
+      .mat { position: absolute; left: 120px; top: 242px; width: 840px; height: 1364px; border: 1px solid rgb(141 180 217 / .28); }
+      .caption { position: absolute; left: 144px; top: 1214px; width: 792px; height: 352px; border-top: 3px solid var(--lapislazuli); display: grid; place-items: center; text-align: center; }
+      .motto { font-size: 80px; line-height: 1.05; text-wrap: balance; }
+    </style>
+  </head>
+  <body>
+    <main id="root" class="clip" data-composition-id="gioconda" data-start="0" data-duration="8" data-width="1080" data-height="1920" data-fps="30">
+      <div class="grid" aria-hidden="true"></div>
+      <div class="mat" aria-hidden="true"></div>
+      <section id="retrato" class="clip" data-start="0" data-duration="8" data-track-index="0" data-track-kind="graphics">
+        <figure class="frame">
+          <div class="window">
+            <img id="obra" class="portrait clip" data-start="0" data-duration="8" src="assets/gioconda.jpg" width="939" height="1400" alt="La Gioconda">
+            <div class="mist mist-base" aria-hidden="true"></div>
+            <div class="mist mist-left" aria-hidden="true"></div>
+            <div class="mist mist-right" aria-hidden="true"></div>
+          </div>
+        </figure>
+      </section>
+      <!-- La misma cartela se ve al inicio y al cerrar el ciclo. -->
+      <section id="pregunta-inicial" class="clip" data-start="0" data-duration="8" data-track-index="1" data-track-kind="graphics">
+        <div class="caption"><h1 class="italic hook" data-var-text="pregunta">¿Y el recibo?</h1></div>
+      </section>
+      <section id="lema" class="clip" data-start="1.6" data-duration="3.8" data-track-index="2" data-track-kind="graphics">
+        <div class="caption"><p class="italic motto" data-var-text="lema">Ningún peso de la emergencia avanza si no cumple las reglas</p></div>
+      </section>
+      <section id="placa" class="clip" data-start="5.4" data-duration="1.6" data-track-index="2" data-track-kind="graphics">
+        <div class="caption"><div class="signature">
+          <div class="brand">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/>
+            </svg>
+            KUPO
+          </div>
+          <p class="url">kupo.lumak.co</p>
+        </div></div>
+      </section>
+    </main>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // El humo se desplaza dentro del arco. El retrato nunca cambia de posición ni de color.
+      const nubes = [
+        { selector: ".mist-base", x: 0, y: 0, scale: 1, opacity: .68 },
+        { selector: ".mist-left", x: -145, y: -32, scale: 1.18, opacity: 1 },
+        { selector: ".mist-right", x: 132, y: -62, scale: 1.24, opacity: 1 }
+      ];
+      for (const nube of nubes) {
+        const cubierta = { x: 0, y: 0, scale: 1, opacity: nube.opacity };
+        const despejada = { x: nube.x, y: nube.y, scale: nube.scale, opacity: 0 };
+        tl.fromTo(nube.selector, cubierta, { ...despejada, duration: 1.25, ease: "sine.inOut" }, 1.6);
+        tl.fromTo(nube.selector, despejada, { ...cubierta, duration: .9, ease: "sine.inOut", immediateRender: false }, 6.1);
+      }
+      tl.set("#pregunta-inicial .caption", { autoAlpha: 0 }, 1.6);
+      tl.set("#pregunta-inicial .caption", { autoAlpha: 1 }, 7);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["gioconda"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
