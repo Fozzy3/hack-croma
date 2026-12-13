@@ -1,0 +1,121 @@
+# Gotchas: corregir sí o sí
+
+Lo que se construyó y **no se comprobó de verdad**: con llaves reales, en un navegador contra el despliegue o con datos reales. Las pruebas automáticas pasan, pero esto falta. Hay que revisarlo antes de la demo o decirlo en el pitch.
+
+Estado al 12 de diciembre de 2026, noche.
+
+## 1. Croma: DIAN con RADIAN, RUES y Procuraduría
+
+- [ ] **Nunca se llamó a Croma de verdad:** no hay llave. Crearla en platform.usecroma.com con el correo de inscripción (plan Hobby) y ponerla en `CROMA_API_KEY`, solo en el `.env` del back.
+- [ ] **Forma de las respuestas.** Se sacó de docs.usecroma.com y de la especificación OpenAPI en api.croma.run, pero no se probó. Todo el parseo está en `shared/croma/CromaMapper.java`. Revisar:
+  - [ ] **Factura anulada:** no existe un campo "anulada". Hoy se considera anulada si una validación o un evento dice "anulad".
+  - [ ] **Evento 031 = reclamo:** es una suposición, la documentación no lo lista. El 037 (endoso) sí está confirmado.
+  - [ ] **Procuraduría:** se cuenta la longitud de `records[]`, o 1 cuando `has_records` es verdadero y no trae registros.
+  - [ ] **RUES:** la fecha de matrícula se lee de `data.entity.registration_date`.
+- [ ] **Consultas lentas (202):** se manda `Prefer: wait=5`. No se probó qué pasa si el trabajo tarda más.
+- [ ] **Pantalla de facturas:** sigue diciendo "DIAN (simulada)" aunque Croma esté activo. Ajustar los textos de F6 y F7.
+
+## 2. Colusión como compuerta
+
+- [ ] **Navegador:** las pantallas `/colusion` y el bloque de cotizaciones en `/cupo` no se abrieron contra la API. Solo se probaron con el build y las pruebas.
+- [ ] **Hash de la cédula del representante:** en http fuera de localhost no existe `crypto.subtle`, así que el navegador manda el número normalizado y el back calcula el hash. En producción (https) no aplica, pero hay que comprobarlo.
+- [ ] **Huella de movimientos:** la tabla `comparacion_colusion` no está en `Movimientos.huella()`. La integridad depende del hash de evidencia que va sellado en la cadena.
+
+## 3. Llamada real (ElevenLabs con Twilio) y sorteo
+
+- [ ] **Nunca se hizo una llamada real.** Para hacerla:
+  - [ ] Comprar un número en Twilio y habilitar Colombia en Geo permissions. Con cuenta de prueba solo se puede llamar a números verificados.
+  - [ ] Importar el número en ElevenLabs.
+  - [ ] Crear un agente telefónico sin la herramienta `registrar_respuesta` y con el campo `respuesta` en Data collection.
+  - [ ] Poner en el `.env`: `LLAMADAS_REALES=true`, `ELEVENLABS_API_KEY`, `ELEVENLABS_PHONE_NUMBER_ID` y `ELEVENLABS_PHONE_AGENT_ID`. El paso a paso está en `docs/llamada.md`.
+- [ ] **Webhook:** la firma `ElevenLabs-Signature` se implementó a partir del SDK de Python, sin probarla contra ElevenLabs. Si `API_TOKEN` está puesto o el webhook queda detrás del login del despliegue, los filtros lo bloquean. Mientras tanto, la consulta periódica (polling) funciona.
+- [ ] **Semilla del sorteo:** la genera y guarda el servidor hasta la revelación. No hay una fuente pública de azar (drand), así que hay que confiar en el servidor.
+- [ ] **Migración:** se renombró de `V2026121203` a `V12_2`. Si alguna base ya la tenía aplicada con el nombre viejo, Flyway va a reclamar. Las bases de prueba se crearon de cero.
+
+## 4. Extensión de Chrome sobre SECOP II
+
+- [ ] **Enlace "Abrir el análisis completo en Lumak":** lleva a `/alertas?contrato=<id>`, pero esa ruta no existe en la web y `/alertas` ignora el parámetro. Falta una ruta de detalle de contrato.
+- [ ] **Requerimiento R11:** en `docs/requerimientos.md` describe un panel lateral que no lee la página. Lo que se construyó es una insignia flotante que lee el texto si la URL no trae el código. Hay que actualizar R11 o avisarle al equipo.
+- [ ] **Sesión:** la extensión usa la sesión del navegador en hack.lumak.co. Sin iniciar sesión, la API responde 401.
+- [ ] **Páginas reales de SECOP:** se probó con Chromium contra producción y una página local que imita SECOP. Falta probar más páginas reales de community.secop.gov.co, que cambian de estructura.
+
+## 5. Datos y bodega
+
+- [ ] **Proveedores con matrícula del RUES:** `core.dim_proveedor` tiene matrícula en 144.402 de 269.714 empresas. Los demás no tienen fecha.
+- [ ] **Hechos del corte del sismo:** procesos, facturas y pagos en la bodega todavía son el corte desde el 10 de agosto de 2026. El histórico completo depende de la descarga de contratos de SECOP II que sigue en curso en Pavilion.
+- [ ] **Despliegue:** hack.lumak.co necesita un redeploy para mostrar todo lo de arriba.
+
+## 6. Veeduría ciudadana por Telegram
+
+- [ ] **Telegram real:** no se probó con mensajes reales de Telegram. Faltan el botón de ubicación en un celular, el formato real de `location` y que el teclado se cierre después. Todo se probó contra un servidor simulado.
+- [ ] **Recorrido completo:** nunca se probó bot → API → web con la API corriendo de verdad. Tampoco la interacción con `ApiTokenFilter` (cuando `API_TOKEN` está puesto), `LimitesFilter` ni `IdempotenciaFilter`.
+- [ ] **Navegador:** no se abrieron la sección de `/alertas` ni la capa del geovisor (rombos morados, leyenda y tooltips). Solo compilan.
+- [ ] **Polígonos municipales:** el repo no los trae. El municipio se ubica por el centro DIVIPOLA más cercano, hasta 35 km. Cerca de los bordes puede asignar el municipio vecino, y un punto alejado de todo centro queda sin municipio. Lo correcto es cargar los polígonos del DANE en `geo_features`.
+- [ ] **Bodega:** con el warehouse conectado, el primer reporte puede tardar unos 8 s y solo mira los 200 contratos más grandes del sismo.
+- [ ] **Clasificador de reportes:** usa palabras clave y solo se probó con 13 frases inventadas. Las frases ambiguas pueden quedar mal; por ejemplo, "falt…" le gana a "no llegó".
+- [ ] **Variables de entorno:** `VEEDURIA_TOKEN` es obligatoria en la API y en el bot; si falta, el módulo responde 503. `VEEDURIA_SECRETO` es la llave del HMAC. Ninguna está puesta en producción.
+- [ ] **Huella del chat:** la que manda el bot depende del token del bot. Si el token se cambia, se reinician el límite por persona y el conteo de vecinos.
+- [ ] **WhatsApp:** solo está documentado, no implementado.
+- [ ] **Foto adjunta:** no está implementada.
+- [ ] **Migración V16:** solo corrió en una base de prueba.
+
+## 7. Cruce de beneficiarios entre actores
+
+- [ ] **Navegador:** no se abrió en un navegador `/entregas`: formulario, hash en el navegador, borrado de la caja de la cédula y botón de demo. Tampoco la capa de cobertura del geovisor: íconos, tooltips, si se monta con los círculos de contratos y cómo se ve en celular. Solo se probó la API en vivo en local.
+- [ ] **Alertas en `/alertas`:** las alertas `ayuda_duplicada` viven en su propia tabla, así que **no salen en `/alertas`** y el revisor no las resuelve desde allí.
+- [ ] **Integridad:** la huella de `Movimientos` no incluye las tablas de beneficiarios. Una manipulación solo se detecta lote por lote en `/beneficiarios/lotes`, no con `/ledger/verify`.
+- [ ] **Datos de afectados:** hogares afectados por vereda se cargan a mano o son sintéticos. No está conectado `fact_emergencia` (UNGRD) de la bodega.
+- [ ] **Demo:**
+  - [ ] Los códigos DIVIPOLA (66001, 66170, 66682) se escribieron de memoria. Hay que confirmarlos.
+  - [ ] Las coordenadas de las veredas son inventadas.
+  - [ ] `scripts/demo.sh` / `make demo` no se corrió de punta a punta.
+- [ ] **Navegador y seguridad:**
+  - [ ] `crypto.subtle` exige https o localhost. Probarlo en el dominio de producción.
+  - [ ] Los gestores de contraseñas pueden ofrecer guardar la sal.
+- [ ] **Re-identificación:** no hay un conteo mínimo por celda, así que una vereda con muy pocas entregas puede delatar a alguien.
+- [ ] **Lectura legal:** no la revisó un abogado. El HMAC con sal compartida es seudonimización, y sigue siendo dato personal según la Ley 1581.
+- [ ] **Roles:** el rol se declara, no se autentica. Cualquiera puede registrar entregas a nombre de cualquier actor. Pasa lo mismo en todo el sistema.
+- [ ] **Volumen:** no se probó con miles de entregas. El límite es 5000 por lote.
+- [ ] **Migración V14:** solo corrió en una base de prueba.
+
+## 8. Modo "Ataca el sistema" (`/ataca`)
+
+- [ ] **Producción:** no se abrió en hack.lumak.co ni contra la API desplegada, detrás de Caddy, con la sesión demo ni con `API_TOKEN` puesto. Sí se vio en local con Chrome headless, en escritorio y en celular.
+- [ ] **`CREATE SCHEMA`:** cada ataque crea un esquema `simulacro_*` dentro de una transacción que se revierte. **El usuario de la base en producción necesita el permiso `CREATE SCHEMA`.** No se revisó.
+- [ ] **Bodega y Croma:** no se probó con el warehouse ni con `CROMA_API_KEY` conectados.
+- [ ] **Candado de la cadena:** cada ataque toma el candado de la cadena durante 130 a 650 ms. Una escritura real que llegue en ese momento tiene que esperar. No se midió con carga.
+- [ ] **Aislamiento:** depende de que el `search_path` reanalice las sentencias preparadas. No se probó con el pool de conexiones de producción después de muchas peticiones.
+- [ ] **Ataque 4 (beneficiario fantasma):** usa "nadie contesta", no la alerta de teléfono compartido de la idea 1. Hay que revisarlo al juntar con la idea 1.
+- [ ] **Pitch:**
+  - [ ] **No decir que el ataque "queda en la auditoría".** El bloque y su hash pertenecen al simulacro y se descartan con el rollback.
+  - [ ] La relación de los ataques 1 y 4 con sus casos reales es una inferencia nuestra.
+
+## 9. Red de proveedores (`/colusion` → pestaña Red, `GET /analisis/red`)
+
+- [ ] **⚠️ Legal:** si el RUES por Croma trae documentos o teléfonos de personas, `croma_consulta` los guarda **crudos** durante 24 horas. Eso choca con `docs/legal.md`. Hay que guardar solo huellas o los campos de empresa en la caché.
+- [ ] **Campos del RUES en Croma:** la documentación solo muestra el nombre, el estado y las fechas de matrícula y renovación. Los nombres de los campos de representantes, socios, teléfono, CIIU y dirección son **supuestos**. Si Croma no los devuelve, las empresas reales no tendrán vínculos de representante, socio ni teléfono.
+- [ ] **Columnas de la bodega:** no se probaron contra la bodega real.
+  - `core.dim_proveedor.ciiu`: falta ver en qué formato viene.
+  - `fact_contrato.unspsc`: se supone de 8 dígitos.
+  - `mart.v_direccion_repetida.nits`: se supone que es un arreglo.
+- [ ] **Tabla CIIU → UNSPSC:** es nuestra, no oficial, y no está calibrada con casos reales.
+- [ ] **Tiempo de respuesta con llave:** con `CROMA_API_KEY`, la compuerta al asignar puede hacer hasta 5 consultas en vivo de hasta 5 s cada una, dentro de la transacción. No se midió.
+- [ ] **Grafo en la app:** no se vio corriendo dentro de la app. Solo se revisó un render estático.
+- [ ] **Comparaciones viejas:** `cotizan_juntas` solo encuentra las que se guardaron con el NIT normalizado.
+- [ ] **Vínculos indirectos:** la quinta señal solo mira vínculos directos. Si A y C se conectan a través de B, no sale.
+
+## 10. Llamada que verifica, sorteo por riesgo y teléfono compartido
+
+- [ ] **ElevenLabs y Twilio:** no se hizo ninguna llamada real con el flujo nuevo. Falta comprobar:
+  - [ ] Que Data collection entregue `cantidad` como número.
+  - [ ] Que `registrar_respuesta` reciba `cantidad` y `atributo` desde el SDK del navegador.
+  - [ ] Que el agente acepte `atributo = "ninguno"` y siga el prompt nuevo sin sugerirle cifras al beneficiario.
+- [ ] **Voz en el celular:** la pregunta de "¿cuántas…?" con Web Speech no se probó en un celular real.
+- [ ] **Navegador:** el panel `/llamada` (cotejo y pesos del sorteo) no se revisó visualmente.
+- [ ] **⚠️ Tour de la demo:** no se corrió el tour ni `scripts/demo.sh`. Si el contrato del tour suma 2 o más puntos de riesgo sin contar el monto, las respuestas simuladas abren alertas y **el paso "pagar" se frena**. Ensayar el tour completo.
+- [ ] **Cantidades de prueba:** lo esperado por familia es la factura dividida entre 5. No es un dato real.
+- [ ] **Familias:** cada familia es un código por ronda. La misma familia real en dos facturas cuenta dos veces para el umbral de teléfono compartido.
+- [ ] **Llave HMAC:** la de desarrollo es pública. Hay que poner `LLAMADAS_SAL_TELEFONO` en producción. Si después se cambia, las huellas viejas dejan de compararse con las nuevas.
+- [ ] **Integridad:** lo reportado y el veredicto no entran a la huella de `Movimientos`. Si se modifican en la base, `ledger.verify()` no falla.
+- [ ] **Documentación legal:** `docs/legal.md` no menciona la huella HMAC de los teléfonos.
+- [ ] **Pesos de colusión y empresa reciente:** no se probaron con datos reales.
