@@ -101,7 +101,7 @@ const ESTADOS: Record<Caso['estado'], string> = {
       }
     } @else if (!datosReales()) {
       <section class="card">
-        <p>Esta es la demo: entra como una persona de ejemplo, con dos ayudas a su nombre. Los datos se borran cada pocas horas.</p>
+        <p>Esta es la demo: entra como una persona inventada, con dos ayudas a su nombre. Los datos se borran cada pocas horas.</p>
         <p><button type="button" [disabled]="ocupado()" (click)="demo()">Entrar como persona de ejemplo</button></p>
         <details><summary>Ya tengo una clave</summary>
           <form class="campos" (submit)="conClave($event)">

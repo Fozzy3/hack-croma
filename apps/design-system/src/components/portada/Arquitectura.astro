@@ -43,7 +43,7 @@ const ancho: Linea[] = [
   { x1: x(345), y: 70, largo: 67, clase: 'v sube dentro', hop: 'h1', t: 120, d: 130 },
   { x1: x(345), x2: x(430), y: 70, b: 32, clase: 'punta dentro', hop: 'h1', t: 130, d: 250 },
   { x1: x(430), y: 136, largo: 36, clase: 'v punta debil dentro', texto: '¿sesión?' },
-  { x1: x(430), x2: x(690), y: 70, a: 32, b: 32, clase: 'punta dentro', hop: 'r1', t: 380, texto: 'Google o demo' },
+  { x1: x(430), x2: x(690), y: 70, a: 32, b: 32, clase: 'punta dentro', hop: 'r1', t: 380, texto: 'con Google' },
   ...[70, 186].map((y) => ({ x1: x(1045), x2: x(1114), y, b: 55, clase: 'izq dentro', hop: 'lee', t: 40 })),
   { x1: x(1045), y: 24, largo: 163, clase: 'v sube dentro', hop: 'lee', t: 60, d: 30 },
   { x1: x(690), x2: x(1045), y: 24, clase: 'izq dentro', hop: 'lee', t: 240, d: 90, texto: 'Datos abiertos y consultas en vivo' },
@@ -68,7 +68,7 @@ const alto: Linea[] = [
   { x1: 25, x2: 50, y: 320, clase: 'izq dentro', hop: 'h1', t: 160, d: 100 },
   { x1: 25, y: 320, largo: 16, clase: 'v punta dentro', hop: 'h1', t: 100, d: 260 },
   { x1: 25, x2: 75, y: 368, a: 32, b: 32, clase: 'punta debil dentro', texto: '¿sesión?' },
-  { x1: 25, y: 434, largo: 44, clase: 'v punta dentro', hop: 'r1', t: 380, texto: 'Google o demo' },
+  { x1: 25, y: 434, largo: 44, clase: 'v punta dentro', hop: 'r1', t: 380, texto: 'con Google' },
   ...[25, 75].map((c) => ({ x1: c, y: 905, largo: 17, clase: 'v sube dentro', hop: 'lee', t: 40 })),
   { x1: 1.5, x2: 75, y: 905, clase: 'izq dentro', hop: 'lee', t: 100, d: 30 },
   { x1: 1.5, y: 510, largo: 396, clase: 'v sube dentro', hop: 'lee', t: 200, d: 110 },
@@ -95,7 +95,7 @@ const pasos = [
   <div class="wrap">
     <div class="cabeza">
       <h2 class="titular" id="hecho-t">Cómo está hecho</h2>
-      <p class="entrada">Con Google o con la demo, los mismos datos reales.</p>
+      <p class="entrada">Con Google, los datos reales. En la demo, datos de ejemplo.</p>
       <button class="pausa" type="button" data-pausa hidden>Pausar</button>
     </div>
 
@@ -121,8 +121,8 @@ const pasos = [
       <figcaption class="sr-only">
         Diagrama de KUPO en producción. Las personas entran por el navegador; la extensión de Chrome y los agentes de IA consultan la misma API.
         Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Un proxy Caddy termina el TLS y pasa la petición a otro Caddy,
-        que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con Google o con la demo, la petición va a la API de datos reales y a su base; la demo solo lee. Esa API lee los datos abiertos de SECOP, RUES y SIIF de una bodega en ClickHouse Cloud, sin modificarlos, y por Croma consulta en vivo la DIAN, el RUES y la Procuraduría.
-        El bot de Telegram usa, para quien no está autorizado, otra API con datos de ejemplo. Las dos API son la misma imagen. En cada base hay un registro verificable: cada movimiento guarda la huella del anterior y DigiCert sella la hora.
+        que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con Google, la petición va a la API de datos reales y a su base; con la demo, a otra API con datos de ejemplo y base propia. Esa API lee los datos abiertos de SECOP, RUES y SIIF de una bodega en ClickHouse Cloud, sin modificarlos, y por Croma consulta en vivo la DIAN, el RUES y la Procuraduría.
+        El bot de Telegram usa la API de la demo para quien no está autorizado. Las dos API son la misma imagen. En cada base hay un registro verificable: cada movimiento guarda la huella del anterior y DigiCert sella la hora.
       </figcaption>
     </figure>
 

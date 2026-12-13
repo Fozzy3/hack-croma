@@ -1,6 +1,6 @@
 # El front busca la API en api.<dominio> (ver src/app/core/api.ts).
 # Con ESQUEMA=http sirve sin TLS, para correr detrás de otro proxy que ya lo termina.
-# Sesión: oauth2-proxy (Google) o la cookie hack_demo: los mismos datos reales, sin cuenta y solo para leer.
+# Sesión: oauth2-proxy (Google) o la cookie hack_demo, que manda todo a la API de demo.
 {
 	order coraza_waf first
 	servers {
@@ -179,11 +179,10 @@
 		reverse_proxy api:8080
 	}
 
-	# `demo` no está en CARGOS_REALES: la API lo deja leer y rechaza lo que pide un cargo.
 	@demo header Cookie *hack_demo=1*
 	handle @demo {
 		request_header Remote-User demo
-		reverse_proxy api:8080
+		reverse_proxy api-demo:8080
 	}
 
 	# Radar ciudadano: el vecino que escanea el QR de una entrega no tiene sesión. Solo leer la entrega y

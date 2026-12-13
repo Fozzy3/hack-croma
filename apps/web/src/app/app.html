@@ -19,7 +19,7 @@
     </a>
     @if (rotuloModo(); as texto) {
       <p class="modo-datos" [class.modo-datos--real]="datosReales()" role="note"
-         [title]="datosReales() ? 'Contratos, entidades y empresas de los datos abiertos de SECOP II y el RUES. Nada inventado.' : 'La comparten todos los visitantes y se reinicia sola.'">@if (vivo.estado() === 'en-vivo' || vivo.estado() === 'reconectando') {<span class="vivo-punto" [class.vivo-punto--off]="vivo.estado() === 'reconectando'" [title]="vivo.estado() === 'en-vivo' ? 'En vivo: la pantalla se actualiza sola' : 'Reconectando…'"><span class="sr-only">{{ vivo.estado() === 'en-vivo' ? 'En vivo' : 'Reconectando' }}</span></span>}{{ texto }}</p>
+         [title]="datosReales() ? 'Contratos, entidades y empresas de los datos abiertos de SECOP II y el RUES. Nada inventado.' : 'Datos inventados que comparten todos los visitantes y se reinician solos.'">@if (vivo.estado() === 'en-vivo' || vivo.estado() === 'reconectando') {<span class="vivo-punto" [class.vivo-punto--off]="vivo.estado() === 'reconectando'" [title]="vivo.estado() === 'en-vivo' ? 'En vivo: la pantalla se actualiza sola' : 'Reconectando…'"><span class="sr-only">{{ vivo.estado() === 'en-vivo' ? 'En vivo' : 'Reconectando' }}</span></span>}{{ texto }}</p>
     }
 
     <nav class="nav" aria-label="Principal" data-tour="menu">
@@ -69,7 +69,7 @@
     </label>
 
     @if (yo()?.correo; as correo) {
-      <p class="quien">{{ yo()?.demo ? 'Sesión de demo' : 'Sesión' }}<span>{{ yo()?.demo ? (datosReales() ? 'Sin cuenta, solo lectura' : 'Se reinicia sola') : correo }}</span></p>
+      <p class="quien">{{ yo()?.demo ? 'Sesión de demo' : 'Sesión' }}<span>{{ yo()?.demo ? 'Datos ficticios que se reinician' : correo }}</span></p>
     }
 
     <button type="button" class="salir" data-tour="sesion" (click)="salir()">

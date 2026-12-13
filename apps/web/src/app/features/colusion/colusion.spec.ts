@@ -55,7 +55,7 @@ describe('comparar cotizaciones', () => {
     modo.set({ modo: 'real' } as Modo);
     const { el } = await montar(ColusionPage, { rutas: { 'GET /analisis/colusion': [] }, entradas: { tab: 'red' } });
     expect(buscarBoton(el, 'Cargar ejemplo')).toBeUndefined();
-    expect(buscarBoton(el, 'Ver un ejemplo')).toBeUndefined();
+    expect(buscarBoton(el, 'Ejemplo con empresas ficticias')).toBeUndefined();
   });
 });
 

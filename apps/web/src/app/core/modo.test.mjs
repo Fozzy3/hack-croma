@@ -6,7 +6,7 @@ import { rotuloModo, vacio } from './modo.ts';
 
 test('el distintivo dice de dónde salen los datos', () => {
   assert.equal(rotuloModo(null), '');
-  assert.equal(rotuloModo({ modo: 'demo', fuente: 'Datos ficticios', corte: null }), 'Demo · datos de ejemplo');
+  assert.equal(rotuloModo({ modo: 'demo', fuente: 'Datos ficticios', corte: null }), 'Demo con datos ficticios');
   assert.equal(rotuloModo({ modo: 'real', fuente: 'SECOP', corte: '2026-12-10' }), 'Datos reales · SECOP/RUES (corte 10/12/2026)');
   assert.equal(rotuloModo({ modo: 'real', fuente: 'SECOP', corte: null }), 'Datos reales · SECOP/RUES');
 });

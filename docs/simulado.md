@@ -2,7 +2,7 @@
 
 <p class="kupo-eyebrow">Lo que la demo finge y lo que todavía falta</p>
 
-La [demo en línea](https://kupo.lumak.co/demo) muestra los datos reales, en solo lectura. «Demo», en esta página, son los datos de ejemplo del entorno local y del bot de Telegram. Muestran el ciclo completo, pero varias piezas son de mentira o están programadas sin probar. Esta página las separa para que no se lea más de lo que hay.
+La demo muestra el ciclo completo, pero varias piezas son de mentira o están programadas sin probar. Esta página las separa para que no se lea más de lo que hay.
 
 ## En la demo
 

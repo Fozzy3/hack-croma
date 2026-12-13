@@ -2,6 +2,10 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.9 · 2026-12-13
+
+- «Probar la demo» vuelve a los datos de ejemplo, sin cuenta: se puede registrar una factura, llamar a la familia y seguir el tour. Los datos reales quedan para quien entra con Google.
+
 ## 0.4.8 · 2026-12-13
 
 - «Probar la demo» muestra los datos reales, sin cuenta y en solo lectura. Los datos de ejemplo y el tour quedan para el entorno local y el bot de Telegram.

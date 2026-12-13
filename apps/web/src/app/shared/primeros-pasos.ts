@@ -4,7 +4,7 @@ import {
 import { Router } from '@angular/router';
 
 import { ayuda, cerrarAyuda } from '../core/guia';
-import { datosReales, yo } from '../core/sesion';
+import { yo } from '../core/sesion';
 import { esperarElemento, mostrar } from './resaltar';
 
 interface Marca {
@@ -46,7 +46,7 @@ const MARCAS: Marca[] = [
     selector: '[data-tour="ayuda"]',
     titulo: 'Ayuda',
     texto: () => 'Explica la pantalla en la que estés y repite esta introducción.'
-      + (yo()?.demo && !datosReales() ? ' Estás en la demo, que se reinicia sola.' : ''),
+      + (yo()?.demo ? ' Estás en la demo: los datos son ficticios y se reinician solos.' : ''),
   },
 ];
 

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, viewChild } f
 import { abrirAyuda, abrirTour } from '../core/guia';
 import { pantallaDe } from '../core/modulos';
 import { PERFILES } from '../core/perfiles';
-import { datosReales, yo } from '../core/sesion';
+import { yo } from '../core/sesion';
 import { rutaAbierta } from './hilo';
 
 /** Los seis pasos del contrato con el cargo que los hace, como los reparte RolesConfig en el back. */
@@ -47,7 +47,7 @@ const PREGUNTAS: [string, string][] = [
 
       <div class="row">
         <button type="button" class="ghost" (click)="d.close(); introduccion()">Ver la introducción</button>
-        @if (yo()?.demo && !datosReales()) { <button type="button" class="ghost" (click)="d.close(); tour()">Tour de la demo</button> }
+        @if (yo()?.demo) { <button type="button" class="ghost" (click)="d.close(); tour()">Tour de la demo</button> }
       </div>
     </dialog>
   `,
@@ -73,7 +73,6 @@ export class Ayuda {
   private readonly ruta = rutaAbierta();
 
   readonly yo = yo;
-  readonly datosReales = datosReales;
   readonly pasos = PASOS;
   readonly preguntas = PREGUNTAS;
   readonly pantalla = computed(() => pantallaDe(this.ruta()));

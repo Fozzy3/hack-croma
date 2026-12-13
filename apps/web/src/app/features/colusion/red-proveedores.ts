@@ -28,7 +28,7 @@ const ALTO = 80;
       <div class="row">
         <button [disabled]="cargando()">{{ cargando() ? 'Buscando…' : 'Ver red' }}</button>
         @if (!datosReales()) {
-          <button type="button" class="link" (click)="cargar('999000001')">Ver un ejemplo</button>
+          <button type="button" class="link" (click)="cargar('999000001')">Ejemplo con empresas ficticias</button>
         }
       </div>
     </form>

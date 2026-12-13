@@ -8,16 +8,16 @@ Hay dos formas de probar KUPO. La demo en línea no pide registro. El entorno lo
 
 1. Abre [kupo.lumak.co/demo](https://kupo.lumak.co/demo). Entra sin cuenta y te lleva a la portada.
 2. Elige el cargo en el menú, bajo **Actúas como**: coordinador, ordenador del gasto, supervisor o tesorero. El botón de cada paso se activa solo para el cargo que lo hace.
-3. Busca un contrato en **Sigue un contrato** y ábrelo.
+3. Sigue el **Tour de la demo** del menú o abre un contrato desde **Sigue un contrato**.
 
 [![Portada de la demo: el proceso por etapas y en qué va cada contrato](assets/capturas/demo-inicio.png)](assets/capturas/demo-inicio.png)
 
-La demo en línea muestra los datos reales de SECOP II y el RUES, en solo lectura. El entorno local carga datos de ejemplo (NIT 999…) y trae el tour. Qué es simulado ahí está en [Qué es simulado](simulado.md).
+La demo trae datos ficticios que se reinician: actores, proveedores con NIT 999…, contratos y facturas. Los contratos de SECOP II del mapa y de la máquina del tiempo sí son reales. Lo que se hace ahí no toca los datos reales. Qué más es simulado está en [Qué es simulado](simulado.md).
 
 Cada pantalla tiene su ruta. Con `https://kupo.lumak.co/demo?rd=/cupo` entras directo al presupuesto. Todas están en [Funciones](funciones/index.md).
 
-!!! warning "El cargo del entorno local no autentica"
-    En local el cargo se elige en pantalla y viaja en el encabezado `X-Rol`. Con datos reales sale del correo con el que se entra con Google ([Seguridad](seguridad.md#quién-puede-hacer-qué)).
+!!! warning "El cargo de la demo no autentica"
+    En la demo el cargo se elige en pantalla y viaja en el encabezado `X-Rol`. Con datos reales sale del correo con el que se entra con Google ([Seguridad](seguridad.md#quién-puede-hacer-qué)).
 
 ## Correrlo en local
 
