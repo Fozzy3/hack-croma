@@ -110,6 +110,7 @@ export class RendicionMunicipio implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.pedido++;
     this.detener();
     this.soltarAudio();
   }
@@ -147,11 +148,13 @@ export class RendicionMunicipio implements OnDestroy {
     }
     this.detener();
     this.avisoVoz.set('');
+    const n = this.pedido;
     if (r.audio) {
       try {
         if (!this.urlAudio) {
           // Con fetch y cookies: un <audio src> a otro origen no manda la sesión del proxy.
           const mp3 = await firstValueFrom(this.http.get(API_BASE + r.audio, { responseType: 'blob', headers: authHeaders(), withCredentials: true }));
+          if (n !== this.pedido) return;   // cerraron o cambiaron de municipio
           this.urlAudio = URL.createObjectURL(mp3);
         }
         this.reproductor = new Audio(this.urlAudio);
@@ -161,6 +164,7 @@ export class RendicionMunicipio implements OnDestroy {
         return;
       } catch {
         // Sigue con la voz del navegador.
+        if (n !== this.pedido) return;
       }
     }
     this.leerEnVozAlta(r.texto);

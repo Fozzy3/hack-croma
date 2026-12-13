@@ -44,7 +44,7 @@ import { FotoCuadre, ahoraEnBogota, fechaLegible } from './cuadre-fecha';
         <div role="status" aria-live="polite">
           <p><strong>Así estaba el {{ legible(fechaVista()) }}.</strong>
             @if (f.ultimoBloque; as b) {
-              <span class="small muted">Bloque #{{ b.id }} ({{ b.hash.slice(0, 12) }}…).</span>
+              &ngsp;<span class="small muted">Bloque #{{ b.id }} ({{ b.hash.slice(0, 12) }}…).</span>
             }
           </p>
           @if (!f.exacto && f.nota) {

@@ -100,7 +100,14 @@ export class AgentePanel implements OnInit {
   private async seguir(id: number): Promise<void> {
     let visto = 0;
     while (!this.destruido()) {
-      const v = await this.api.get<Vivo>(`/demo/redteam/${id}`, { desde: visto });
+      let v: Vivo;
+      try {
+        v = await this.api.get<Vivo>(`/demo/redteam/${id}`, { desde: visto });
+      } catch (err) {
+        this.vivo.set(null);   // si no, el botón se queda en «Atacando…»
+        this.error.set(`Se cortó la ráfaga: ${apiError(err)}.`);
+        return;
+      }
       visto += v.intentos.length;
       this.vivo.set(v.corrida);
       if (v.intentos.length) {

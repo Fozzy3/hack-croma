@@ -196,7 +196,7 @@ export class GeoPage implements AfterViewInit, OnDestroy {
     this.mapaListo.set(this.mapa);
     this.medidor.observe(this.contenedor().nativeElement);
     void this.cargar();
-    void capaReportesCiudadanos(this.mapa, this.veeduria).then((capa) => this.reportes.set(capa));
+    void capaReportesCiudadanos(this.mapa, this.veeduria, () => !!this.mapa).then((capa) => this.reportes.set(capa));
   }
 
   ngOnDestroy(): void {

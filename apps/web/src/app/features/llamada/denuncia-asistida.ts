@@ -92,9 +92,10 @@ export class DenunciaAsistida {
     this.error.set('');
     if (id === null) return;
     try {
-      this.borrador.set(await this.api.get<Borrador>(`/llamadas/${id}/denuncia`));
+      const b = await this.api.get<Borrador>(`/llamadas/${id}/denuncia`);
+      if (id === this.llamada()) this.borrador.set(b);
     } catch (err) {
-      this.error.set(`No se pudo preparar la orientación: ${apiError(err)}.`);
+      if (id === this.llamada()) this.error.set(`No se pudo preparar la orientación: ${apiError(err)}.`);
     }
   }
 

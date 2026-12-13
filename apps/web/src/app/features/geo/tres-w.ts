@@ -181,6 +181,7 @@ export class TresWCapa implements OnDestroy {
     .flatMap((m) => m.duplicadas.map((d) => ({ municipio: m.departamento ? `${m.municipio}, ${m.departamento}` : m.municipio, d }))));
 
   private readonly capa = L.layerGroup();
+  private pedido = 0;
 
   constructor() {
     effect(() => {
@@ -206,10 +207,14 @@ export class TresWCapa implements OnDestroy {
     if (this.filtroDesde()) params['desde'] = this.filtroDesde();
     if (this.filtroHasta()) params['hasta'] = this.filtroHasta();
     if (this.filtroRubro()) params['rubro'] = this.filtroRubro();
+    const n = ++this.pedido;
     try {
-      this.datos.set(await this.api.get<TresW>('/geo/3w', params));
+      const datos = await this.api.get<TresW>('/geo/3w', params);
+      if (n !== this.pedido) return;   // ya cambiaron los filtros
+      this.datos.set(datos);
       this.error.set('');
     } catch (err) {
+      if (n !== this.pedido) return;
       this.error.set(`No se pudo leer quién hace qué dónde: ${apiError(err)}.`);
     }
     this.cargado.set(true);

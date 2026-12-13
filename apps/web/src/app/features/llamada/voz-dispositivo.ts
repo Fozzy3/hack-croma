@@ -39,6 +39,7 @@ export class VozDispositivo {
    * (y el atributo, si la factura lo trae) sin decir cuántos se esperan: eso lo compara el sistema.
    */
   async preguntar(nombre: string, p: Pregunta): Promise<Dicho | null> {
+    if (!('speechSynthesis' in window)) return null;   // no sabe hablar: se contesta en la pantalla
     await this.decir(`${saludo()}, ¿hablo con ${nombre}? Le habla Lucía, asistente virtual de verificación de ayudas. ¿Tiene un minuto?`);
     if (interpretar(await this.escuchar()) === 'no') {
       await this.decir('Con gusto llamamos en otro momento. Que esté muy bien.');
@@ -80,7 +81,7 @@ export class VozDispositivo {
 
   colgar(): void {
     this.viva = false;
-    speechSynthesis.cancel();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
     this.oido?.abort();
   }
 

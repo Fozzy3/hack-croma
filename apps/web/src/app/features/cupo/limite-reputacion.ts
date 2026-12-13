@@ -20,7 +20,7 @@ import { Reputacion } from '../proveedores/reputacion';
         <p class="notice" [class.bad]="excede()" role="status">
           <strong>Reputación {{ r.puntaje }}/100.</strong>
           @if (r.base !== null) {
-            Cupo máximo: <s>{{ pesos(r.base) }}</s>
+            Cupo máximo: <s>{{ pesos(r.base) }}</s>&ngsp;
             <strong>{{ pesos(r.maximo) }}</strong>.
           } @else {
             No recibe contratos hasta que el supervisor lo rehabilite.
@@ -50,14 +50,16 @@ export class LimiteReputacion {
   });
 
   constructor() {
-    effect(() => {
+    effect((alCambiar) => {
       const id = Number(this.proveedorId());
       const nit = this.gasto.proveedores().find((p) => p.id === id)?.nit;
       this.datos.set(null);
       if (nit) {
+        let vigente = true;
+        alCambiar(() => (vigente = false));
         // Si falla, no se muestra: el back igual aplica la regla al asignar.
         this.api.get<Reputacion>(`/proveedores/${encodeURIComponent(nit)}/reputacion`)
-          .then((r) => this.datos.set(r)).catch(() => this.datos.set(null));
+          .then((r) => vigente && this.datos.set(r)).catch(() => undefined);
       }
     });
   }

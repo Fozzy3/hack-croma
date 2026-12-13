@@ -48,7 +48,7 @@ const ALTO = 80;
         </p>
 
         <figure class="grafo">
-          <svg [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" role="img"
+          <svg [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" role="group"
                [attr.aria-label]="'Red de ' + nombre(r.raiz) + ': ' + r.aristas.length + ' vínculos. El detalle está en la lista de abajo.'">
             @for (a of lineas(); track a.clave) {
               <line [attr.x1]="a.x1" [attr.y1]="a.y1" [attr.x2]="a.x2" [attr.y2]="a.y2"
@@ -56,7 +56,7 @@ const ALTO = 80;
             }
             @for (p of puntos(); track p.nit) {
               <g class="nodo" [class.raiz]="p.raiz" [class.marcada]="p.marcada" [class.elegido]="elegido() === p.nit"
-                 (click)="elegir(p.nit)" (keydown.enter)="elegir(p.nit)" tabindex="0" role="button"
+                 (click)="elegir(p.nit)" (keydown.enter)="elegir(p.nit)" (keydown.space)="elegir(p.nit); $event.preventDefault()" tabindex="0" role="button"
                  [attr.aria-label]="p.texto + (p.marcada ? ', con banderas' : '')">
                 <circle class="toque" [attr.cx]="p.x" [attr.cy]="p.y" r="6" />
                 <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.raiz ? 3.6 : 2.6" />

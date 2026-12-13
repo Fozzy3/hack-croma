@@ -148,11 +148,14 @@ export class CoberturaAyuda implements OnInit, OnDestroy {
   }
 
   async cargar(): Promise<void> {
+    const tipo = this.tipoAyuda();
     try {
-      const tipo = this.tipoAyuda();
-      this.zonas.set(await this.api.get<Cobertura[]>('/beneficiarios/cobertura', tipo ? { tipo } : {}));
+      const zonas = await this.api.get<Cobertura[]>('/beneficiarios/cobertura', tipo ? { tipo } : {});
+      if (tipo !== this.tipoAyuda()) return;   // ya pidieron otra ayuda
+      this.zonas.set(zonas);
       this.error.set('');
     } catch (err) {
+      if (tipo !== this.tipoAyuda()) return;
       this.error.set(`No se pudo leer la cobertura de ayuda: ${apiError(err)}.`);
     }
     this.cargado.set(true);

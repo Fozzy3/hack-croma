@@ -69,7 +69,7 @@ export function altura(puntaje: number): number {
           @if (r.maximo === null) {
             Cupo sin recorte.
           } @else if (r.base !== null) {
-            Cupo máximo: <s>{{ pesos(r.base) }}</s> <strong>{{ pesos(r.maximo) }}</strong>
+            Cupo máximo: <s>{{ pesos(r.base) }}</s>&ngsp;<strong>{{ pesos(r.maximo) }}</strong>
             ({{ r.factorPb / 100 }} %).
           } @else {
             No recibe contratos.
@@ -140,10 +140,12 @@ export class ReputacionProveedor {
 
   async cargar(nit: string): Promise<void> {
     this.error.set('');
+    this.leida.set(null);
     try {
-      this.leida.set(await this.api.get<Reputacion>(`/proveedores/${encodeURIComponent(nit)}/reputacion`));
+      const r = await this.api.get<Reputacion>(`/proveedores/${encodeURIComponent(nit)}/reputacion`);
+      if (nit === this.nit()) this.leida.set(r);
     } catch (err) {
-      this.leida.set(null);
+      if (nit !== this.nit()) return;
       this.error.set(`No se pudo leer la reputación: ${apiError(err)}.`);
     }
   }

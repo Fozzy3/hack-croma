@@ -83,6 +83,7 @@ export class LedgerPage implements OnInit {
       await this.verificar();
       void this.cargarSello();
     } catch (err) {
+      this.verificacion.set(null);
       this.error.set(`No se pudo leer la cadena: ${apiError(err)}`);
       this.estado.set('bad');
     }

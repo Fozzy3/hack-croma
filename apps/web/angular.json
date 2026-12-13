@@ -63,6 +63,16 @@
           },
           "defaultConfiguration": "production"
         },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "setupFiles": ["src/pruebas/navegador.ts"],
+            "isolate": true,
+            "coverageInclude": ["src/app/**/*.ts"],
+            "coverageReporters": ["text-summary", "html"]
+          }
+        },
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {

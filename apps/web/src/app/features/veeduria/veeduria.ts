@@ -67,16 +67,16 @@ export class Veeduria {
 /**
  * Capa del geovisor: un rombo morado por municipio con reportes ciudadanos, más grande con más reportes.
  * Va aparte de los círculos de contratos y con su propia leyenda, para que nadie la confunda con dinero.
- * Devuelve la capa para poder quitarla; si la API no responde, no pinta nada.
+ * Devuelve la capa para poder quitarla; si la API no responde o el mapa ya se cerró, no pinta nada.
  */
-export async function capaReportesCiudadanos(mapa: L.Map, veeduria: Veeduria): Promise<L.LayerGroup | undefined> {
+export async function capaReportesCiudadanos(mapa: L.Map, veeduria: Veeduria, abierto: () => boolean): Promise<L.LayerGroup | undefined> {
   try {
     await veeduria.cargarMunicipios();
   } catch {
     return undefined;
   }
   const lugares = veeduria.municipios().filter((m) => m.lat !== null && m.lon !== null);
-  if (!lugares.length) {
+  if (!lugares.length || !abierto()) {
     return undefined;
   }
   const capa = L.layerGroup();
