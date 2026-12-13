@@ -1,6 +1,6 @@
 ---
 // Política de tratamiento (Decreto 1377 de 2013, art. 13) y normas que sigue KUPO. El detalle está en docs/legal.md.
-import '../styles/monolito.css';
+import Legal from '../layouts/Legal.astro';
 
 const CORREO = 'lumak.colombia@lumak.co';
 const NORMOGRAMA = 'https://cancilleria.gov.co/normograma/compilacion/docs/';
@@ -27,25 +27,7 @@ const normas = [
   ['Ley 1474 de 2011', 'ley_1474_2011', 'Supervisión de contratos', 'Quien contrata no confirma la entrega ni paga.'],
 ];
 ---
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Datos personales y normas · KUPO</title>
-    <meta name="description" content="Qué datos personales trata KUPO, para qué, cómo ejercer tus derechos y qué normas colombianas sigue." />
-    <meta name="theme-color" content="#0e0e0e" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <a class="salto" href="#contenido">Saltar al contenido</a>
-    <header class="su-nero">
-      <div class="wrap barra"><a href="/" class="marca" aria-label="KUPO, inicio">KUPO</a></div>
-    </header>
-
-    <main id="contenido" class="wrap texto">
-      <h1>Datos personales y normas</h1>
-      <p>Vigente desde el 13 de diciembre de 2026.</p>
+<Legal titulo="Datos personales y normas" descripcion="Qué datos personales trata KUPO, para qué, cómo ejercer tus derechos y qué normas colombianas sigue." actual="/privacidad">
 
       <h2>Quién responde por tus datos</h2>
       <p>El equipo de KUPO, en Colombia. Para consultas, reclamos o para retirar tu autorización escribe a <a href={`mailto:${CORREO}`}>{CORREO}</a>.</p>
@@ -56,7 +38,7 @@ const normas = [
           <div><dt>{cuando}</dt><dd><strong>{que}.</strong> {para}</dd></div>
         ))}
       </dl>
-      <p>No vendemos datos ni los usamos para publicidad. Las únicas cookies son las de la sesión.</p>
+      <p>No vendemos datos ni los usamos para publicidad. Solo usamos cookies necesarias para la sesión; el detalle está en <a href="/cookies">Cookies</a>.</p>
       <p>Los contratos de SECOP que muestra KUPO son datos abiertos. Las personas naturales salen como «Persona natural», sin documento.</p>
 
       <h2>Lo que decides tú</h2>
@@ -66,6 +48,8 @@ const normas = [
       <p>Estos servicios funcionan fuera de Colombia. Al usar la función que los necesita autorizas que reciban ese dato:</p>
       <ul>
         <li><strong>Google:</strong> el inicio de sesión.</li>
+        <li><strong>Google Cloud:</strong> aloja el servidor y las bases de datos de KUPO, en Estados Unidos.</li>
+        <li><strong>Croma:</strong> la consulta de empresas ante el RUES, la DIAN y la Procuraduría, con el NIT de la empresa, cuando está activada.</li>
         <li><strong>ElevenLabs:</strong> la voz de la llamada y del asistente, cuando está activado.</li>
         <li><strong>El servicio de voz de tu navegador o DeepInfra:</strong> la voz, para volverla texto, cuando no está ElevenLabs.</li>
         <li><strong>DeepInfra:</strong> el texto del asistente y los documentos que subes para leerlos.</li>
@@ -95,28 +79,8 @@ const normas = [
       </dl>
       <p>KUPO es un prototipo que ayuda a comprobar estas reglas antes de asignar y de pagar. No es un concepto jurídico, no reemplaza a SECOP ni a SIIF y no hace control fiscal. Una alerta señala un riesgo, no un fraude. La <a href="https://github.com/Fozzy3/hack-croma/blob/main/docs/legal.md" rel="noopener">explicación completa</a> dice de qué artículo sale cada regla y qué es lectura nuestra.</p>
 
+      <p>El uso de la plataforma se rige además por los <a href="/terminos">Términos de uso</a>.</p>
+
       <h2>Cambios</h2>
       <p>Si cambia algo importante, lo publicamos aquí con su nueva fecha antes de aplicarlo.</p>
-    </main>
-  </body>
-</html>
-
-<style>
-  .salto { position: absolute; left: -999px; }
-  .salto:focus { left: 12px; top: 12px; z-index: 5; padding: 8px 12px; background: var(--m-ink); color: var(--m-on-ink); }
-  .su-nero { background: var(--m-ink); color: var(--m-on-ink); }
-  .barra { display: flex; align-items: center; min-height: var(--m-bar); }
-  .marca { text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
-  .texto { padding-block: clamp(40px, 7vw, 88px); line-height: 1.6; }
-  .texto > * { max-width: 72ch; }
-  h1 { font-size: clamp(36px, 5vw, 60px); margin-bottom: 16px; }
-  h2 { font-size: 24px; margin: 48px 0 12px; }
-  p + p, ul + p, dl + p { margin-top: 12px; }
-  ul { padding-left: 20px; }
-  p + ul { margin-top: 12px; }
-  li + li { margin-top: 4px; }
-  a { overflow-wrap: anywhere; }
-  dl > div { display: grid; grid-template-columns: 16rem 1fr; gap: 4px 24px; padding-block: 14px; border-top: 1px solid var(--m-line); }
-  dt { font-weight: 600; }
-  @media (max-width: 640px) { dl > div { grid-template-columns: 1fr; } }
-</style>
+    </Legal>

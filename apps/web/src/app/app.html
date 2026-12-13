@@ -1,6 +1,10 @@
 @if (publica) {
 <!-- Página pública (QR de una entrega): sin menú, sin sesión y sin pedir /yo. -->
-<main class="publica"><router-outlet /></main>
+<main class="publica"><router-outlet />
+    <footer class="pie-legal" aria-label="Información legal">
+      <a href="/privacidad">Datos personales</a><a href="/terminos">Términos</a><a href="/cookies">Cookies</a><a href="/accesibilidad">Accesibilidad</a><a href="/seguridad">Seguridad</a><span>Software libre · GPL-2.0-or-later</span>
+    </footer>
+</main>
 } @else if (yo()) {
 <a class="salto" href="#contenido" (click)="saltar($event, contenido)">Ir al contenido</a>
 <div class="shell">
@@ -80,6 +84,9 @@
     }
     <app-hermanas />
     <router-outlet />
+    <footer class="pie-legal" aria-label="Información legal">
+      <a href="/privacidad">Datos personales</a><a href="/terminos">Términos</a><a href="/cookies">Cookies</a><a href="/accesibilidad">Accesibilidad</a><a href="/seguridad">Seguridad</a><span>Software libre · GPL-2.0-or-later</span>
+    </footer>
   </main>
   @if (yo()?.demo && !datosReales()) {
     <app-tour />

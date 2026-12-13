@@ -23,5 +23,10 @@ COPY --from=landing /build/dist/favicon.svg /srv/favicon.svg
 COPY --from=landing /build/dist/landing/index.html /srv/inicio.html
 COPY --from=landing /build/dist/ingresar/index.html /srv/ingresar.html
 COPY --from=landing /build/dist/privacidad/index.html /srv/privacidad.html
+COPY --from=landing /build/dist/terminos/index.html /srv/terminos.html
+COPY --from=landing /build/dist/cookies/index.html /srv/cookies.html
+COPY --from=landing /build/dist/accesibilidad/index.html /srv/accesibilidad.html
+COPY --from=landing /build/dist/seguridad/index.html /srv/seguridad.html
 COPY --from=build /build/dist/web/browser /srv
+COPY web/public/.well-known /srv/.well-known
 USER caddy

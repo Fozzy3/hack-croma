@@ -72,6 +72,8 @@
 		rewrite @ingresar /ingresar.html
 		@privacidad path /privacidad
 		rewrite @privacidad /privacidad.html
+		@legal path /terminos /cookies /accesibilidad /seguridad
+		rewrite @legal {path}.html
 		try_files {path} /index.html
 		file_server
 	}
