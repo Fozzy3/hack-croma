@@ -85,6 +85,24 @@ class ElevenLabsTelefoniaTest {
     }
 
     @Test
+    void leeLaCantidadYElAtributoQueRecogioElAgente() {
+        tools.jackson.databind.json.JsonMapper json = tools.jackson.databind.json.JsonMapper.builder().build();
+        Telefonia.Resultado r = telefonia.leer(json.readTree("""
+                {"status": "done", "transcript": [], "metadata": {},
+                 "analysis": {"data_collection_results": {"respuesta": {"value": ""}, "cantidad": {"value": 3},
+                                                          "atributo": {"value": " Postobón "}}}}"""));
+        assertThat(r.respuesta()).isEqualTo("sin_confirmar");
+        assertThat(r.origen()).as("trae la cantidad: la recogió el agente").isEqualTo("analisis");
+        assertThat(r.cantidad()).isEqualTo(3);
+        assertThat(r.atributo()).isEqualTo("Postobón");
+        assertThat(ElevenLabsTelefonia.cantidad(json.readTree("\"4\""))).isEqualTo(4);
+        assertThat(ElevenLabsTelefonia.cantidad(json.readTree("\"tres\""))).isNull();
+        assertThat(ElevenLabsTelefonia.cantidad(json.readTree("-1"))).isNull();
+        assertThat(ElevenLabsTelefonia.cantidad(json.readTree("2.5"))).isNull();
+        assertThat(ElevenLabsTelefonia.cantidad(json.readTree("null"))).isNull();
+    }
+
+    @Test
     void enCursoOSinDatoClaroNoInventaRespuesta() {
         servidor.expect(requestTo(URL + "/v1/convai/conversations/c")).andRespond(withSuccess(conversacion("in-progress", "si"),
                 MediaType.APPLICATION_JSON));

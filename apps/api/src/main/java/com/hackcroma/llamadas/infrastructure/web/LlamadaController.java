@@ -24,8 +24,9 @@ public class LlamadaController {
 
     @PostMapping("/facturas/{id}/llamadas")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void lanzar(@PathVariable long id, @RequestHeader("X-Rol") String rol) {
-        llamadas.lanzar(id, rol);
+    public void lanzar(@PathVariable long id, @RequestHeader("X-Rol") String rol,
+                       @RequestBody(required = false) Ronda ronda) {
+        llamadas.lanzar(id, ronda == null ? null : new LlamadaService.Atributo(ronda.atributoTipo(), ronda.atributo()), rol);
     }
 
     @PostMapping("/facturas/{id}/llamadas/cerrar")
@@ -52,9 +53,14 @@ public class LlamadaController {
     @PostMapping("/llamadas/{id}/respuesta")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void responder(@PathVariable long id, @RequestBody Respuesta r) {
-        llamadas.responder(id, r.respuesta());
+        llamadas.responder(id, new Llamada.Reporte(r.respuesta(), r.cantidad(), r.atributo()));
     }
 
-    public record Respuesta(String respuesta) {
+    /** `cantidad` y `atributo`: lo que dijo que llegó. Con cantidad, el back la compara con la factura. */
+    public record Respuesta(String respuesta, Long cantidad, String atributo) {
+    }
+
+    /** Opcional: el atributo de la línea de la factura que se va a preguntar (p. ej. marca «Cristal»). */
+    public record Ronda(String atributoTipo, String atributo) {
     }
 }

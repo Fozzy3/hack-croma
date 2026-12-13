@@ -9,6 +9,7 @@
           <input name="nombre" value="Marta" required maxlength="40" autocomplete="off"></label>
         <button>Esperar llamada</button>
       </form>
+      <app-cotejo-panel />
       <app-verificacion-panel />
     }
     @case ('esperando') {
@@ -33,16 +34,22 @@
           @case ('conectando') { Conectando… }
           @case ('habla') { El asistente virtual está hablando }
           @case ('escucha') { Te escucha }
-          @default { ¿Recibiste {{ llamada()?.item }} en {{ llamada()?.municipio }}? }
+          @default { {{ llamada()?.pregunta }} }
         }
       </p>
       <details [open]="voz() === 'no'">
-        <summary>Contestar con botones</summary>
-        <div class="opciones">
-          @for (r of respuestas; track r[0]) {
-            <button type="button" class="ghost" [disabled]="guardando()" (click)="responder(r[0])">{{ r[1] }}</button>
+        <summary>Contestar en la pantalla</summary>
+        <form class="opciones" (submit)="reportar($event)">
+          <label>¿Cuántas {{ llamada()?.unidad }} llegaron?
+            <input name="cantidad" type="number" min="0" step="1" inputmode="numeric" required autocomplete="off"></label>
+          @if (llamada()?.atributoTipo; as tipo) {
+            <label>¿De qué {{ tipo }} eran? (opcional)
+              <input name="atributo" maxlength="100" autocomplete="off"></label>
           }
-        </div>
+          <button [disabled]="guardando()">Enviar</button>
+          <button type="button" class="ghost" [disabled]="guardando()" (click)="responder({ cantidad: 0 })">No llegó nada</button>
+          <button type="button" class="ghost" [disabled]="guardando()" (click)="responder({ respuesta: 'no_sabe' })">No sé</button>
+        </form>
       </details>
       <button type="button" (click)="colgar()">Colgar</button>
     }

@@ -72,6 +72,18 @@ export interface Llamada {
   facturaId: number;
   simulada: boolean;
   respuesta: 'si' | 'no' | 'incompleto' | 'no_sabe' | 'no_contesta' | null;
+  /** Código de la familia en la lista; null en las anteriores a la verificación por cantidad. */
+  familia?: string | null;
+  pregunta?: string;
+  /** Lo esperado llega null mientras no contesten. */
+  cantidadEsperada?: number | null;
+  cantidadReportada?: number | null;
+  atributoTipo?: string | null;
+  atributoEsperado?: string | null;
+  atributoReportado?: string | null;
+  veredicto?: 'confirmado' | 'entrega_incompleta' | 'atributo_distinto' | 'no_recibio' | null;
+  /** Familias con el mismo teléfono de contacto (comparado por HMAC). */
+  familiasMismoTelefono?: number;
 }
 
 /** Proveedores, alertas y facturas: lo que comparten las pantallas de control previo. */

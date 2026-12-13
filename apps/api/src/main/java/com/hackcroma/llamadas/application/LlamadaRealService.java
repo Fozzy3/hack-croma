@@ -1,5 +1,6 @@
 package com.hackcroma.llamadas.application;
 
+import com.hackcroma.llamadas.domain.Llamada;
 import com.hackcroma.llamadas.domain.LlamadaReal;
 import com.hackcroma.llamadas.domain.Muestreo;
 import com.hackcroma.llamadas.domain.Telefonia;
@@ -22,14 +23,19 @@ import org.springframework.transaction.support.TransactionTemplate;
  * webhook firmado), no desde el navegador. A la cadena va el hash de la transcripción, la respuesta, la
  * hora y la duración; del teléfono solo los dos últimos dígitos (docs/legal.md: nada personal en bloques).
  *
- * Si contesta una llamada en vivo de la ronda (`llamadaId`), la respuesta clara la registra
- * {@link LlamadaService#responder}, con sus alertas. Sin respuesta clara sigue pendiente y decide el revisor.
+ * Si contesta una llamada en vivo de la ronda (`llamadaId`), la respuesta clara o la cantidad que dijo la persona
+ * la registra {@link LlamadaService#responder}, que la compara con la factura y abre las alertas. Sin ninguna de
+ * las dos sigue pendiente y decide el revisor. Al agente le llegan la pregunta, la unidad y el tipo de atributo,
+ * nunca la cantidad ni el atributo esperados. Del teléfono, en la ronda, queda su HMAC para ver si lo comparten
+ * varias familias.
  */
 @Service
 public class LlamadaRealService {
 
     private static final Pattern E164 = Pattern.compile("\\+[1-9][0-9]{7,14}");
     private static final Set<String> CLARAS = Set.of("si", "no", "incompleto", "no_sabe");
+    /** Valor de la variable `atributo` cuando la factura no trae ninguno: el agente pregunta solo la cantidad. */
+    static final String SIN_ATRIBUTO = "ninguno";
 
     private final JdbcTemplate jdbc;
     private final Movimientos movimientos;
@@ -57,14 +63,17 @@ public class LlamadaRealService {
             throw new IllegalArgumentException("el teléfono va con indicativo, por ejemplo +573001234567");
         }
         String quien = nombre == null || nombre.isBlank() ? "la persona beneficiaria" : Movimientos.texto(nombre, "nombre");
-        Map<String, String> variables = Map.of("nombre", quien, "item", "la ayuda humanitaria", "municipio", "su municipio");
+        Map<String, String> variables = Map.of("nombre", quien, "item", "la ayuda humanitaria", "municipio", "su municipio",
+                "unidad", "unidades", "atributo", SIN_ATRIBUTO);
         if (llamadaId != null) {
             variables = jdbc.query("""
-                    SELECT a.item, a.municipio FROM llamada l
+                    SELECT a.item, a.municipio, a.unidad, l.atributo_tipo FROM llamada l
                     JOIN factura f ON f.id = l.factura_id JOIN asignacion a ON a.id = f.asignacion_id
                     WHERE l.id = ? AND NOT l.simulada AND l.respuesta IS NULL
                       AND NOT EXISTS (SELECT 1 FROM llamada_real r WHERE r.llamada_id = l.id AND r.estado = 'en_curso')
-                    """, (rs, n) -> Map.of("nombre", quien, "item", rs.getString("item"), "municipio", rs.getString("municipio")),
+                    """, (rs, n) -> Map.of("nombre", quien, "item", rs.getString("item"), "municipio", rs.getString("municipio"),
+                            "unidad", LlamadaService.unidadDicha(rs.getString("unidad")),
+                            "atributo", rs.getString("atributo_tipo") == null ? SIN_ATRIBUTO : rs.getString("atributo_tipo")),
                     llamadaId).stream().findFirst().orElseThrow(() -> new IllegalArgumentException(
                     "esa llamada no existe, es simulada, ya tiene respuesta o ya está sonando"));
         }
@@ -78,6 +87,9 @@ public class LlamadaRealService {
             long nueva = jdbc.queryForObject("""
                     INSERT INTO llamada_real (llamada_id, conversacion, telefono_final, rol) VALUES (?, ?, ?, ?) RETURNING id
                     """, Long.class, llamadaId, inicio.conversacion(), fin, rol);
+            if (llamadaId != null) {
+                llamadas.registrarTelefono(llamadaId, numero, rol);
+            }
             movimientos.sellar(rol, "llamada real #%d iniciada | teléfono termina en %s | conversación %s%s"
                     .formatted(nueva, fin, inicio.conversacion(), llamadaId == null ? "" : " | llamada #" + llamadaId));
             return nueva;
@@ -114,23 +126,27 @@ public class LlamadaRealService {
             movimientos.bloquear();
             List<Map<String, Object>> filas = jdbc.queryForList("""
                     UPDATE llamada_real SET estado = ?, respuesta = ?, origen = ?, transcripcion = ?, transcripcion_sha256 = ?,
-                           inicio = to_timestamp(?::double precision), duracion_seg = ?::int, terminada_en = now()
+                           inicio = to_timestamp(?::double precision), duracion_seg = ?::int, terminada_en = now(),
+                           cantidad_reportada = ?::bigint, atributo_reportado = ?
                     WHERE conversacion = ? AND estado = 'en_curso'
                     RETURNING id, llamada_id, rol, telefono_final, inicio
-                    """, r.estado(), r.respuesta(), r.origen(), transcripcion, hash, r.inicioUnix(), r.duracionSeg(), conversacion);
+                    """, r.estado(), r.respuesta(), r.origen(), transcripcion, hash, r.inicioUnix(), r.duracionSeg(),
+                    r.cantidad(), r.atributo(), conversacion);
             if (filas.isEmpty()) {
                 return;
             }
             Map<String, Object> f = filas.getFirst();
             String rol = (String) f.get("rol");
             Object inicio = f.get("inicio");
-            movimientos.sellar(rol, "llamada real #%d %s | teléfono termina en %s | respuesta %s (%s) | transcripción sha256 %s | inicio %s | %s s"
-                    .formatted((Long) f.get("id"), r.estado(), f.get("telefono_final"), r.respuesta(), r.origen(), hash,
+            movimientos.sellar(rol, "llamada real #%d %s | teléfono termina en %s | respuesta %s (%s)%s | transcripción sha256 %s | inicio %s | %s s"
+                    .formatted((Long) f.get("id"), r.estado(), f.get("telefono_final"), r.respuesta(), r.origen(),
+                            r.cantidad() == null ? "" : " | cantidad " + r.cantidad(), hash,
                             inicio == null ? "-" : ((Timestamp) inicio).toInstant(), r.duracionSeg() == null ? "-" : r.duracionSeg()));
             Long llamada = (Long) f.get("llamada_id");
-            if (llamada != null && CLARAS.contains(r.respuesta()) && Boolean.TRUE.equals(jdbc.queryForObject(
-                    "SELECT respuesta IS NULL FROM llamada WHERE id = ?", Boolean.class, llamada))) {
-                llamadas.responder(llamada, r.respuesta());
+            if (llamada != null && (CLARAS.contains(r.respuesta()) || r.cantidad() != null)
+                    && Boolean.TRUE.equals(jdbc.queryForObject("SELECT respuesta IS NULL FROM llamada WHERE id = ?", Boolean.class, llamada))) {
+                llamadas.responder(llamada, new Llamada.Reporte(CLARAS.contains(r.respuesta()) ? r.respuesta() : null,
+                        r.cantidad(), r.atributo()));
             }
         });
     }
@@ -154,7 +170,8 @@ public class LlamadaRealService {
                 rs.getString("telefono_final"), rs.getString("estado"), rs.getString("respuesta"), rs.getString("origen"),
                 rs.getString("transcripcion"), rs.getString("transcripcion_sha256"), instante(rs.getTimestamp("inicio")),
                 (Integer) rs.getObject("duracion_seg"), instante(rs.getTimestamp("creada_en")),
-                instante(rs.getTimestamp("terminada_en")));
+                instante(rs.getTimestamp("terminada_en")), (Long) rs.getObject("cantidad_reportada"),
+                rs.getString("atributo_reportado"));
     }
 
     private static Instant instante(Timestamp t) {

@@ -39,6 +39,9 @@ import tools.jackson.databind.json.JsonMapper;
 public class ElevenLabsTelefonia implements Telefonia {
 
     static final String DATO = "respuesta";
+    /** Lo que la persona dice que llegó: se compara con la factura, que el agente no conoce. */
+    static final String CANTIDAD = "cantidad";
+    static final String ATRIBUTO = "atributo";
     private static final Set<String> RESPUESTAS = Set.of("si", "no", "incompleto", "no_sabe");
     /** La misma tolerancia que el SDK oficial para avisos viejos. */
     private static final Duration TOLERANCIA = Duration.ofMinutes(30);
@@ -130,12 +133,27 @@ public class ElevenLabsTelefonia implements Telefonia {
                         .append(": ").append(mensaje.strip()).append('\n');
             }
         }
-        String valor = normalizar(c.path("analysis").path("data_collection_results").path(DATO).path("value").asString(""));
+        JsonNode datos = c.path("analysis").path("data_collection_results");
+        String valor = normalizar(datos.path(DATO).path("value").asString(""));
         boolean clara = RESPUESTAS.contains(valor);
+        Long cantidad = cantidad(datos.path(CANTIDAD).path("value"));
+        String atributo = datos.path(ATRIBUTO).path("value").asString("").strip();
         JsonNode meta = c.path("metadata");
-        return new Resultado(estado, clara ? valor : "sin_confirmar", clara ? "analisis" : "sin_dato", texto.toString(),
+        return new Resultado(estado, clara ? valor : "sin_confirmar", clara || cantidad != null ? "analisis" : "sin_dato",
+                texto.toString(),
                 meta.path("start_time_unix_secs").isNumber() ? meta.path("start_time_unix_secs").asLong() : null,
-                meta.path("call_duration_secs").isNumber() ? meta.path("call_duration_secs").asInt() : null);
+                meta.path("call_duration_secs").isNumber() ? meta.path("call_duration_secs").asInt() : null,
+                cantidad, atributo.isEmpty() || atributo.length() > 200 ? null : atributo);
+    }
+
+    /** Número entero no negativo, o texto con solo dígitos («3», «3.0»). Lo demás («tres», vacío) = no lo dijo. */
+    static Long cantidad(JsonNode v) {
+        if (v.isNumber()) {
+            double d = v.asDouble();
+            return d >= 0 && d == Math.floor(d) && d < 1e12 ? (long) d : null;
+        }
+        String texto = v.asString("").strip().replaceFirst("\\.0+$", "");
+        return texto.matches("[0-9]{1,12}") ? Long.parseLong(texto) : null;
     }
 
     /** «Sí», «SI », «no sabe» y «no_sabe» cuentan igual. */

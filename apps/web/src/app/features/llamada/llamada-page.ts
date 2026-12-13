@@ -6,22 +6,15 @@ import { Api, apiError } from '../../core/api';
 import { abrirTour } from '../../core/guia';
 import { yo } from '../../core/sesion';
 import { VerificacionPanel } from './verificacion-panel';
-import { VozDispositivo } from './voz-dispositivo';
+import { CotejoPanel } from './cotejo-panel';
+import { Dicho, Pregunta, VozDispositivo } from './voz-dispositivo';
 
-interface Entrante {
+/** Sin lo esperado: el celular de quien contesta nunca sabe cuántos debían llegar. */
+interface Entrante extends Pregunta {
   id: number;
-  item: string;
-  municipio: string;
   /** Id del agente de ElevenLabs, si está prendido; vacío = habla el propio celular. */
   agente: string;
 }
-
-const RESPUESTAS = [
-  ['si', 'Sí, lo recibí'],
-  ['no', 'No lo recibí'],
-  ['incompleto', 'Recibí menos'],
-  ['no_sabe', 'No sé'],
-] as const;
 
 /** Lo que se espera a ElevenLabs antes de seguir con la voz del celular. */
 const ESPERA_VOZ = 8000;
@@ -32,7 +25,7 @@ const ESPERA_VOZ = 8000;
  */
 @Component({
   selector: 'app-llamada-page',
-  imports: [VerificacionPanel],
+  imports: [VerificacionPanel, CotejoPanel],
   templateUrl: './llamada-page.html',
   styleUrl: './llamada-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +43,6 @@ export class LlamadaPage implements OnDestroy {
     if (id) void this.contestarDirecto(id);
   }
 
-  readonly respuestas = RESPUESTAS;
   readonly demo = computed(() => !!yo()?.demo);
   readonly fase = signal<'inicio' | 'esperando' | 'sonando' | 'hablando'>('inicio');
   readonly llamada = signal<Entrante | null>(null);
@@ -173,10 +165,18 @@ export class LlamadaPage implements OnDestroy {
       const inicio = Conversation.startSession({
         agentId: llamada.agente,
         connectionType: 'webrtc',
-        dynamicVariables: { nombre: this.nombre, item: llamada.item, municipio: llamada.municipio },
+        dynamicVariables: {
+          nombre: this.nombre, item: llamada.item, municipio: llamada.municipio, unidad: llamada.unidad,
+          atributo: llamada.atributoTipo ?? 'ninguno',
+        },
         clientTools: {
-          registrar_respuesta: async ({ respuesta }: { respuesta: string }) =>
-            (await this.guardar(respuesta)) ? 'Quedó registrada.' : `No se guardó: ${this.aviso()}`,
+          // La cantidad manda: el back la compara con la factura. `respuesta` queda para «no_sabe».
+          registrar_respuesta: async ({ respuesta, cantidad, atributo }: { respuesta?: string; cantidad?: number | string; atributo?: string }) =>
+            (await this.guardar({
+              ...(respuesta ? { respuesta: respuesta as Dicho['respuesta'] } : {}),
+              ...(cantidad !== undefined && cantidad !== '' && !Number.isNaN(Number(cantidad)) ? { cantidad: Number(cantidad) } : {}),
+              ...(atributo ? { atributo } : {}),
+            })) ? 'Quedó registrada.' : `No se guardó: ${this.aviso()}`,
         },
         onModeChange: ({ mode }) => vigente && this.voz.set(mode === 'speaking' ? 'habla' : 'escucha'),
         onDisconnect: ({ reason }) => {
@@ -210,28 +210,37 @@ export class LlamadaPage implements OnDestroy {
     }
     const voz = new VozDispositivo((modo) => this.voz.set(modo));
     this.dispositivo = voz;
-    const respuesta = await voz.preguntar(this.nombre, llamada.item, llamada.municipio);
+    const dicho = await voz.preguntar(this.nombre, llamada);
     if (this.dispositivo !== voz) {
       return;   // colgó o contestó con los botones
     }
-    if (respuesta && (await this.guardar(respuesta))) {
-      await voz.despedir(respuesta);
+    if (dicho && (await this.guardar(dicho))) {
+      await voz.despedir();
       this.terminar();
     } else {
       this.voz.set('no');
     }
   }
 
-  async responder(respuesta: string): Promise<void> {
-    if (await this.guardar(respuesta)) {
+  /** Con los botones: «No sé» o «No llegó nada». */
+  async responder(dicho: Dicho): Promise<void> {
+    if (await this.guardar(dicho)) {
       this.colgar();
     }
   }
 
-  private async guardar(respuesta: string): Promise<boolean> {
+  /** Con el formulario: cuántos llegaron y, si se pregunta, el atributo. */
+  reportar(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget as HTMLFormElement);
+    const atributo = String(datos.get('atributo') ?? '').trim();
+    return this.responder({ cantidad: Number(datos.get('cantidad')), ...(atributo ? { atributo } : {}) });
+  }
+
+  private async guardar(dicho: Dicho): Promise<boolean> {
     this.guardando.set(true);
     try {
-      await this.api.post(`/llamadas/${this.llamada()?.id}/respuesta`, { respuesta });
+      await this.api.post(`/llamadas/${this.llamada()?.id}/respuesta`, dicho);
       this.respondida = true;
       return true;
     } catch (err) {

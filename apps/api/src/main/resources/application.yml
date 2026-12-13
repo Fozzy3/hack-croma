@@ -132,6 +132,14 @@ llamadas:
   muestreo:
     monto-siempre: ${LLAMADAS_MONTO_SIEMPRE:50000000}
     porcentaje: ${LLAMADAS_PORCENTAJE:10}
+  # La llamada pregunta cuántos llegaron: menos que lo esperado, fuera de la tolerancia (%), alerta.
+  verifica:
+    tolerancia: ${LLAMADAS_TOLERANCIA:10}
+  # El mismo teléfono para varias familias se detecta con HMAC-SHA256 del número; la llave no va a la base.
+  # El valor por defecto es solo para desarrollo: en despliegue, una llave larga y al azar.
+  telefono:
+    sal: ${LLAMADAS_SAL_TELEFONO:solo-para-desarrollo-cambiar}
+    umbral-familias: ${LLAMADAS_UMBRAL_FAMILIAS:3}
 
 # ─── Veeduría ciudadana (reportes por el bot, docs/veeduria.md) ─────────────
 # El bot manda X-Veeduria-Token. Vacío = POST /veeduria/reportes responde 503.

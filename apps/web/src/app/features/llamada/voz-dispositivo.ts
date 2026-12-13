@@ -1,4 +1,4 @@
-import { Respuesta, interpretar } from '../../core/respuesta';
+import { Respuesta, cantidadDicha, interpretar } from '../../core/respuesta';
 
 /** Chrome y Safari lo traen con prefijo y TypeScript no lo conoce: solo lo que se usa aquí. */
 interface Reconocedor {
@@ -9,12 +9,23 @@ interface Reconocedor {
   abort(): void;
 }
 
-const CONFIRMA: Record<Respuesta, string> = {
-  si: 'que sí lo recibió',
-  no: 'que no lo recibió',
-  incompleto: 'que recibió menos de lo acordado',
-  no_sabe: 'que no sabe si llegó',
-};
+/** Lo que se pregunta: un hecho, no un sí o un no. Lo esperado no viene: el celular nunca lo sabe. */
+export interface Pregunta {
+  item: string;
+  municipio: string;
+  /** «¿Cuántas unidades de «Agua» llegaron a su hogar? ¿Y de qué marca eran?» */
+  pregunta: string;
+  unidad: string;
+  /** marca, color, tamaño, presentación… o null: solo se pregunta la cantidad. */
+  atributoTipo: string | null;
+}
+
+/** Lo que dijo, ya confirmado. `cantidad` null = no sabe. */
+export interface Dicho {
+  respuesta?: Respuesta;
+  cantidad?: number;
+  atributo?: string;
+}
 
 /** La conversación con la voz y el oído del propio celular: sin costo, sin cuenta y con guion fijo. */
 export class VozDispositivo {
@@ -23,32 +34,48 @@ export class VozDispositivo {
 
   constructor(private readonly alCambiar: (modo: 'habla' | 'escucha') => void) {}
 
-  /** La respuesta ya confirmada, o null si no se entendió y hay que usar los botones. */
-  async preguntar(nombre: string, item: string, municipio: string): Promise<Respuesta | null> {
+  /**
+   * Lo que dijo, ya confirmado, o null si no se entendió y hay que usar los botones. Pregunta cuántos llegaron
+   * (y el atributo, si la factura lo trae) sin decir cuántos se esperan: eso lo compara el sistema.
+   */
+  async preguntar(nombre: string, p: Pregunta): Promise<Dicho | null> {
     await this.decir(`${saludo()}, ¿hablo con ${nombre}? Le habla Lucía, asistente virtual de verificación de ayudas. ¿Tiene un minuto?`);
     if (interpretar(await this.escuchar()) === 'no') {
       await this.decir('Con gusto llamamos en otro momento. Que esté muy bien.');
       return null;
     }
-    let pregunta = `Gracias. Nos informan que en ${municipio} ya entregaron: ${item}. ¿Usted recibió lo suyo?`;
+    const pregunta = p.pregunta.replace(/ ¿Y de qué .*$/, '').replace(/[«»]/g, '');
+    let dicho = `Gracias. Estamos verificando una entrega de ayudas en ${p.municipio}. ${pregunta}`;
     for (let intento = 0; intento < 2 && this.viva; intento++) {
-      await this.decir(pregunta);
-      const respuesta = interpretar(await this.escuchar());
-      if (respuesta) {
-        await this.decir(`Entonces registro ${CONFIRMA[respuesta]}. ¿Es correcto?`);
-        if (interpretar(await this.escuchar()) === 'si') {
-          return respuesta;
+      await this.decir(dicho);
+      const frase = await this.escuchar();
+      if (interpretar(frase) === 'no_sabe') {
+        await this.decir('Entonces registro que no sabe cuántos llegaron. ¿Es correcto?');
+        if (interpretar(await this.escuchar()) === 'si') return { respuesta: 'no_sabe' };
+      } else {
+        const cantidad = cantidadDicha(frase);
+        if (cantidad !== null) {
+          const atributo = p.atributoTipo && cantidad > 0 ? await this.atributo(p.atributoTipo) : '';
+          const de = atributo ? `, de ${p.atributoTipo} ${atributo}` : '';
+          await this.decir(`Entonces registro ${cantidad === 0 ? 'que no le llegó nada' : `${cantidad} ${p.unidad}${de}`}. ¿Es correcto?`);
+          if (interpretar(await this.escuchar()) === 'si') return { cantidad, ...(atributo ? { atributo } : {}) };
         }
       }
-      pregunta = 'Disculpe, quiero anotarlo bien. ¿Lo recibió: sí, no, o recibió menos?';
+      dicho = `Disculpe, quiero anotarlo bien. ${pregunta} Puede decirme el número, o que no sabe.`;
     }
-    await this.decir('No le pude entender. Por favor responda con los botones de la pantalla.');
+    await this.decir('No le pude entender. Por favor responda en la pantalla.');
     return null;
   }
 
-  async despedir(respuesta: Respuesta): Promise<void> {
-    await this.decir(respuesta === 'si' ? 'Me alegra. Muchas gracias por su tiempo. Que esté muy bien.'
-      : 'Gracias por contarnos. Queda registrado para que una persona lo revise. Que esté muy bien.');
+  private async atributo(tipo: string): Promise<string> {
+    await this.decir(`¿Y de qué ${tipo} eran?`);
+    const dicho = (await this.escuchar()).trim();
+    return interpretar(dicho) === 'no_sabe' ? '' : dicho.slice(0, 100);
+  }
+
+  /** Igual para todos: no le dice si cuadró con la factura. */
+  async despedir(): Promise<void> {
+    await this.decir('Gracias por contarnos. Queda registrado. Que esté muy bien.');
   }
 
   colgar(): void {

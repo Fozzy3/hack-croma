@@ -109,7 +109,8 @@ class VerificacionTest extends BaseDePrueba {
         LlamadaReal r = reales.llamar("+57 300 123 4567", enVivo, "Marta", ROL);
         assertThat(r.telefonoFinal()).isEqualTo("67");
         assertThat(r.estado()).isEqualTo("en_curso");
-        verify(telefonia).llamar(TELEFONO, Map.of("nombre", "Marta", "item", "Agua en bloque", "municipio", "Pereira, Risaralda"));
+        verify(telefonia).llamar(TELEFONO, Map.of("nombre", "Marta", "item", "Agua en bloque", "municipio", "Pereira, Risaralda",
+                "unidad", "unidades", "atributo", "ninguno"));
         assertThatThrownBy(() -> reales.llamar(TELEFONO, enVivo, null, ROL)).as("ya está sonando")
                 .isInstanceOf(IllegalArgumentException.class);
 

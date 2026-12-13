@@ -7,6 +7,17 @@ interface Seleccion {
   total: number;
   motivo: 'monto' | 'azar';
   puntaje: number;
+  peso: number;
+  /** En puntos de 10000: porcentaje × 100 × peso, hasta 10000. */
+  umbral: number;
+}
+
+interface Entrega {
+  id: number;
+  total: number;
+  /** Congelado al comprometer: multiplica la probabilidad de que le toque. */
+  peso: number;
+  riesgos: string[];
 }
 
 interface Sorteo {
@@ -17,7 +28,9 @@ interface Sorteo {
   porcentaje: number;
   elegibles: number;
   huellaEntregas: string;
+  huellaPesos: string | null;
   reveladoEn: string | null;
+  entregas: Entrega[];
   seleccion: Seleccion[];
   verificado: boolean;
 }
@@ -52,12 +65,21 @@ interface LlamadaReal {
       <p class="small muted">{{ regla() }}. La semilla se compromete en la cadena antes de saber a quién toca.</p>
       @if (sorteo(); as s) {
         <p class="small">Sorteo #{{ s.id }} · {{ s.elegibles }} entregas · semilla SHA-256 <code>{{ s.semillaSha256 }}</code></p>
+        @if (s.huellaPesos) {
+          <p class="small">Pesos de riesgo congelados al comprometer, SHA-256 <code>{{ s.huellaPesos }}</code>.
+            Probabilidad = {{ s.porcentaje }} % × peso, hasta 100 %.</p>
+          <ul class="small">
+            @for (e of s.entregas; track e.id) {
+              <li>Factura #{{ e.id }}: peso {{ e.peso }} ({{ probabilidad(s.porcentaje, e.peso) }} %){{ e.riesgos.length ? ' · ' + e.riesgos.join(', ') : '' }}</li>
+            }
+          </ul>
+        }
         @if (s.semilla) {
           <p class="small">Semilla revelada <code>{{ s.semilla }}</code></p>
           <p class="small">{{ s.verificado ? 'Verificado: el hash coincide y el compromiso está antes en la cadena.' : 'NO verifica: revisa la auditoría.' }}</p>
           <ul class="small">
             @for (e of s.seleccion; track e.facturaId) {
-              <li>Factura #{{ e.facturaId }}: {{ e.motivo === 'monto' ? 'por monto' : 'por sorteo (' + e.puntaje + ')' }}</li>
+              <li>Factura #{{ e.facturaId }}: {{ e.motivo === 'monto' ? 'por monto' : 'por sorteo (puntaje ' + e.puntaje + ', menor que el umbral ' + e.umbral + ' de su peso ' + e.peso + ')' }}</li>
             } @empty {
               <li>No le tocó a ninguna.</li>
             }
@@ -108,6 +130,10 @@ export class VerificacionPanel implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     void this.cargar();
+  }
+
+  probabilidad(porcentaje: number, peso: number): number {
+    return Math.min(100, porcentaje * peso);
   }
 
   ngOnDestroy(): void {

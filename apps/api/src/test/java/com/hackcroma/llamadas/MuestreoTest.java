@@ -48,6 +48,34 @@ class MuestreoTest {
     }
 
     @Test
+    void elPesoMultiplicaElUmbralYSeRecalculaConOpenssl() {
+        Regla regla = new Regla(500, 10);
+        // puntaje(1) = 3533: con peso 1 (umbral 1000) no sale; con peso 4 (umbral 4000) sí.
+        assertThat(Muestreo.seleccionar(SEMILLA, regla, List.of(new Entrega(1, 10)))).isEmpty();
+        assertThat(Muestreo.seleccionar(SEMILLA, regla, List.of(new Entrega(1, 10, 4, List.of("x")))))
+                .containsExactly(new Seleccion(1, 10, "azar", 3533, 4, 4000));
+        assertThat(Muestreo.umbral(new Regla(500, 30), 6)).as("nunca pasa de siempre").isEqualTo(10_000);
+        assertThatThrownBy(() -> new Entrega(1, 10, 0, List.of())).isInstanceOf(IllegalArgumentException.class);
+        // printf '1:4\n2:1\n' | sha256sum
+        assertThat(Muestreo.huellaPesos(List.of(new Entrega(1, 10, 4, List.of()), new Entrega(2, 10))))
+                .isEqualTo(Muestreo.sha256("1:4\n2:1\n"));
+    }
+
+    @Test
+    void conPesosSigueSiendoDeterministaYLosRiesgososSalenMas() {
+        Regla regla = new Regla(1_000_000, 10);
+        List<Entrega> entregas = LongStream.rangeClosed(1, 10_000)
+                .mapToObj(i -> new Entrega(i, 1, i % 2 == 0 ? 3 : 1, List.of())).toList();
+        List<Seleccion> una = Muestreo.seleccionar(SEMILLA, regla, entregas);
+        assertThat(Muestreo.seleccionar(SEMILLA, regla, entregas)).isEqualTo(una);
+        long pesadas = una.stream().filter(s -> s.peso() == 3).count();
+        long livianas = una.size() - pesadas;
+        assertThat(livianas).as("10 %% de 5000").isBetween(400L, 600L);
+        assertThat(pesadas).as("30 %% de 5000").isBetween(1_300L, 1_700L);
+        assertThat(una).allSatisfy(s -> assertThat(s.puntaje()).isLessThan(s.umbral()));
+    }
+
+    @Test
     void laSemillaEsAlAzarYLaReglaTieneLimites() {
         assertThat(Muestreo.semilla()).matches("[0-9a-f]{64}").isNotEqualTo(Muestreo.semilla());
         assertThatThrownBy(() -> new Regla(0, 10)).isInstanceOf(IllegalArgumentException.class);

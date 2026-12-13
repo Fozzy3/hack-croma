@@ -2,7 +2,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { interpretar } from './respuesta.ts';
+import { cantidadDicha, interpretar } from './respuesta.ts';
+
+test('entiende cuántos llegaron', () => {
+  const casos = [['me llegaron 3', 3], ['tres', 3], ['llegaron dos bolsas', 2], ['una sola', 1], ['nada', 0],
+    ['no me llegó nada', 0], ['no llegaron', 0], ['treinta y cinco', 35], ['12 unidades', 12], ['aló', null],
+    ['un momento', null], ['no sé', null]];
+  for (const [frase, n] of casos) {
+    assert.equal(cantidadDicha(frase), n, frase);
+  }
+});
 
 const casos = {
   si: ['Sí', 'sí señora, me llegó', 'claro que sí', 'ya lo recibí', 'correcto', 'sí, no faltó nada', 'llegó completo'],

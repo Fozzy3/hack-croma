@@ -23,9 +23,16 @@ public interface Telefonia {
     /**
      * `estado`: en_curso, terminada o fallida. `respuesta`: si, no, incompleto, no_sabe o sin_confirmar.
      * `origen`: analisis (lo recogió el agente) o transcripcion (lo dedujimos del texto).
+     * `cantidad` y `atributo`: lo que la persona dijo que llegó (datos `cantidad` y `atributo` del agente);
+     * null si no lo dijo. Se comparan con la factura en {@code LlamadaService}, no aquí.
      */
     record Resultado(String estado, String respuesta, String origen, String transcripcion, Long inicioUnix,
-                     Integer duracionSeg) {
+                     Integer duracionSeg, Long cantidad, String atributo) {
+
+        public Resultado(String estado, String respuesta, String origen, String transcripcion, Long inicioUnix,
+                         Integer duracionSeg) {
+            this(estado, respuesta, origen, transcripcion, inicioUnix, duracionSeg, null, null);
+        }
 
         public static Resultado enCurso() {
             return new Resultado("en_curso", null, null, null, null, null);

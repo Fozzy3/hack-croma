@@ -10,3 +10,4 @@
 .botones > button { flex: 1; }
 .opciones { display: grid; gap: .6rem; margin-top: .75rem; }
 summary { cursor: pointer; padding: .5rem; }
+.opciones label { text-align: left; }

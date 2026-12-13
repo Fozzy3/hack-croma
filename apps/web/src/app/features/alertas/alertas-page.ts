@@ -32,6 +32,9 @@ const TIPOS: Record<string, string | undefined> = {
   cobro_sin_verificar: 'Cobro en SECOP sin verificar',
   sin_respuesta: 'Los beneficiarios no contestaron',
   beneficiario_no_recibio: 'Un beneficiario dice que no recibió lo acordado',
+  entrega_incompleta: 'Una familia reporta menos de lo facturado',
+  atributo_distinto: 'Una familia describe algo distinto a lo facturado',
+  telefono_compartido: 'El mismo teléfono para varias familias',
 };
 
 @Component({
