@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 
 import { Api, CLAVE_CIUDADANO, apiError } from '../../core/api';
 import { campos } from '../../core/formulario';
@@ -25,7 +25,8 @@ const ESTADOS: Record<Caso['estado'], string> = {
   imports: [RutasPanel, CasoDetalle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
-    :host { display: grid; gap: 1rem; max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 0; }
+    :host { display: grid; gap: 1rem; max-width: 46rem; margin: 0 auto; }
+    .volver { justify-self: start; }
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
     header a { font-weight: 600; text-decoration: none; min-height: 2.75rem; display: inline-flex; align-items: center; }
     .card { margin: 0; }
@@ -45,7 +46,7 @@ const ESTADOS: Record<Caso['estado'], string> = {
       <p class="muted">Cargando…</p>
     } @else if (cuenta(); as y) {
       @if (abierto(); as k) {
-        <button type="button" class="link" (click)="numero.set(null)">Volver a sus casos</button>
+        <button type="button" class="link volver" (click)="numero.set(null)">Volver a sus casos</button>
         <app-caso-detalle [caso]="k" (cambio)="cambio($event)" (tutela)="tutela($event)" />
       } @else {
         <app-rutas />
@@ -137,8 +138,19 @@ export class CiudadaniaPage implements OnInit {
   readonly error = signal('');
   readonly aviso = signal('');
 
+  constructor() {
+    effect(() => this.numero.set(this.caso() ?? null));
+    // El que se acaba de abrir aquí entra a la lista y se muestra de una vez.
+    effect(() => {
+      const nuevo = this.r.caso();
+      const y = untracked(this.cuenta);
+      if (!nuevo || !y || y.casos.some((k) => k.numero === nuevo.numero)) return;
+      this.cuenta.set({ ...y, casos: [nuevo, ...y.casos] });
+      this.numero.set(nuevo.numero);
+    });
+  }
+
   async ngOnInit(): Promise<void> {
-    this.numero.set(this.caso() ?? null);
     try {
       modo.set(await this.api.get<Modo>('/modo'));
       if (datosReales() || this.clave()) await this.cargar();

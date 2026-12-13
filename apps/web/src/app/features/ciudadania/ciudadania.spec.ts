@@ -123,6 +123,18 @@ describe('la página de la persona', () => {
     expect(await accesibilidad(m.el)).toEqual([]);
   });
 
+  it('el caso que abre aquí se muestra de una vez y queda en su lista', async () => {
+    localStorage.setItem(CLAVE_CIUDADANO, 'c1');
+    const m = await montar(CiudadaniaPage, { rutas: { ...guia, 'GET /modo': { modo: 'demo' }, 'GET /ciudadania/yo': { ...cuenta, casos: [] }, 'POST /ciudadania/casos': caso() } });
+    await asentar(m.f);
+    for (const b of [/No me llegó completa/, 'No', 'Elegir derecho de petición']) await tocar(m, b);
+    m.el.querySelector<HTMLInputElement>('[name=acepto]')!.checked = true;
+    await tocar(m, 'Abrir mi caso');
+    expect(texto(m.el.querySelector('#t-caso'))).toContain('KC-4821-0937');
+    await tocar(m, 'Volver a sus casos');
+    expect(texto(m.el.querySelector('[aria-labelledby=t-casos]'))).toContain('KC-4821-0937');
+  });
+
   it('si la demo se reinició, olvida la clave y deja volver a entrar', async () => {
     localStorage.setItem(CLAVE_CIUDADANO, 'vieja');
     const m = await montar(CiudadaniaPage, { rutas: { 'GET /modo': { modo: 'demo' }, 'GET /ciudadania/yo': falla(401, { error: 'esa clave no sirve' }) } });

@@ -14,7 +14,8 @@ import { Ciudadania, Orientacion, PIDE } from './ciudadania';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
-    :host { display: block; text-align: left; }
+    :host { display: block; text-align: left; margin-bottom: 1.25rem; }
+    :host(:empty) { display: none; }
     h2 { font: 600 1.25rem/1.2 var(--sans); letter-spacing: -.02em; text-transform: none; }
     .botones { display: flex; flex-wrap: wrap; gap: .5rem; }
     ul.opciones { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 1px solid var(--line); }

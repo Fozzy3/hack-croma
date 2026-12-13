@@ -31,6 +31,7 @@
     </ol>
 
     <section class="card paso" data-tour="paso" aria-labelledby="t-paso" aria-live="polite">
+      @if (ciudadania.entrega()?.factura && ciudadania.entrega()?.factura === factura()?.id) { <app-rutas /> }
       @if (sigue(); as p) {
         @if (alertas().length && p.estado === 'frenado') {
           <h2 id="t-paso">{{ alertas().length === 1 ? 'Una alerta frena el contrato' : alertas().length + ' alertas frenan el contrato' }}</h2>
@@ -100,8 +101,6 @@
       }
       @if (error(); as mensaje) { <p class="notice bad" role="alert">{{ mensaje }}</p> }
     </section>
-
-    @if (ciudadania.entrega()?.factura && ciudadania.entrega()?.factura === factura()?.id) { <app-rutas /> }
 
     <footer>
       @if (verificada(); as texto) { <p class="muted small">{{ texto }}</p> }
