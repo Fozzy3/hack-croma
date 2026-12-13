@@ -1,8 +1,8 @@
-.corte { margin-bottom: 1rem; }
-.corte__campos { flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
-.corte__campos .campos { flex: 0 1 16rem; }
-.corte .ayuda { margin: .6rem 0 0 !important; }
-
+.corte { grid-template-columns: 14rem auto; align-items: end; gap: .5rem; }
+.cifras { margin-bottom: 1.25rem; }
+td.mono { white-space: nowrap; font-size: var(--t-small); }
+.causas summary { width: fit-content; cursor: pointer; }
+.causas details p { max-width: 75ch; margin-top: .35rem; }
 .cifras > div { gap: .2rem; justify-content: flex-start; }
 .cifras dd.small { font: inherit; font-size: var(--t-small); font-weight: 400; }
 
@@ -22,3 +22,5 @@ ul.plain { list-style: none; margin: 0; padding: 0; }
   .cifras { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 1rem; }
   .cifras > div:nth-child(3) { border-left: 0; padding-left: 0; }
 }
+@media (max-width: 560px) { .corte { grid-template-columns: minmax(0, 1fr) auto; width: 100%; } table { min-width: 46rem; } }
+td .etiquetas, td .etiquetas li { margin: 0; padding: 0; border: 0; }

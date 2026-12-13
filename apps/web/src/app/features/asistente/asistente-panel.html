@@ -11,7 +11,6 @@
   <div class="marco">
     <header class="cabeza">
       <div class="grow">
-        <p class="etiqueta">Asistente · {{ rol() }}</p>
         <p class="titulo" id="asistente-titulo">Pregúntale al gasto</p>
       </div>
       <button type="button" class="icono" (click)="nueva()" aria-label="Empezar otra conversación" title="Otra conversación">
@@ -29,7 +28,7 @@
     <div #chat class="chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con el asistente" tabindex="0">
       @if (!asistente.mensajes().length) {
         <div class="inicio">
-          <p>Respondo sobre el cupo, los rubros, proveedores, facturas, alertas y la auditoría. Solo leo datos: no registro, asigno ni pago nada.</p>
+          <p>Solo leo datos: no registro ni pago nada.</p>
           @if (!sinIa()) {
             <ul class="sugerencias" aria-label="Preguntas de ejemplo">
               @for (s of sugerencias; track s) {
@@ -51,9 +50,6 @@
               Esto no lo respondo
             </p>
             <p>{{ m.texto }}</p>
-            @if (m.motivo) {
-              <p class="motivo">{{ motivos[m.motivo] }}</p>
-            }
           } @else {
             @for (b of m.bloques; track $index) {
               @if (b.tipo === 'p') {
@@ -75,9 +71,9 @@
 
     <div class="pie">
       @if (sinIa()) {
-        <p class="notice" role="status">Este servidor no tiene la IA conectada, así que el asistente no puede responder. El resto del tablero funciona igual.</p>
+        <p class="notice" role="status">El asistente no está conectado en este servidor.</p>
       } @else if (asistente.errorConfig() && !asistente.mensajes().length) {
-        <p class="notice" role="status">No se pudo leer la configuración del asistente ({{ asistente.errorConfig() }}). Puedes intentar igual.</p>
+        <p class="notice" role="status">No se pudo leer la configuración del asistente ({{ asistente.errorConfig() }}).</p>
       }
       @if (asistente.error()) {
         <p class="notice bad" role="alert">No se pudo responder: {{ asistente.error() }}.</p>

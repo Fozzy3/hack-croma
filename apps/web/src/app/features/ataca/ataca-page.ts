@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { Api, apiError } from '../../core/api';
 import { pesos } from '../../core/pesos';
+import { Pestana, Pestanas } from '../../shared/pestanas';
 import { AgentePanel } from './agente-panel';
 import { Ataque, Resultado, TIPOS, marcador } from './ataca';
 
@@ -22,12 +22,17 @@ const PAUSA_MS = 650;
  */
 @Component({
   selector: 'app-ataca-page',
-  imports: [RouterLink, AgentePanel],
+  imports: [AgentePanel, Pestanas],
   templateUrl: './ataca-page.html',
   styleUrl: './ataca-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AtacaPage implements OnInit {
+  readonly vista = signal('cinco');
+  readonly pestanas: Pestana[] = [
+    { id: 'cinco', nombre: 'Cinco fraudes' },
+    { id: 'agente', nombre: 'Agente atacante' },
+  ];
   private readonly api = inject(Api);
   private readonly quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

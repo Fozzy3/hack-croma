@@ -1,7 +1,11 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { Api, apiError } from '../../core/api';
+import { cortar } from '../../core/paginas';
 import { millones, pesos } from '../../core/pesos';
+import { Paginador } from '../../shared/paginador';
+import { Pestana, Pestanas } from '../../shared/pestanas';
 import { Contrafactual, ancho, enlaceSecop, fraccion } from './contrafactual';
 
 const SISMO = '2026-08-10';
@@ -18,6 +22,7 @@ function hoy(): string {
  */
 @Component({
   selector: 'app-contrafactual-page',
+  imports: [DatePipe, Paginador, Pestanas],
   templateUrl: './contrafactual-page.html',
   styleUrl: './contrafactual-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +37,16 @@ export class ContrafactualPage implements OnInit {
   readonly cargando = signal(false);
   readonly error = signal('');
 
+  readonly vista = signal('causas');
+  readonly pestanas: Pestana[] = [
+    { id: 'causas', nombre: 'Por qué se retienen' },
+    { id: 'contratos', nombre: 'Contratos de mayor valor' },
+    { id: 'metodo', nombre: 'Método' },
+  ];
+  readonly pagina = signal(1);
+  readonly porPagina = signal(10);
+  readonly hoja = computed(() => cortar(this.datos()?.contratos ?? [], this.pagina(), this.porPagina()));
+
   readonly pesos = pesos;
   readonly millones = millones;
   readonly fraccion = fraccion;
@@ -41,7 +56,8 @@ export class ContrafactualPage implements OnInit {
   /** Nombre corto de cada causa, para la tabla. */
   readonly nombres = computed(() => new Map((this.datos()?.por_causa ?? []).map((c) => [c.causa, c.nombre])));
   readonly maximo = computed(() => Math.max(0, ...(this.datos()?.por_causa ?? []).map((c) => c.valor)));
-  readonly causas = computed(() => [...(this.datos()?.por_causa ?? [])].sort((a, b) => b.valor - a.valor));
+  readonly causas = computed(() => (this.datos()?.por_causa ?? []).filter((c) => c.contratos > 0).sort((a, b) => b.valor - a.valor));
+  readonly sinCasos = computed(() => (this.datos()?.por_causa ?? []).filter((c) => !c.contratos).map((c) => c.nombre).join(', '));
 
   ngOnInit(): void {
     void this.cargar();

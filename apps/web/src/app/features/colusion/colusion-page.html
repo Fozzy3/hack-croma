@@ -1,30 +1,19 @@
 <header class="page-head">
   <div class="grow">
     <h1>Cotizaciones</h1>
-    <p class="lead">Compara las ofertas de una misma compra y busca señales de que las empresas se pusieron de acuerdo,
-      también en el registro: representante, socios, teléfono o dirección compartidos. Son señales de riesgo, no pruebas:
-      decide una persona.</p>
   </div>
 </header>
 
-<div class="pestanas" role="tablist" aria-label="Vista">
-  <button type="button" role="tab" class="ghost" id="p-comparar" aria-controls="v-comparar"
-          [attr.aria-selected]="pestana() === 'comparar'" (click)="cambiar('comparar')">Comparar</button>
-  <button type="button" role="tab" class="ghost" id="p-red" aria-controls="v-red"
-          [attr.aria-selected]="pestana() === 'red'" (click)="cambiar('red')">Red</button>
-</div>
+<app-pestanas nombre="Cotizaciones" [opciones]="pestanas()" [activa]="pestana()" (activaChange)="cambiar($event)" />
 
-@if (pestana() === 'red') {
-<section class="card" id="v-red" role="tabpanel" aria-labelledby="p-red">
-  <div class="card-head"><h2>Red de proveedores</h2></div>
-  <app-red-proveedores [nit]="nit()" />
+<section class="card" id="v-red" role="tabpanel" aria-labelledby="p-red" [hidden]="pestana() !== 'red'">
+  @if (pestana() === 'red') { <app-red-proveedores [nit]="nit()" /> }
 </section>
-} @else {
-<div id="v-comparar" role="tabpanel" aria-labelledby="p-comparar">
-<div class="tablero">
+
+<div class="tablero" id="v-comparar" role="tabpanel" aria-labelledby="p-comparar" [hidden]="pestana() !== 'comparar'">
   <section class="card" aria-labelledby="t-comparar">
     <div class="card-head">
-      <h2 id="t-comparar">Comparar cotizaciones</h2>
+      <h2 id="t-comparar">La misma compra</h2>
       <button type="button" class="link" (click)="ejemplo()">Cargar ejemplo</button>
       <button type="button" class="link" (click)="limpiar()">Limpiar</button>
     </div>
@@ -44,22 +33,18 @@
     <div role="status">
       @if (resultado(); as r) {
         <app-colusion-resultado [resultado]="r" />
-        <p class="notice">Esta comparación no retiene ningún contrato. Para que un resultado en rojo lo mande a revisión,
-          agrega las cotizaciones al asignar en <a routerLink="/cupo">Cupo</a>.</p>
+        <p class="notice">Esta comparación no retiene contratos; la de <a routerLink="/cupo">Cupo</a>, sí.</p>
       } @else {
-        <p class="empty">Escribe al menos dos cotizaciones y compara. Verde: sin señales. Amarillo: alguna señal.
-          Rojo: un mismo par de empresas junta dos señales o más.</p>
+        <p class="empty">Escribe al menos dos cotizaciones.</p>
       }
     </div>
   </section>
 </div>
 
-@if (errorCarga(); as mensaje) {
-  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
-}
-
-<section class="card" style="margin-top: 1rem" aria-labelledby="t-guardadas">
-  <div class="card-head"><h2 id="t-guardadas">Comparaciones guardadas</h2></div>
+<section class="card" id="v-guardadas" role="tabpanel" aria-labelledby="p-guardadas" [hidden]="pestana() !== 'guardadas'">
+  @if (errorCarga(); as mensaje) {
+    <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+  }
   @if (guardadas().length) {
     <ul class="plain">
       @for (c of guardadas(); track c.id) {
@@ -80,8 +65,6 @@
       }
     </ul>
   } @else {
-    <p class="empty">Todavía no hay comparaciones. Cada una queda aquí y en la <a routerLink="/cadena">auditoría</a>.</p>
+    <p class="empty">Todavía no hay comparaciones.</p>
   }
 </section>
-</div>
-}

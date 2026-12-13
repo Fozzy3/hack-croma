@@ -29,9 +29,7 @@ interface Resultado {
   imports: [ReputacionProveedor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p>Tres familias de tres entregas distintas contestan la llamada: no llegó, llegó la mitad, llegó otra marca. Mira
-      cómo baja el cupo del proveedor antes de su próximo contrato. Corre en un simulacro que se borra al terminar.</p>
-    <button type="button" (click)="correr()" [disabled]="corriendo()">{{ corriendo() ? 'Corriendo…' : 'Simular' }}</button>
+    <button type="button" (click)="correr()" [disabled]="corriendo()">{{ corriendo() ? 'Corriendo…' : 'Simular tres quejas' }}</button>
     <div role="alert">
       @if (error(); as mensaje) {
         <p class="notice bad">{{ mensaje }}</p>
@@ -46,7 +44,7 @@ interface Resultado {
         </ol>
         <app-reputacion [nit]="r.informe.nit" [dada]="r.informe" />
         @if (r.bloqueado) {
-          <p class="notice bad"><strong>Regla {{ r.regla }}.</strong> {{ r.mensaje }} Faltan {{ pesos(r.faltante) }}.
+          <p class="notice bad"><strong>Contrato bloqueado ({{ r.regla }}).</strong> Faltan {{ pesos(r.faltante) }}.
             @if (r.bloque; as b) { Sellado en el bloque #{{ b.id }} ({{ b.hash.slice(0, 12) }}…). }</p>
         }
       }

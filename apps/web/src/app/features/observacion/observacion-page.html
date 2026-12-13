@@ -1,56 +1,25 @@
 <header class="page-head">
   <div class="grow">
     <h1>Observación SECOP</h1>
-    <p class="lead">Señales sobre todos los contratos públicos de SECOP, de cualquier entidad del país. Aquí la plataforma
-      <strong>no bloquea nada</strong>: muestra patrones para que alguien los revise. Una señal no dice que haya algo
-      irregular; casi todas tienen explicaciones normales.</p>
+    <p class="lead">Una señal no es una acusación.</p>
   </div>
-</header>
-
-<section class="card modos" aria-labelledby="t-modos">
-  <h2 id="t-modos" class="sr-only">Dos modos</h2>
-  <div class="modo modo--obs">
-    <p class="insignia">Observación · no bloquea</p>
-    <p class="small">Contratos que ya están en SECOP. No pasan por la plataforma, así que no hay nada que frenar: solo se
-      levanta la mano. Es lo de esta pantalla.</p>
-  </div>
-  <div class="modo modo--ctl">
-    <p class="insignia">Control preventivo · bloquea</p>
-    <p class="small">Lo que pasa por la plataforma (cupo, facturas y pagos). Una regla frena o retiene la operación antes
-      de que salga el dinero.</p>
-    @if (datos(); as d) {
-      <ul class="small reglas">
-        @for (r of d.control_preventivo; track r.regla) {
-          <li><strong>{{ r.regla }}:</strong> {{ r.que_hace }}.</li>
-        }
-      </ul>
-    }
-  </div>
-</section>
-
-<form class="card filtro" (submit)="cargar($event)" aria-labelledby="t-filtro">
-  <h2 id="t-filtro">Filtro</h2>
-  <div class="row filtro__campos">
-    <div class="campos">
-      <label>
-        Departamento (vacío: todo el país)
-        <input list="departamentos" [value]="departamento()" (input)="departamento.set($any($event.target).value)"
-               placeholder="Por ejemplo, Quindío" autocomplete="off" />
-      </label>
-      <datalist id="departamentos">
-        @for (d of departamentos; track d) {
-          <option [value]="d"></option>
-        }
-      </datalist>
-    </div>
+  <form class="campos filtro" (submit)="cargar($event)">
+    <label>Departamento
+      <input list="departamentos" [value]="departamento()" (input)="departamento.set($any($event.target).value)"
+             placeholder="Todo el país" autocomplete="off" />
+    </label>
+    <datalist id="departamentos">
+      @for (d of departamentos; track d) {
+        <option [value]="d"></option>
+      }
+    </datalist>
     <button [disabled]="cargando()">{{ cargando() ? 'Leyendo…' : 'Ver señales' }}</button>
-  </div>
-  <p class="ayuda small muted">Se guarda una hora por departamento. La primera lectura puede tardar unos segundos.</p>
-</form>
+  </form>
+</header>
 
 <div role="alert">
   @if (error(); as mensaje) {
-    <p class="notice bad">{{ mensaje }} Esta pantalla necesita el data warehouse conectado.</p>
+    <p class="notice bad">{{ mensaje }}</p>
   }
   @if (datos()?.incompleto; as aviso) {
     <p class="notice">{{ aviso }}</p>
@@ -64,18 +33,9 @@
 </div>
 
 @if (datos(); as d) {
-  <section class="card" aria-labelledby="t-frac">
-    <div class="card-head">
-      <h2 id="t-frac">Contratos pequeños repetidos</h2>
-      <span class="insignia">Observación · no bloquea</span>
-    </div>
-    <p class="small muted">Tres o más contratos de mínima o menor cuantía de la misma entidad, con el mismo proveedor y el
-      mismo tipo de bien o servicio (clase UNSPSC), firmados en el mismo mes, desde el {{ d.desde }}. Partir una compra en
-      contratos pequeños puede evitar un proceso más exigente; también puede ser una compra recurrente normal.
-      @if (d.fraccionamiento_grupos != null) {
-        Grupos encontrados: {{ d.fraccionamiento_grupos.toLocaleString('es-CO') }}; se muestran los de más contratos.
-      }
-    </p>
+  <app-pestanas nombre="Señales" [opciones]="pestanas()" [(activa)]="vista" />
+
+  <section class="card" id="v-frac" role="tabpanel" aria-labelledby="p-frac" [hidden]="vista() !== 'frac'">
     @if (d.fraccionamiento.length) {
       <div class="tabla-marco">
         <table>
@@ -91,7 +51,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (g of d.fraccionamiento; track g.nit_entidad + g.doc_proveedor + g.mes + g.clase) {
+            @for (g of hojaFrac().filas; track g.nit_entidad + g.doc_proveedor + g.mes + g.clase) {
               <tr>
                 <td>{{ g.entidad ?? g.nit_entidad }}<small>{{ g.municipio }} {{ g.departamento }}</small></td>
                 <td>{{ g.proveedor ?? 'Sin nombre' }}<small class="mono">NIT {{ g.doc_proveedor }}</small></td>
@@ -108,19 +68,16 @@
           </tbody>
         </table>
       </div>
+      <app-paginador nombre="grupos" [hoja]="hojaFrac()" [total]="d.fraccionamiento.length" [(pagina)]="pagFrac" [(porPagina)]="porPagina" />
+      @if (d.fraccionamiento_grupos != null && d.fraccionamiento_grupos > d.fraccionamiento.length) {
+        <p class="small muted tope-lista">Los {{ d.fraccionamiento.length }} con más contratos, de {{ d.fraccionamiento_grupos.toLocaleString('es-CO') }}.</p>
+      }
     } @else {
       <p class="empty">Sin grupos de contratos pequeños repetidos con este filtro.</p>
     }
   </section>
 
-  <section class="card" aria-labelledby="t-ent">
-    <div class="card-head">
-      <h2 id="t-ent">Entidades con pocos proveedores ({{ d.anno_concentracion_entidad }})</h2>
-      <span class="insignia">Observación · no bloquea</span>
-    </div>
-    <p class="small muted">Índice HHI de lo que contrató cada entidad en el año, de 0 (repartido) a 10.000 (un solo
-      proveedor). Solo entidades con 5 proveedores o más y $1.000 millones o más. Un proveedor dominante puede ser el único
-      que llega a la zona; es una señal para mirar, no una conclusión.</p>
+  <section class="card" id="v-ent" role="tabpanel" aria-labelledby="p-ent" [hidden]="vista() !== 'ent'">
     @if (d.concentracion_entidad.length) {
       <div class="tabla-marco">
         <table>
@@ -131,11 +88,11 @@
               <th scope="col" class="num">HHI</th>
               <th scope="col">Proveedor con la mayor parte</th>
               <th scope="col" class="num">Su parte</th>
-              <th scope="col" class="num">Total del año</th>
+              <th scope="col" class="num">Total {{ d.anno_concentracion_entidad }}</th>
             </tr>
           </thead>
           <tbody>
-            @for (e of d.concentracion_entidad; track e.nit_entidad) {
+            @for (e of hojaEnt().filas; track e.nit_entidad) {
               <tr>
                 <td>{{ e.entidad ?? e.nit_entidad }}<small>{{ e.municipio }} {{ e.departamento }} · {{ e.proveedores }} proveedores</small></td>
                 <td class="num">{{ e.hhi.toLocaleString('es-CO') }}<small>{{ nivel(e.hhi) }}</small></td>
@@ -151,18 +108,13 @@
           </tbody>
         </table>
       </div>
+      <app-paginador nombre="entidades" [hoja]="hojaEnt()" [total]="d.concentracion_entidad.length" [(pagina)]="pagEnt" [(porPagina)]="porPagina" />
     } @else {
       <p class="empty">Ninguna entidad pasa los umbrales con este filtro.</p>
     }
   </section>
 
-  <section class="card" aria-labelledby="t-mun">
-    <div class="card-head">
-      <h2 id="t-mun">Municipios con pocos proveedores (desde el {{ d.desde }})</h2>
-      <span class="insignia">Observación · no bloquea</span>
-    </div>
-    <p class="small muted">El mismo índice, sumando todo lo que contrataron las entidades con sede en el municipio desde
-      el sismo.</p>
+  <section class="card" id="v-mun" role="tabpanel" aria-labelledby="p-mun" [hidden]="vista() !== 'mun'">
     @if (d.concentracion_municipio.length) {
       <div class="tabla-marco">
         <table>
@@ -173,11 +125,11 @@
               <th scope="col" class="num">HHI</th>
               <th scope="col">Proveedor con la mayor parte</th>
               <th scope="col" class="num">Su parte</th>
-              <th scope="col" class="num">Total</th>
+              <th scope="col" class="num">Total desde el {{ d.desde | date: 'dd/MM/yyyy' }}</th>
             </tr>
           </thead>
           <tbody>
-            @for (m of d.concentracion_municipio; track m.departamento + m.municipio) {
+            @for (m of hojaMun().filas; track m.departamento + m.municipio) {
               <tr>
                 <td>{{ m.municipio }}<small>{{ m.departamento }} · {{ m.proveedores }} proveedores, {{ m.contratos }} contratos</small></td>
                 <td class="num">{{ m.hhi.toLocaleString('es-CO') }}<small>{{ nivel(m.hhi) }}</small></td>
@@ -193,15 +145,14 @@
           </tbody>
         </table>
       </div>
+      <app-paginador nombre="municipios" [hoja]="hojaMun()" [total]="d.concentracion_municipio.length" [(pagina)]="pagMun" [(porPagina)]="porPagina" />
     } @else {
       <p class="empty">Ningún municipio pasa los umbrales con este filtro.</p>
     }
   </section>
 
-  <section class="card" aria-labelledby="t-metodo">
-    <h2 id="t-metodo">Cómo se calculó</h2>
-    <p class="small">{{ d.metodologia }}</p>
-    <p class="small muted">Fuente: datos abiertos de SECOP I y II (datos.gov.co), en el data warehouse. Solo empresas: los
-      contratos con personas naturales no entran. Calculado: {{ d.calculado_en }}.</p>
+  <section class="card" id="v-metodo" role="tabpanel" aria-labelledby="p-metodo" [hidden]="vista() !== 'metodo'">
+    <p class="medida">{{ d.metodologia }}</p>
+    <p class="small muted fecha">Calculado el {{ d.calculado_en | date: 'dd/MM/yyyy HH:mm' }}.</p>
   </section>
 }

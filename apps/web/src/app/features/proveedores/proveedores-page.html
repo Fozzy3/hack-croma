@@ -1,10 +1,5 @@
 <header class="page-head">
-  <div class="grow">
-    <h1>Proveedores</h1>
-    @if (cargado()) {
-      <p class="lead">{{ resumen() }}</p>
-    }
-  </div>
+  <h1>Proveedores</h1>
 </header>
 
 @if (errorCarga(); as mensaje) {
@@ -12,118 +7,114 @@
 }
 
 @if (cargado()) {
-  <div class="tablero">
-    <div>
-      <section class="card" aria-labelledby="t-inscritos" data-tour="proveedores">
-        <div class="card-head"><h2 id="t-inscritos">Inscritos</h2></div>
-        @if (proveedores().length) {
-          <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-inscritos">
-            <table>
-              <thead>
-                <tr><th scope="col">Empresa</th><th scope="col">Estado</th>
-                  <th scope="col">Verificado</th><th scope="col" class="num">Contratado</th></tr>
-              </thead>
-              <tbody>
-                @for (p of proveedores(); track p.id) {
-                  <tr>
-                    <td>{{ p.razonSocial }}<small>NIT {{ p.nit }}, CIIU {{ p.ciiu }}</small>
-                      <small><a routerLink="/colusion" [queryParams]="{ tab: 'red', nit: p.nit }"
-                                [attr.aria-label]="'Red de proveedores de ' + p.razonSocial">Ver red de proveedores</a></small>
-                      <small><button type="button" class="link" (click)="verReputacion.set(p)"
-                                [attr.aria-label]="'Reputación y cupo de ' + p.razonSocial">Reputación y cupo</button></small></td>
-                    <td class="motivos">
-                      <span [class.bad]="p.estado !== 'aprobado'">{{ estados[p.estado] }}</span>
-                      @for (motivo of motivos(p); track motivo) {
-                        <small>{{ motivo }}</small>
-                      }
-                    </td>
-                    <td>
-                      @if (p.verificacion; as v) {
-                        {{ v.contratos }} {{ v.contratos === 1 ? 'contrato' : 'contratos' }}
-                        <small>Declaró {{ p.contratosPrevios }}</small>
-                        <small>{{ v.matricula ? 'Matrícula del ' + (v.matricula | date: 'dd/MM/yyyy') : 'Fecha de creación sin verificar' }}</small>
+  <app-pestanas nombre="Proveedores" [opciones]="pestanas()" [(activa)]="vista" />
+
+  <div id="v-inscritos" role="tabpanel" aria-labelledby="p-inscritos" [hidden]="vista() !== 'inscritos'">
+    <section class="card" aria-labelledby="p-inscritos" data-tour="proveedores">
+      @if (proveedores().length) {
+        <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-inscritos">
+          <table>
+            <thead>
+              <tr><th scope="col">Empresa</th><th scope="col">Estado</th>
+                <th scope="col">Verificado</th><th scope="col" class="num">Contratado</th></tr>
+            </thead>
+            <tbody>
+              @for (p of proveedores(); track p.id) {
+                <tr>
+                  <td>{{ p.razonSocial }}<small>NIT {{ p.nit }}, CIIU {{ p.ciiu }}</small>
+                    <small class="enlaces"><a routerLink="/colusion" [queryParams]="{ tab: 'red', nit: p.nit }"
+                              [attr.aria-label]="'Red de proveedores de ' + p.razonSocial">Red de proveedores</a>
+                      <button type="button" class="link" (click)="verReputacion.set(p)"
+                              [attr.aria-label]="'Reputación y cupo de ' + p.razonSocial">Reputación y cupo</button></small></td>
+                  <td class="motivos">
+                    <span [class.bad]="p.estado !== 'aprobado'">{{ estados[p.estado] }}</span>
+                    @for (motivo of motivos(p); track motivo) {
+                      <small>{{ motivo }}</small>
+                    }
+                  </td>
+                  <td>
+                    @if (p.verificacion; as v) {
+                      {{ v.contratos }} {{ v.contratos === 1 ? 'contrato' : 'contratos' }}, declaró {{ p.contratosPrevios }}
+                      <small>{{ v.matricula ? 'Matrícula del ' + (v.matricula | date: 'dd/MM/yyyy') : 'Fecha de creación sin verificar' }}</small>
+                      @if (!simulados()) {
                         <small>{{ v.fuente === 'simulado' ? 'Registro simulado' : v.fuente + (v.corte ? ', datos al ' + (v.corte | date: 'dd/MM/yyyy') : '') }}</small>
-                      } @else {
-                        <span class="bad">Sin verificar</span>
-                        <small>Declaró {{ p.contratosPrevios }} contratos</small>
                       }
-                    </td>
-                    <td class="num">{{ pesos(p.asignado) }}
-                      <small>{{ p.montoMaximo === null ? 'Sin límite' : 'Máximo ' + pesos(p.montoMaximo) }}</small></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        } @else {
-          <p class="empty">No hay proveedores. Inscribe el primero para poder asignarle contratos.</p>
-        }
-      </section>
-
-      @if (verReputacion(); as p) {
-        <section class="card" aria-labelledby="t-reputacion">
-          <div class="card-head"><h2 id="t-reputacion">Reputación de {{ p.razonSocial }}</h2>
-            <button type="button" class="link" (click)="verReputacion.set(null)">Cerrar</button></div>
-          <p class="empty">Lo que contestan las familias en las llamadas (y, con menos peso, los reportes ciudadanos) mueve
-            el cupo máximo de su próximo contrato: de 80 a 100 sin recorte, de 50 a 80 baja hasta la mitad, bajo 50 no contrata
-            hasta que el supervisor lo rehabilite (regla P3).</p>
-          <app-reputacion [nit]="p.nit" />
-        </section>
-      }
-
-      <section class="card" aria-labelledby="t-voz">
-        <div class="card-head"><h2 id="t-voz">La voz de la comunidad mueve el cupo</h2></div>
-        <app-voz-comunidad />
-      </section>
-    </div>
-
-    <div>
-      <section class="card" aria-labelledby="t-inscribir">
-        <div class="card-head"><h2 id="t-inscribir">Inscribir proveedor</h2></div>
-        <form class="campos" (submit)="inscribir($event)">
-          <label>Razón social <input name="razonSocial" required maxlength="200" autocomplete="off"></label>
-          <div class="par igual">
-            <label>NIT <input name="nit" required maxlength="15" inputmode="numeric" autocomplete="off" placeholder="900123456"></label>
-            <label>Fecha de creación <input name="fechaCreacion" type="date" required [max]="hoy"></label>
-          </div>
-          <div class="par igual">
-            <label>Actividad CIIU <input name="ciiu" required pattern="[0-9]{4}" title="Cuatro dígitos" inputmode="numeric"
-                autocomplete="off" placeholder="3600"></label>
-            <label>Contratos previos <input name="contratosPrevios" type="number" required min="0" max="100000" step="1"></label>
-          </div>
-          <label>Dirección de la empresa <input name="direccion" required maxlength="200" autocomplete="off"></label>
-          <label class="marca"><input name="beneficiarios" type="checkbox"> Entregó la declaración de beneficiarios finales</label>
-          <label class="marca"><input name="antecedentes" type="checkbox"> Tiene sanciones o inhabilidades vigentes</label>
-          <p class="notice">Al inscribir se comparan los contratos con SECOP. La fecha de creación se compara con el RUES solo si hay dato. Las sanciones son declaradas; las multas salen de SECOP.</p>
-          <div role="alert">
-            @if (error(); as mensaje) {
-              <p class="notice bad">{{ mensaje }}</p>
-            }
-          </div>
-          <button [disabled]="enviando()">Inscribir</button>
-        </form>
-        <div role="status">
-          @if (inscrito(); as p) {
-            <p class="notice" [class.ok]="p.estado === 'aprobado'" [class.bad]="p.estado !== 'aprobado'">
-              {{ p.razonSocial }} quedó {{ estados[p.estado].toLowerCase() }}.
-              @if (p.montoMaximo !== null) {
-                Se inscribió después de la fecha de corte: puede acumular hasta {{ pesos(p.montoMaximo) }}.
+                    } @else {
+                      <span class="bad">Sin verificar</span>
+                      <small>Declaró {{ p.contratosPrevios }} contratos</small>
+                    }
+                  </td>
+                  <td class="num">{{ pesos(p.asignado) }}
+                    <small>{{ p.montoMaximo === null ? 'Sin límite' : 'Máximo ' + pesos(p.montoMaximo) }}</small></td>
+                </tr>
               }
-            </p>
+            </tbody>
+          </table>
+        </div>
+        @if (simulados()) { <p class="muted small">Datos simulados.</p> }
+      } @else {
+        <p class="empty">No hay proveedores.</p>
+      }
+    </section>
+
+    @if (verReputacion(); as p) {
+      <section class="card" aria-labelledby="t-reputacion">
+        <div class="card-head"><h2 id="t-reputacion">Reputación de {{ p.razonSocial }}</h2>
+          <button type="button" class="link" (click)="verReputacion.set(null)">Cerrar</button></div>
+        <app-reputacion [nit]="p.nit" />
+      </section>
+    }
+  </div>
+
+  <div class="tablero" id="v-inscribir" role="tabpanel" aria-labelledby="p-inscribir" [hidden]="vista() !== 'inscribir'">
+    <section class="card" aria-labelledby="p-inscribir">
+      <form class="campos" (submit)="inscribir($event)">
+        <label>Razón social <input name="razonSocial" required maxlength="200" autocomplete="off"></label>
+        <div class="par igual">
+          <label>NIT <input name="nit" required maxlength="15" inputmode="numeric" autocomplete="off" placeholder="900123456"></label>
+          <label>Fecha de creación <input name="fechaCreacion" type="date" required [max]="hoy"></label>
+        </div>
+        <div class="par igual">
+          <label>Actividad CIIU <input name="ciiu" required pattern="[0-9]{4}" title="Cuatro dígitos" inputmode="numeric"
+              autocomplete="off" placeholder="3600"></label>
+          <label>Contratos previos <input name="contratosPrevios" type="number" required min="0" max="100000" step="1"></label>
+        </div>
+        <label>Dirección de la empresa <input name="direccion" required maxlength="200" autocomplete="off"></label>
+        <label class="marca"><input name="beneficiarios" type="checkbox"> Entregó la declaración de beneficiarios finales</label>
+        <label class="marca"><input name="antecedentes" type="checkbox"> Tiene sanciones o inhabilidades vigentes</label>
+        <div role="alert">
+          @if (error(); as mensaje) {
+            <p class="notice bad">{{ mensaje }}</p>
           }
         </div>
-      </section>
+        <button [disabled]="enviando() || rol() !== 'ordenador'">Inscribir</button>
+        @if (rol() !== 'ordenador') { <p class="muted small">Inscribe el ordenador del gasto.</p> }
+      </form>
+      <div role="status">
+        @if (inscrito(); as p) {
+          <p class="notice" [class.ok]="p.estado === 'aprobado'" [class.bad]="p.estado !== 'aprobado'">
+            {{ p.razonSocial }} quedó {{ estados[p.estado].toLowerCase() }}.
+            @if (p.montoMaximo !== null) {
+              Puede acumular hasta {{ pesos(p.montoMaximo) }}.
+            }
+          </p>
+        }
+      </div>
+    </section>
 
-      @if (politica(); as regla) {
-        <section class="card" aria-labelledby="t-corte">
-          <div class="card-head"><h2 id="t-corte">Inscripción tardía</h2>
-            <button type="button" class="link" (click)="abrir()">Cambiar</button></div>
-          <p class="empty">Quien se inscriba después del {{ regla.fechaCorte | date: 'dd/MM/yyyy' }} puede acumular hasta
-            {{ pesos(regla.maximoTardio) }} en contratos.</p>
-        </section>
-      }
-    </div>
+    @if (politica(); as regla) {
+      <section class="card" aria-labelledby="t-corte">
+        <div class="card-head"><h2 id="t-corte">Inscripción tardía</h2>
+          <button type="button" class="link" [disabled]="rol() !== 'coordinador'" (click)="abrir()">Cambiar</button></div>
+        <p class="empty">Quien se inscriba después del {{ regla.fechaCorte | date: 'dd/MM/yyyy' }} puede acumular hasta
+          {{ pesos(regla.maximoTardio) }} en contratos.</p>
+      </section>
+    }
   </div>
+
+  <section class="card" id="v-voz" role="tabpanel" aria-labelledby="p-voz" [hidden]="vista() !== 'voz'">
+    <app-voz-comunidad />
+  </section>
 } @else if (!errorCarga()) {
   <p class="lead" role="status">Cargando…</p>
 }
@@ -134,7 +125,7 @@
     <label>Fecha de corte <input name="fechaCorte" type="date" required [value]="politica()?.fechaCorte ?? ''"></label>
     <label>Monto máximo acumulado
       <input name="maximoTardio" required inputmode="numeric" autocomplete="off" [value]="politica()?.maximoTardio ?? ''"></label>
-    <p>Aplica a las próximas inscripciones. Las anteriores conservan su condición.</p>
+    <p>Aplica solo a las próximas inscripciones.</p>
     <div role="alert">
       @if (errorPolitica(); as mensaje) {
         <p class="notice bad">{{ mensaje }}</p>

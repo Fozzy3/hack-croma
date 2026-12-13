@@ -73,13 +73,6 @@ export interface Registro {
   fecha: string;
 }
 
-export interface Config {
-  tipos: string[];
-  ventanaDias: number;
-  maximoPorLote: number;
-  umbrales: { deMenos: number; deMas: number };
-}
-
 /**
  * Divergente rojo ↔ azul con gris al medio (falta ↔ sobra). El color nunca va solo: cada estado
  * lleva su signo dentro del círculo y su nombre en la tabla.

@@ -2,10 +2,11 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { apiError } from '../../core/api';
+import { apiError, rol } from '../../core/api';
 import { campos, hoy } from '../../core/formulario';
 import { Gasto, Proveedor } from '../../core/gasto';
 import { aPesos, pesos } from '../../core/pesos';
+import { Pestana, Pestanas } from '../../shared/pestanas';
 import { ReputacionProveedor } from './reputacion';
 import { VozComunidad } from './voz-comunidad';
 
@@ -13,19 +14,36 @@ const ESTADOS = { aprobado: 'Aprobado', revision: 'En revisión', rechazado: 'Re
 
 @Component({
   selector: 'app-proveedores-page',
-  imports: [DatePipe, RouterLink, ReputacionProveedor, VozComunidad],
+  imports: [DatePipe, Pestanas, RouterLink, ReputacionProveedor, VozComunidad],
   templateUrl: './proveedores-page.html',
+  styles: `
+    .tablero { margin-top: 0; }
+    td:first-child { min-width: 18rem; }
+    td:nth-child(3) { white-space: nowrap; }
+    .enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+    .enlaces .link { margin: 0; padding: 0; min-height: 2rem; font-weight: 400; }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProveedoresPage implements OnInit {
   private readonly gasto = inject(Gasto);
   private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
 
+  readonly rol = rol;
   readonly pesos = pesos;
   readonly hoy = hoy();
   readonly estados = ESTADOS;
   readonly proveedores = this.gasto.proveedores;
   readonly politica = this.gasto.politica;
+
+  readonly vista = signal('inscritos');
+  readonly pestanas = computed<Pestana[]>(() => [
+    { id: 'inscritos', nombre: 'Inscritos', cuenta: this.proveedores().length },
+    { id: 'inscribir', nombre: 'Inscribir' },
+    { id: 'voz', nombre: 'La voz de la comunidad' },
+  ]);
+  /** En la demo todas son ficticias: se dice una vez y no en cada fila. */
+  readonly simulados = computed(() => this.proveedores().every((p) => p.verificacion?.fuente === 'simulado'));
 
   readonly cargado = signal(false);
   readonly errorCarga = signal('');
@@ -35,13 +53,6 @@ export class ProveedoresPage implements OnInit {
   readonly errorPolitica = signal('');
   /** El proveedor cuya curva de reputación se muestra. */
   readonly verReputacion = signal<Proveedor | null>(null);
-
-  readonly resumen = computed(() => {
-    const enRevision = this.proveedores().filter((p) => p.estado === 'revision').length;
-    return enRevision === 0
-      ? 'Solo los proveedores aprobados reciben contratos.'
-      : `${enRevision} en revisión: no ${enRevision === 1 ? 'recibe' : 'reciben'} contratos hasta que el supervisor decida.`;
-  });
 
   ngOnInit(): void {
     void this.cargar();

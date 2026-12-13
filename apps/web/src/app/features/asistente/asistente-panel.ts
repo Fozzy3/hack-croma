@@ -2,8 +2,7 @@ import {
   ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterRenderEffect, computed, inject, signal, viewChild,
 } from '@angular/core';
 
-import { rol } from '../../core/api';
-import { AsistenteService, MOTIVOS } from './asistente.service';
+import { AsistenteService } from './asistente.service';
 import { Onda } from './onda';
 import { EstadoVoz, NOMBRE_MOTOR, VozAsistente } from './voz';
 
@@ -33,8 +32,6 @@ export class AsistentePanel implements OnDestroy {
   readonly asistente = inject(AsistenteService);
   readonly voz = new VozAsistente(this.asistente);
 
-  readonly rol = rol;
-  readonly motivos = MOTIVOS;
   readonly sugerencias = SUGERENCIAS;
   readonly abierto = signal(false);
   readonly borrador = signal('');

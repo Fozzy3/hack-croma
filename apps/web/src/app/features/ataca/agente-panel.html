@@ -1,16 +1,7 @@
-<section class="agente card" aria-labelledby="t-agente">
-  <header class="agente__cabeza">
-    <div class="grow">
-      <p class="agente__rotulo">Red team autónomo</p>
-      <h2 id="t-agente">Agente atacante</h2>
-      <p class="muted">Cada noche genera cientos de fraudes distintos (fraccionar compras, sobrecostos, cotizaciones
-        calcadas, facturas repetidas, empresas de papel…) y los corre contra las mismas reglas, en simulacros que se
-        borran. Lo que pasa no se esconde: va a la cola para que el supervisor decida la regla que lo cierra.</p>
-    </div>
-    <button type="button" class="agente__boton" [disabled]="corriendo()" (click)="lanzar()">
-      {{ corriendo() ? 'Atacando…' : 'Lanzar ráfaga en vivo (' + rafaga + ')' }}
-    </button>
-  </header>
+<div class="agente card">
+  <button type="button" class="agente__boton" [disabled]="corriendo()" (click)="lanzar()">
+    {{ corriendo() ? 'Atacando…' : 'Lanzar ráfaga en vivo (' + rafaga + ')' }}
+  </button>
 
   @if (error(); as mensaje) {
     <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
@@ -18,7 +9,6 @@
 
   @if (marcador(); as m) {
     <div class="tablero" role="status" aria-live="polite">
-      <p class="tablero__frase">{{ frase(m) }}</p>
       <dl class="tablero__cifras">
         <div><dt>Intentos</dt><dd>{{ m.procesados }}@if (m.estado === 'corriendo') {<span class="muted"> / {{ m.n }}</span>}</dd></div>
         <div><dt>Frenados</dt><dd>{{ m.frenados }}</dd></div>
@@ -28,12 +18,11 @@
       </dl>
       @if (m.estado === 'corriendo') {
         <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso()" aria-valuemin="0" aria-valuemax="100">
-          <span [style.width.%]="progreso()"></span>
+          <span [style.scale]="progreso() / 100 + ' 1'"></span>
         </div>
       }
       <p class="muted small">Corrida #{{ m.id }} · {{ m.origen === 'programada' ? 'nocturna' : 'manual' }} · semilla
-        <span class="mono">{{ m.semilla }}</span> · {{ duracion(m.milisegundos) }}@if (m.errores) { · {{ m.errores }} errores del agente}.
-        Retenido = quedó en revisión o con una alerta abierta; no se giró nada.</p>
+        <span class="mono">{{ m.semilla }}</span> · {{ duracion(m.milisegundos) }}@if (m.errores) { · {{ m.errores }} errores del agente}</p>
 
       @if (reglas().length) {
         <ul class="reglas" aria-label="Reglas que frenaron">
@@ -54,11 +43,11 @@
       }
     </div>
   } @else if (!error()) {
-    <p class="muted">Todavía no hay corridas. Lanza una ráfaga o espera la de esta noche.</p>
+    <p class="muted">Todavía no hay corridas.</p>
   }
 
   @if (feed().length) {
-    <h3>En vivo</h3>
+    <h2>En vivo</h2>
     <ol class="feed" aria-live="polite">
       @for (f of feed(); track f.numero) {
         <li class="feed__fila feed__fila--{{ f.clase.toLowerCase() }}">
@@ -70,9 +59,9 @@
     </ol>
   }
 
-  <h3>Cola de revisión humana @if (tablero(); as t) {<span class="badge">{{ t.pendientes }} pendientes</span>}</h3>
+  <h2>Cola de revisión humana @if (tablero(); as t) {<span class="badge">{{ t.pendientes }} pendientes</span>}</h2>
   @if (rol() !== 'supervisor') {
-    <p class="muted small">Las propuestas las acepta o descarta el supervisor. Cambia el cargo en «Actúas como».</p>
+    <p class="muted small">Las resuelve el supervisor.</p>
   }
   <ul class="cola">
     @for (p of propuestas(); track p.id) {
@@ -80,7 +69,7 @@
         <p class="propuesta__titulo"><span class="badge">{{ tipo(p.tipo) }} · {{ p.variante.replaceAll('_', ' ') }}</span>
           {{ p.descripcion }}</p>
         <p class="small">Habría salido <strong>{{ pesos(p.pesos) }}</strong>. Corrida #{{ p.corridaId }}, intento {{ p.numero }},
-          semilla <span class="mono">{{ p.semilla }}</span> (lo repite).</p>
+          semilla <span class="mono">{{ p.semilla }}</span></p>
         <p class="propuesta__regla"><strong>Regla propuesta:</strong> {{ p.reglaPropuesta }}</p>
         <details>
           <summary>Parámetros y traza</summary>
@@ -105,7 +94,7 @@
 
   @if (tablero(); as t) {
     @if (t.corridas.length) {
-      <h3>Últimas corridas</h3>
+      <h2>Últimas corridas</h2>
       <table class="corridas">
         <thead><tr><th scope="col">#</th><th scope="col">Cuándo</th><th scope="col">Origen</th><th scope="col">Intentos</th>
           <th scope="col">Frenados</th><th scope="col">Retenidos</th><th scope="col">Pasaron</th><th scope="col">Duración</th></tr></thead>
@@ -122,4 +111,4 @@
       </table>
     }
   }
-</section>
+</div>
