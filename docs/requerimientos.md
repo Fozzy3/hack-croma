@@ -114,6 +114,8 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 | Declarado distinto a lo verificado | Declara más del doble de los contratos que tiene en SECOP, una fecha de creación más de 30 días anterior a su matrícula, o no declara multas que sí aparecen | Proveedor a revisión |
 | Sin verificar | Ninguna fuente respondió por el proveedor | Proveedor a revisión |
 | Otro actor ya compró lo mismo | Otro actor contrató un ítem parecido, en el mismo rubro y municipio, en los últimos 30 días | Asignación a revisión |
+| Cotizaciones en rojo | La asignación trae cotizaciones y un mismo par de empresas junta dos señales de colusión o más | Asignación a revisión |
+| Cotizaciones en amarillo | La asignación trae cotizaciones con alguna señal de colusión, sin par en rojo | Solo alerta; la asignación usa el cupo |
 | Ya cobrada en SECOP | El CUFE aparece en el plan de pagos de un contrato de SECOP II | Retiene el pago |
 
 **Hecho** en `/alertas`. Liberar vuelve a revisar el cupo; rechazar cierra el proveedor, el contrato o la factura. Solo lo hace el rol revisor.
@@ -127,9 +129,11 @@ Cantidad imposible y dirección repetida salen de [casos reales](como-se-paga.md
 | Misma dirección | Dos empresas registran la misma, aunque esté escrita distinto |
 | Texto copiado | Las propuestas comparten el 70 % o más de sus frases de tres palabras |
 | Precios calcados | En tres ítems o más, una cobra siempre el mismo porcentaje de más, o lo mismo |
+| Mismo representante legal | Las dos empresas traen el mismo documento de representante, comparado solo por su huella SHA-256 |
 
 - **Verde:** sin señales. **Amarillo:** alguna. **Rojo:** un mismo par de empresas junta dos o más.
-- No guarda las cotizaciones y todavía no retiene la asignación.
+- **Hecho** en `/colusion` y dentro de «Nueva asignación» en `/cupo`. Al asignar con cotizaciones: rojo retiene la asignación en revisión, amarillo solo alerta, verde pasa.
+- Cada comparación se guarda (NIT, razón social, nivel y señales) y se sella en la cadena con la huella de su evidencia. El documento del representante ni su huella se guardan.
 - Puede haber razones válidas: un formato de la entidad, un precio regulado o un edificio de oficinas. Decide una persona.
 
 ### Roles

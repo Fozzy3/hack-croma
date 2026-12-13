@@ -194,6 +194,12 @@
             <label>Acto que justifica el contrato
               <input name="acto" required maxlength="200" autocomplete="off" placeholder="Resolución 123 de 2026">
             </label>
+            <details class="cotizaciones">
+              <summary>Cotizaciones que compitieron (opcional)</summary>
+              <p class="ayuda">Se comparan al asignar. En rojo el contrato queda retenido en revisión hasta que decida
+                el revisor; en amarillo pasa con una alerta. <a routerLink="/colusion">Comparar sin asignar</a></p>
+              <app-cotizaciones />
+            </details>
 
             @if (!bloqueo() && valorBorrador(); as valor) {
               <dl class="efecto">
@@ -252,6 +258,11 @@
           }
           @if (enRevision(); as mensaje) {
             <p class="notice">{{ mensaje }} <a routerLink="/alertas">Ver alertas</a></p>
+          }
+          @if (colusion(); as r) {
+            <div class="notice">
+              <app-colusion-resultado [resultado]="r" />
+            </div>
           }
         </div>
       </section>

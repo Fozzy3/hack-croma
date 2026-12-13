@@ -45,7 +45,7 @@ class ColusionCupoTest extends BaseDePrueba {
         assertThat(a.activa()).isFalse();
         assertThat(rubroAsignado()).as("retenido: no usa cupo").isZero();
         Alerta alerta = abierta("colusion_rojo");
-        assertThat(alerta.evidencia()).contains("rojo").contains("misma direccion").contains("texto copiado");
+        assertThat(alerta.evidencia()).contains("rojo").contains("misma dirección").contains("texto copiado");
 
         ColusionService.Comparacion c = colusiones.deAsignacion(a.id()).orElseThrow();
         assertThat(c.nivel()).isEqualTo("rojo");

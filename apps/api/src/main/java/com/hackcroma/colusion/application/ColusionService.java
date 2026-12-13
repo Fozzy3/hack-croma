@@ -25,6 +25,10 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class ColusionService {
 
+    private static final java.util.Map<String, String> SENALES = java.util.Map.of("misma_direccion", "misma dirección",
+            "texto_copiado", "texto copiado", "precios_calcados", "precios calcados",
+            "mismo_representante", "mismo representante legal");
+
     private final JdbcTemplate jdbc;
     private final Movimientos movimientos;
     private final ObjectMapper json;
@@ -72,8 +76,9 @@ public class ColusionService {
     /** Para la alerta: nivel y, por cada par, sus señales en una frase. */
     public static String resumen(Comparacion c) {
         String pares = c.senales().stream().collect(Collectors.groupingBy(s -> String.join(" y ", s.proveedores()),
-                        java.util.LinkedHashMap::new, Collectors.mapping(Colusion.Senal::tipo, Collectors.joining(", "))))
-                .entrySet().stream().map(e -> e.getKey() + ": " + e.getValue().replace('_', ' '))
+                        java.util.LinkedHashMap::new, Collectors.mapping(s -> SENALES.getOrDefault(s.tipo(), s.tipo()),
+                                Collectors.joining(", "))))
+                .entrySet().stream().map(e -> e.getKey() + ": " + e.getValue())
                 .collect(Collectors.joining("; "));
         return "Cotizaciones en %s (comparación #%d). %s.".formatted(c.nivel(), c.id(), pares);
     }

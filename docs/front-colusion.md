@@ -1,26 +1,30 @@
 # Colusión entre cotizaciones: guía para el front
 
-Para quien construye la pantalla. Las respuestas de este documento salieron del motor, no son inventadas.
+Las respuestas de este documento salieron del motor, no son inventadas.
 
-## Qué está listo y qué no
+## Qué está listo
 
 | Parte | Estado |
 |---|---|
 | Comparar cotizaciones (`POST /analisis/colusion`) | Funciona. No necesita el warehouse ni llaves. |
-| Pantalla para ingresar las cotizaciones y ver el resultado | **Falta: es la tarea del front.** |
-| Que un resultado en rojo mande el contrato a revisión | **No existe y está por decidir.** Hoy el resultado solo informa. |
+| Pantalla `/colusion` (menú «Cotizaciones») | **Hecha.** Formulario de 2 a 20 cotizaciones, botón Comparar, semáforo y evidencia por par. |
+| Guardar la comparación y dejarla en la auditoría | **Hecho.** Con `X-Rol` se guarda y se sella en la cadena; la pantalla lista las guardadas. |
+| Que un resultado en rojo mande el contrato a revisión | **Hecho.** Al asignar con cotizaciones en `/cupo`, rojo retiene la asignación; amarillo solo alerta. |
+| Cuarta señal: mismo representante legal | **Hecha.** Campo opcional; solo se compara la huella SHA-256 del documento. |
 
-El motor no guarda la comparación ni la deja en la auditoría. Si la persona recarga la página, se pierde.
+Código: `apps/web/src/app/features/colusion/` (página, editor de cotizaciones y resultado). El editor se usa también dentro de «Nueva asignación» en `/cupo`, en un bloque plegable «Cotizaciones que compitieron (opcional)».
 
-## Qué necesita la pantalla
+## Peticiones
 
-1. Un formulario con 2 a 20 cotizaciones de una misma compra.
-2. Un botón para comparar.
-3. El resultado: el nivel y, por cada señal, las dos empresas y la evidencia.
+| Petición | Qué hace |
+|---|---|
+| `POST /analisis/colusion` sin `X-Rol` | Solo analiza y responde `{nivel, senales}`. No guarda nada. |
+| `POST /analisis/colusion` con `X-Rol` | Analiza, guarda y sella. Responde además `id`, `asignacionId` (null), `proveedores`, `huella` y `creadaEn`. `Api.post` ya manda el rol. |
+| `GET /analisis/colusion` | Las últimas 100 comparaciones guardadas, la más nueva primero. |
+| `GET /analisis/colusion/asignacion/{id}` | La comparación guardada con esa asignación; 404 si no trajo cotizaciones. |
+| `POST /asignaciones` con `cotizaciones` | Igual que antes, más la lista opcional `cotizaciones` (mismo formato). Ver «La compuerta». |
 
-## Petición
-
-`Api.post` de `core/api.ts` ya sirve: `api.post<Colusion>('/analisis/colusion', cotizaciones)`. El cuerpo es la lista directa, sin envolverla en un objeto.
+El cuerpo de `/analisis/colusion` es la lista directa, sin envolverla en un objeto.
 
 ```ts
 interface Cotizacion {
@@ -29,15 +33,22 @@ interface Cotizacion {
   direccion: string;
   propuesta: string;               // texto de la oferta, puede ir vacío
   precios: Record<string, number>; // ítem -> precio unitario en pesos enteros
+  representante?: string;          // opcional: huella SHA-256 (64 hex) o documento del representante legal
 }
 
-interface Colusion {
+interface Comparacion {
   nivel: 'verde' | 'amarillo' | 'rojo';
   senales: {
-    tipo: 'misma_direccion' | 'texto_copiado' | 'precios_calcados';
+    tipo: 'misma_direccion' | 'texto_copiado' | 'precios_calcados' | 'mismo_representante';
     proveedores: string[];         // razón social de las dos empresas
     evidencia: string;             // frase lista para mostrar
   }[];
+  // Solo si se guardó:
+  id?: number;
+  asignacionId?: number | null;
+  proveedores?: { nit: string; razonSocial: string }[];
+  huella?: string;                 // SHA-256 de la evidencia, la misma que va en la cadena
+  creadaEn?: string;
 }
 ```
 
@@ -47,12 +58,42 @@ interface Colusion {
 | `razonSocial`, `direccion` | Obligatorios, máximo 500 caracteres, sin saltos de línea. |
 | `propuesta` | Opcional, máximo 20.000 caracteres. Con menos de 20 palabras no se compara el texto. |
 | `precios` | Al menos un ítem. Enteros mayores que cero, sin decimales. Ítems sin repetir. |
+| `representante` | Opcional. Vacío no se compara. |
 
-Los precios solo se comparan si las dos empresas comparten **tres ítems o más**. El nombre del ítem debe coincidir; no importan mayúsculas, tildes ni signos. Lo más seguro es que los ítems se escriban una sola vez, como filas de una tabla, y cada empresa llene su columna.
+Los precios solo se comparan si las dos empresas comparten **tres ítems o más**. El nombre del ítem debe coincidir; no importan mayúsculas, tildes ni signos. Por eso el formulario escribe los ítems una sola vez y cada empresa pone su precio.
+
+## Mismo representante legal
+
+Sin cédulas (docs/legal.md). El documento se normaliza (sin puntos, guiones ni espacios, en mayúsculas) y se compara su SHA-256:
+
+- La pantalla calcula la huella en el navegador (`crypto.subtle`) y manda solo los 64 caracteres. Sin `crypto.subtle` (http fuera de localhost) manda el documento normalizado y la huella la calcula el back.
+- Si ya llega una huella (64 hex, como la puede mandar el RUES por Croma), se usa tal cual.
+- La evidencia dice «Las dos empresas tienen el mismo representante legal (se comparó la huella del documento, no el número).» No muestra ni el número ni la huella.
+- No se guarda ni el documento ni su huella: la huella de un número de diez dígitos se puede revertir probando todos.
+
+## La compuerta al asignar
+
+Si `POST /asignaciones` trae `cotizaciones`, se comparan antes de tomar el candado (datos malos: 400 y no se guarda nada):
+
+| Nivel | Qué pasa con la asignación | Alerta |
+|---|---|---|
+| `verde` | Pasa como siempre | Ninguna |
+| `amarillo` | Pasa y usa el cupo | `colusion_amarillo`. Liberarla solo cierra la alerta; rechazarla rechaza el contrato y libera el cupo. |
+| `rojo` | `estado: "revision"`: no usa cupo | `colusion_rojo`. El revisor la libera (pasa al cupo si alcanza) o la rechaza, como las demás. |
+
+En los tres casos la comparación se guarda con su `asignacionId` y se sella en la cadena:
+
+```
+colusión #7 rojo | asignación #12 | 2 cotizaciones | 3 señales | evidencia sha256 9f2c… | rol actor | estado …
+```
+
+Si otra regla bloquea la asignación (C1, C2, P1, P2), la comparación también se guarda y se sella, pero no abre alerta: el contrato ya está bloqueado.
+
+La evidencia de la alerta resume el nivel y, por cada par, sus señales: «Cotizaciones en rojo (comparación #7). Acueductos Ejemplo S.A.S. y Filtros Ejemplo S.A.S.: misma dirección, texto copiado, precios calcados.»
 
 ## Ejemplo en rojo
 
-Empresas ficticias. La segunda cobra 5 % más en todo, copia el texto y comparte dirección:
+Empresas ficticias (botón «Cargar ejemplo» en `/colusion`). La segunda cobra 5 % más en todo, copia el texto y comparte dirección:
 
 ```json
 [
@@ -73,7 +114,7 @@ Empresas ficticias. La segunda cobra 5 % más en todo, copia el texto y comparte
 ]
 ```
 
-Respuesta:
+Respuesta sin `X-Rol`:
 
 ```json
 {
@@ -100,20 +141,19 @@ Respuesta:
 
 Sin señales responde `{"nivel":"verde","senales":[]}`.
 
-## Cómo mostrar el nivel
+## Cómo se muestra el nivel
 
-| Nivel | Cuándo sale | Texto sugerido |
+| Nivel | Cuándo sale | Texto en pantalla |
 |---|---|---|
-| `verde` | Ninguna señal | Sin señales de acuerdo entre las empresas |
-| `amarillo` | Ningún par junta más de una señal | Hay una señal por revisar |
-| `rojo` | Un mismo par de empresas junta dos señales o más | Varias señales entre las mismas empresas |
-
-En amarillo puede venir más de una señal, si son de pares distintos: en ese caso el texto va en plural.
+| `verde` | Ninguna señal | Verde: sin señales de acuerdo entre las empresas |
+| `amarillo` | Ningún par junta más de una señal | Amarillo: hay señales por revisar |
+| `rojo` | Un mismo par de empresas junta dos señales o más | Rojo: varias señales entre las mismas empresas |
 
 - El nivel se escribe, no solo se pinta: el color solo no le sirve a quien no lo distingue.
-- `evidencia` se muestra tal como llega. No hay que armar la frase en el front.
+- Las señales se agrupan por par, primero el que junta más. `evidencia` se muestra tal como llega.
 - Son señales de riesgo, no pruebas. Evitar «colusión comprobada», «fraude» o «culpables». La decisión es de una persona.
-- Verde tampoco garantiza que no haya acuerdo: solo que estas tres pruebas no encontraron nada.
+- Verde tampoco garantiza que no haya acuerdo: solo que estas cuatro pruebas no encontraron nada.
+- La comparación suelta en `/colusion` no retiene ningún contrato; la pantalla lo dice y manda a `/cupo`.
 - Para la demo, solo empresas ficticias.
 
 ## Errores
@@ -129,10 +169,6 @@ Los datos inválidos responden 400 con `{"error": "..."}`. El mensaje ya viene e
 | Precio en cero | cada precio debe ser mayor que cero |
 | Precio con decimales | faltan datos o tienen un formato inválido |
 
-El mensaje no dice cuál cotización falló, así que conviene validar cada campo en el formulario antes de enviar.
-
-## Por decidir
-
-Propuesta: que un resultado en rojo mande el contrato a revisión, como las demás alertas. Si se aprueba, cambia el motor y se actualiza esta guía. Mientras tanto, la pantalla **no debe decir** que el contrato quedó retenido.
+El mensaje del back no dice cuál cotización falló; por eso el formulario valida antes de enviar y sí lo dice (`armar` en `features/colusion/colusion.ts`, con pruebas en `colusion.test.mjs`).
 
 Las reglas y umbrales están en [requerimientos.md](requerimientos.md).

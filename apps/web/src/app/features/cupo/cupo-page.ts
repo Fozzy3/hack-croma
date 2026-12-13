@@ -11,6 +11,9 @@ import { aPesos, aPuntosBasicos, pesos, porcentaje } from '../../core/pesos';
 import { Paginador } from '../../shared/paginador';
 import { RouterLink } from '@angular/router';
 
+import { Comparacion, Cotizacion } from '../colusion/colusion';
+import { ColusionResultado } from '../colusion/colusion-resultado';
+import { CotizacionesEditor } from '../colusion/cotizaciones-editor';
 import { PrecioReferencia, Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
 
 type Dialogo =
@@ -32,7 +35,7 @@ const UNIDADES = ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global'];
 
 @Component({
   selector: 'app-cupo-page',
-  imports: [Paginador, RouterLink],
+  imports: [ColusionResultado, CotizacionesEditor, Paginador, RouterLink],
   templateUrl: './cupo-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -72,6 +75,9 @@ export class CupoPage implements OnInit {
 
   readonly aceptada = signal('');
   readonly enRevision = signal('');
+  /** Resultado de las cotizaciones de la última asignación, si las trajo. */
+  readonly colusion = signal<Comparacion | null>(null);
+  private readonly cotizaciones = viewChild(CotizacionesEditor);
   readonly bloqueo = signal<Bloqueo | null>(null);
   readonly errorAsignar = signal('');
   readonly errorVerificar = signal('');
@@ -180,6 +186,7 @@ export class CupoPage implements OnInit {
     this.borrador.set(campos(evento));
     this.aceptada.set('');
     this.enRevision.set('');
+    this.colusion.set(null);
     this.bloqueo.set(null);
     this.errorAsignar.set('');
   }
@@ -200,14 +207,35 @@ export class CupoPage implements OnInit {
       return;
     }
     const actorId = Number(datos['actorId']);
+    // Las cotizaciones son opcionales: si escribieron algo, se validan antes de enviar.
+    let cotizaciones: Cotizacion[] | undefined;
+    const editor = this.cotizaciones();
+    if (editor?.conDatos()) {
+      const armado = await editor.armar();
+      if ('error' in armado) {
+        this.errorAsignar.set(`Cotizaciones: ${armado.error}.`);
+        return;
+      }
+      cotizaciones = armado.cotizaciones;
+    }
+    this.colusion.set(null);
     this.enviando.set(true);
     try {
       const nueva = await this.cupo.enviar<Asignacion>('/asignaciones', {
         ...datos, actorId, rubroId: rubro.id, proveedorId: Number(datos['proveedorId']), cantidad, precioUnitario,
+        cotizaciones,
       });
       formulario.reset();
+      editor?.limpiar();
       this.borrador.set({});
       await this.cargar();
+      const comparacion = cotizaciones ? await this.cupo.colusion(nueva.id).catch(() => null) : null;
+      this.colusion.set(comparacion);
+      if (nueva.estado === 'revision' && comparacion?.nivel === 'rojo') {
+        this.enRevision.set(`La asignación ${nueva.id} quedó retenida en revisión: las cotizaciones salieron en rojo. `
+          + 'No usa cupo hasta que el revisor resuelva sus alertas.');
+        return;
+      }
       if (nueva.estado === 'revision') {
         this.enRevision.set(`La asignación ${nueva.id} quedó en revisión. No usa cupo hasta que el revisor resuelva sus alertas.`);
         return;

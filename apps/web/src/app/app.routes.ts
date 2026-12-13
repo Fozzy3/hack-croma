@@ -17,6 +17,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/proveedores/proveedores-page').then((m) => m.ProveedoresPage),
   },
   {
+    path: 'colusion',
+    title: 'Cotizaciones y colusión',
+    loadComponent: () => import('./features/colusion/colusion-page').then((m) => m.ColusionPage),
+  },
+  {
     path: 'facturas',
     title: 'Facturas y pagos',
     loadComponent: () => import('./features/facturas/facturas-page').then((m) => m.FacturasPage),

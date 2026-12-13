@@ -6,7 +6,7 @@ Actualizado el 12 de diciembre de 2026. Qué se decidió, qué es probable y qu�
 
 | Decisión | Por qué | Estado |
 |---|---|---|
-| **Detector de colusión** en el motor | En urgencia casi no hay licitaciones, así que compara cotizaciones. Inspirado en el ganador de la hackatón anticorrupción de Hong Kong de 2025 | API y pruebas listas; sin pantalla |
+| **Detector de colusión** en el motor | En urgencia casi no hay licitaciones, así que compara cotizaciones. Inspirado en el ganador de la hackatón anticorrupción de Hong Kong de 2025 | API, pruebas y pantalla `/colusion`; en rojo retiene la asignación |
 | **Facturas en rojo y verde** en el motor | Otro proyecto premiado en esa hackatón marcaba así los documentos. Se entiende de un vistazo | Hecho, en API y pantalla |
 | **Llamar a la gente antes de pagar** | Le pregunta a quien debía recibir, no solo a los papeles | Funciona en la demo; cómo usarla en [llamada.md](llamada.md) |
 | **Dos voces para la llamada** | ElevenLabs es limitado: por defecto habla el celular, y ElevenLabs solo con una bandera y con regreso al celular | Hecho; falta probar ElevenLabs con una cuenta |
@@ -49,7 +49,7 @@ Fuente: [Banco Mundial, 2019](https://blogs.worldbank.org/en/developmenttalk/tes
 
 ## Abierto
 
-- [ ] ¿Un nivel rojo de colusión frena la asignación o solo avisa? Recomendación: frenarla hasta que decida el revisor.
+- [x] ¿Un nivel rojo de colusión frena la asignación o solo avisa? Se decidió frenarla: queda en revisión hasta que decida el revisor. Amarillo solo avisa.
 - [ ] ¿«Peso con Destino» es el producto? Cada aporte tiene un destino y quien lo puso ve en qué ayuda terminó.
 - [ ] ¿Entra la detección de soportes imposibles entre actores, como la misma máquina el mismo día en dos municipios? El usuario la ve como funcionalidad, no como diferenciador.
 
