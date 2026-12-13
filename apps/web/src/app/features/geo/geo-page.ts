@@ -12,6 +12,7 @@ import { millones, pesos } from '../../core/pesos';
 import { Paginador } from '../../shared/paginador';
 import { Cupo } from '../cupo/cupo.service';
 import { Veeduria, capaReportesCiudadanos } from '../veeduria/veeduria';
+import { CoberturaAyuda } from '../beneficiarios/cobertura-ayuda';
 
 interface ContratoSecop {
   id_contrato: string;
@@ -41,7 +42,7 @@ const quieto = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').mat
 
 @Component({
   selector: 'app-geo-page',
-  imports: [Paginador],
+  imports: [Paginador, CoberturaAyuda],
   templateUrl: './geo-page.html',
   styleUrl: './geo-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -152,6 +153,8 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   readonly hoja = computed(() => cortar(this.lista(), this.pagina(), this.porPagina()));
 
   private mapa?: L.Map;
+  /** Para la capa de cobertura de ayuda (features/beneficiarios). */
+  readonly mapaListo = signal<L.Map | undefined>(undefined);
   private readonly circulos = L.layerGroup();
   private readonly medidor = new ResizeObserver(() => this.mapa?.invalidateSize());
   private marcas = new Map<Municipio, L.CircleMarker[]>();
@@ -169,6 +172,7 @@ export class GeoPage implements AfterViewInit, OnDestroy {
     // La rueda hace zoom solo con el mapa activo; si no, atraparía el desplazamiento de la página.
     this.mapa.on('focus', () => this.mapa?.scrollWheelZoom.enable()).on('blur', () => this.mapa?.scrollWheelZoom.disable());
     this.circulos.addTo(this.mapa);
+    this.mapaListo.set(this.mapa);
     this.medidor.observe(this.contenedor().nativeElement);
     void this.cargar();
     // Reportes ciudadanos sin verificar: capa y leyenda propias, aparte de los contratos.

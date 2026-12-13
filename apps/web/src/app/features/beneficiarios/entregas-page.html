@@ -1,0 +1,158 @@
+<header class="page-head">
+  <div class="grow">
+    <h1>Entregas de ayuda</h1>
+    <p class="lead">Alcaldía, ONG y cooperantes registran lo que entregaron. Si un hogar recibe la misma ayuda de dos actores
+      en {{ config()?.ventanaDias ?? 30 }} días, se abre una alerta. La cobertura por zona está en el <a routerLink="/geo">geovisor</a>.</p>
+  </div>
+</header>
+
+@if (errorCarga(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
+
+<section class="card" aria-labelledby="t-registrar">
+  <div class="card-head"><h2 id="t-registrar">Registrar un lote</h2></div>
+  <p class="notice">La cédula no sale de este navegador. Aquí se convierte en un seudónimo (HMAC-SHA256 con la sal compartida)
+    y a la API solo viaja ese seudónimo. La sal no se guarda: se escribe cada vez que se abre la página.</p>
+  @if (!puedeRegistrar()) {
+    <p class="notice">Las entregas las registra el actor o quien coordina. Cambia el rol en «Actúas como».</p>
+  }
+  <form class="campos" (submit)="registrar($event)">
+    <div class="dos">
+      <label>Actor que entregó
+        <select name="actor" required>
+          @for (a of actores(); track a.id) {
+            <option [value]="a.id">{{ a.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>Tipo de ayuda
+        <select name="tipo" required>
+          @for (t of tipos; track t[0]) {
+            <option [value]="t[0]">{{ t[1] }}</option>
+          }
+        </select>
+      </label>
+      <label>Fecha de entrega
+        <input name="fecha" type="date" required [max]="hoy" [value]="hoy">
+      </label>
+    </div>
+    <label>Zona
+      <select #zona required (change)="zonaElegida.set(zona.value)">
+        <option value="" disabled selected>Elige la vereda o zona</option>
+        @for (z of zonas(); track z.id) {
+          <option [value]="z.id">{{ lugar(z) }} · {{ z.hogares }} hogares{{ z.sintetica ? ' · sintética' : '' }}</option>
+        }
+        <option value="otra">Otra (escribir el municipio)</option>
+      </select>
+    </label>
+    @if (otraZona()) {
+      <div class="dos">
+        <label>Código DIVIPOLA del municipio <input name="divipola" required pattern="[0-9]{5}" inputmode="numeric" placeholder="66001"></label>
+        <label>Municipio <input name="municipio" required placeholder="Pereira"></label>
+        <label>Vereda o zona (opcional) <input name="zona" placeholder="Vereda La Florida"></label>
+      </div>
+    }
+    <label>Sal compartida
+      <input type="password" autocomplete="off" spellcheck="false" data-lpignore="true" required
+             (input)="sal.set($any($event.target).value)">
+    </label>
+    <label>Cédulas de quienes recibieron, una por línea
+      <textarea name="cedulas" autocomplete="off" spellcheck="false" required
+                (input)="contar($any($event.target).value)"></textarea>
+    </label>
+    <p class="muted" role="status">{{ cedulasValidas() }} cédulas listas
+      @if (cedulasMalas()) { · <span class="bad">{{ cedulasMalas() }} líneas sin un número válido</span> }</p>
+    <div role="alert">@if (error()) { <p class="notice bad">{{ error() }}</p> }</div>
+    <div class="row">
+      <button type="submit" [disabled]="enviando() || !puedeRegistrar()">{{ enviando() ? 'Enviando…' : 'Registrar entregas' }}</button>
+    </div>
+  </form>
+
+  @if (resultado(); as lote) {
+    <div class="notice ok" role="status">
+      <p>Lote #{{ lote.id }} de {{ lote.actor }}: {{ lote.entregas }} entregas, sellado en la auditoría.</p>
+      <p class="huella">SHA-256 del lote: {{ lote.huella }}</p>
+      @for (a of lote.alertas; track a.id) {
+        <p class="bad"><strong>Ayuda duplicada:</strong> {{ a.beneficiarios }} hogares de {{ a.municipio }} ya recibieron
+          {{ tipoNombre(a.tipoAyuda).toLowerCase() }} de otro actor ({{ a.actores.join(', ') }}).</p>
+      }
+    </div>
+  }
+</section>
+
+<section class="card" aria-labelledby="t-alertas">
+  <div class="card-head"><h2 id="t-alertas">Ayuda duplicada</h2></div>
+  @if (alertas().length) {
+    <ul class="plain">
+      @for (a of alertas(); track a.id) {
+        <li class="fila">
+          <div class="grow">
+            <h3>{{ a.beneficiarios }} hogares con {{ tipoNombre(a.tipoAyuda).toLowerCase() }} repetido en {{ a.municipio }}</h3>
+            <p class="muted">{{ a.entregas }} entregas de {{ a.actores.join(', ') }}, a {{ a.ventanaDias }} días o menos.
+              Lote #{{ a.loteId }} · {{ a.creadaEn | date: 'dd/MM/yyyy' }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">Sin ayudas duplicadas.</p>
+  }
+</section>
+
+<section class="card" aria-labelledby="t-lotes">
+  <div class="card-head"><h2 id="t-lotes">Lotes sellados</h2></div>
+  @if (lotes().length) {
+    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-lotes">
+      <table>
+        <thead><tr><th scope="col">Lote</th><th scope="col">Actor</th><th scope="col" class="num">Entregas</th><th scope="col">Comprobación</th></tr></thead>
+        <tbody>
+          @for (l of lotes(); track l.id) {
+            <tr>
+              <td>#{{ l.id }}<small>{{ l.creadoEn | date: 'dd/MM/yyyy HH:mm' }}{{ l.sintetico ? ' · sintético' : '' }}</small></td>
+              <td>{{ l.actor }}</td>
+              <td class="num">{{ l.entregas }}</td>
+              <td>
+                @if (l.integro && l.sellado) { Íntegro y sellado } @else {
+                  <span class="bad">{{ !l.integro ? 'Alterado después de sellar' : 'Sin bloque en la cadena' }}</span>
+                }
+                <small class="huella">{{ l.huella }}</small>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="empty">Todavía no hay lotes.</p>
+  }
+</section>
+
+<section class="card" aria-labelledby="t-entregas">
+  <div class="card-head"><h2 id="t-entregas">Últimas entregas</h2></div>
+  <p class="muted">Sin cédulas ni seudónimos: solo quién entregó qué, dónde y cuándo.</p>
+  @if (entregas().length) {
+    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-entregas">
+      <table>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Actor</th><th scope="col">Ayuda</th><th scope="col">Zona</th></tr></thead>
+        <tbody>
+          @for (e of entregas(); track e.id) {
+            <tr><td>{{ e.fecha | date: 'dd/MM/yyyy' : 'UTC' }}</td><td>{{ e.actor }}</td><td>{{ tipoNombre(e.tipo) }}</td><td>{{ lugar(e) }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="empty">Todavía no hay entregas.</p>
+  }
+</section>
+
+<section class="card" aria-labelledby="t-demo">
+  <div class="card-head"><h2 id="t-demo">Demo sintética</h2></div>
+  <p class="muted">Carga tres actores entregando en Pereira, Dosquebradas y Santa Rosa de Cabal, con duplicados y una vereda sin
+    ayuda. Veredas, hogares y cédulas son inventados. Solo quien coordina, y una vez.</p>
+  <div class="row">
+    <button type="button" class="ghost" [disabled]="rol() !== 'coordinador'" (click)="cargarDemo()">Cargar demo sintética</button>
+  </div>
+  <p role="status">{{ demo() }}</p>
+</section>

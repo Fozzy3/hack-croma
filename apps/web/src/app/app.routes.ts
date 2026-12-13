@@ -42,6 +42,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/geo/geo-page').then((m) => m.GeoPage),
   },
   {
+    path: 'entregas',
+    title: 'Entregas de ayuda',
+    loadComponent: () => import('./features/beneficiarios/entregas-page').then((m) => m.EntregasPage),
+  },
+  {
     path: 'llamada',
     title: 'Llamada al beneficiario',
     loadComponent: () => import('./features/llamada/llamada-page').then((m) => m.LlamadaPage),

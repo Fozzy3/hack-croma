@@ -91,6 +91,11 @@ ROL=revisor enviar "/facturas/$lista/recibido" '{"recibe":"Secretaría de Salud 
 pendientes=$(curl -fsS "$API/facturas" | jq -c --argjson f "$lista" '[.[] | select(.id == $f) | .pendientes[].motivo]')
 [ "$pendientes" = '["Falta llamar a los beneficiarios"]' ] || echo "Ojo: la factura IN-412 no quedó lista para llamar: $pendientes" >&2
 
+# Entregas de ayuda SINTÉTICAS (veredas, hogares y cédulas inventados) con duplicados entre actores.
+# Si el módulo beneficiarios está apagado, la demo sigue sin ellas.
+curl -fsS -X POST "$API/beneficiarios/demo" -H 'X-Rol: coordinador' ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} > /dev/null \
+  || echo 'Ojo: no se cargaron las entregas sintéticas (¿MODULE_BENEFICIARIOS=false?).' >&2
+
 echo 'Listo: $1.000 M comprometidos, cuatro rubros, seis proveedores, cuatro contratos y uno bloqueado por C1.'
 echo 'Facturas: TE-310 espera el recibido e IN-412 está lista para llamar a los beneficiarios.'
 echo 'Las facturas de ejemplo para cargar en la página están en docs/demo/.'

@@ -13,6 +13,7 @@ En una emergencia se contrata rápido y sin concurso, y los problemas aparecen c
 3. **Factura.** Bloquea la repetida, la que supera el contrato y la que trae otro NIT.
 4. **Recibido y llamada.** Antes de pagar, un asistente de voz le pregunta al beneficiario si recibió. Si dice que no, el pago se frena.
 5. **Auditoría.** Cada movimiento queda encadenado: si alguien altera un registro, se nota.
+6. **Entregas cruzadas.** Alcaldía, ONG y cooperantes registran a quién entregaron, con la cédula convertida en seudónimo en el navegador. Si un hogar recibe la misma ayuda de dos actores, salta una alerta, y el mapa muestra las veredas con ayuda de más y de menos ([cómo](docs/beneficiarios.md)).
 
 No reemplaza a SECOP: lo complementa con lo que pasa entre la firma y el pago, y reúne a entidades públicas, ONG y cooperantes.
 
