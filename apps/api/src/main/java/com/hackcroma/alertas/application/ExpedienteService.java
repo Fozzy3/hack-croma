@@ -94,7 +94,7 @@ public class ExpedienteService {
             Map.entry("reputacion_critica", "Reputación crítica del proveedor"),
             Map.entry("entrega_fantasma", "La comunidad reporta que la entrega no llegó (radar ciudadano)"));
 
-    /** Citas estructuradas. `estado` dice qué tanto la leímos; la Resolución 0075 no la pudimos ver. */
+    /** Citas estructuradas. */
     private static final List<Map<String, Object>> NORMATIVA = List.of(
             cita("Ley 1523 de 2012", "art. 66", "Contratación directa en situación de desastre (calamidad pública)",
                     "Los contratos del sismo se celebran por contratación directa bajo reglas entre particulares; los territoriales quedan sujetos al control fiscal de la urgencia manifiesta.",
@@ -113,11 +113,7 @@ public class ExpedienteService {
                     "vigente", "https://cancilleria.gov.co/normograma/compilacion/docs/ley_1581_2012.htm"),
             cita("Decreto 1420 de 2026", null, "Contratación directa para atender el sismo",
                     "Avalado con condiciones por la Sentencia C-394 de 2026: la contratación directa vale hasta 12 meses después de la declaratoria.",
-                    "vigente", "https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1420_2026.htm"),
-            cita("Resolución 0075 de 2026 de la Contraloría General de la República", null,
-                    "Plan especial de vigilancia con analítica y alertas tempranas",
-                    "Citada como el plan de alertas tempranas al que se entrega este expediente.",
-                    "por verificar: solo la vimos citada en prensa, no leímos su texto", null));
+                    "vigente", "https://cancilleria.gov.co/normograma/compilacion/docs/decreto_1420_2026.htm"));
 
     private final JdbcTemplate jdbc;
     private final LedgerService ledger;

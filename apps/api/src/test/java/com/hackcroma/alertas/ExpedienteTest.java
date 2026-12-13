@@ -112,8 +112,8 @@ class ExpedienteTest extends BaseDePrueba {
         assertThat(((Map<String, Object>) custodia.get("verificacionCadenaCompleta")).get("valida")).isEqualTo(true);
         assertThat(custodia.get("selloExterno")).isEqualTo("sin sello externo");
         assertThat((List<Map<String, Object>>) c.get("normativa")).anySatisfy(n -> {
-            assertThat(n.get("norma").toString()).contains("Resolución 0075 de 2026");
-            assertThat(n.get("estado").toString()).startsWith("por verificar");
+            assertThat(n.get("norma").toString()).contains("Ley 1523 de 2012");
+            assertThat(n.get("estado").toString()).isEqualTo("vigente");
         });
 
         sinDatosPersonales(texto);
@@ -125,7 +125,7 @@ class ExpedienteTest extends BaseDePrueba {
         String md = mvc.perform(get("/alertas/%d/expediente.md".formatted(alerta.id())).header("X-Rol", "coordinador"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(md).contains("# Expediente para la Contraloría", ((Map<String, Object>) e.get("integridad")).get("sha256").toString(),
-                "Cómo verificar", "sin sello externo", "por verificar");
+                "Cómo verificar", "sin sello externo");
         sinDatosPersonales(md);
         assertThat(md).doesNotContain(CORREO);
     }
