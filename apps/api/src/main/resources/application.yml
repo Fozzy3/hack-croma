@@ -111,6 +111,16 @@ modules:
   demo:
     enabled: ${MODULE_DEMO:true}
 
+# ─── Agente atacante (red team, docs/red-team.md) ───────────────────────────
+# Cada noche genera N intentos de fraude con una semilla nueva y los corre en simulacros que se revierten.
+# Guarda el resumen y los que pasaron, para que el revisor decida la regla propuesta. Solo con el módulo demo.
+redteam:
+  programado:
+    activo: ${REDTEAM_PROGRAMADO:true}
+    cron: ${REDTEAM_CRON:0 0 2 * * *}
+    zona: ${REDTEAM_ZONA:America/Bogota}
+    n: ${REDTEAM_N:500}
+
 # ─── Cruce de beneficiarios entre actores ───────────────────────────────────
 # Misma ayuda al mismo hogar de dos actores a esta distancia en días o menos = ayuda_duplicada.
 # El hogar llega como HMAC de la cédula; la sal la comparten los actores y no vive aquí (docs/beneficiarios.md).

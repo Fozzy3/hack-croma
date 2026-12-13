@@ -37,7 +37,9 @@ public class RolesConfig implements WebMvcConfigurer {
             Map.entry("/asignaciones/*/anular", List.of("actor")),
             Map.entry("/facturas", List.of("actor")),
             Map.entry("/alertas/*/*", List.of("revisor")),
-            Map.entry("/cadena/sellos", List.of("coordinador", "revisor")));
+            Map.entry("/cadena/sellos", List.of("coordinador", "revisor")),
+            Map.entry("/demo/redteam", List.of("coordinador", "revisor")),
+            Map.entry("/demo/redteam/propuestas/*/*", List.of("revisor")));
 
     @Override
     public void addInterceptors(InterceptorRegistry registro) {

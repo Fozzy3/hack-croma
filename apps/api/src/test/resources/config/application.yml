@@ -11,3 +11,7 @@ croma:
 sello:
   programado: false
   tsa-url: http://127.0.0.1:9/tsr
+# La corrida nocturna del agente atacante no corre en las pruebas.
+redteam:
+  programado:
+    activo: false

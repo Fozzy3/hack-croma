@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { Api, apiError } from '../../core/api';
 import { pesos } from '../../core/pesos';
+import { AgentePanel } from './agente-panel';
 import { Ataque, Resultado, TIPOS, marcador } from './ataca';
 
 interface Estado {
@@ -21,7 +22,7 @@ const PAUSA_MS = 650;
  */
 @Component({
   selector: 'app-ataca-page',
-  imports: [RouterLink],
+  imports: [RouterLink, AgentePanel],
   templateUrl: './ataca-page.html',
   styleUrl: './ataca-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

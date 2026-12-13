@@ -203,7 +203,7 @@ public class CupoService {
         Referencia referencia = null;
         Map<String, String> senales = new LinkedHashMap<>();
         try {
-            PreciosReferencia consulta = precios.getIfAvailable();
+            PreciosReferencia consulta = com.hackcroma.cupo.domain.PreciosDeEnsayo.o(precios::getIfAvailable);
             referencia = consulta == null ? null : consulta.mediana(item, unidad).orElse(null);
             if (referencia == null) {
                 senales.put("sin_referencia", "No hay precio de referencia para «%s» por %s; se pide a %s."

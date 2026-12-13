@@ -28,8 +28,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 @DemoModule
 public class Simulacro {
 
-    /** Las que no son de la emergencia: el historial de Flyway y la tabla de PostGIS. */
-    private static final List<String> FUERA = List.of("flyway_schema_history", "spatial_ref_sys");
+    /**
+     * Las que no son de la emergencia: el historial de Flyway, la tabla de PostGIS y lo que el agente atacante guarda
+     * después de cada rollback (su resumen y su cola de propuestas).
+     */
+    private static final List<String> FUERA = List.of("flyway_schema_history", "spatial_ref_sys", "redteam_corrida",
+            "redteam_propuesta");
 
     /** Si alguna de estas no quedó en el simulacro, no se corre nada. */
     private static final List<String> VIGILADAS = List.of("emergencia", "actor", "compromiso", "rubro", "proveedor",

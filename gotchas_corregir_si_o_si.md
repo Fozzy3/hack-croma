@@ -282,3 +282,17 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **TRUNCATE:** si se vacía una tabla vigilada, se borra su historia (lo usan las pruebas). En producción nadie debería hacerlo.
 - [ ] **Migración V26 sin V22 a V25:** se creó con ese número a pedido. Ver la sección 16 sobre Flyway y el orden de las migraciones. Solo corrió en una base de prueba.
 - [ ] **Navegador:** el selector de fecha y hora de `/cupo` no se abrió en un navegador, solo compila.
+
+## 25. Agente atacante (red team, `/ataca` → «Agente atacante», `/demo/redteam`)
+
+- [x] **Corrida real** el 12 de diciembre de 2026, contra una base de prueba con la API corriendo: 500 intentos en 9,6 s, 231 frenados, 172 retenidos, 97 pasaron, 0 errores (semilla `2544305357535201`).
+- [ ] **⚠️ Pitch: pasan 97 de 500, no 3.** Son huecos reales (ver `docs/red-team.md`): fraccionamiento, justificación de relleno o copiada, colusión con ruido, factura duplicada con número alterado, cómplice que contesta la llamada y tolerancias de diseño. Decir «el agente los encontró y están en la cola», no «todo se frena».
+- [ ] **Navegador:** el panel (marcador, ráfaga en vivo, cola con aceptar y descartar) no se abrió en un navegador. Solo compila y pasa el build.
+- [ ] **Producción:** no se corrió en hack.lumak.co. Necesita el mismo permiso `CREATE SCHEMA` de la sección 8.
+- [ ] **Candado de la cadena:** cada tanda de 25 intentos tiene el candado unos 0,5 s; una corrida de 500 lo toma 20 veces. No se midió con escrituras reales al mismo tiempo.
+- [ ] **Precios fijos:** el agente usa su propio catálogo de precios (`CatalogoEnsayo`), no la bodega. Un ítem real sin referencia en la TVEC no se prueba aquí.
+- [ ] **Registro simulado:** las empresas de papel con NIT 999 al azar no están en el registro simulado y caen por `sin_verificar`. Con NIT real y Croma no se probó.
+- [ ] **Ráfaga en vivo en memoria:** los intentos de la ráfaga solo viven en la memoria de la API (últimas 5 corridas). Con varias instancias o tras reiniciar, la web ve el resumen pero no la lista. Una corrida que quedó «corriendo» al reiniciar se marca fallida.
+- [ ] **Cola sin deduplicar:** cada noche suma unas 100 propuestas, muchas del mismo hueco. Falta agrupar por tipo y variante.
+- [ ] **Hora de la corrida nocturna:** la de las 2:00 no se vio correr; solo se probó que está apagada en las pruebas.
+- [ ] **Migración V27:** solo corrió en una base de prueba. Las ramas en paralelo pueden traer V22 a V26 después: revisar la sección 16.
