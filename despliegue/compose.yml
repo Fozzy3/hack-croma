@@ -36,6 +36,8 @@ services:
       SERVER_ERROR_INCLUDE_STACKTRACE: never
       # Quien entra con Google ve solo datos reales: se rechaza todo lo que inventa datos (409 solo_en_demo).
       MODO_DATOS: real
+      # A dónde lleva el QR impreso de cada entrega.
+      RADAR_WEB_URL: https://${DOMINIO}
       # La carga inicial (servicio real) actúa con todos los cargos; las personas salen del .env, con uno solo.
       CARGOS_REALES: "escenario-sismo@kupo.lumak.co:*,${CARGOS_REALES:-}"
     mem_limit: 1g
@@ -61,6 +63,8 @@ services:
       CORS_ORIGINS: https://${DOMINIO}
       SERVER_ERROR_INCLUDE_STACKTRACE: never
       MODO_DATOS: demo
+      # Quien escanea el QR no tiene la cookie de la demo: /demo la pone y lo deja en /confirmar/<token>.
+      RADAR_WEB_URL: "https://${DOMINIO}/demo?rd="
     mem_limit: 768m
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

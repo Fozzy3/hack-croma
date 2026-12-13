@@ -18,12 +18,18 @@ it('R10: mientras /modo no responda, no se afirma que los datos sean reales', ()
 
 it('R12: la introducción sale una sola vez y después se ofrece el tour en la demo', () => {
   demo();
-  alEntrar();
+  alEntrar('/inicio');
   expect([ayuda(), tour()]).toEqual([true, 'cerrado']);
   cerrarAyuda();
   expect([ayuda(), tour()]).toEqual([false, 'oferta']);
   tour.set('cerrado');
-  alEntrar();
+  alEntrar('/inicio');
+  expect([ayuda(), tour()]).toEqual([false, 'cerrado']);
+});
+
+it('R12: un enlace directo a una pantalla no lo interrumpe la introducción', () => {
+  demo();
+  alEntrar('/cupo');
   expect([ayuda(), tour()]).toEqual([false, 'cerrado']);
 });
 

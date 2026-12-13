@@ -16,8 +16,14 @@ export const tourPedido = signal(0);
 const VISTO = 'hack-primeros-pasos';
 const OFRECIDO = 'hack-tour-ofrecido';
 
-/** Al primer ingreso, la introducción; si ya la vio y está en la demo, la oferta del tour. */
-export function alEntrar(): void {
+/**
+ * Al primer ingreso, la introducción; si ya la vio y está en la demo, la oferta del tour. La introducción lleva a la
+ * portada: quien llega por un enlace a otra pantalla se queda en ella.
+ */
+export function alEntrar(ruta = location.pathname): void {
+  if (!['/', '/inicio'].includes(ruta)) {
+    return;
+  }
   if (!localStorage.getItem(VISTO)) {
     ayuda.set(true);
   } else if (!sessionStorage.getItem(OFRECIDO)) {
