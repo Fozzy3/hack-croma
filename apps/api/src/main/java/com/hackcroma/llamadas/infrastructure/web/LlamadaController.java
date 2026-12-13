@@ -58,9 +58,13 @@ public class LlamadaController {
      * esto lo debe avisar el proveedor de voz desde su servidor, con firma.
      */
     @PostMapping("/llamadas/{id}/respuesta")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void responder(@PathVariable long id, @RequestBody Respuesta r) {
-        llamadas.responder(id, new Llamada.Reporte(r.respuesta(), r.cantidad(), r.atributo()));
+    public ResponseEntity<Pase> responder(@PathVariable long id, @RequestBody Respuesta r) {
+        return llamadas.responder(id, new Llamada.Reporte(r.respuesta(), r.cantidad(), r.atributo()))
+                .map(p -> ResponseEntity.ok(new Pase(p))).orElse(ResponseEntity.noContent().build());
+    }
+
+    /** Solo si no recibió o recibió menos: con él abre su caso en /ciudadania. Se entrega una vez. */
+    public record Pase(String pase) {
     }
 
     /** `cantidad` y `atributo`: lo que dijo que llegó. Con cantidad, el back la compara con la factura. */

@@ -34,6 +34,13 @@ public final class TokenQr {
         return HEX.formatHex(b);
     }
 
+    /** 128 bits al azar con la misma forma de un token: claves y pases de un solo uso. */
+    public static String azar() {
+        byte[] b = new byte[16];
+        AZAR.nextBytes(b);
+        return base32(b);
+    }
+
     public static String derivar(byte[] secreto, String semilla) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");

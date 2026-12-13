@@ -7,11 +7,11 @@ package com.hackcroma.llamadas.domain;
  * esperado (`cantidadEsperada`, `atributoEsperado`) va null mientras no contesten, para que no se filtre a
  * quien responde. `veredicto` (confirmado, entrega_incompleta, atributo_distinto o no_recibio) es null si
  * no dijo la cantidad. `familiasMismoTelefono`: cuántas familias tienen el mismo teléfono de contacto
- * (comparado por HMAC; 0 si no hay teléfono).
+ * (comparado por HMAC; 0 si no hay teléfono). `pidioPersona`: quiere que le hable una persona.
  */
 public record Llamada(long id, long facturaId, boolean simulada, String respuesta, String familia, String pregunta,
                       Long cantidadEsperada, Long cantidadReportada, String atributoTipo, String atributoEsperado,
-                      String atributoReportado, String veredicto, int familiasMismoTelefono) {
+                      String atributoReportado, String veredicto, int familiasMismoTelefono, boolean pidioPersona) {
 
     /**
      * Lo que necesita el celular para sonar. `agente` es el de ElevenLabs; vacío = habla el propio celular.

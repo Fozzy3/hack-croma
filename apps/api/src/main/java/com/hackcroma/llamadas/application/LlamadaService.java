@@ -7,7 +7,9 @@ import com.hackcroma.llamadas.domain.Llamada;
 import com.hackcroma.llamadas.domain.Muestreo;
 import com.hackcroma.llamadas.domain.PesoRiesgo;
 import com.hackcroma.llamadas.domain.TelefonoSeudonimo;
+import com.hackcroma.radar.domain.TokenQr;
 import com.hackcroma.reputacion.application.ReputacionService;
+import com.hackcroma.shared.Huella;
 import com.hackcroma.shared.Movimientos;
 import com.hackcroma.shared.Parecido;
 import java.util.List;
@@ -158,10 +160,15 @@ public class LlamadaService {
         responder(id, new Llamada.Reporte(respuesta, null, null));
     }
 
+    /** Si no recibió o recibió menos, el pase de un solo uso para abrir su caso (docs/ciudadania.md). */
     @Transactional
-    public void responder(long id, Llamada.Reporte r) {
+    public Optional<String> responder(long id, Llamada.Reporte r) {
         movimientos.bloquear();
         registrar(id, r);
+        String pase = TokenQr.azar();
+        int dados = jdbc.update("UPDATE llamada SET pase_sha256 = ? WHERE id = ? AND respuesta IN ('no', 'incompleto')",
+                Huella.sha256(pase), id);
+        return dados == 1 ? Optional.of(pase) : Optional.empty();
     }
 
     /**
@@ -273,7 +280,8 @@ public class LlamadaService {
                             pregunta(rs.getString("item"), rs.getString("unidad"), rs.getString("atributo_tipo")),
                             contestada ? (Long) rs.getObject("cantidad_esperada") : null, (Long) rs.getObject("cantidad_reportada"),
                             rs.getString("atributo_tipo"), contestada ? rs.getString("atributo_esperado") : null,
-                            rs.getString("atributo_reportado"), rs.getString("veredicto"), rs.getInt("mismo_telefono"));
+                            rs.getString("atributo_reportado"), rs.getString("veredicto"), rs.getInt("mismo_telefono"),
+                            rs.getObject("pidio_persona_en") != null);
                 });
     }
 

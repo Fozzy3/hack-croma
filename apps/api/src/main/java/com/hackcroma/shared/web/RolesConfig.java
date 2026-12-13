@@ -20,8 +20,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class RolesConfig implements WebMvcConfigurer {
 
-    /** POST que no cambian nada, o que son del vecino y del bot, con su propio token: no piden cargo con datos reales. */
-    private static final String[] SIN_CARGO = {"/entregas/confirmar/*", "/veeduria/reportes", "/asistente/**", "/ai/chat", "/ai/ask",
+    /** POST que no cambian nada, o que son del vecino, del bot o de la ciudadanía, con su propia identidad: no piden cargo con datos reales. */
+    private static final String[] SIN_CARGO = {"/entregas/confirmar/*", "/veeduria/reportes", "/ciudadania/**", "/asistente/**", "/ai/chat", "/ai/ask",
             "/ai/facturas", "/ai/alertas/*/explicacion", "/cupo/simular-fase", "/demo/ataques/*", "/demo/reputacion", "/error"};
 
     private static final Map<String, List<String>> PERMISOS = Map.ofEntries(
