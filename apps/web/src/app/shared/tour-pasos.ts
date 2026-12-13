@@ -99,8 +99,8 @@ export const PASOS: Paso[] = [
   {
     id: 'bienvenida',
     titulo: 'Bienvenida',
-    texto: 'Vas a recorrer el gasto de una emergencia, del presupuesto al pago. Los datos son ficticios, los comparten '
-      + 'todos los visitantes y se reinician solos cada 6 horas: prueba sin miedo.',
+    texto: 'Vas a recorrer el gasto de una emergencia, del presupuesto al pago. La demo la comparten '
+      + 'todos los visitantes y se reinicia sola cada 6 horas: prueba sin miedo.',
     ruta: '/inicio',
     rol: 'coordinador',
   },

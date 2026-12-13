@@ -4,6 +4,10 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 
 ## Sin publicar
 
+- «Probar la demo» muestra los datos reales, sin cuenta y en solo lectura. Los datos de ejemplo y el tour quedan para el entorno local y el bot de Telegram.
+- «Sigue un contrato» se busca por objeto, municipio o proveedor, y cada opción muestra el valor.
+- El asistente conoce los contratos: dice quién ganó cuál y cuáles quedaron bloqueados. Antes rechazaba la pregunta o decía que no había bloqueados.
+- La voz del asistente ya no se cierra al abrir cuando le configuran el agente de las llamadas: usa la del navegador.
 - La barra de la portada ya no repite «Ingresar».
 - Portada más limpia: el azul sale de «Para quién es» y del recorrido del pago. Queda blanco y gris, con rojo solo donde algo se frena.
 - «Todo lo que hace KUPO» reemplaza a «Ponlo a prueba»: 13 funciones en el orden del gasto, cada una con su pantalla real.

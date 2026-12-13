@@ -669,7 +669,7 @@ class Bot:
             datos = (
                 "Estás viendo los datos reales."
                 if real
-                else "Estás viendo la demo, con datos ficticios. Para ver los datos reales, pásale tu ID "
+                else "Estás viendo la demo, con datos de ejemplo. Para ver los datos reales, pásale tu ID "
                 "a quien administra KUPO para que lo agregue a la lista."
             )
             self.enviar(

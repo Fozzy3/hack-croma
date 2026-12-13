@@ -6,7 +6,7 @@
 
 ## Recorrido del jurado en 2 minutos
 
-Entra a [la demo](https://kupo.lumak.co/demo?rd=%2Finicio): no pide cuenta, los datos son ficticios y el **Tour de la demo** (en el menú) recorre todo en 15 pasos. El rol se cambia arriba, en «Actúas como».
+Entra a [la demo](https://kupo.lumak.co/demo?rd=%2Finicio): no pide cuenta y muestra los datos reales (SECOP II y RUES) en solo lectura. Para registrar hace falta entrar con Google y tener un cargo. El **Tour** de 15 pasos, que crea registros de ejemplo, corre en local con `make demo`.
 
 | Criterio (peso) | Qué comprobar | Dónde hacer clic |
 |---|---|---|
@@ -14,7 +14,7 @@ Entra a [la demo](https://kupo.lumak.co/demo?rd=%2Finicio): no pide cuenta, los 
 | **Solución técnica** (25 %) | El cupo es un porcentaje de un total que cambia: se recalcula con cada compromiso y un rubro que queda por encima de su tope bloquea lo nuevo | **Presupuesto**: retira el compromiso del cooperante y mira el rubro excedido, luego mueve puntos de la reserva · **Facturas**: sube un PDF y la IA lo lee · **Poner a prueba → Máquina del tiempo**: las reglas sobre 1.320 contratos reales de SECOP II |
 | **Innovación** (20 %) | Valida antes, no después, y llega a la última milla que un formulario de «recibido» no ve | **Contratos**: abre la factura IN-412 (recibido en regla) y llama a los beneficiarios · contesta «no me llegó» y el pago se frena · **Entregas de ayuda**: el QR con que la comunidad confirma |
 | **Viabilidad** (15 %) | Complementa a SECOP, cumple la Ley 1581, deja cada cambio auditable y se puede operar | **Auditoría**: verifica la cadena · [Datos personales](https://kupo.lumak.co/privacidad) y [términos](https://kupo.lumak.co/terminos) · con Google se ven los datos reales, y solo escribe quien tiene un cargo asignado · [despliegue por GitHub Actions](despliegue/README.md) |
-| **Pitch** (10 %) | El ciclo completo con datos: proveedor validado, rubro con tope, asignación, factura, recibido y la alerta cuando algo no cuadra | El video de 90 s y [la publicación](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o) · o el **Tour de la demo** |
+| **Pitch** (10 %) | El ciclo completo con datos: proveedor validado, rubro con tope, asignación, factura, recibido y la alerta cuando algo no cuadra | El video de 90 s y [la publicación](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o) |
 
 ![Un contrato de botiquines con factura y recibido en regla, pero con el pago frenado: una familia dijo que no le llegó nada](docs/img/pago-frenado.png)
 
@@ -84,7 +84,7 @@ En la app, *Poner a prueba* corre cinco fraudes contra las reglas reales y desha
 | **Solución técnica** (25 %) | El cupo de arriba, y [las pruebas](#qué-tan-probado-está) |
 | **Innovación** (20 %) | [Se le pregunta a la familia antes de pagar](docs/llamada.md), con una cantidad que se compara con la factura. Si no le llegó, [la misma llamada le explica la petición, la veeduría y la tutela y le deja un borrador](docs/ciudadania.md). También: [fases que endurecen las reglas](docs/requerimientos.md#fases-de-la-urgencia-la-urgencia-que-se-vence) a medida que la urgencia pasa |
 | **Viabilidad** (15 %) | Complementa a SECOP, no lo reemplaza. El marco legal dice [de qué norma sale cada regla](docs/legal.md#de-la-norma-a-la-regla) y qué es lectura nuestra |
-| **Pitch** (10 %) | La [demo](https://kupo.lumak.co/demo) trae un recorrido guiado por todo el ciclo. [La publicación](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o) busca un municipio para el piloto |
+| **Pitch** (10 %) | La [demo](https://kupo.lumak.co/demo) abre los datos reales sin cuenta. [La publicación](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o) busca un municipio para el piloto |
 
 ## Publicación
 
@@ -188,11 +188,11 @@ La interfaz es un *monolito renacentista*: blanco y negro, esquinas rectas y bor
 Cómo arranca un piloto, con qué sistemas del Estado se conecta (SIIF, SIGOB, DIAN por la plataforma de interoperabilidad), cuánto cuesta al mes y qué falta para producción: [docs/viabilidad.md](docs/viabilidad.md). Los contratos y pagos también salen en OCDS 1.1, el estándar de contratación abierta: `GET /ocds`.
 
 
-- **La demo es ficticia:** actores, proveedores (NIT 999…), contratos y facturas. Los contratos de SECOP del mapa y de la máquina del tiempo sí son reales.
-- **DIAN:** en la demo es simulada. La consulta en vivo por Croma está programada, pero no la hemos probado con una factura real.
-- **Llamada:** suena en el celular de la demo, no por la red telefónica. En cada ronda, cuatro familias son simuladas y una responde en vivo.
+- **La demo en línea usa datos reales y solo lee.** Los datos de ejemplo (NIT 999…) quedan en el entorno local y en el bot de Telegram, para quien no está autorizado.
+- **DIAN:** con los datos de ejemplo es simulada. La consulta en vivo por Croma está programada, pero no la hemos probado con una factura real.
+- **Llamada:** suena en el navegador, no por la red telefónica. Con los datos de ejemplo, cuatro familias son simuladas y una responde en vivo.
 - **Telegram y ElevenLabs** están programados, pero falta probarlos en condiciones reales.
-- **El cargo se elige en pantalla solo en la demo.** Con datos reales sale del correo con el que se entra: cada correo tiene un solo cargo, y quien no tiene ninguno solo lee.
+- **El cargo se elige en pantalla solo en el entorno local.** Con datos reales sale del correo con el que se entra: cada correo tiene un solo cargo, y quien no tiene ninguno solo lee.
 - **La auditoría no cubre todo:** las entregas a hogares y las cantidades que reportan las familias quedan por fuera de la huella general.
 - **Propuestas nuestras, por acordar con la entidad:** los umbrales de las alertas, las fases y el ajuste de precio por distancia.
 - **Datos personales:** en los contratos del sismo, las personas naturales salen como «Persona natural», sin documento. En las entregas de ayuda, la cédula se convierte en un seudónimo en el navegador y no llega al servidor ([cómo](docs/beneficiarios.md)).

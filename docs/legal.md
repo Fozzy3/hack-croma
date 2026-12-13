@@ -78,7 +78,7 @@ Leído en la compilación de la Cancillería el 12 de diciembre de 2026. Quien c
 
 ## Riesgos de lo que decimos
 
-- Una alerta no es una acusación. En la demo salta sobre proveedores ficticios.
+- Una alerta no es una acusación. La demo en línea muestra empresas reales: una alerta señala un riesgo por revisar, no un hecho probado.
 - El monto menor para proveedores tardíos viene del reto, no de una norma. Debe ser una política que fija quien coordina, con criterios públicos **(lectura nuestra)**.
 - Decir "complementa a SECOP". Publicar en nuestra plataforma no reemplaza publicar allá.
 

@@ -14,7 +14,7 @@ export interface Modo {
 /** Texto del distintivo de la cabecera. */
 export function rotuloModo(m: Modo | null): string {
   if (!m) return '';
-  if (m.modo === 'demo') return 'Demo con datos ficticios';
+  if (m.modo === 'demo') return 'Demo · datos de ejemplo';
   const corte = m.corte?.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return 'Datos reales · SECOP/RUES' + (corte ? ` (corte ${corte[3]}/${corte[2]}/${corte[1]})` : '');
 }
