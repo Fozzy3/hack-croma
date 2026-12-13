@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Lumak sobre SECOP",
+  "version": "0.1.0",
+  "description": "Muestra, sobre una página de SECOP II, el análisis del contrato: precio, proveedor y señales. Solo lectura.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://api.hack.lumak.co/*", "http://localhost:8080/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://community.secop.gov.co/*",
+        "https://*.secop.gov.co/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "Lumak sobre SECOP: configurar" }
+}
