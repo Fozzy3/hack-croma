@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Factura FICTICIA para la demo: no existe en la DIAN y su CUFE es inventado. -->
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>EJ-118</cbc:ID>
+  <cbc:UUID schemeName="CUFE-SHA384">3f6367cc3f4017db0802d2a12573e915af84a377672b6ed9e8fc797e07cde71e91411f8395e063fa7e7b9a0a6f1c4a21</cbc:UUID>
+  <cbc:IssueDate>2026-12-11</cbc:IssueDate>
+  <cbc:Note>Documento ficticio para demostración</cbc:Note>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyTaxScheme>
+        <cbc:RegistrationName>Acueductos Ejemplo S.A.S.</cbc:RegistrationName>
+        <cbc:CompanyID>999000001</cbc:CompanyID>
+      </cac:PartyTaxScheme>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:LegalMonetaryTotal>
+    <cbc:PayableAmount currencyID="COP">88000000.00</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="94">80.00</cbc:InvoicedQuantity>
+    <cac:Item><cbc:Description>Tanques de agua de 2.000 litros</cbc:Description></cac:Item>
+  </cac:InvoiceLine>
+</Invoice>

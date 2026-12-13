@@ -66,5 +66,31 @@ for id in $(curl -fsS "$API/alertas" | jq '.[] | select(.estado == "abierta" and
 done
 aceptados=$(curl -fsS "$API/asignaciones" | jq '[.[] | select(.estado == "aceptada")] | length')
 [ "$aceptados" = 4 ] || echo "Ojo: quedaron $aceptados de 4 contratos aceptados; revisa las alertas." >&2
-echo 'Listo: $1.000 M comprometidos, cuatro rubros, seis proveedores y cuatro contratos.'
+
+# Cada etapa lista para probarla de una vez (el tour de la demo pasa por todas). El contrato de
+# tanques queda libre para cargarle docs/demo/factura-tanques.xml.
+asignaciones=$(curl -fsS "$API/asignaciones")
+contrato() { jq --arg i "$1" '.[] | select(.item == $i and .estado == "aceptada") | .id' <<< "$asignaciones"; }
+
+# A Agua le quedan $20 M: este pide $60 M y lo bloquea C1. El intento queda en la auditoría.
+bloqueo=$(curl -sS -X POST "$API/asignaciones" -H 'Content-Type: application/json' -H 'X-Rol: actor' \
+  ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} -d "$(jq -n --argjson a "${ids[0]}" --argjson r "${rubros[0]}" --argjson p "${proveedores[0]}" \
+  '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:"Santa Rosa de Cabal, Risaralda",item:"Bolsas de agua potable",unidad:"unidad",cantidad:30000,precioUnitario:2000,acto:"Resolución 233 de 2026"}')")
+[ "$(jq -r .regla <<< "$bloqueo")" = C1 ] || { echo "el contrato de Agua debía bloquearse por C1: $bloqueo" >&2; exit 1; }
+
+factura() { # contrato nit número cufe cantidad precio
+  ROL=actor enviar /facturas "$(jq -n --argjson a "$1" --arg n "$2" --arg k "$3" --arg c "$4" --argjson q "$5" --argjson u "$6" \
+    '{asignacionId:$a,nit:$n,numero:$k,cufe:$c,fecha:"2026-12-01",cantidad:$q,precioUnitario:$u}')"
+  curl -fsS "$API/facturas" | jq --arg k "$3" '.[] | select(.numero == $k) | .id'
+}
+# CUFE inventados: ninguno termina en 0000 (no existe) ni en ffff (anulada).
+factura "$(contrato 'Kits de techo para vivienda')" 999000003 TE-310 "$(printf '7ec405a1%.0s' {1..12})" 100 1200000 > /dev/null
+lista=$(factura "$(contrato 'Botiquines comunitarios')" 999000004 IN-412 "$(printf 'b0719e5a%.0s' {1..12})" 80 450000)
+# El contrato lo pidió el actor: el recibido lo confirma otro rol.
+ROL=revisor enviar "/facturas/$lista/recibido" '{"recibe":"Secretaría de Salud de Armenia","fecha":"2026-12-03","cantidad":80,"soporte":"Acta de entrega 31 de 2026"}'
+pendientes=$(curl -fsS "$API/facturas" | jq -c --argjson f "$lista" '[.[] | select(.id == $f) | .pendientes[].motivo]')
+[ "$pendientes" = '["Falta llamar a los beneficiarios"]' ] || echo "Ojo: la factura IN-412 no quedó lista para llamar: $pendientes" >&2
+
+echo 'Listo: $1.000 M comprometidos, cuatro rubros, seis proveedores, cuatro contratos y uno bloqueado por C1.'
+echo 'Facturas: TE-310 espera el recibido e IN-412 está lista para llamar a los beneficiarios.'
 echo 'Las facturas de ejemplo para cargar en la página están en docs/demo/.'
