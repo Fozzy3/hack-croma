@@ -29,6 +29,13 @@
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
+		# Solo el micrófono (asistente de voz y ElevenLabs) y la cámara (foto del radar) quedan, y solo para este origen.
+		Permissions-Policy "accelerometer=(), camera=(self), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), midi=(), payment=(), usb=()"
+		# allow-popups: la hoja imprimible (expediente, QR) se abre con window.open y la maneja esta página.
+		Cross-Origin-Opener-Policy same-origin-allow-popups
+		# Nadie fuera del sitio (ni de sus subdominios) puede incrustar nuestras imágenes, audios o archivos.
+		# Las lecturas con CORS (/llms.txt, el OpenAPI público) no se ven afectadas.
+		Cross-Origin-Resource-Policy same-site
 		-Server
 	}
 }
@@ -88,6 +95,16 @@
 	request_body {
 		max_size 5MB
 	}
+
+	# La API devuelve JSON, audio y fotos: nada que ejecutar ni incrustar, y no hay por qué indexarla.
+	# Swagger UI (solo con sesión) necesita sus propios scripts y estilos, por eso va aparte.
+	@swagger path /swagger-ui /swagger-ui/* /swagger-ui.html /v3/api-docs /v3/api-docs/*
+	header @swagger Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+	@no_swagger not path /swagger-ui /swagger-ui/* /swagger-ui.html /v3/api-docs /v3/api-docs/*
+	header @no_swagger Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+	# La guía para agentes y el OpenAPI público sí se pueden leer a propósito.
+	@privada not path /llms.txt /openapi-publico.json
+	header @privada X-Robots-Tag "noindex, nofollow"
 	request_header -Remote-User
 	request_header -X-Auth-Request-Email
 	request_header -X-Auth-Request-User

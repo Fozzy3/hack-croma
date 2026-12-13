@@ -130,7 +130,7 @@ El correo llega en `Remote-User`, que pone Caddy después del inicio de sesión.
 
 | Servicio | Para qué | Si falta la llave o no responde |
 |---|---|---|
-| Croma | DIAN, RUES y Procuraduría | Sin llave, la DIAN es simulada. Con llave y sin respuesta, la factura queda con la alerta `dian_sin_verificar` y no se paga |
+| Croma | DIAN, RUES y Procuraduría | Sin llave, la DIAN es simulada en la demo; con datos reales queda sin verificar. Con llave y sin respuesta, la factura queda con la alerta `dian_sin_verificar` y no se paga |
 | Bodega (`ANALISIS_DB_*`) | SECOP y precios de referencia | `/analisis` da 503. El contrato pasa a revisión por `sin_referencia` o `precio_sin_verificar` |
 | DeepInfra | IA | `/ai` da 503; la rendición usa una plantilla |
 | ElevenLabs | Voz | Habla el navegador o el celular |

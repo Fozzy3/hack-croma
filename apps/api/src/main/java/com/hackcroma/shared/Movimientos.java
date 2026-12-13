@@ -90,7 +90,9 @@ public class Movimientos implements EstadoActual {
 
     /** `sobre` es proveedor, asignacion o factura. La cadena guarda el tipo, no la evidencia. */
     public void alertar(String sobre, long id, String tipo, String evidencia, String rol) {
-        long alerta = insertar(null, "INSERT INTO alerta (tipo, " + sobre + "_id, evidencia) VALUES (?, ?, ?) RETURNING id",
+        // `sobre` se pega a la sentencia (no puede ir como `?`): solo los tres que existen.
+        long alerta = insertar(null, "INSERT INTO alerta (tipo, " + ListaBlanca.de(sobre, "proveedor", "asignacion", "factura")
+                + "_id, evidencia) VALUES (?, ?, ?) RETURNING id",
                 tipo, id, evidencia);
         sellar(rol, "alerta #%d abierta | %s | %s #%d".formatted(alerta, tipo, sobre, id));
     }

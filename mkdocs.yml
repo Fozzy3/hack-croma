@@ -183,5 +183,6 @@ nav:
   - Pruebas y calidad:
       - Pruebas: pruebas.md
       - Blindaje técnico: blindaje.md
+      - Seguridad web: seguridad-web.md
       - Agente atacante: red-team.md
   - Qué es simulado: simulado.md

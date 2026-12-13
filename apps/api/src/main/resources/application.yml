@@ -155,7 +155,7 @@ analisis:
     password: ${ANALISIS_DB_PASSWORD:}
 
 # ─── Croma (DIAN con RADIAN, RUES y Procuraduría en vivo) ───────────────────
-# Vacío = DIAN simulada y sin RUES/Procuraduría en vivo (la demo sigue igual). Con clave, las
+# Vacío = sin RUES/Procuraduría en vivo; la DIAN es simulada en la demo y queda sin verificar con datos reales. Con clave, las
 # empresas ficticias (NIT 999…) siguen simuladas. La clave va solo aquí, nunca en la web.
 # Sello de tiempo RFC 3161 de la cabeza de la cadena (docs/blindaje.md, sección 4). Solo sale el hash.
 sello:

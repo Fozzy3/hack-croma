@@ -37,9 +37,9 @@ Las pruebas contra la instancia pública deben ser moderadas: nada de carga sost
 
 ## Cómo está protegida
 
-- **Transporte:** TLS 1.3 con intercambio de llaves poscuántico híbrido (ML-KEM-768 con X25519, `x25519mlkem768`), y X25519 solo como respaldo para clientes que aún no lo soportan. Lo configura Caddy, tanto el contenedor `web` como el proxy de borde. HSTS, `nosniff`, `X-Frame-Options: DENY` y una CSP estricta en el front.
+- **Transporte:** TLS 1.3 con intercambio de llaves poscuántico híbrido (ML-KEM-768 con X25519, `x25519mlkem768`), y X25519 solo como respaldo para clientes que aún no lo soportan. Lo configura Caddy, tanto el contenedor `web` como el proxy de borde. HSTS, `nosniff`, `X-Frame-Options: DENY`, una CSP estricta en el front y otra que no permite nada en la API, `Permissions-Policy` y políticas de origen cruzado.
 - **Identidad:** inicio de sesión con Google por oauth2-proxy. Caddy borra los encabezados de identidad que mande el navegador y la API no publica puertos. Con Google, los datos reales son de solo lectura salvo para los correos autorizados.
 - **Despliegue sin secretos en GitHub:** Actions entra a GCP con Workload Identity, con una cuenta de servicio que solo abre el túnel IAP hacia la VM y lee la llave de despliegue en Secret Manager. Las imágenes se firman con cosign y llevan SBOM.
 - **Datos:** la bodega en la nube solo guarda empresas (Ley 1581 de 2012). La auditoría es una cadena de bloques con hash; si alguien edita un registro viejo, se ve en qué bloque.
 
-El análisis de amenazas y las pruebas de ataque están en [Blindaje](docs/blindaje.md) y [Red team](docs/red-team.md).
+El análisis de amenazas y las pruebas de ataque están en [Blindaje](docs/blindaje.md), [Red team](docs/red-team.md) y [Seguridad web](docs/seguridad-web.md) (XSS, cabeceras, SQL y WAF).

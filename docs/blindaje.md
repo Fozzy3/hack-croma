@@ -106,3 +106,7 @@ Cada operación que una regla **bloquea** (409 con `regla`) o **retiene para rev
 - **Sin simulacros:** no cuenta `/ataca` (esquema `simulacro_*`) ni el simulador de fases. Además de que esos no pasan por los puntos de arriba, el radar revisa el `search_path` de la transacción: si es un simulacro, no escribe, porque la transacción nueva abriría otra conexión y escribiría en `public`.
 - `GET /alertas/protegido` → `pesosProtegidos`, `intentos`, `bloqueos`, `retenciones`, `porRegla`, `porMunicipio`, `desde`. Los pesos cuentan **una vez por operación**: la factura que quedó en rojo y luego se intentó pagar es un solo monto en dos intentos. El banner de `/alertas` y `/geo` dice «$X millones protegidos antes del giro en Y intentos frenados».
 - Un bloqueo sin fila detrás (C3, C7, C10) usa como monto lo que faltaba, que puede ser 0.
+
+## 6. Seguridad web (XSS, cabeceras, SQL y WAF)
+
+Qué protege contra scripts ajenos, inyección y abuso, qué falta y qué WAF conviene: [seguridad-web.md](seguridad-web.md).

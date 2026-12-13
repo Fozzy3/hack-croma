@@ -5,6 +5,9 @@ export interface EnlacesQr {
   telegram: string | null;
 }
 
+/** Lo que un SVG limpio de QR (rectángulos y un trazo) no trae: scripts, manejadores `on…` (con espacios antes del =), enlaces y objetos embebidos. */
+const PELIGROSO = /<\s*(?:script|foreignObject|iframe|object|embed|use|image|a)\b|\bon\w+\s*=|href\s*=|javascript:|data:text\/html/i;
+
 function escapar(texto: string): string {
   return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -15,7 +18,7 @@ function escapar(texto: string): string {
  * se incrusta.
  */
 export function hojaQr(svg: string, enlaces: EnlacesQr, que: string): string {
-  const limpio = svg.trimStart().startsWith('<svg') && !/<script|on\w+=|href=/i.test(svg) ? svg : '';
+  const limpio = svg.trimStart().startsWith('<svg') && !PELIGROSO.test(svg) ? svg : '';
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>¿Llegó la ayuda?</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#111}
 h1{font-size:1.8rem;margin:0 0 .5rem}svg{width:16rem;height:16rem;display:block;margin:1rem 0}

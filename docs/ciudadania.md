@@ -7,14 +7,14 @@ Cuando una familia contesta que la ayuda no llegó o llegó incompleta, KUPO no 
 | Ruta | Para qué | Cuándo se recomienda |
 |---|---|---|
 | Derecho de petición | Pedirle a la entidad información o una respuesta | Por defecto: es gratis y deja prueba |
-| Veeduría ciudadana | Vigilar entre varias personas la entrega y el gasto | Cuando les pasó a varias familias |
+| Veeduría ciudadana | Vigilar entre varias personas la entrega y el gasto | Cuando les pasó a varias familias (la API la recomienda con `colectivo=true`; la página todavía no lo pregunta) |
 | Acción de tutela | Pedirle a un juez que proteja un derecho fundamental | Solo con un riesgo urgente o con una petición vencida |
 
 La recomendación la calcula `Ruta.aconsejar`. La persona puede elegir otra. La tutela nunca es el primer paso automático.
 
 ## En la llamada
 
-La voz y la pantalla mueven el mismo estado (`core/rutas.ts`): se puede empezar hablando y terminar con los botones.
+Con la voz del navegador, la conversación y la pantalla mueven el mismo estado (`core/rutas.ts`): se puede empezar hablando y terminar con los botones. Si contesta ElevenLabs, o si la persona responde escribiendo, las rutas salen solo en la pantalla.
 
 1. Ofrece explicar las opciones.
 2. Pregunta si hay un riesgo urgente. Si lo hay, primero dice que llame al 123.
@@ -24,7 +24,7 @@ La voz y la pantalla mueven el mismo estado (`core/rutas.ts`): se puede empezar 
 
 | Si pasa esto | Qué hace |
 |---|---|
-| Silencio o no se entiende | Repite una vez. A la segunda deja los botones en la pantalla. Nunca elige por la persona |
+| Silencio o no se entiende | Repite una vez. A la segunda deja los botones en la pantalla, en esa misma pregunta: la de urgencia no se salta. Nunca elige por la persona |
 | Cambia de opinión | Puede nombrar otra ruta antes de autorizar; después puede cambiarla en el caso mientras no lo haya presentado |
 | Se corta la llamada | Las opciones quedan en la pantalla de ese navegador y se retoman donde iban |
 | Pide hablar con una persona | Queda anotado para el supervisor y se le da el teléfono de la Defensoría |

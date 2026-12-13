@@ -20,6 +20,10 @@
 
   const pesos = (v) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(v);
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // Un enlace solo se pinta si es http(s): un `javascript:` que llegara en un campo correría en la página de SECOP.
+  const seguro = (u) => (/^https?:\/\//i.test(String(u ?? '')) ? esc(u) : '#');
+  // Para un nombre de clase: solo letras, números y guion bajo.
+  const clase = (c) => String(c ?? '').replace(/[^A-Za-z0-9_]/g, '');
   const TITULO = { rojo: 'Revisar con prioridad', amarillo: 'Revisar', verde: 'Sin señales en los datos', gris: 'KUPO' };
 
   const host = document.createElement('div');
@@ -42,7 +46,7 @@
   const pildora = raiz.querySelector('.pildora');
 
   function pintarPildora(color, texto) {
-    pildora.querySelector('.luz').className = `luz ${color}`;
+    pildora.querySelector('.luz').className = `luz ${clase(color)}`;
     pildora.querySelector('.txt').textContent = `KUPO: ${texto}`;
   }
 
@@ -50,14 +54,14 @@
     const comparar = pagina.valor && r.valor && Math.abs(pagina.valor - r.valor) > 1
       ? `<div class="sec">Valor en esta página: ${pesos(pagina.valor)} (datos abiertos: ${pesos(r.valor)})</div>` : '';
     const corte = r.corte.map((c) => `${c.tabla} ${c.fecha_corte}`).join(' · ') || 'sin fecha de corte';
-    return `<h2><span class="luz ${r.semaforo}"></span>${TITULO[r.semaforo]}</h2>
+    return `<h2><span class="luz ${clase(r.semaforo)}"></span>${esc(TITULO[r.semaforo])}</h2>
       <div><strong>${esc(r.id)}</strong> · ${esc(r.estado)} · firmado ${esc(r.fecha)}</div>
       <div>${esc(r.entidad)}</div>
       <div><strong>Proveedor:</strong> ${esc(r.proveedor)}${r.nit ? ` (NIT ${esc(r.nit)})` : ''}</div>
       <div><strong>Valor:</strong> ${r.valor !== null ? pesos(r.valor) : 'sin datos'}</div>${comparar}
-      <ul>${r.senales.map((s) => `<li><span class="luz ${s.nivel}" aria-hidden="true"></span><span><strong>${esc(s.tipo)}:</strong> ${esc(s.texto)}</span></li>`).join('') || '<li>Sin señales en los datos abiertos.</li>'}</ul>
+      <ul>${r.senales.map((s) => `<li><span class="luz ${clase(s.nivel)}" aria-hidden="true"></span><span><strong>${esc(s.tipo)}:</strong> ${esc(s.texto)}</span></li>`).join('') || '<li>Sin señales en los datos abiertos.</li>'}</ul>
       <div class="sec">Hechos y comparaciones sobre SECOP datos abiertos, no un juicio. Corte: ${esc(corte)}.</div>
-      <div class="fila"><a href="${esc(r.enlaces.json)}" target="_blank" rel="noopener">Datos (JSON)</a></div>`;
+      <div class="fila"><a href="${seguro(r.enlaces.json)}" target="_blank" rel="noopener">Datos (JSON)</a></div>`;
   }
 
   function lista(r) {
@@ -76,7 +80,7 @@
       if (chrome.runtime.lastError || !res) { panel.innerHTML = '<p class="err">La extensión no respondió. Recargue la página.</p>'; pintarPildora('gris', 'sin respuesta'); return; }
       if (!res.ok) {
         const sesion = res.codigo === 'sin_sesion'
-          ? `<p>Abra una sesión en KUPO (con Google o <a href="${esc(res.web)}/demo" target="_blank" rel="noopener">«Probar la demo»</a>) y vuelva a cargar esta página.</p>` : '';
+          ? `<p>Abra una sesión en KUPO (con Google o <a href="${seguro(res.web)}/demo" target="_blank" rel="noopener">«Probar la demo»</a>) y vuelva a cargar esta página.</p>` : '';
         panel.innerHTML = `<p class="err">${esc(res.codigo === 'sin_datos' ? 'KUPO no tiene datos de ' + (pedido.codigo || pedido.q) : res.error)}</p>${sesion}${buscador(pagina, 'Buscar otro')}`;
         pintarPildora('gris', res.codigo === 'sin_sesion' ? 'inicie sesión' : 'sin datos');
         return;
