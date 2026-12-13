@@ -115,6 +115,9 @@ services:
       ASISTENTE_API_REAL: ${ASISTENTE_API_REAL:-http://api:8080}
       ASISTENTE_API_DEMO: ${ASISTENTE_API_DEMO:-http://api-demo:8080}
       API_TOKEN: ${API_TOKEN:-}
+      # Veeduría ciudadana (/reportar, abierto a todos): a la API real, con su token de servicio.
+      VEEDURIA_TOKEN: ${VEEDURIA_TOKEN:-}
+      VEEDURIA_API: ${VEEDURIA_API:-http://api:8080}
     volumes:
       - telegram-datos:/datos
     mem_limit: 128m

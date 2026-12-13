@@ -82,6 +82,8 @@ modules:
     enabled: ${MODULE_GEO:true}
   analisis:
     enabled: ${MODULE_ANALISIS:true}
+  veeduria:
+    enabled: ${MODULE_VEEDURIA:true}
 
 # ─── Módulo análisis (R10/R11) ──────────────────────────────────────────────
 # Data warehouse de solo lectura con SECOP I/II, facturas, pagos con CUFE, RUES,
@@ -119,6 +121,14 @@ llamadas:
   muestreo:
     monto-siempre: ${LLAMADAS_MONTO_SIEMPRE:50000000}
     porcentaje: ${LLAMADAS_PORCENTAJE:10}
+
+# ─── Veeduría ciudadana (reportes por el bot, docs/veeduria.md) ─────────────
+# El bot manda X-Veeduria-Token. Vacío = POST /veeduria/reportes responde 503.
+# `secreto` firma el HMAC de quien reporta (nunca se guarda el ID del chat). Vacío = usa el token.
+veeduria:
+  token: ${VEEDURIA_TOKEN:}
+  secreto: ${VEEDURIA_SECRETO:}
+  limite-por-hora: ${VEEDURIA_LIMITE_HORA:5}
 
 # ─── Módulo IA ──────────────────────────────────────────────────────────────
 ai:
