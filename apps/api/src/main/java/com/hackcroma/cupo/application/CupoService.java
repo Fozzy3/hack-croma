@@ -1,5 +1,7 @@
 package com.hackcroma.cupo.application;
 
+import com.hackcroma.colusion.application.ColusionService;
+import com.hackcroma.colusion.domain.Colusion;
 import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.Cuadre;
 import com.hackcroma.cupo.domain.PreciosReferencia;
@@ -33,11 +35,14 @@ public class CupoService {
     private final JdbcTemplate jdbc;
     private final Movimientos movimientos;
     private final ObjectProvider<PreciosReferencia> precios;
+    private final ColusionService colusiones;
 
-    public CupoService(JdbcTemplate jdbc, Movimientos movimientos, ObjectProvider<PreciosReferencia> precios) {
+    public CupoService(JdbcTemplate jdbc, Movimientos movimientos, ObjectProvider<PreciosReferencia> precios,
+                       ColusionService colusiones) {
         this.jdbc = jdbc;
         this.movimientos = movimientos;
         this.precios = precios;
+        this.colusiones = colusiones;
     }
 
     @Transactional
@@ -188,6 +193,9 @@ public class CupoService {
             senales.put("sobreprecio", "Precio unitario de %s; la mediana de referencia es %s para «%s»."
                     .formatted(pesos(s.precioUnitario()), pesos(referencia.mediana()), referencia.item()));
         }
+        // Las cotizaciones que compitieron: si los datos no sirven, 400 antes de tocar nada.
+        Colusion colusion = s.conCotizaciones() ? Colusion.analizar(s.cotizaciones()) : null;
+        boolean colusionRoja = colusion != null && "rojo".equals(colusion.nivel());
 
         movimientos.bloquear();
         exigirExiste("actor", s.actorId());
@@ -210,7 +218,8 @@ public class CupoService {
             senales.put("posible_duplicidad_entre_actores", repetida);
         }
 
-        String estado = fallo != null ? "bloqueada" : senales.isEmpty() ? "aceptada" : "revision";
+        // Colusión en rojo retiene el contrato para el revisor; en amarillo solo abre la alerta.
+        String estado = fallo != null ? "bloqueada" : senales.isEmpty() && !colusionRoja ? "aceptada" : "revision";
         long id = movimientos.insertar(null, """
                 INSERT INTO asignacion (actor_id, rubro_id, proveedor_id, proveedor, municipio, item, unidad, cantidad,
                                         precio_unitario, valor, acto, precio_referencia, rol, estado, regla, faltante)
@@ -224,6 +233,13 @@ public class CupoService {
                 fallo == null ? "" : " | regla %s | faltan %d".formatted(fallo.regla(), fallo.faltante())));
         if (fallo == null) {
             senales.forEach((tipo, evidencia) -> movimientos.alertar("asignacion", id, tipo, evidencia, rol));
+        }
+        if (colusion != null) {
+            // Se guarda y se sella aunque el contrato quede bloqueado por otra regla: es evidencia.
+            var comparacion = colusiones.registrar(s.cotizaciones(), colusion, id, rol);
+            if (fallo == null && !"verde".equals(colusion.nivel())) {
+                movimientos.alertar("asignacion", id, "colusion_" + colusion.nivel(), ColusionService.resumen(comparacion), rol);
+            }
         }
         return asignacion(id);
     }
@@ -268,6 +284,10 @@ public class CupoService {
     public void aceptarRevisada(long id, String rol) {
         movimientos.bloquear();
         Asignacion a = asignacion(id);
+        if (a.activa()) {
+            // Ya usaba el cupo (por ejemplo, colusión en amarillo): liberar la alerta no la cuenta dos veces.
+            return;
+        }
         Fallo fallo = "aprobado".equals(proveedor(a.proveedorId()).get("estado"))
                 ? evaluar(a.proveedorId(), a.actorId(), buscar(cuadre(), a.rubroId()), a.valor())
                 : new Fallo("P1", 0);

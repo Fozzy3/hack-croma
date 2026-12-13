@@ -1,0 +1,70 @@
+<header class="page-head">
+  <div class="grow">
+    <h1>Cotizaciones</h1>
+    <p class="lead">Compara las ofertas de una misma compra y busca señales de que las empresas se pusieron de acuerdo.
+      Son señales de riesgo, no pruebas: decide una persona.</p>
+  </div>
+</header>
+
+<div class="tablero">
+  <section class="card" aria-labelledby="t-comparar">
+    <div class="card-head">
+      <h2 id="t-comparar">Comparar cotizaciones</h2>
+      <button type="button" class="link" (click)="ejemplo()">Cargar ejemplo</button>
+      <button type="button" class="link" (click)="limpiar()">Limpiar</button>
+    </div>
+    <form class="campos" (submit)="comparar($event)">
+      <app-cotizaciones />
+      <div role="alert">
+        @if (error(); as mensaje) {
+          <p class="notice bad">{{ mensaje }}</p>
+        }
+      </div>
+      <button [disabled]="enviando()">{{ enviando() ? 'Comparando…' : 'Comparar' }}</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="t-resultado">
+    <div class="card-head"><h2 id="t-resultado">Resultado</h2></div>
+    <div role="status">
+      @if (resultado(); as r) {
+        <app-colusion-resultado [resultado]="r" />
+        <p class="notice">Esta comparación no retiene ningún contrato. Para que un resultado en rojo lo mande a revisión,
+          agrega las cotizaciones al asignar en <a routerLink="/cupo">Cupo</a>.</p>
+      } @else {
+        <p class="empty">Escribe al menos dos cotizaciones y compara. Verde: sin señales. Amarillo: alguna señal.
+          Rojo: un mismo par de empresas junta dos señales o más.</p>
+      }
+    </div>
+  </section>
+</div>
+
+@if (errorCarga(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
+
+<section class="card" style="margin-top: 1rem" aria-labelledby="t-guardadas">
+  <div class="card-head"><h2 id="t-guardadas">Comparaciones guardadas</h2></div>
+  @if (guardadas().length) {
+    <ul class="plain">
+      @for (c of guardadas(); track c.id) {
+        <li class="fila">
+          <div class="grow">
+            <h3>Comparación {{ c.id }} · {{ c.proveedores?.length }} cotizaciones
+              @if (c.asignacionId) { · contrato {{ c.asignacionId }} }</h3>
+            <p class="muted">{{ niveles[c.nivel].titulo }}. {{ c.creadaEn | date: 'dd/MM/yyyy HH:mm' }}.</p>
+            @if (abierta() === c.id) {
+              <app-colusion-resultado [resultado]="c" />
+            }
+          </div>
+          <div class="row">
+            <button type="button" class="ghost" [attr.aria-expanded]="abierta() === c.id"
+                    (click)="alternar(c.id)">{{ abierta() === c.id ? 'Ocultar' : 'Ver evidencia' }}</button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">Todavía no hay comparaciones. Cada una queda aquí y en la <a routerLink="/cadena">auditoría</a>.</p>
+  }
+</section>

@@ -25,6 +25,8 @@ const TIPOS: Record<string, string | undefined> = {
   multas_secop: 'Multas en SECOP',
   direccion_en_secop: 'Dirección compartida en SECOP',
   posible_duplicidad_entre_actores: 'Otro actor ya compró lo mismo',
+  colusion_rojo: 'Cotizaciones en rojo: posible acuerdo entre empresas',
+  colusion_amarillo: 'Cotizaciones con una señal por revisar',
   cobrada_en_secop: 'Ya cobrada en SECOP',
   cobro_sin_verificar: 'Cobro en SECOP sin verificar',
   sin_respuesta: 'Los beneficiarios no contestaron',
@@ -72,6 +74,9 @@ export class AlertasPage implements OnInit {
   efecto(alerta: Alerta, liberar: boolean): string {
     if (alerta.proveedorId) {
       return liberar ? 'El proveedor podrá recibir contratos si no le quedan más alertas.' : 'El proveedor quedará rechazado.';
+    }
+    if (alerta.asignacionId && alerta.tipo === 'colusion_amarillo' && liberar) {
+      return 'El contrato ya usa el cupo: solo se cierra la alerta.';
     }
     if (alerta.asignacionId) {
       return liberar ? 'El contrato pasará a usar el cupo del rubro, si todavía alcanza.' : 'El contrato quedará rechazado.';

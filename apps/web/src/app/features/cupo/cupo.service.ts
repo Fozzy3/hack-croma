@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 import { Api } from '../../core/api';
+import type { Comparacion } from '../colusion/colusion';
 
 export interface Rubro {
   id: number;
@@ -86,6 +87,11 @@ export class Cupo {
 
   precios(item: string): Promise<PrecioReferencia[]> {
     return this.api.get<PrecioReferencia[]>('/analisis/precios', { item });
+  }
+
+  /** La comparación de cotizaciones guardada con una asignación. */
+  colusion(asignacionId: number): Promise<Comparacion> {
+    return this.api.get<Comparacion>(`/analisis/colusion/asignacion/${asignacionId}`);
   }
 
   enviar<T>(ruta: string, cuerpo: unknown): Promise<T> {
