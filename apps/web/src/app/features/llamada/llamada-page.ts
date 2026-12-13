@@ -1,4 +1,4 @@
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import type { Conversation } from '@elevenlabs/client';
 
@@ -26,7 +26,7 @@ const ESPERA_VOZ = 8000;
  */
 @Component({
   selector: 'app-llamada-page',
-  imports: [VerificacionPanel, CotejoPanel, DenunciaAsistida],
+  imports: [RouterLink, VerificacionPanel, CotejoPanel, DenunciaAsistida],
   templateUrl: './llamada-page.html',
   styleUrl: './llamada-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
