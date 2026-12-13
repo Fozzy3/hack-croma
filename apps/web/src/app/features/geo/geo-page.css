@@ -1,0 +1,138 @@
+/* Al final de la página, el botón del asistente no tapa el paginador. */
+:host { display: block; padding-bottom: 4rem; }
+
+/* El visor es un instrumento en tinta, continuación del menú. Al redefinir los tokens,
+   los controles compartidos (input, ghost, link) ya salen en oscuro. */
+.visor {
+  --bg: #0e0e0e; --card: #14171a; --text: #fff; --muted: #b7bec5; --line: #2b3136; --control: #5b636b;
+  --ink: #5b636b; --hover: #22272c; --accent: #fff; --accent-text: #0e0e0e; --dato: #8db4d9;
+  --secop: #f0eee6; --propio: #8db4d9; --alerta: #f0806f;
+  display: flex; flex-direction: column; color: var(--text); background: var(--bg); color-scheme: dark;
+  animation: aparece 420ms var(--curva) both;
+}
+.visor:fullscreen { animation: none; }
+.icono { width: 1.1rem; height: 1.1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icono.lleno { fill: currentColor; stroke: none; }
+
+.barra-visor { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.buscar { position: relative; flex: 1 1 18rem; }
+.buscar .icono { position: absolute; left: .75rem; top: calc(50% - .55rem); color: var(--muted); pointer-events: none; }
+.buscar input { padding-left: 2.4rem; min-height: 2.5rem; }
+.buscar ::placeholder { color: var(--muted); opacity: 1; }
+.marca { display: flex; align-items: center; gap: .6rem; min-height: 2.5rem; font-size: var(--t-small); cursor: pointer; }
+input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: var(--accent); cursor: inherit; }
+.barra-visor .ghost { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--t-small); }
+
+.cuerpo { display: grid; grid-template-columns: 21rem minmax(0, 1fr); height: clamp(26rem, 100vh - 25rem, 44rem); }
+:fullscreen .cuerpo { flex: 1; height: auto; min-height: 0; }
+
+.panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--card); }
+.panel-titulo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: .5rem 1rem; }
+.panel-titulo h2 { margin: 0; font: 600 1.0625rem/1.25 var(--sans); letter-spacing: -.01em; text-transform: none; overflow-wrap: anywhere; }
+.panel-titulo .link { flex: none; font-size: var(--t-small); }
+
+.fuente { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 0 .6rem; padding: .4rem 1rem; cursor: pointer; font-size: var(--t-small); }
+.fuente-cifra { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fuente-cifra.muted { font-size: var(--t-small); letter-spacing: 0; }
+.fuente-cuenta { grid-column: 3 / -1; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fuente.apagada > :not(input) { opacity: .5; }
+.punto { width: .8rem; height: .8rem; border-radius: 50%; }
+.punto.secop { background: var(--secop); }
+.punto.propio { background: var(--propio); }
+.punto.alerta { border: 2px dashed var(--alerta); }
+.clave { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .4rem 1rem .85rem 2.7rem; color: var(--muted); font-size: var(--t-small); border-bottom: 1px solid var(--line); }
+
+.lugares { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--control) transparent; scrollbar-width: thin; }
+.lugares .empty { padding: 1rem; }
+button.lugar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; width: 100%; padding: .55rem 1rem;
+  color: inherit; background: none; clip-path: none; font-weight: 400; font-size: .875rem; text-align: left; outline-offset: -2px;
+}
+button.lugar:active:not(:disabled) { transform: none; }
+button.lugar.senalado, button.lugar:hover:not(:disabled):not(.ghost):not(.link) { background: var(--hover); }
+button.lugar[aria-pressed=true] { background: var(--hover); box-shadow: inset 0 0 0 1px var(--control); }
+.lugar-nombre { overflow-wrap: anywhere; }
+.lugar-nombre small { color: var(--muted); font-size: .75rem; }
+.lugar-valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reparto { grid-column: 1 / -1; display: flex; height: 3px; background: var(--line); }
+.reparto .secop { background: var(--secop); }
+.reparto .propio { background: var(--propio); }
+.pie-panel { margin: 0; padding: .6rem 1rem; color: var(--muted); font-size: .75rem; border-top: 1px solid var(--line); }
+
+/* ─── mapa ─── */
+/* La CSP solo deja pasar los mosaicos de OpenStreetMap: se entintan aquí en vez de traer otro proveedor. */
+.mapa { min-width: 0; isolation: isolate; }
+:host ::ng-deep .leaflet-container { background: #15181b; font: inherit; }
+:host ::ng-deep .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(.85) contrast(.88); }
+:host ::ng-deep .leaflet-bar { border: 1px solid var(--control); border-radius: 2px; }
+:host ::ng-deep .leaflet-bar a, :host ::ng-deep .leaflet-bar a.leaflet-disabled { width: 2.5rem; height: 2.5rem; line-height: 2.4rem; color: var(--text); background: var(--card); border-color: var(--line); border-radius: 0; }
+:host ::ng-deep .leaflet-bar a:hover { background: var(--hover); }
+:host ::ng-deep .leaflet-control-attribution { font-size: .6875rem; color: var(--muted); background: rgb(14 14 14 / .75); }
+:host ::ng-deep .leaflet-control-attribution a { color: inherit; }
+:host ::ng-deep .leaflet-interactive { transition: fill-opacity 140ms ease, stroke-width 140ms ease; }
+:host ::ng-deep .leaflet-tooltip { padding: .5rem .7rem; color: #17191b; background: #fff; border: 0; border-radius: 2px; box-shadow: 0 4px 14px rgb(0 0 0 / .35); font-size: var(--t-small); line-height: 1.4; font-variant-numeric: tabular-nums; }
+:host ::ng-deep .leaflet-tooltip strong, :host ::ng-deep .leaflet-tooltip span { display: block; }
+
+/* ─── línea de tiempo ─── */
+.tiempo { display: grid; grid-template-columns: auto 10.5rem minmax(0, 1fr); align-items: center; gap: 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.tiempo .ghost { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--accent-text); background: var(--accent); border: 0; }
+.tiempo .ghost:hover:not(:disabled) { background: #d9dde0; }
+.fecha { margin: 0; color: var(--muted); font-size: .75rem; }
+.fecha strong { display: block; color: var(--text); font-size: 1.125rem; line-height: 1.3; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.dias { position: relative; display: flex; align-items: flex-end; gap: 1px; height: 3.25rem; }
+.dias span { flex: 1; min-height: 1px; background: var(--secop); }
+.dias span.fuera { opacity: .22; }
+/* El deslizador nativo cubre el histograma; su perilla es la línea del día. */
+.dias input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; appearance: none; cursor: ew-resize; touch-action: pan-y; }
+.dias input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.dias input::-webkit-slider-thumb { appearance: none; width: 3px; height: 100%; background: var(--propio); border: 0; border-radius: 0; }
+.dias input::-moz-range-track { height: 100%; background: none; }
+.dias input::-moz-range-thumb { width: 3px; height: 100%; background: var(--propio); border: 0; border-radius: 0; }
+
+/* ─── tabla ─── */
+.contratos { margin-top: 1rem; }
+.pestanas { display: flex; }
+.pestanas .ghost { border-color: var(--control); font-size: var(--t-small); }
+.pestanas .ghost + .ghost { margin-left: -1px; }
+.pestanas span { margin-left: .35rem; opacity: .7; font-variant-numeric: tabular-nums; }
+.pestanas [aria-pressed=true], .pestanas [aria-pressed=true]:hover:not(:disabled) { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+.quitar { display: inline-flex; align-items: center; gap: .4rem; border-color: var(--control); font-size: var(--t-small); }
+.quitar .icono { width: .9rem; height: .9rem; }
+.contratos table { min-width: 52rem; table-layout: fixed; }
+.col-lugar { width: 17%; } .col-quien { width: 22%; } .col-estado, .col-firma { width: 9.5rem; } .col-valor { width: 9.5rem; text-align: right; }
+.dia { white-space: nowrap; }
+th { padding-block: 0; }
+th .link { display: inline-flex; align-items: center; gap: .2rem; min-height: 2.5rem; padding: 0; color: inherit; font-size: inherit; font-weight: 400; text-decoration: none; }
+th .link:hover, th[aria-sort] .link { color: var(--text); }
+th .icono { width: .95rem; height: .95rem; opacity: 0; }
+th .link:hover .icono, th .link:focus-visible .icono { opacity: .5; }
+th[aria-sort] .icono { opacity: 1; }
+th[aria-sort=ascending] .icono { transform: scaleY(-1); }
+td { overflow-wrap: anywhere; }
+td .link { margin: 0; min-height: 0; padding: 0; font-weight: 400; text-align: left; }
+.objeto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+td small.bad { color: var(--error); }
+.espera { color: var(--espera); }
+
+@media (max-width: 1100px) {
+  .cuerpo { grid-template-columns: 17rem minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .cuerpo, :fullscreen .cuerpo { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .mapa { order: -1; height: min(26rem, 58vh); }
+  .panel { border-right: 0; border-top: 1px solid var(--line); }
+  .lugares { flex: none; max-height: 17rem; }
+  .visor:fullscreen { overflow-y: auto; }
+}
+@media (max-width: 560px) {
+  .barra-visor .ghost { width: 100%; justify-content: center; }
+  .buscar input { min-height: 2.75rem; font-size: 1rem; }
+  .tiempo { grid-template-columns: auto minmax(0, 1fr); }
+  .dias { grid-column: 1 / -1; }
+  .pestanas { width: 100%; }
+  .pestanas .ghost { flex: 1; padding-inline: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visor { animation: none; }
+  :host ::ng-deep .leaflet-interactive { transition: none; }
+}

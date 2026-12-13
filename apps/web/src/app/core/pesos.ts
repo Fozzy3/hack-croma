@@ -3,6 +3,10 @@ const DECIMAL = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 
 export const pesos = (valor: number): string => PESOS.format(valor);
 
+/** Cifra corta para el mapa: «$ 297.663 M». Debajo del millón va completa. */
+export const millones = (valor: number): string => (valor < 1e6 ? pesos(valor)
+  : `$\u00a0${(valor / 1e6).toLocaleString('es-CO', { maximumFractionDigits: valor < 1e8 ? 1 : 0 })}\u00a0M`);
+
 /** Los porcentajes viajan en puntos básicos: 3000 es 30 %. */
 export const porcentaje = (pb: number): string => `${DECIMAL.format(pb / 100)} %`;
 

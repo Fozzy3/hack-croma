@@ -9,61 +9,161 @@
   <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
 }
 
-<section class="card" aria-label="Mapa de contratos">
-  <div class="campos filtros">
-    <label>Buscar por municipio, rubro, entidad o proveedor
-      <input #buscar type="search" autocomplete="off" (input)="filtro.set(buscar.value)"></label>
+<section #visor class="visor" aria-label="Mapa de contratos" (fullscreenchange)="completa.set(!!enPantallaCompleta())">
+  <div class="barra-visor">
+    <label class="buscar">
+      <span class="sr-only">Buscar contratos</span>
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      <input #buscar type="search" autocomplete="off" placeholder="Municipio, entidad, proveedor u objeto" (input)="filtro.set(buscar.value)">
+    </label>
     <label class="marca"><input #alertas type="checkbox" (change)="soloAlertas.set(alertas.checked)"> Solo con alertas abiertas</label>
+    <button type="button" class="ghost" (click)="pantallaCompleta()">
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+        <path [attr.d]="completa() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'" />
+      </svg>
+      {{ completa() ? 'Salir de pantalla completa' : 'Pantalla completa' }}
+    </button>
   </div>
-  <div #mapa class="mapa"></div>
-  <p class="nota muted small">El borde punteado indica una alerta abierta.</p>
+
+  @if (dias().length > 1) {
+    <div class="tiempo">
+      <button type="button" class="ghost" [attr.aria-label]="enMarcha() ? 'Pausar' : 'Reproducir la contratación día por día'" (click)="reproducir()">
+        <svg class="icono lleno" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="enMarcha() ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'" /></svg>
+      </button>
+      <p class="fecha"><strong>{{ fecha(hasta()) }}</strong>Firmas en SECOP por día</p>
+      <div class="dias">
+        @for (d of dias(); track d.dia; let i = $index) {
+          <span [class.fuera]="i > dia()" [style.height.%]="d.alto"></span>
+        }
+        <input #cursor type="range" min="0" [max]="dias().length - 1" [value]="dia()" aria-label="Contratos de SECOP firmados hasta"
+               [attr.aria-valuetext]="fecha(hasta())" (input)="irAlDia(+cursor.value)">
+      </div>
+    </div>
+  }
+
+  <div class="cuerpo">
+    <div class="panel">
+      <div class="panel-titulo">
+        <h2>{{ elegido() ? nombre(elegido()!) : 'Todos los municipios' }}</h2>
+        @if (elegido()) {
+          <button type="button" class="link" (click)="elegir(undefined)">Ver todos</button>
+        }
+      </div>
+
+      @for (f of fuentes(); track f.id) {
+        <label class="fuente" [class.apagada]="!f.visible()">
+          <input #capa type="checkbox" [checked]="f.visible()" (change)="f.visible.set(capa.checked)">
+          <span class="punto" [class]="f.id" aria-hidden="true"></span>
+          <span class="fuente-nombre">{{ f.nombre }}</span>
+          @if (f.cargando) {
+            <span class="fuente-cifra muted">Cargando…</span>
+          } @else if (f.falla) {
+            <span class="fuente-cifra muted">Sin conexión</span>
+          } @else {
+            <strong class="fuente-cifra" [attr.title]="pesos(f.valor)">{{ millones(f.valor) }}</strong>
+            <span class="fuente-cuenta">{{ contratos(f.cuantos) }}</span>
+          }
+        </label>
+      }
+      <p class="clave"><span class="punto alerta" aria-hidden="true"></span>Municipio con una alerta abierta</p>
+
+      <ol class="lugares" aria-label="Municipios por valor contratado" (mouseleave)="senalado.set(undefined)">
+        @for (l of lugares(); track l.donde) {
+          <li>
+            <button type="button" class="lugar" [attr.aria-pressed]="elegido() === l.donde" [class.senalado]="senalado() === l.donde"
+                    (mouseenter)="senalado.set(l.donde)" (focus)="senalado.set(l.donde)" (blur)="senalado.set(undefined)"
+                    (click)="elegir(elegido() === l.donde ? undefined : l.donde)">
+              <span class="lugar-nombre">{{ l.donde[0] }} <small>{{ l.donde[1] }}</small></span>
+              <span class="lugar-valor">{{ millones(l.propio + l.secop) }}</span>
+              <span class="reparto" aria-hidden="true">
+                <span class="secop" [style.width.%]="100 * l.secop / tope()"></span><span class="propio" [style.width.%]="100 * l.propio / tope()"></span>
+              </span>
+              @if (l.alerta) { <span class="sr-only">Con alerta abierta</span> }
+            </button>
+          </li>
+        } @empty {
+          @if (cargado() && !cargandoSecop()) {
+            <li class="empty">Ningún municipio coincide. Cambia la búsqueda o prende otra fuente.</li>
+          }
+        }
+      </ol>
+      @if (sinUbicar()) {
+        <p class="pie-panel">{{ contratos(sinUbicar()) }} sin municipio reconocible, fuera del mapa.</p>
+      }
+    </div>
+
+    <div #mapa class="mapa"></div>
+  </div>
 </section>
 
-@if (cargado()) {
-  @for (capa of capas(); track capa.id) {
-    <section class="card" [attr.aria-labelledby]="capa.id">
-      <div class="card-head"><h2 [id]="capa.id">{{ capa.titulo }}</h2></div>
-      @if (capa.id === 't-secop' && errorSecop()) {
-        <p class="notice">{{ errorSecop() }}</p>
-      } @else if (capa.puntos.length) {
-        <p class="muted">{{ capa.puntos.length }} en total.
-          @if (capa.sinUbicar) {
-            {{ capa.sinUbicar }} sin municipio reconocible, fuera del mapa.
-          }
-          @if (capa.puntos.length > capa.filas.length) {
-            La tabla muestra los primeros {{ capa.filas.length }}.
-          }
-        </p>
-        <div class="tabla-marco" tabindex="0" role="region" [attr.aria-labelledby]="capa.id">
-          <table>
-            <thead>
-              <tr><th scope="col">Contrato</th><th scope="col">Municipio</th><th scope="col">Quién paga</th>
-                <th scope="col" class="num">Valor</th></tr>
-            </thead>
-            <tbody>
-              @for (p of capa.filas; track p.clave) {
-                <tr>
-                  <td class="motivos">
-                    @if (p.url) {
-                      <a [href]="p.url" target="_blank" rel="noopener">{{ p.objeto }}</a>
-                    } @else {
-                      {{ p.objeto }}
-                    }
-                    <small>{{ p.proveedor }}</small>
-                  </td>
-                  <td>{{ p.lugar }}</td>
-                  <td>{{ p.quien }}<small>{{ p.detalle }}{{ p.alerta ? ', con alerta abierta' : '' }}</small></td>
-                  <td class="num">{{ pesos(p.valor) }}</td>
-                </tr>
+<section class="card contratos" aria-labelledby="t-contratos">
+  <div class="card-head">
+    <h2 id="t-contratos">Contratos</h2>
+    @if (elegido(); as lugar) {
+      <button type="button" class="ghost quitar" (click)="elegir(undefined)" [attr.aria-label]="'Quitar el filtro de ' + nombre(lugar)">
+        {{ nombre(lugar) }}
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    }
+    <div class="pestanas" role="group" aria-label="Fuente de los contratos">
+      <button type="button" class="ghost" [attr.aria-pressed]="fuente() === 'propio'" (click)="verFuente('propio')">De la plataforma <span>{{ numero(deLaPlataforma().length) }}</span></button>
+      <button type="button" class="ghost" [attr.aria-pressed]="fuente() === 'secop'" (click)="verFuente('secop')">Del sismo en SECOP <span>{{ numero(deSecop().length) }}</span></button>
+    </div>
+  </div>
+  <p class="sr-only" role="status">{{ enMarcha() || !cargado() ? '' : contratos(lista().length) }}</p>
+
+  @if (fuente() === 'secop' && errorSecop()) {
+    <p class="notice">{{ errorSecop() }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+  } @else if (!cargado() || (fuente() === 'secop' && cargandoSecop())) {
+    @if (!error()) { <p class="empty" role="status">Cargando…</p> }
+  } @else if (lista().length) {
+    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-contratos">
+      <table>
+        <thead>
+          <tr>
+            @for (c of columnas(); track c.campo) {
+              <th scope="col" [class]="'col-' + c.campo" [attr.aria-sort]="orden().campo === c.campo ? (orden().sentido === 1 ? 'ascending' : 'descending') : null">
+                <button type="button" class="link" (click)="ordenarPor(c.campo)">{{ c.titulo }}
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+                </button>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of hoja().filas; track p.clave) {
+            <tr>
+              <td>
+                @if (p.url) {
+                  <a class="objeto" [href]="p.url" target="_blank" rel="noopener" [title]="p.objeto">{{ p.objeto }}</a>
+                } @else {
+                  <span class="objeto" [title]="p.objeto">{{ p.objeto }}</span>
+                }
+                <small>{{ p.proveedor }}</small>
+              </td>
+              <td>
+                @if (p.donde; as donde) {
+                  <button type="button" class="link" [attr.aria-label]="'Ver ' + p.lugar + ' en el mapa'" (click)="ubicarEnMapa(donde)">{{ p.lugar }}</button>
+                } @else {
+                  {{ p.lugar }}
+                }
+              </td>
+              <td>{{ p.quien }}<small>{{ p.detalle }}</small></td>
+              @if (fuente() === 'propio') {
+                <td><span [class.bad]="p.estado === 'Bloqueado' || p.estado === 'Rechazado'" [class.espera]="p.estado === 'En revisión'">{{ p.estado }}</span>
+                  @if (p.alerta) { <small class="bad">Alerta abierta</small> }
+                </td>
+              } @else {
+                <td class="dia">{{ p.firma ? fecha(p.firma) : 'Sin fecha' }}</td>
               }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <p class="empty">No hay contratos con ese filtro.</p>
-      }
-    </section>
+              <td class="num">{{ pesos(p.valor) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginador nombre="contratos" [hoja]="hoja()" [total]="lista().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
+  } @else {
+    <p class="empty">No hay contratos con ese filtro.</p>
   }
-} @else if (!error()) {
-  <p class="lead" role="status">Cargando…</p>
-}
+</section>

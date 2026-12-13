@@ -1,10 +1,15 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject, linkedSignal, signal, viewChild,
+} from '@angular/core';
 import * as L from 'leaflet';
 
 import { Api, apiError } from '../../core/api';
+import { Campo, Lugar, Punto, coincide, encuadre, ordenar, porDia, porMunicipio, sumar } from '../../core/contratos';
 import { Gasto } from '../../core/gasto';
 import { Municipio, cargarMunicipios, ubicador } from '../../core/municipios';
-import { pesos } from '../../core/pesos';
+import { cortar } from '../../core/paginas';
+import { millones, pesos } from '../../core/pesos';
+import { Paginador } from '../../shared/paginador';
 import { Cupo } from '../cupo/cupo.service';
 
 interface ContratoSecop {
@@ -15,38 +20,29 @@ interface ContratoSecop {
   valor: number | null;
   municipio: string | null;
   departamento: string | null;
+  fecha_firma: string | null;
   url: string | null;
 }
 
-/** Un contrato de cualquiera de las dos fuentes, ya listo para el mapa y la tabla. */
-interface Punto {
-  clave: string;
-  quien: string;
-  proveedor: string;
-  objeto: string;
-  valor: number;
-  lugar: string;
-  detalle: string;
-  alerta: boolean;
-  url: string | null;
-  donde: Municipio | undefined;
-}
+type Fuente = 'propio' | 'secop';
 
-const PAGINA = 200;
-const FILAS = 50;
-const ESTADOS = { aceptada: 'Aceptado', revision: 'En revisión', bloqueada: 'Bloqueado', rechazada: 'Rechazado', anulada: 'Anulada' };
+/** El máximo que entrega /analisis/sismo por llamada. */
+const LOTE = 200;
+/** Lo que dura la reproducción completa, sin importar cuántos días haya. */
+const DURACION = 9000;
+const CUADRO = 75;
+const ESTADOS = { aceptada: 'Aceptado', revision: 'En revisión', bloqueada: 'Bloqueado', rechazada: 'Rechazado', anulada: 'Anulado' };
+const COLORES: Record<Fuente | 'alerta', string> = { propio: '#8db4d9', secop: '#f0eee6', alerta: '#f0806f' };
+const FECHA = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const NUMERO = new Intl.NumberFormat('es-CO');
+
+const quieto = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 @Component({
   selector: 'app-geo-page',
+  imports: [Paginador],
   templateUrl: './geo-page.html',
-  styles: `
-    .mapa { height: min(34rem, 65vh); width: 100%; border-radius: var(--r-control); }
-    :host ::ng-deep .leaflet-container { background: var(--hover); font: inherit; }
-    :host ::ng-deep .leaflet-control-layers input { width: auto; margin-right: .4rem; }
-    .nota { margin: .75rem 0 0; }
-    :host ::ng-deep .leaflet-popup-content { max-height: 14rem; overflow: auto; overflow-wrap: anywhere; }
-    :host ::ng-deep .leaflet-popup-content p { margin: .35rem 0 0; }
-  `,
+  styleUrl: './geo-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeoPage implements AfterViewInit, OnDestroy {
@@ -54,13 +50,30 @@ export class GeoPage implements AfterViewInit, OnDestroy {
   private readonly cupo = inject(Cupo);
   private readonly gasto = inject(Gasto);
   private readonly contenedor = viewChild.required<ElementRef<HTMLDivElement>>('mapa');
+  private readonly visor = viewChild.required<ElementRef<HTMLElement>>('visor');
 
   readonly pesos = pesos;
-  readonly filtro = signal('');
-  readonly soloAlertas = signal(false);
+  readonly millones = millones;
+  readonly numero = (n: number): string => NUMERO.format(n);
+  readonly contratos = (n: number): string => `${NUMERO.format(n)} ${n === 1 ? 'contrato' : 'contratos'}`;
+  readonly nombre = (m: Municipio): string => `${m[0]}, ${m[1]}`;
+  readonly fecha = (dia: string): string => FECHA.format(new Date(dia));
+  readonly enPantallaCompleta = (): Element | null => document.fullscreenElement;
+
   readonly cargado = signal(false);
+  readonly cargandoSecop = signal(true);
   readonly error = signal('');
   readonly errorSecop = signal('');
+  readonly completa = signal(false);
+
+  readonly filtro = signal('');
+  readonly soloAlertas = signal(false);
+  private readonly verPropios = signal(true);
+  private readonly verSecop = signal(true);
+  readonly elegido = signal<Municipio | undefined>(undefined);
+  /** El municipio bajo el cursor, en la lista o en el mapa. */
+  readonly senalado = signal<Municipio | undefined>(undefined);
+
   private readonly secop = signal<ContratoSecop[]>([]);
   private readonly municipios = signal<Municipio[]>([]);
   private readonly ubicar = computed(() => ubicador(this.municipios()));
@@ -71,40 +84,96 @@ export class GeoPage implements AfterViewInit, OnDestroy {
     const actores = new Map(this.cupo.actores().map((a) => [a.id, a.nombre]));
     return this.cupo.asignaciones().map((a) => ({
       clave: `a${a.id}`, quien: actores.get(a.actorId) ?? '', proveedor: a.proveedor, objeto: a.item, valor: a.valor,
-      lugar: a.municipio, detalle: `${rubros.get(a.rubroId) ?? ''}, ${ESTADOS[a.estado].toLowerCase()}`,
-      alerta: conAlerta.has(a.id), url: null, donde: this.ubicar()(a.municipio),
+      cuenta: a.estado === 'aceptada', lugar: a.municipio, detalle: rubros.get(a.rubroId) ?? '', estado: ESTADOS[a.estado],
+      firma: null, alerta: conAlerta.has(a.id), url: null, donde: this.ubicar()(a.municipio),
     }));
   });
 
   private readonly publicos = computed<Punto[]>(() => this.secop().map((c) => ({
     clave: c.id_contrato, quien: c.entidad ?? 'Entidad sin nombre', proveedor: c.proveedor ?? 'Sin proveedor',
-    objeto: c.objeto ?? 'Sin objeto', valor: Number(c.valor ?? 0),
-    lugar: [c.municipio, c.departamento].filter(Boolean).join(', ') || 'Sin municipio', detalle: 'SECOP', alerta: false,
+    objeto: c.objeto ?? 'Sin objeto', valor: Number(c.valor ?? 0), cuenta: true,
+    lugar: [c.municipio, c.departamento].filter(Boolean).join(', ') || 'Sin municipio', detalle: '', estado: '',
+    firma: c.fecha_firma?.slice(0, 10) ?? null, alerta: false,
     url: c.url?.startsWith('https://') ? c.url : null, donde: this.ubicar()(c.municipio, c.departamento),
   })));
 
-  readonly capas = computed(() => [
-    { id: 't-propios', titulo: 'Contratos de la plataforma', ...this.resumir(this.propios()) },
-    { id: 't-secop', titulo: 'Contratos del sismo en SECOP I y II', ...this.resumir(this.publicos()) },
+  private readonly propiosBuscados = computed(() => this.buscar(this.propios()));
+  private readonly publicosBuscados = computed(() => this.buscar(this.publicos()));
+
+  // ─── línea de tiempo ───
+  /** El eje no cambia al filtrar; las barras sí, para ver cuándo contrató el municipio elegido. */
+  private readonly eje = computed(() => porDia(this.publicos().map((p) => p.firma)).map((d) => d.dia));
+  readonly dias = computed(() => {
+    const cuenta = new Map(porDia(this.deAqui(this.publicosBuscados()).map((p) => p.firma)).map((d) => [d.dia, d.contratos]));
+    const maximo = Math.max(1, ...cuenta.values());
+    return this.eje().map((dia) => ({ dia, alto: 100 * (cuenta.get(dia) ?? 0) / maximo }));
+  });
+  /** Posición en el eje; `null` es el último día, o sea todo. */
+  private readonly corte = signal<number | null>(null);
+  readonly dia = computed(() => this.corte() ?? this.eje().length - 1);
+  readonly hasta = computed(() => this.eje()[this.dia()]);
+  readonly enMarcha = signal(false);
+  private reloj?: ReturnType<typeof setInterval>;
+
+  private readonly publicosAlDia = computed(() => {
+    const hasta = this.hasta();
+    return this.corte() === null ? this.publicosBuscados() : this.publicosBuscados().filter((p) => p.firma !== null && p.firma <= hasta);
+  });
+
+  // ─── mapa y panel ───
+  readonly lugares = computed(() => porMunicipio(this.verPropios() ? this.propiosBuscados() : [], this.verSecop() ? this.publicosAlDia() : []));
+  readonly tope = computed(() => Math.max(1, ...this.lugares().map((l) => l.propio + l.secop)));
+  /** La escala sale de todos los contratos: al filtrar o reproducir, un círculo solo crece si crece su valor. */
+  private readonly escala = computed(() => Math.max(1, ...porMunicipio(this.propios(), this.publicos()).map((l) => Math.max(l.propio, l.secop))));
+  readonly sinUbicar = computed(() => [...(this.verPropios() ? this.propiosBuscados() : []), ...(this.verSecop() ? this.publicosAlDia() : [])]
+    .filter((p) => !p.donde).length);
+
+  readonly deLaPlataforma = computed(() => this.deAqui(this.propiosBuscados()));
+  readonly deSecop = computed(() => this.deAqui(this.publicosAlDia()));
+  readonly fuentes = computed(() => [
+    { id: 'propio', nombre: 'Plataforma', visible: this.verPropios, puntos: this.deLaPlataforma(), cargando: !this.cargado() && !this.error(), falla: !!this.error() },
+    { id: 'secop', nombre: 'SECOP', visible: this.verSecop, puntos: this.deSecop(), cargando: this.cargandoSecop(), falla: !!this.errorSecop() },
+  ].map((f) => ({ ...f, valor: sumar(f.puntos), cuantos: f.puntos.length })));
+
+  // ─── tabla ───
+  readonly fuente = signal<Fuente>('propio');
+  readonly orden = signal<{ campo: Campo; sentido: 1 | -1 }>({ campo: 'valor', sentido: -1 });
+  readonly columnas = computed<{ campo: Campo; titulo: string }[]>(() => [
+    { campo: 'objeto', titulo: 'Contrato' }, { campo: 'lugar', titulo: 'Municipio' }, { campo: 'quien', titulo: 'Quién paga' },
+    this.fuente() === 'propio' ? { campo: 'estado', titulo: 'Estado' } : { campo: 'firma', titulo: 'Firma' },
+    { campo: 'valor', titulo: 'Valor' },
   ]);
+  readonly lista = computed(() => ordenar(this.fuente() === 'propio' ? this.deLaPlataforma() : this.deSecop(), this.orden().campo, this.orden().sentido));
+  /** Cambiar el filtro o el orden vuelve a la primera página. */
+  readonly pagina = linkedSignal({ source: this.lista, computation: () => 1 });
+  readonly porPagina = signal(10);
+  readonly hoja = computed(() => cortar(this.lista(), this.pagina(), this.porPagina()));
 
   private mapa?: L.Map;
-  private readonly grupos = [L.layerGroup(), L.layerGroup()];
+  private readonly circulos = L.layerGroup();
+  private readonly medidor = new ResizeObserver(() => this.mapa?.invalidateSize());
+  private marcas = new Map<Municipio, L.CircleMarker[]>();
 
   constructor() {
-    effect(() => this.capas().forEach((capa, i) => this.pintar(this.grupos[i], capa.puntos, i === 0)));
+    effect(() => this.pintar(this.lugares()));
+    effect(() => this.resaltar());
   }
 
   ngAfterViewInit(): void {
-    this.mapa = L.map(this.contenedor().nativeElement).setView([4.8, -75.2], 7);
+    this.mapa = L.map(this.contenedor().nativeElement, { zoomControl: false, scrollWheelZoom: false }).setView([4.8, -75.2], 7);
+    this.mapa.attributionControl.setPrefix(false).setPosition('bottomleft');
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(this.mapa);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(this.mapa);
-    // SECOP va primero para que los contratos propios queden encima.
-    [...this.grupos].reverse().forEach((g) => g.addTo(this.mapa!));
-    L.control.layers(undefined, { 'Plataforma (azul)': this.grupos[0], 'SECOP (gris)': this.grupos[1] }, { collapsed: false }).addTo(this.mapa);
+    // La rueda hace zoom solo con el mapa activo; si no, atraparía el desplazamiento de la página.
+    this.mapa.on('focus', () => this.mapa?.scrollWheelZoom.enable()).on('blur', () => this.mapa?.scrollWheelZoom.disable());
+    this.circulos.addTo(this.mapa);
+    this.medidor.observe(this.contenedor().nativeElement);
     void this.cargar();
   }
 
   ngOnDestroy(): void {
+    clearInterval(this.reloj);
+    this.medidor.disconnect();
     this.mapa?.remove();
   }
 
@@ -114,65 +183,138 @@ export class GeoPage implements AfterViewInit, OnDestroy {
       this.municipios.set(municipios);
       this.cargado.set(true);
       this.error.set('');
+      this.encuadrar(false);
     } catch (err) {
       this.error.set(`No se pudieron leer los contratos: ${apiError(err)}.`);
     }
+    this.cargandoSecop.set(true);
+    this.errorSecop.set('');
     try {
       const todos: ContratoSecop[] = [];
-      let pagina: ContratoSecop[];
+      let lote: ContratoSecop[];
       do {
-        pagina = (await this.api.get<{ contratos: ContratoSecop[] }>('/analisis/sismo', { limit: PAGINA, offset: todos.length })).contratos;
-        todos.push(...pagina);
-      } while (pagina.length === PAGINA);
+        lote = (await this.api.get<{ contratos: ContratoSecop[] }>('/analisis/sismo', { limit: LOTE, offset: todos.length })).contratos;
+        todos.push(...lote);
+      } while (lote.length === LOTE);
       this.secop.set(todos);
-      this.errorSecop.set('');
     } catch (err) {
       this.errorSecop.set(`No se pudieron leer los contratos de SECOP: ${apiError(err)}.`);
     }
+    this.cargandoSecop.set(false);
+    this.encuadrar(false);
   }
 
-  private resumir(todos: Punto[]) {
-    const buscado = this.filtro().trim().toLowerCase();
-    const puntos = todos.filter((p) => (!this.soloAlertas() || p.alerta)
-      && `${p.quien} ${p.proveedor} ${p.objeto} ${p.lugar} ${p.detalle}`.toLowerCase().includes(buscado));
-    return { puntos, filas: puntos.slice(0, FILAS), sinUbicar: puntos.filter((p) => !p.donde).length };
-  }
-
-  /** Un círculo por municipio. El área crece con el valor; el borde punteado marca que hay una alerta. */
-  private pintar(grupo: L.LayerGroup, puntos: Punto[], propio: boolean): void {
-    grupo.clearLayers();
-    const lugares = new Map<Municipio, Punto[]>();
-    for (const p of puntos) {
-      if (p.donde) {
-        lugares.set(p.donde, [...(lugares.get(p.donde) ?? []), p]);
-      }
+  elegir(lugar: Municipio | undefined): void {
+    this.elegido.set(lugar);
+    if (lugar && this.mapa) {
+      const zoom = Math.max(this.mapa.getZoom(), 10);
+      this.mapa.flyTo([lugar[2], lugar[3]], zoom, { animate: !quieto(), duration: .8 });
+    } else {
+      this.encuadrar(!quieto());
     }
-    const valores = [...lugares].map(([lugar, suyos]) => ({ lugar, suyos, valor: suyos.reduce((suma, p) => suma + p.valor, 0) }));
-    const maximo = Math.max(1, ...valores.map((v) => v.valor));
-    for (const { lugar, suyos, valor } of valores) {
-      const alerta = suyos.some((p) => p.alerta);
-      L.circleMarker([lugar[2], lugar[3]], {
-        radius: 6 + 16 * Math.sqrt(valor / maximo), color: propio ? '#1d5fbf' : '#4a5160',
-        weight: alerta ? 4 : 2, dashArray: alerta ? '5 5' : undefined, fillOpacity: .3,
-      }).bindPopup(() => this.ficha(lugar, suyos, valor)).addTo(grupo);
+  }
+
+  ubicarEnMapa(lugar: Municipio): void {
+    this.elegir(lugar);
+    this.visor().nativeElement.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  verFuente(fuente: Fuente): void {
+    this.fuente.set(fuente);
+    this.orden.set({ campo: 'valor', sentido: -1 });
+  }
+
+  /** La misma columna invierte el sentido. Valor y fecha empiezan por lo mayor; el texto, por la A. */
+  ordenarPor(campo: Campo): void {
+    this.orden.update((o) => ({ campo, sentido: o.campo === campo ? (o.sentido === 1 ? -1 : 1) : campo === 'valor' || campo === 'firma' ? -1 : 1 }));
+  }
+
+  irAlDia(dia: number): void {
+    this.pausar();
+    this.corte.set(dia >= this.eje().length - 1 ? null : dia);
+  }
+
+  reproducir(): void {
+    if (this.enMarcha()) {
+      this.pausar();
+      return;
+    }
+    const ultimo = this.eje().length - 1;
+    const paso = Math.max(1, Math.ceil(ultimo * CUADRO / DURACION));
+    this.corte.update((c) => c ?? 0);
+    this.enMarcha.set(true);
+    this.reloj = setInterval(() => {
+      const siguiente = this.dia() + paso;
+      this.corte.set(siguiente >= ultimo ? null : siguiente);
+      if (siguiente >= ultimo) {
+        this.pausar();
+      }
+    }, CUADRO);
+  }
+
+  pantallaCompleta(): void {
+    void (document.fullscreenElement ? document.exitFullscreen() : this.visor().nativeElement.requestFullscreen());
+  }
+
+  private pausar(): void {
+    clearInterval(this.reloj);
+    this.enMarcha.set(false);
+  }
+
+  private buscar(puntos: Punto[]): Punto[] {
+    return puntos.filter((p) => (!this.soloAlertas() || p.alerta) && coincide(p, this.filtro()));
+  }
+
+  private deAqui(puntos: Punto[]): Punto[] {
+    const lugar = this.elegido();
+    return lugar ? puntos.filter((p) => p.donde === lugar) : puntos;
+  }
+
+  private encuadrar(animate: boolean): void {
+    const puntos = encuadre(this.lugares()).map((l): L.LatLngTuple => [l.donde[2], l.donde[3]]);
+    if (puntos.length) {
+      this.mapa?.flyToBounds(L.latLngBounds(puntos), { animate, duration: .8, padding: [48, 48], maxZoom: 10 });
+    }
+  }
+
+  /** Un círculo por municipio y fuente, con el área según el valor. Van de mayor a menor: los pequeños quedan encima. */
+  private pintar(lugares: Lugar[]): void {
+    this.circulos.clearLayers();
+    this.marcas = new Map();
+    const circulo = (l: Lugar, fuente: Fuente) => {
+      const marca = L.circleMarker([l.donde[2], l.donde[3]], {
+        radius: 4 + 30 * Math.sqrt(l[fuente] / this.escala()), fillColor: COLORES[fuente],
+        color: l.alerta && fuente === 'propio' ? COLORES.alerta : COLORES[fuente],
+        dashArray: l.alerta && fuente === 'propio' ? '4 4' : undefined,
+      });
+      marca.bindTooltip(() => this.ficha(l), { direction: 'top', sticky: true })
+        .on('click', () => this.elegir(this.elegido() === l.donde ? undefined : l.donde))
+        .on('mouseover', () => this.senalado.set(l.donde)).on('mouseout', () => this.senalado.set(undefined))
+        .addTo(this.circulos);
+      this.marcas.set(l.donde, [...(this.marcas.get(l.donde) ?? []), marca]);
+    };
+    lugares.filter((l) => l.contratos > l.propios).forEach((l) => circulo(l, 'secop'));
+    lugares.filter((l) => l.propios).forEach((l) => circulo(l, 'propio'));
+  }
+
+  private resaltar(): void {
+    this.lugares();
+    const activo = this.senalado() ?? this.elegido();
+    for (const [lugar, marcas] of this.marcas) {
+      const suyo = lugar === activo || lugar === this.elegido();
+      marcas.forEach((m) => m.setStyle({ weight: suyo || m.options.dashArray ? 3 : 1.25, fillOpacity: suyo ? .75 : activo ? .15 : .38 }));
     }
   }
 
   /** Con textContent: lo que viene de SECOP nunca se interpreta como HTML. */
-  private ficha(lugar: Municipio, puntos: Punto[], valor: number): HTMLElement {
+  private ficha(l: Lugar): HTMLElement {
     const caja = document.createElement('div');
-    const linea = (texto: string, etiqueta = 'p') => {
-      const e = document.createElement(etiqueta);
-      e.textContent = texto;
-      caja.append(e);
-    };
-    linea(`${lugar[0]}, ${lugar[1]}`, 'strong');
-    linea(`${puntos.length} ${puntos.length === 1 ? 'contrato' : 'contratos'} por ${pesos(valor)}`);
-    for (const p of puntos.slice(0, 5)) {
-      linea(`${p.objeto.slice(0, 140)}. ${p.proveedor}, ${pesos(p.valor)}${p.alerta ? '. Con alerta abierta' : ''}`);
-    }
-    if (puntos.length > 5) {
-      linea(`Y ${puntos.length - 5} más en la tabla.`);
+    for (const [etiqueta, texto] of [
+      ['strong', this.nombre(l.donde)], ['span', `${millones(l.propio + l.secop)} en ${this.contratos(l.contratos)}`], ...(l.alerta ? [['span', 'Con alerta abierta']] : []),
+    ]) {
+      const linea = document.createElement(etiqueta);
+      linea.textContent = texto;
+      caja.append(linea);
     }
     return caja;
   }

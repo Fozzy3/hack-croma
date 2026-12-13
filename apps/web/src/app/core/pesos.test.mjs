@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { aPesos, aPuntosBasicos, porcentaje } from './pesos.ts';
+import { aPesos, aPuntosBasicos, millones, porcentaje } from './pesos.ts';
 
 test('los pesos aceptan puntos de miles y nada ambiguo', () => {
   assert.equal(aPesos('50000000'), 50_000_000);
@@ -21,4 +21,12 @@ test('el porcentaje se convierte en puntos básicos exactos', () => {
     assert.equal(aPuntosBasicos(malo), null, malo);
   }
   assert.equal(porcentaje(750), '7,5 %');
+});
+
+test('abrevia en millones sin esconder lo pequeño', () => {
+  const limpio = (v) => millones(v).replace(/\s/g, ' ');
+  assert.equal(limpio(297_662_731_019), '$ 297.663 M');
+  assert.equal(limpio(1_500_000), '$ 1,5 M');
+  assert.equal(limpio(450_000), '$ 450.000');
+  assert.equal(limpio(0), '$ 0');
 });
