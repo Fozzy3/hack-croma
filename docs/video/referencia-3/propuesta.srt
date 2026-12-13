@@ -1,0 +1,187 @@
+1
+00:00:00,400 --> 00:00:02,200
+Imagina que hay una emergencia.
+
+2
+00:00:02,400 --> 00:00:03,900
+Se aprueba el dinero,
+
+3
+00:00:04,000 --> 00:00:05,300
+se firman los contratos,
+
+4
+00:00:05,400 --> 00:00:06,700
+se pagan las facturas…
+
+5
+00:00:06,800 --> 00:00:08,100
+Todo parece estar en orden.
+
+6
+00:00:08,300 --> 00:00:11,200
+Pero hay una pequeña pregunta: ¿la ayuda llegó?
+
+7
+00:00:11,800 --> 00:00:14,200
+Después del sismo se firmaron 1.215 contratos.
+
+8
+00:00:14,400 --> 00:00:16,800
+El 89 % del valor se contrató sin concurso.
+
+9
+00:00:17,000 --> 00:00:18,900
+Mucho dinero, muchos contratos…
+
+10
+00:00:19,100 --> 00:00:21,200
+¿Y quién está vigilando?
+
+11
+00:00:22,200 --> 00:00:23,700
+Para eso creamos KUPO.
+
+12
+00:00:23,900 --> 00:00:26,000
+No es otro sitio para guardar documentos.
+
+13
+00:00:26,200 --> 00:00:29,600
+Pone a prueba cada peso antes de que salga.
+
+14
+00:00:30,300 --> 00:00:32,400
+¿Quieres gastar más de lo que tienes?
+
+15
+00:00:32,600 --> 00:00:33,900
+Adelante, inténtalo.
+
+16
+00:00:35,600 --> 00:00:36,800
+No se puede.
+
+17
+00:00:37,000 --> 00:00:39,200
+¿Y si el cooperante retira sus recursos?
+
+18
+00:00:39,800 --> 00:00:41,600
+El presupuesto se ajusta.
+
+19
+00:00:41,800 --> 00:00:44,800
+No puedes comprometer dinero que ya no existe.
+
+20
+00:00:45,200 --> 00:00:47,200
+También intentamos engañarlo de cinco maneras:
+
+21
+00:00:47,400 --> 00:00:48,800
+facturas repetidas,
+
+22
+00:00:49,000 --> 00:00:50,400
+empresas de papel,
+
+23
+00:00:50,600 --> 00:00:52,000
+cotizaciones calcadas,
+
+24
+00:00:52,200 --> 00:00:53,600
+familias que no existen
+
+25
+00:00:53,800 --> 00:00:55,400
+y entregas que nunca llegaron.
+
+26
+00:00:55,800 --> 00:00:56,800
+¿El resultado?
+
+27
+00:00:57,000 --> 00:00:59,200
+178 millones y medio en riesgo…
+
+28
+00:00:59,500 --> 00:01:01,500
+y cero pesos girados.
+
+29
+00:01:02,200 --> 00:01:04,600
+Pero esperen. Hay algo que todavía falta.
+
+30
+00:01:06,600 --> 00:01:08,800
+Asistente: Hola, estamos verificando la entrega de la ayuda.
+
+31
+00:01:08,900 --> 00:01:10,600
+Asistente: ¿Usted recibió lo que le correspondía?
+
+32
+00:01:11,100 --> 00:01:13,200
+Familia: No. A mí no me ha llegado nada.
+
+33
+00:01:15,200 --> 00:01:17,000
+Los documentos dicen una cosa.
+
+34
+00:01:17,100 --> 00:01:18,700
+La persona dice otra.
+
+35
+00:01:19,000 --> 00:01:21,800
+El pago se frena. La decisión final la toma una persona.
+
+36
+00:01:22,300 --> 00:01:24,600
+Y la familia no se queda sin opciones.
+
+37
+00:01:24,800 --> 00:01:27,000
+KUPO le muestra cómo puede actuar,
+
+38
+00:01:27,200 --> 00:01:29,200
+le prepara un borrador
+
+39
+00:01:29,400 --> 00:01:32,000
+y le permite hacer seguimiento a su caso.
+
+40
+00:01:32,400 --> 00:01:37,200
+Porque conocer sus derechos también es parte de la transparencia.
+
+41
+00:01:38,300 --> 00:01:41,200
+Y si alguien intenta cambiar un dato después,
+
+42
+00:01:41,500 --> 00:01:43,000
+queda registrado.
+
+43
+00:01:43,400 --> 00:01:46,400
+Aquí no hay modificaciones invisibles.
+
+44
+00:01:47,200 --> 00:01:49,200
+Es software libre, está documentado
+
+45
+00:01:49,400 --> 00:01:51,200
+y ya puedes probarlo.
+
+46
+00:01:51,800 --> 00:01:55,000
+El dinero público no solo debe cuadrar en los papeles.
+
+47
+00:01:55,200 --> 00:01:57,600
+Debe llegar a las personas.
