@@ -16,7 +16,7 @@
 .tramo { padding-block: clamp(36px, 5vw, 72px); }
 /* En horizontal cada sección es una pantalla: llena lo que deja la barra y la siguiente empieza justo después. */
 @media (min-width: 1081px) {
-  .pantalla { display: grid; min-height: min(calc(100svh - var(--m-bar)), 880px); padding-block: 24px; }
+  .pantalla { display: grid; min-height: min(calc(100svh - var(--m-bar)), 880px); padding-block: 28px; }
   .titular { font-size: clamp(32px, min(4.4vw, 6.6svh), 62px); }
 }
 

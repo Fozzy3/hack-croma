@@ -135,7 +135,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
         <div class="wrap cierre__in">
           <div>
             <h2 class="titular" id="cierre-t">Intenta que pase <em class="s">un peso de más.</em></h2>
-            <p class="entrada">Sin registro y con datos ficticios.</p>
+            <p class="entrada">Entra a la demo sin registrarte.</p>
             <a class="btn" href={DEMO}>Probar KUPO</a>
           </div>
           <p class="equipo">
@@ -176,18 +176,19 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
   .menu nav a { padding-block: 14px; font-size: 20px; font-weight: 600; text-decoration: none; }
   @media (max-width: 900px) { .barra__nav { display: none; } .menu { display: block; } .barra__in { gap: 18px; } }
 
-  .problema { padding-bottom: clamp(36px, 6vw, 88px); }
+  /* Dos franjas, cada una con su fondo: la cifra en papel y los públicos en lapislázuli. */
+  .problema, .quien { padding-block: clamp(36px, 8vw, 72px); }
   .cifra { margin-block: clamp(28px, 4vw, 48px) clamp(20px, 2.4vw, 32px); margin-left: -0.04em; font-size: clamp(84px, 13.6vw, 206px); font-weight: 600; line-height: 0.86; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--m-dato); }
   .cifra span { font-size: 0.5em; letter-spacing: -0.045em; }
   .problema__pie { display: flex; justify-content: space-between; align-items: end; gap: 20px 64px; }
   .fuente { font-size: 15px; color: var(--m-muted); }
   .fuente a { color: var(--m-text); padding-block: 4px; }
 
-  .quien { padding-bottom: clamp(36px, 9vw, 136px); }
+  .quien { background: var(--p-lapis-chiaro); }
   .quien .titular { max-width: 20ch; }
   .quien dl { display: grid; gap: clamp(14px, 2.6vw, 36px); margin-top: clamp(20px, 4vw, 56px); }
   .quien dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; }
-  .quien dt { font-size: clamp(26px, 3.4vw, 48px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; color: var(--m-dato); }
+  .quien dt { font-size: clamp(26px, 3.4vw, 48px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; }
   .quien dd { font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; max-width: 46ch; }
   @media (max-width: 760px) {
     .problema__pie { display: grid; }
@@ -196,7 +197,6 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     .quien dl div { grid-template-columns: 1fr; gap: 4px; }
   }
 
-  .doble { padding-block: clamp(36px, 5vw, 72px); }
   .cierre { position: relative; }
   .cierre img { width: 100%; height: clamp(140px, 25vw, 480px); object-fit: cover; }
   .cierre picture { position: relative; display: block; }
@@ -217,8 +217,9 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
   .pie nav a { padding-block: 6px; color: var(--m-ink-text); }
 
   @media (min-width: 1081px) {
-    .doble { align-content: space-evenly; gap: 20px; padding-block: 24px; }
-    .problema, .quien { padding: 0; }
+    .doble { grid-template-rows: 1fr auto; padding: 0; }
+    .problema { align-self: center; padding-block: 28px; }
+    .quien { padding-block: 32px 36px; }
     .cifra { margin-block: 20px 16px; font-size: clamp(84px, min(13.6vw, 23svh), 206px); }
     .quien dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 16px; }
     .quien dl div { grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; }

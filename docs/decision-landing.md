@@ -52,5 +52,6 @@ Las versiones 0.4.1 a 0.4.4 repartieron dos portadas al azar: la A, de Juan Feli
 - **Debajo, el contenido de la B:** el problema, para quién es, las manos que frenan un pago, las pruebas y la arquitectura.
 - **Más liviana:** la pintura pasa de 1.170 a 124 KB en escritorio y 39 KB en el celular. Sin tarjeta gráfica, el humo se detiene y queda el cuadro.
 - **«Ponlo a prueba»:** cada opción tiene botones y una respuesta. Las cifras de los cinco fraudes son las que devuelve la demo, y la huella de la auditoría se calcula en el navegador.
+- **Una pantalla por sección:** en horizontal cada una cabe completa y alterna fondo claro y oscuro, para que se note dónde termina.
 
 `landing.astro` sigue en el repositorio, sin publicarse. `/portada-b` lleva a `/`.

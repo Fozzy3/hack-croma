@@ -2,6 +2,10 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.6 · 2026-12-13
+
+- Cada sección de la portada tiene su propio fondo, de borde a borde, y se distingue de la siguiente.
+
 ## 0.4.5 · 2026-12-13
 
 - Una sola portada: abre con La Gioconda de Juan Felipe y sigue con el recorrido del pago. Termina la prueba A/B y se retira la cookie `kupo_ab` ([decisión](docs/decision-landing.md#prueba-ab-y-portada-final)).
