@@ -2,3 +2,7 @@
 spring:
   datasource:
     url: ${TEST_DATABASE_URL:jdbc:postgresql://localhost:5432/hack_test}
+
+# Las pruebas nunca gastan créditos de Croma, aunque el .env tenga la clave.
+croma:
+  api-key: ""

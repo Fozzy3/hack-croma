@@ -19,13 +19,10 @@ class ProveedoresWarehouseTest {
     private final ProveedoresWarehouse registro = new ProveedoresWarehouse(db);
 
     @Test
-    void soloLasFicticiasConocidasRespondenSinWarehouse() {
-        assertThat(registro.consultar("999000006")).hasValueSatisfying(v -> {
-            assertThat(v.fuente()).isEqualTo("simulado");
-            assertThat(v.contratos()).isZero();
-        });
-        assertThat(registro.consultar("999123456")).isEmpty();
+    void sinWarehouseNoRespondeYLasFicticiasNoSeBuscan() {
         assertThat(registro.consultar("900123456")).isEmpty();
+        when(db.configurada()).thenReturn(true);
+        assertThat(registro.consultar("999000006")).as("las ficticias las responde el registro simulado").isEmpty();
     }
 
     @Test

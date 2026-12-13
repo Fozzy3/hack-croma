@@ -55,7 +55,7 @@ public class FacturaService {
             throw new IllegalArgumentException("el CUFE tiene 96 caracteres, entre números y letras de la a a la f");
         }
         // Antes del bloqueo: son otros sistemas, y si tardan no pueden frenar los demás movimientos.
-        VerificadorDian.Estado enDian = dian.consultar(cufe);
+        VerificadorDian.Consulta enDian = dian.consultar(cufe, nit);
         Cobro cobro = cobroEnSecop(cufe);
         movimientos.bloquear();
         Contrato c = contrato(s.asignacionId());
@@ -70,8 +70,15 @@ public class FacturaService {
         long excede = facturado(c.id()) + total - c.valor();
         if (jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM factura WHERE cufe = ? AND regla IS NULL)", Boolean.class, cufe)) {
             regla = "F1";
-        } else if (enDian != VerificadorDian.Estado.VALIDA) {
-            regla = enDian == VerificadorDian.Estado.ANULADA ? "F7" : "F6";
+        } else if (enDian.estado() == VerificadorDian.Estado.NO_EXISTE) {
+            regla = "F6";
+        } else if (enDian.estado() == VerificadorDian.Estado.ANULADA) {
+            regla = "F7";
+        } else if (enDian.endosada()) {
+            // RADIAN 037: la factura se vendió (factoring). Pagarle al proveedor sería pagarle a quien ya no es el dueño.
+            regla = "F8";
+        } else if (enDian.reclamada()) {
+            regla = "F9";
         } else if (!nit.equals(c.nit())) {
             regla = "F3";
         } else if (excede > 0) {
@@ -83,6 +90,11 @@ public class FacturaService {
         if (regla == null && cobro.alerta() != null) {
             alertas.add(cobro.alerta());
         }
+        if (regla == null && enDian.estado() == VerificadorDian.Estado.SIN_RESPUESTA) {
+            // Igual que SECOP sin respuesta: no se bloquea, pero el pago queda retenido hasta que alguien revise.
+            alertas.add(new String[] {"dian_sin_verificar",
+                    "No se pudo consultar la factura en la DIAN (Croma): falta confirmar que existe y que no tiene endoso ni reclamo."});
+        }
 
         long id = movimientos.insertar(null, """
                 INSERT INTO factura (asignacion_id, numero, cufe, fecha, cantidad, precio_unitario, total, maquinas, dias,
@@ -90,7 +102,9 @@ public class FacturaService {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
                 """, c.id(), numero, cufe, fecha, s.cantidad(), s.precioUnitario(), total, s.maquinas(), s.dias(),
                 regla == null ? "registrada" : "bloqueada", regla, faltante);
-        jdbc.update("INSERT INTO verificacion_factura (factura_id, dian, secop) VALUES (?, ?, ?)", id, enDian.name().toLowerCase(), cobro.estado());
+        jdbc.update("INSERT INTO verificacion_factura (factura_id, dian, secop, radian) VALUES (?, ?, ?, ?)", id,
+                enDian.estado().name().toLowerCase(java.util.Locale.ROOT), cobro.estado(),
+                enDian.estado() == VerificadorDian.Estado.SIN_RESPUESTA ? null : String.join(",", enDian.eventos()));
         movimientos.sellar(rol, "factura #%d %s | asignación #%d | total %d | CUFE %s…%s".formatted(id,
                 regla == null ? "registrada" : "bloqueada", c.id(), total, cufe.substring(0, 12),
                 regla == null ? "" : " | regla " + regla));
@@ -120,6 +134,9 @@ public class FacturaService {
     /** Registra el pago; el giro lo hace la entidad en su propio sistema. */
     @Transactional
     public Factura pagar(long id, String rol) {
+        // Antes del bloqueo, como al registrar. El endoso o el reclamo pueden llegar después de registrada la factura.
+        Factura antes = registrada(id);
+        radianAntesDePagar(antes.cufe(), contrato(antes.asignacionId()).nit());
         movimientos.bloquear();
         Factura f = registrada(id);
         if (!f.pendientes().isEmpty()) {
@@ -135,6 +152,21 @@ public class FacturaService {
         return buscar(id);
     }
 
+    /** Frena el pago si RADIAN tiene un endoso (037) o un reclamo (031), o si la DIAN no responde: sin verificar no se paga. */
+    private void radianAntesDePagar(String cufe, String nit) {
+        VerificadorDian.Consulta c = dian.consultar(cufe, nit);
+        if (c.endosada()) {
+            throw new ReglaIncumplida("F8", mensaje("F8"), 0);
+        }
+        if (c.reclamada()) {
+            throw new ReglaIncumplida("F9", mensaje("F9"), 0);
+        }
+        if (c.estado() != VerificadorDian.Estado.VALIDA) {
+            throw new ReglaIncumplida("F5", "Pago frenado: la DIAN %s. Intente de nuevo.".formatted(
+                    c.estado() == VerificadorDian.Estado.SIN_RESPUESTA ? "no respondió" : "ya no la reporta como válida"), 0);
+        }
+    }
+
     public List<Factura> listar() {
         return consultar("ORDER BY f.id DESC LIMIT 500");
     }
@@ -145,6 +177,8 @@ public class FacturaService {
             case "F3" -> "El NIT de la factura no es el del proveedor del contrato";
             case "F6" -> "La DIAN (simulada) no tiene una factura con ese CUFE";
             case "F7" -> "La factura está anulada en la DIAN (simulada)";
+            case "F8" -> "La factura tiene un endoso en RADIAN (evento 037): el pago le corresponde a otro, no al proveedor";
+            case "F9" -> "La factura tiene un reclamo en RADIAN (evento 031): el comprador la objetó";
             default -> "La factura supera lo que queda del contrato";
         };
     }

@@ -53,6 +53,21 @@ El 429 trae `Retry-After` con los segundos de espera. Quienes comparten una red,
 
 `UNKNOWN` quiere decir que el servicio no está configurado. El resultado se guarda diez segundos. ClickHouse no aparece porque la API no se conecta a él. `GET /health/readiness` solo mira Postgres: es el que usa el despliegue.
 
+## Croma
+
+Con `CROMA_API_KEY` en el `.env` del back (nunca en la web), la API consulta en vivo por Croma (`https://api.croma.run`, `Authorization: Bearer`, 5 s como máximo). Sin clave, todo sigue simulado como antes.
+
+| Consulta | Uso | Si falla o tarda |
+|---|---|---|
+| `POST /co/dian/electronic-document/v1` (CUFE + NIT del emisor, sin caché) | Al registrar la factura y otra vez antes de pagarla | Al registrar: alerta `dian_sin_verificar`, el pago queda retenido. Al pagar: F5, no se paga |
+| `POST /co/rues/entity-by-nit/v1` | Matrícula, solo si el warehouse no la tiene (`core.dim_proveedor.fecha_matricula` va primero) | Se omite; si ninguna fuente responde, `sin_verificar` |
+| `POST /co/procuraduria/disciplinary-records/v1` (`document_type: NIT`) | Antecedentes: con registros, alerta `antecedentes_procuraduria` y el proveedor a revisión | Se omite |
+
+- RADIAN: un endoso (evento 037, factoring: el pago es de otro) bloquea con **F8**; un reclamo (031), con **F9**. Al registrar y antes de pagar.
+- RUES y Procuraduría se guardan 24 horas en `croma_consulta` (NIT + fuente): cada consulta en vivo cuesta 10 créditos. Los errores no se guardan.
+- A Croma solo van NIT de empresa (9 dígitos, empieza por 8 o 9). Las ficticias 999… nunca salen: responden la DIAN simulada (CUFE en `e037` endosado, `e031` reclamado) y el registro simulado.
+- Todo lo que se lee de las respuestas está en `CromaMapper.java`. La DIAN no trae un campo de estado: «anulada» se deduce de una validación o evento que lo diga (supuesto).
+
 ## Pruebas de carga
 
 `make carga` lanza 500 asignaciones, 50 a la vez, contra un rubro donde caben 100. Comprueba que entren exactamente 100, que el tope nunca se pase y que la auditoría siga íntegra. Deja datos, así que no se corre sobre la base de la demo.

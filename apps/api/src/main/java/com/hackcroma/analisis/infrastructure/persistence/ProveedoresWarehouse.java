@@ -1,7 +1,7 @@
 package com.hackcroma.analisis.infrastructure.persistence;
 
 import com.hackcroma.analisis.AnalisisModule;
-import com.hackcroma.proveedores.domain.RegistroProveedores;
+import com.hackcroma.proveedores.domain.HistorialSecop;
 import com.hackcroma.proveedores.domain.Verificacion;
 import java.time.LocalDate;
 import java.util.Map;
@@ -9,20 +9,13 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Contratos y multas en SECOP, y matrícula en el RUES si el warehouse la tiene. Las empresas ficticias de la demo (NIT 999…) no están
- * en ninguna fuente: las responde una lista fija y la pantalla dice que es simulada.
+ * Contratos y multas en SECOP, y matrícula en el RUES si el warehouse la tiene (core.dim_proveedor.fecha_matricula). Es la
+ * primera fuente; lo que falte lo completa Croma en RegistroOficial. Las empresas ficticias de la demo (NIT 999…) no se
+ * buscan aquí: responden desde el registro simulado.
  */
 @Component
 @AnalisisModule
-public class ProveedoresWarehouse implements RegistroProveedores {
-
-    private static final Map<String, Verificacion> FICTICIAS = Map.of(
-            "999000001", simulada(14, "2012-03-01"),
-            "999000002", simulada(5, "2017-06-15"),
-            "999000003", simulada(21, "2009-09-09"),
-            "999000004", simulada(9, "2015-01-20"),
-            "999000005", simulada(0, "2026-09-20"),
-            "999000006", simulada(0, "2026-10-05"));
+public class ProveedoresWarehouse implements HistorialSecop {
 
     private final AnalisisDb db;
 
@@ -33,10 +26,7 @@ public class ProveedoresWarehouse implements RegistroProveedores {
     /** Una empresa que no aparece sí da respuesta: cero contratos con el Estado. */
     @Override
     public Optional<Verificacion> consultar(String nit) {
-        if (nit.startsWith("999")) {
-            return Optional.ofNullable(FICTICIAS.get(nit));
-        }
-        if (!db.configurada()) {
+        if (nit.startsWith("999") || !db.configurada()) {
             return Optional.empty();
         }
         // Más de 20 empresas en una dirección es un edificio de oficinas: no dice nada (igual que mart.v_direccion_repetida).
@@ -54,10 +44,6 @@ public class ProveedoresWarehouse implements RegistroProveedores {
                     return new Verificacion(matricula == null ? "SECOP" : "SECOP y RUES", entero(f.get("contratos")), matricula,
                             entero(f.get("multas")), vecinas < 20 ? vecinas : 0, fecha(f.get("corte")));
                 });
-    }
-
-    private static Verificacion simulada(int contratos, String matricula) {
-        return new Verificacion("simulado", contratos, LocalDate.parse(matricula), 0, 0, null);
     }
 
     private static int entero(Object n) {

@@ -3,6 +3,7 @@ package com.hackcroma.facturas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 import com.hackcroma.BaseDePrueba;
@@ -16,13 +17,16 @@ import com.hackcroma.facturas.application.FacturaService;
 import com.hackcroma.facturas.domain.Factura;
 import com.hackcroma.facturas.domain.SolicitudFactura;
 import com.hackcroma.facturas.domain.SolicitudRecibido;
+import com.hackcroma.facturas.domain.VerificadorDian;
 import com.hackcroma.llamadas.application.LlamadaService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /** R5 y las alertas de R6 que actúan antes de pagar. */
 class FacturaTest extends BaseDePrueba {
@@ -40,6 +44,9 @@ class FacturaTest extends BaseDePrueba {
 
     @Autowired
     private LlamadaService llamadas;
+
+    @MockitoSpyBean
+    private VerificadorDian dian;
 
     private long contrato;
 
@@ -106,6 +113,44 @@ class FacturaTest extends BaseDePrueba {
         assertThat(buena.dian()).isEqualTo("valida");
         assertThat(buena.secop()).as("sin warehouse lo dice").isEqualTo("sin_consultar");
         assertThat(ledger.verify().valid()).isTrue();
+    }
+
+    @Test
+    void unEndosoOUnReclamoEnRadianBloqueanLaFactura() {
+        Factura endosada = registrar("F-1", "a".repeat(92) + "e037");
+        assertThat(endosada.estado()).isEqualTo("bloqueada");
+        assertThat(endosada.regla()).isEqualTo("F8");
+        assertThat(FacturaService.mensaje("F8")).contains("037", "otro");
+        Factura reclamada = registrar("F-2", "b".repeat(92) + "e031");
+        assertThat(reclamada.regla()).isEqualTo("F9");
+        assertThat(jdbc.queryForObject("SELECT radian FROM verificacion_factura WHERE factura_id = ?", String.class, endosada.id()))
+                .contains("037");
+        assertThat(ledger.verify().valid()).isTrue();
+    }
+
+    @Test
+    void unEndosoQueLlegaDespuesFrenaElPago() {
+        Factura f = registrar("F-1", 1, DIA, 40);
+        facturas.recibir(f.id(), recibido(40), "actor");
+        llamar(f.id());
+        // El proveedor vendió la factura (factoring) después de registrarla.
+        doReturn(new VerificadorDian.Consulta(VerificadorDian.Estado.VALIDA, Set.of("030", "037"), false))
+                .when(dian).consultar(anyString(), anyString());
+        assertThatThrownBy(() -> facturas.pagar(f.id(), ROL))
+                .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("F8"));
+        doReturn(VerificadorDian.Consulta.sinRespuesta()).when(dian).consultar(anyString(), anyString());
+        assertThatThrownBy(() -> facturas.pagar(f.id(), ROL))
+                .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.getMessage()).contains("no respondió"));
+        assertThat(buscarFactura(f.id()).estado()).isEqualTo("registrada");
+    }
+
+    @Test
+    void sinRespuestaDeLaDianLaFacturaQuedaEnRevision() {
+        doReturn(VerificadorDian.Consulta.sinRespuesta()).when(dian).consultar(anyString(), anyString());
+        Factura f = registrar("F-1", 1, DIA, 40);
+        assertThat(f.estado()).isEqualTo("registrada");
+        assertThat(f.dian()).isEqualTo("sin_respuesta");
+        assertThat(abiertas()).extracting(Alerta::tipo).contains("dian_sin_verificar");
     }
 
     @Test

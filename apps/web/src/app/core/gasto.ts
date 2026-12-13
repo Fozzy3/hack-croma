@@ -2,12 +2,16 @@ import { Injectable, inject, signal } from '@angular/core';
 
 import { Api } from './api';
 
-/** Lo que dijo la fuente al inscribirlo. `fuente` es «SECOP y RUES», «SECOP» (sin matrícula) o «simulado» (empresas ficticias). */
+/**
+ * Lo que dijeron las fuentes al inscribirlo. `fuente` nombra las que respondieron («SECOP y RUES», «SECOP, RUES (Croma) y
+ * Procuraduría», «SECOP»…) o es «simulado» (empresas ficticias). `sanciones`: antecedentes en la Procuraduría; null si no se consultó.
+ */
 export interface Verificacion {
   fuente: string;
   contratos: number;
   matricula: string | null;
   corte: string | null;
+  sanciones?: number | null;
 }
 
 export interface Proveedor {
@@ -57,7 +61,7 @@ export interface Factura {
   faltante: number;
   recibida: number;
   /** Null en las facturas anteriores a esta verificación. */
-  dian: 'valida' | 'no_existe' | 'anulada' | null;
+  dian: 'valida' | 'no_existe' | 'anulada' | 'sin_respuesta' | null;
   secop: 'sin_cobros' | 'cobrada' | 'sin_consultar' | null;
   pendientes: { motivo: string; responsable: string; dias: number }[];
 }

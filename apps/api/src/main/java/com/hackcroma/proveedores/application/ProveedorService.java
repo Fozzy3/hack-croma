@@ -58,7 +58,7 @@ public class ProveedorService {
                 senales.put("empresa_reciente", "Creada el %s, hace menos de seis meses.".formatted(desde));
             }
             senales.putAll(contraste(s, creacion, v));
-            if (s.contratosPrevios() == 0 && (v == null || v.contratos() == 0)) {
+            if (s.contratosPrevios() == 0 && (v == null || !v.conSecop() || v.contratos() == 0)) {
                 senales.put("sin_contratos", "No registra contratos previos.");
             }
             if (!s.beneficiarios()) {
@@ -83,8 +83,9 @@ public class ProveedorService {
                 s.beneficiarios(), s.antecedentes(), hoy, maximo, estado);
         if (v != null) {
             jdbc.update("""
-                    INSERT INTO verificacion_proveedor (proveedor_id, fuente, contratos, matricula, multas, misma_direccion, corte)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)""", id, v.fuente(), v.contratos(), v.matricula(), v.multas(), v.mismaDireccion(), v.corte());
+                    INSERT INTO verificacion_proveedor (proveedor_id, fuente, contratos, matricula, multas, misma_direccion, corte, sanciones)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", id, v.fuente(), v.contratos(), v.matricula(), v.multas(), v.mismaDireccion(), v.corte(),
+                    v.sanciones());
         }
         movimientos.sellar(rol, "proveedor #%d inscrito | NIT %s | %s%s".formatted(id, nit,
                 estado.equals("revision") ? "en revisión" : estado, maximo == null ? "" : " | máximo " + maximo));
@@ -113,17 +114,25 @@ public class ProveedorService {
     private static Map<String, String> contraste(SolicitudProveedor s, LocalDate creacion, Verificacion v) {
         Map<String, String> senales = new LinkedHashMap<>();
         if (v == null) {
-            senales.put("sin_verificar", "No se pudo verificar en SECOP ni en el RUES: solo hay datos declarados.");
+            senales.put("sin_verificar", "No se pudo verificar en SECOP, el RUES ni la Procuraduría: solo hay datos declarados.");
             return senales;
         }
         String nota = v.fuente().equals("simulado") ? " (registro simulado)." : ".";
-        if (s.contratosPrevios() > 2L * v.contratos()) {
-            senales.put("contratos_no_coinciden", "Declaró %d contratos previos; en SECOP aparecen %d%s"
-                    .formatted(s.contratosPrevios(), v.contratos(), nota));
+        if (v.sanciones() != null && v.sanciones() > 0) {
+            senales.put("antecedentes_procuraduria", "No declaró sanciones y la Procuraduría reporta antecedentes: %d registro(s)%s"
+                    .formatted(v.sanciones(), nota));
         }
         if (v.matricula() != null && v.matricula().isAfter(creacion.plusDays(30))) {
             senales.put("matricula_no_coincide", "Declaró que se creó el %s; su matrícula en el RUES es del %s%s"
                     .formatted(creacion, v.matricula(), nota));
+        }
+        if (!v.conSecop()) {
+            // Sin SECOP no hay con qué comparar contratos, multas ni dirección.
+            return senales;
+        }
+        if (s.contratosPrevios() > 2L * v.contratos()) {
+            senales.put("contratos_no_coinciden", "Declaró %d contratos previos; en SECOP aparecen %d%s"
+                    .formatted(s.contratosPrevios(), v.contratos(), nota));
         }
         if (v.multas() > 0) {
             senales.put("multas_secop", "No declaró sanciones y en SECOP tiene multas: %d%s".formatted(v.multas(), nota));
@@ -137,7 +146,7 @@ public class ProveedorService {
 
     public List<Proveedor> listar() {
         return jdbc.query("""
-                SELECT p.*, v.fuente, v.contratos, v.matricula, v.multas, v.misma_direccion, v.corte, COALESCE((SELECT sum(a.valor) FROM asignacion a
+                SELECT p.*, v.fuente, v.contratos, v.matricula, v.multas, v.misma_direccion, v.corte, v.sanciones, COALESCE((SELECT sum(a.valor) FROM asignacion a
                                       WHERE a.proveedor_id = p.id AND a.estado = 'aceptada'), 0)::bigint AS asignado
                 FROM proveedor p LEFT JOIN verificacion_proveedor v ON v.proveedor_id = p.id ORDER BY p.id DESC
                 """, (rs, n) -> new Proveedor(rs.getLong("id"), rs.getString("nit"), rs.getString("razon_social"),
@@ -146,7 +155,8 @@ public class ProveedorService {
                 rs.getObject("inscrito_en", LocalDate.class), rs.getObject("monto_maximo", Long.class),
                 rs.getLong("asignado"), rs.getString("estado"), rs.getString("fuente") == null ? null
                         : new Verificacion(rs.getString("fuente"), rs.getInt("contratos"), rs.getObject("matricula", LocalDate.class),
-                                rs.getInt("multas"), rs.getInt("misma_direccion"), rs.getObject("corte", LocalDate.class))));
+                                rs.getInt("multas"), rs.getInt("misma_direccion"), rs.getObject("corte", LocalDate.class),
+                                rs.getObject("sanciones", Integer.class))));
     }
 
     public Politica politica() {

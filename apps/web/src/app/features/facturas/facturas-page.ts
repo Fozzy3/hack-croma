@@ -13,9 +13,11 @@ const BLOQUEOS: Record<string, string> = {
   F3: 'El NIT no es el del proveedor',
   F6: 'La DIAN (simulada) no tiene ese CUFE',
   F7: 'Está anulada en la DIAN (simulada)',
+  F8: 'Endosada en RADIAN (037): el pago es de otro',
+  F9: 'Con reclamo en RADIAN (031)',
 };
 
-const DIAN = { valida: 'válida', no_existe: 'no existe', anulada: 'anulada' };
+const DIAN = { valida: 'válida', no_existe: 'no existe', anulada: 'anulada', sin_respuesta: 'no respondió' };
 const SECOP = { sin_cobros: 'sin cobros anteriores', cobrada: 'ya se cobró en otro contrato', sin_consultar: 'sin consultar' };
 
 /** Cada nivel tiene su dibujo, para no depender del color. */
