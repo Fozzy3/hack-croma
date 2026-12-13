@@ -43,3 +43,7 @@ Chrome, red y procesador limitados en 390 px, equipo portátil con GPU integrada
 El humo solo corre en pantalla. El rojo aparece una vez, cuando el pago se detiene, y siempre con texto.
 
 `/ingresar` conserva el shader anterior.
+
+## Prueba A/B
+
+Desde la versión 0.4.1 se publican las dos portadas: la A es la anterior (`landing.astro`) y la B es esta (`portada-b.astro`). A quien llega por primera vez le toca una al azar y la cookie `kupo_ab` se la mantiene 30 días. Para verlas: [A](https://kupo.lumak.co/?v=a) y [B](https://kupo.lumak.co/?v=b).

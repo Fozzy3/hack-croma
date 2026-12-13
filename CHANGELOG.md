@@ -7,6 +7,7 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - `GET /ocds`: contratos y pagos en OCDS 1.1, el estándar de contratación abierta ([viabilidad](docs/viabilidad.md)).
 - En el celular, la entrada abierta del menú queda a la vista y las tablas de proveedores y facturas se apilan.
 - Las reglas del contador de alertas salen con su nombre.
+- Prueba A/B entre dos portadas, con la cookie `kupo_ab` ([detalle](docs/decision-landing.md#prueba-ab)).
 
 ## 0.4.0 · 2026-12-13
 
