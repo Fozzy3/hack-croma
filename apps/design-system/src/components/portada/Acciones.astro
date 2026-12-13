@@ -1,0 +1,193 @@
+---
+// Qué se puede hacer. Cada muestra recrea una pantalla de la demo con sus datos; el mapa es una captura.
+import mapa from '../../assets/portada/mapa.avif';
+import mapaWebp from '../../assets/portada/mapa.webp';
+
+const { demo } = Astro.props;
+const acciones = [
+  { id: 'cupo', nombre: 'Frenar lo que no cabe en el cupo', ruta: '/cupo', enlace: 'Abrir el presupuesto' },
+  { id: 'proveedores', nombre: 'Revisar una empresa', ruta: '/proveedores', enlace: 'Abrir los proveedores' },
+  { id: 'mapa', nombre: 'Ver dónde falta ayuda', ruta: '/geo', enlace: 'Abrir el mapa' },
+  { id: 'ataque', nombre: 'Intentar cobrar con trampa', ruta: '/ataca', enlace: 'Correr los cinco fraudes' },
+  { id: 'auditoria', nombre: 'Comprobar los registros', ruta: '/cadena', enlace: 'Abrir la auditoría' },
+  // RUTAS DE ACCIÓN CIUDADANA: cuando /ciudadania esté en producción, quita el comentario de esta línea y el de
+  // su muestra (busca «ciudadania» más abajo). No hay que tocar nada más.
+  // { id: 'ciudadania', nombre: 'Preparar una petición, una veeduría o una tutela', ruta: '/ciudadania', enlace: 'Ver las rutas' },
+];
+const hay = (id: string) => acciones.some((a) => a.id === id);
+// Recorrido de Agua del README, en millones.
+const cupo = [
+  { boton: 'Como está', tope: 300, asignado: 280, pide: 0, mal: false, titulo: 'Quedan $20 M', nota: 'Agua tiene el 30 % de $1.000 M.' },
+  { boton: 'Piden $60 M', tope: 300, asignado: 280, pide: 60, mal: true, titulo: 'Bloqueado: faltan $40 M', nota: 'El contrato no pasa y KUPO dice por qué.' },
+  { boton: 'Retiran $300 M', tope: 210, asignado: 280, pide: 0, mal: true, titulo: 'Excedido por $70 M', nota: 'Se va un cooperante. Lo firmado se respeta; lo nuevo no entra.' },
+  { boton: 'Suben 12 puntos', tope: 294, asignado: 280, pide: 0, mal: false, titulo: 'Quedan $14 M', nota: 'El coordinador pasa 12 puntos a Agua, con un motivo escrito.' },
+];
+---
+<section class="tramo" id="que-hace" aria-labelledby="que-hace-t">
+  <div class="wrap">
+    <h2 class="titular" id="que-hace-t">Qué puedes hacer</h2>
+    <div class="acciones" data-pestanas>
+      <div class="lista">
+        {acciones.map((a) => <a href={`#${a.id}`} id={`ver-${a.id}`}>{a.nombre}</a>)}
+      </div>
+      <div class="muestras">
+        {acciones.map((a) => (
+          <div class="muestra" id={a.id} data-ui>
+            {a.id === 'cupo' && (
+              <div class="cupo" data-cupo={JSON.stringify(cupo)}>
+                <div class="fila"><h3>Agua</h3><p>Tope <b data-tope>$300 M</b></p></div>
+                <div class="cinta" aria-hidden="true">
+                  <span class="cinta__tope"></span><span class="cinta__usado"></span><span class="cinta__exceso"></span><span class="cinta__pide"></span><span class="cinta__limite"></span>
+                </div>
+                <p class="fila__pie">Asignado <b>$280 M</b></p>
+                <div class="fallo" role="status"><b data-titulo>{cupo[0].titulo}</b><span data-nota>{cupo[0].nota}</span></div>
+                <div class="opciones" role="group" aria-label="Qué pasa si" hidden>
+                  {cupo.map((c, i) => <button type="button" aria-pressed={String(i === 0)}>{c.boton}</button>)}
+                </div>
+              </div>
+            )}
+            {a.id === 'proveedores' && (
+              <div class="empresas">
+                <div>
+                  <h3>Obras Nuevas Ejemplo S.A.S.</h3>
+                  <p class="estado mal">En revisión: todavía no puede contratar</p>
+                  <ul>
+                    <li>Tiene la misma dirección que Techos Ejemplo S.A.S.</li>
+                    <li>No registra contratos previos.</li>
+                    <li>La crearon hace menos de seis meses.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3>Insumos Ejemplo S.A.S.</h3>
+                  <p class="estado bien">Aprobado</p>
+                  <ul><li>Declaró 9 contratos previos y aparecen 9.</li><li>Tiene matrícula desde 2015.</li></ul>
+                </div>
+              </div>
+            )}
+            {a.id === 'mapa' && (
+              <figure class="mapa">
+                <picture><source type="image/avif" srcset={mapa.src} /><img src={mapaWebp.src} width="1060" height="663" loading="lazy" alt="Mapa de KUPO alrededor de Pereira. Un círculo grande marca los contratos de la ciudad; al occidente hay una zona con ayuda de menos y al oriente una con ayuda de más." /></picture>
+                <figcaption>El signo menos marca una zona con ayuda de menos y el más, una con ayuda de más. Los círculos claros son contratos de SECOP. Mapa: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap</a>.</figcaption>
+              </figure>
+            )}
+            {a.id === 'ataque' && (
+              <div class="ataque">
+                <h3>Factura repetida</h3>
+                <dl>
+                  <div><dt>Intento</dt><dd>Cobrar otra vez la factura TQ-101 con otro número.</dd></div>
+                  <div><dt>Regla F1</dt><dd class="mal">Ese CUFE ya está registrado: la factura es duplicada.</dd></div>
+                </dl>
+                <p class="saldo"><span>Intentaban sacar <b>$22.000.000</b></span><span>Salieron <b>$0</b></span></p>
+              </div>
+            )}
+            {a.id === 'auditoria' && (
+              <div class="auditoria">
+                <p class="estado bien">Cadena verificada: 56 bloques</p>
+                <ol>
+                  <li><b>#56</b><span>Entregas</span><code>94fa949f4e15…</code></li>
+                  <li><b>#55</b><span>Entregas</span><code>d7963c7f4e2c…</code></li>
+                  <li><b>#54</b><span>Entregas</span><code>e90745f89d19…</code></li>
+                </ol>
+                <p>Cada bloque guarda la huella del anterior. Si alguien cambia uno viejo, la cuenta deja de dar y se ve en cuál.</p>
+              </div>
+            )}
+            {/* Muestra de las rutas ciudadanas. Solo sale si «ciudadania» está en la lista de arriba.
+                Antes de activarla, compara los textos con la pantalla /ciudadania. */}
+            {a.id === 'ciudadania' && hay('ciudadania') && (
+              <div class="empresas">
+                <div>
+                  <h3>La familia dijo que no le llegó</h3>
+                  <p class="estado mal">Pago detenido</p>
+                  <ul><li>Petición a la entidad que contrató.</li><li>Veeduría ciudadana sobre el contrato.</li><li>Tutela, si hay un derecho en riesgo.</li></ul>
+                </div>
+              </div>
+            )}
+            <a class="enlace" href={`${demo}?rd=${a.ruta}`}>{a.enlace}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="aviso">Datos ficticios de la demo. Los contratos de SECOP son reales.</p>
+  </div>
+</section>
+
+<style>
+  .acciones { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 96px); align-items: start; margin-top: clamp(16px, 4vw, 56px); }
+  .lista { display: grid; }
+  .lista a {
+    display: block; padding: clamp(10px, 1.4vw, 20px) 0; text-decoration: none; color: var(--m-muted);
+    font-size: clamp(19px, 2.3vw, 32px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance;
+    transition: color 160ms ease, transform 200ms var(--salida);
+  }
+  .lista a:hover { color: var(--m-text); }
+  .lista a[aria-selected='true'] { color: var(--m-dato); }
+  @media (min-width: 901px) { .lista a[aria-selected='true'] { transform: translateX(12px); } }
+
+  .muestras { display: grid; gap: 24px; }
+  .muestra { display: grid; align-content: space-between; gap: 28px; background: var(--m-surface); padding: clamp(20px, 3vw, 44px); scroll-margin-top: 96px; }
+  [data-listas] .muestra { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 180ms ease; }
+  [data-listas] .muestra.activa { visibility: visible; opacity: 1; }
+  .muestra .enlace { justify-self: start; padding-block: 6px; }
+  h3 { font-size: clamp(20px, 1.8vw, 26px); letter-spacing: -0.025em; }
+  .aviso { margin-top: 24px; color: var(--m-muted); font-size: 15px; }
+  .estado { font-weight: 600; }
+  .estado::before { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; font-size: 13px; line-height: 1; color: #fff; }
+  .mal { color: var(--m-error); }
+  .bien { color: var(--m-success); }
+  .estado.mal::before { content: '!'; background: var(--m-error); }
+  .estado.bien::before { content: '✓'; background: var(--m-success); }
+
+  .cupo { display: grid; gap: 16px; }
+  .fila { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .cinta { container-type: inline-size; position: relative; height: clamp(44px, 6vw, 88px); overflow: clip; }
+  .cinta span { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 320ms var(--salida), opacity 160ms ease; }
+  .cinta__tope { background: var(--m-track); transform: scaleX(calc(var(--tope, 300) / 350)); }
+  .cinta__usado { background: var(--m-dato); transform: scaleX(0.8); }
+  .cinta__exceso { background: var(--m-error); transform: translateX(calc(var(--tope, 300) / 350 * 100%)) scaleX(max(0, (280 - var(--tope, 300)) / 350)); }
+  .cinta .cinta__pide { left: 80%; right: 2.86%; background: repeating-linear-gradient(135deg, var(--m-error) 0 6px, #d88c85 6px 12px); opacity: 0; }
+  .pide .cinta .cinta__pide { opacity: 1; }
+  .cinta__limite { width: 3px; background: var(--m-ink); outline: 2px solid var(--m-surface); transform: translateX(calc(100cqw * var(--tope, 300) / 350 - 3px)); }
+  .fallo { display: grid; gap: 4px; min-height: 92px; align-content: start; }
+  .fallo b { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.1; letter-spacing: -0.03em; color: var(--m-dato); }
+  .cupo.malo .fallo b { color: var(--m-error); }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opciones[hidden] { display: none; }
+  .opciones button {
+    min-height: 44px; padding: 0 14px; border: 1px solid var(--m-outline); border-radius: 2px; background: none;
+    font: 600 14px/1.2 var(--m-sans); color: var(--m-text); cursor: pointer; transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+  }
+  .opciones button:hover { border-color: var(--m-ink); }
+  .opciones button:active { transform: scale(0.97); }
+  .opciones button[aria-pressed='true'] { background: var(--m-ink); border-color: var(--m-ink); color: var(--m-on-ink); }
+
+  .empresas { display: grid; gap: 28px; }
+  .empresas > div { display: grid; gap: 8px; }
+  ul { padding-left: 18px; }
+  li + li { margin-top: 2px; }
+
+  .mapa { display: grid; gap: 14px; margin: calc(clamp(20px, 3vw, 44px) * -1) calc(clamp(20px, 3vw, 44px) * -1) 0; }
+  .mapa img { width: 100%; height: auto; background: #14181b; }
+  .mapa figcaption { padding-inline: clamp(20px, 3vw, 44px); font-size: 15px; }
+
+  .ataque { display: grid; gap: 20px; }
+  .ataque dl { display: grid; gap: 14px; }
+  .ataque dl div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; }
+  dt { color: var(--m-muted); }
+  dd.mal { font-weight: 600; }
+  .saldo { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 16px; }
+  .saldo span { display: grid; gap: 4px; }
+  .saldo b { font-size: clamp(26px, 3.4vw, 48px); line-height: 1; letter-spacing: -0.04em; }
+
+  .auditoria { display: grid; gap: 20px; }
+  .auditoria ol { display: grid; gap: 4px; padding: 0; list-style: none; }
+  .auditoria li { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; margin: 0; padding: 12px 14px; background: var(--m-paper); font-variant-numeric: tabular-nums; }
+  code { font: 400 14px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--m-muted); }
+
+  @media (max-width: 900px) {
+    .acciones { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .lista a { padding: 10px 0; }
+    .muestra { gap: 16px; }
+    [data-listas] .muestra:not(.activa) { display: none; }
+    .aviso { margin-top: 14px; }
+  }
+</style>

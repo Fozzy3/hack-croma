@@ -77,6 +77,14 @@
 	@sin_hash not path_regexp -[A-Z0-9]{8}\.(js|css|woff2?)$
 	header @sin_hash Cache-Control no-cache
 
+	# Astro pone el hash con punto (portada.Dm-2Zl6U.js) en todo lo que deja en /_astro. Sin try_files: un archivo de
+	# una versión vieja da 404 sin caché, y no el index.html de la app guardado por un año.
+	handle /_astro/* {
+		@existe file
+		header @existe Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
 	handle /oauth2/* {
 		reverse_proxy oauth2-proxy:4180
 	}

@@ -95,5 +95,5 @@ const quadro = { src: gioconda.src, ancho: gioconda.ancho, alto: gioconda.alto }
     .catch(() => {});
 
   const fondo = document.querySelector<HTMLElement>('[data-gl]')!;
-  avviaBannerGL(fondo, 'sfumato', JSON.parse(fondo.dataset.quadro!));
+  avviaBannerGL(fondo, JSON.parse(fondo.dataset.quadro!));
 </script>
