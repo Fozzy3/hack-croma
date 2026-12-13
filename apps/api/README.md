@@ -73,7 +73,7 @@ Los módulos se usan entre sí por sus servicios de `application`, no por HTTP. 
 ## Qué le pasa a una petición
 
 ```mermaid
-flowchart LR
+flowchart TB
   C[Cliente] --> CO[CORS] --> L[Límites: tamaño y peticiones por minuto] --> T[X-Api-Token, si está configurado]
   T --> I[Idempotency-Key] --> R[Cargo y permisos] --> S[Controlador y servicio] --> B[(Postgres)]
   S -. excepción .-> E[ApiErrorHandler: error y codigo]

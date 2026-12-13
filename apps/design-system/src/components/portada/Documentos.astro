@@ -1,0 +1,63 @@
+---
+// Toda la documentación en una sola sección. /docs es MkDocs y /sistema es la guía visual: los dos salen de la imagen web.
+const documentos = [
+  ['Cómo se usa', 'Una guía por cargo: coordinador, ordenador del gasto, supervisor, tesorero y ciudadanía.', '/docs/guias/'],
+  ['Arquitectura', 'Los diagramas, las piezas y por qué se decidió así.', '/docs/arquitectura/'],
+  ['El back', '125 endpoints, el modelo de datos y cómo está hecho por dentro.', '/docs/desarrollo-api/'],
+  ['Las reglas', 'Qué frena un contrato o un pago, y quién lo puede soltar.', '/docs/reglas/'],
+  ['Seguridad y normas', 'Permisos, datos personales y marco legal.', '/docs/seguridad/'],
+  ['Qué es simulado', 'Qué es real, qué es ficticio y qué no se ha probado.', '/docs/simulado/'],
+];
+const pigmentos = [['Ultramar', '--m-dato'], ['Lapislázuli', '--p-lapis-chiaro'], ['Papel', '--m-paper'], ['Ocre', '--p-ocra'], ['Bermellón', '--p-cinabro']];
+---
+<section class="documentos tramo" id="documentacion" aria-labelledby="docs-t">
+  <div class="wrap">
+    <div class="cabeza">
+      <h2 class="titular" id="docs-t">Todo está documentado</h2>
+      <p><a class="enlace" href="/docs/">Abrir la documentación completa</a></p>
+    </div>
+    <div class="cuerpo">
+      <a class="estilo su-nero" href="/sistema/" aria-labelledby="estilo-t estilo-d">
+        <span class="letras" aria-hidden="true">Aa <em class="s">Aa</em></span>
+        <span class="pigmentos" aria-hidden="true">{pigmentos.map(([n, v]) => <i style={`background: var(${v})`} class:list={{ claro: n !== 'Ultramar' && n !== 'Bermellón' }}>{n}</i>)}</span>
+        <span class="pie"><b id="estilo-t">El estilo visual</b><span id="estilo-d">Colores, letras, proporción, movimiento y componentes.</span></span>
+      </a>
+      <ul>
+        {documentos.map(([nombre, detalle, ruta]) => <li><a href={ruta}><b>{nombre}</b><span>{detalle}</span></a></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .documentos { padding-top: 0; }
+  .cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; }
+  .cabeza .enlace { display: inline-block; padding-block: 10px; }
+  .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(20px, 3vw, 40px); }
+
+  .estilo { display: grid; grid-template-rows: 1fr auto auto; color: var(--m-on-ink); text-decoration: none; }
+  .letras { align-self: center; padding: 28px clamp(20px, 2.6vw, 40px); font-size: clamp(84px, 11vw, 168px); font-weight: 600; line-height: 1; letter-spacing: -0.05em; white-space: nowrap; }
+  .letras em { font-weight: 400; color: var(--p-lapis-chiaro); }
+  .pigmentos { display: flex; height: 96px; }
+  .pigmentos i { flex: 1; display: grid; align-items: end; padding: 8px; font: 600 12px/1.2 var(--m-sans); color: #fff; transition: flex-grow 320ms var(--salida); }
+  .pigmentos .claro { color: var(--m-ink); }
+  .estilo:hover .pigmentos i:hover { flex-grow: 1.8; }
+  .pie { display: grid; gap: 4px; padding: 20px clamp(20px, 2.6vw, 40px) 24px; color: var(--m-ink-text); }
+  .pie b { font-size: clamp(22px, 2vw, 28px); letter-spacing: -0.025em; color: var(--m-on-ink); }
+  .estilo:hover b, li a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+  ul { display: grid; grid-auto-rows: 1fr; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--m-outline); }
+  li { display: grid; margin: 0; border-bottom: 1px solid var(--m-outline); }
+  li a { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 4px 24px; align-items: center; padding-block: 14px; color: var(--m-text); text-decoration: none; }
+  li b { font-size: clamp(19px, 1.8vw, 25px); line-height: 1.15; letter-spacing: -0.02em; }
+  li span { line-height: 1.4; color: var(--m-muted); }
+
+  @media (max-width: 900px) {
+    .cuerpo { grid-template-columns: minmax(0, 1fr); }
+    .letras { padding-block: 16px; }
+    .pigmentos { height: 64px; }
+    .pigmentos i { padding: 6px; font-size: 11px; }
+    li a { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pigmentos i { transition: none; } }
+</style>

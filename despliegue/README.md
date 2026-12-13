@@ -23,7 +23,7 @@ Sin el workflow, las imágenes se construyen a mano desde la raíz del repo:
 
 ```bash
 docker build -t hack/api:0.1.0 apps/api
-docker build -t hack/web:0.1.0 -f apps/web/Dockerfile apps
+docker build -t hack/web:0.1.0 --build-context repo=. -f apps/web/Dockerfile apps
 docker build -t hack/db:0.1.0 docker/postgres
 docker build -t hack/demo:0.1.0 -f docker/demo/Dockerfile .
 docker build -t hack/real:0.1.0 -f docker/real/Dockerfile .
@@ -196,9 +196,9 @@ En el repositorio hacen falta solo variables (*Settings → Secrets and variable
 
 | Variable | Valor |
 |---|---|
-| `GCP_WIF_PROVIDER` | `projects/890842997072/locations/global/workloadIdentityPools/github/providers/hack-croma` |
-| `GCP_SA` | `kupo-despliegue@kata-516815.iam.gserviceaccount.com` |
-| `GCP_PROYECTO` | `kata-516815` |
+| `GCP_WIF_PROVIDER` | `projects/<número>/locations/global/workloadIdentityPools/github/providers/hack-croma` |
+| `GCP_SA` | `kupo-despliegue@<proyecto>.iam.gserviceaccount.com` |
+| `GCP_PROYECTO` | `<proyecto>` |
 | `GCP_ZONA` | `us-central1-a` |
 | `GCP_VM` | `l2m-app` |
 | `DOMINIO` | `kupo.lumak.co` |
@@ -207,7 +207,7 @@ En el repositorio hacen falta solo variables (*Settings → Secrets and variable
 
 El entorno `produccion` es opcional. Si se le ponen revisores obligatorios, cada despliegue espera aprobación.
 
-En GCP (proyecto `kata-516815`) ya está creado:
+En GCP (proyecto `<proyecto>`) ya está creado:
 
 - el pool `github` con el proveedor OIDC `hack-croma`, que solo acepta tokens de `Fozzy3/hack-croma`;
 - la cuenta `kupo-despliegue`, que el repo puede usar por `roles/iam.workloadIdentityUser`. No tiene roles en el proyecto, solo:

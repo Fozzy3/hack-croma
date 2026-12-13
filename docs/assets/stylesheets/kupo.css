@@ -1052,3 +1052,12 @@
       gap: 0.6rem;
     }
 }
+
+/* Mermaid toma los colores del código, que aquí es claro sobre negro: sin esto el texto no se lee. */
+[data-md-color-scheme] {
+  --md-mermaid-label-fg-color: var(--md-default-fg-color);
+  --md-mermaid-label-bg-color: var(--md-default-bg-color);
+  --md-mermaid-node-fg-color: var(--md-default-fg-color--light);
+  --md-mermaid-node-bg-color: transparent;
+  --md-mermaid-edge-color: var(--md-default-fg-color--light);
+}

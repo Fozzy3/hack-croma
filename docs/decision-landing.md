@@ -44,6 +44,13 @@ El humo solo corre en pantalla. El rojo aparece una vez, cuando el pago se detie
 
 `/ingresar` conserva el shader anterior.
 
-## Prueba A/B
+## Prueba A/B y portada final
 
-Desde la versión 0.4.1 se publican las dos portadas: la A es la anterior (`landing.astro`) y la B es esta (`portada-b.astro`). A quien llega por primera vez le toca una al azar y la cookie `kupo_ab` se la mantiene 30 días. Para verlas: [A](https://kupo.lumak.co/?v=a) y [B](https://kupo.lumak.co/?v=b).
+Las versiones 0.4.1 a 0.4.4 repartieron dos portadas al azar: la A, de Juan Felipe (`landing.astro`), y la B (`portada-b.astro`). El equipo decidió el 13 de diciembre, sin medir visitas. Desde la 0.4.5 hay una sola, que toma lo mejor de las dos:
+
+- **Arriba, la apertura de Juan Felipe:** el humo que reconstruye La Gioconda entera (`banner-gl.ts`). Al bajar, el texto se aparta y la pintura se queda sola un momento; es CSS, sin tocar el desplazamiento.
+- **Debajo, el contenido de la B:** el problema, para quién es, las manos que frenan un pago, las pruebas y la arquitectura.
+- **Más liviana:** la pintura pasa de 1.170 a 124 KB en escritorio y 39 KB en el celular. Sin tarjeta gráfica, el humo se detiene y queda el cuadro.
+- **«Ponlo a prueba»:** cada opción tiene botones y una respuesta. Las cifras de los cinco fraudes son las que devuelve la demo, y la huella de la auditoría se calcula en el navegador.
+
+`landing.astro` sigue en el repositorio, sin publicarse. `/portada-b` lleva a `/`.

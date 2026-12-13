@@ -49,6 +49,7 @@ jobs:
         with:
           context: ${{ matrix.contexto }}
           file: ${{ matrix.archivo || format('{0}/Dockerfile', matrix.contexto) }}
+          build-contexts: repo=. # la imagen web compila la documentación
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

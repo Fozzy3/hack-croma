@@ -2,6 +2,13 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.5 · 2026-12-13
+
+- Una sola portada: abre con La Gioconda de Juan Felipe y sigue con el recorrido del pago. Termina la prueba A/B y se retira la cookie `kupo_ab` ([decisión](docs/decision-landing.md#prueba-ab-y-portada-final)).
+- «Ponlo a prueba» reemplaza a «Qué puedes hacer»: cinco fraudes, una empresa, un pago alterado, el presupuesto, el mapa y las rutas para reclamar, todos con respuesta.
+- La documentación abre en [kupo.lumak.co/docs](https://kupo.lumak.co/docs/) y la guía visual en [/sistema](https://kupo.lumak.co/sistema/); la portada las reúne en «Todo está documentado».
+- Sin tarjeta gráfica, el humo de la portada y de `/ingresar` se detiene y queda la pintura quieta.
+
 ## 0.4.4 · 2026-12-13
 
 - Con datos reales ya se puede completar el pago, entre tres personas con cargos distintos. Suena una sola llamada en vivo, sin respuestas simuladas.
@@ -22,7 +29,7 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - `GET /ocds`: contratos y pagos en OCDS 1.1, el estándar de contratación abierta ([viabilidad](docs/viabilidad.md)).
 - En el celular, la entrada abierta del menú queda a la vista y las tablas de proveedores y facturas se apilan.
 - Las reglas del contador de alertas salen con su nombre.
-- Prueba A/B entre dos portadas, con la cookie `kupo_ab` ([detalle](docs/decision-landing.md#prueba-ab)).
+- Prueba A/B entre dos portadas, con la cookie `kupo_ab` ([detalle](docs/decision-landing.md#prueba-ab-y-portada-final)).
 
 ## 0.4.0 · 2026-12-13
 

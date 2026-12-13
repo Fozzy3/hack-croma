@@ -7,17 +7,18 @@ import plexItalica from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-4
 import ciudad820 from '../assets/portada/ciudad-820.avif';
 import ciudad1880 from '../assets/portada/ciudad-1880.avif';
 import ciudadWebp from '../assets/portada/ciudad-820.webp';
-import Apertura from '../components/portada/Apertura.astro';
+import gGrande from '../assets/portada/gioconda-entera-1342.avif';
+import gChica from '../assets/portada/gioconda-entera-760.avif';
+import Gioconda from '../components/portada/Gioconda.astro';
 import Escena from '../components/portada/Escena.astro';
 import Acciones from '../components/portada/Acciones.astro';
 import Arquitectura from '../components/portada/Arquitectura.astro';
+import Documentos from '../components/portada/Documentos.astro';
 import { obra } from '../data/obras';
 
 // /demo pone la cookie de la demo y entra sin registro. En desarrollo la app corre en otro puerto.
 const DEMO = import.meta.env.DEV ? 'http://localhost:4200/demo' : '/demo';
-// El repositorio es privado: con la dirección vacía se menciona sin enlace, para no mandar a nadie a un 404.
-// Al abrirlo, pon aquí 'https://github.com/Fozzy3/hack-croma'.
-const REPO = '';
+const REPO = 'https://github.com/Fozzy3/hack-croma';
 const RETO = 'https://hack.usecroma.com/retos/gasto-de-la-emergencia';
 const secciones = [
   ['#para-quien', 'Para quién'],
@@ -66,7 +67,9 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     })} />
     <link rel="preload" href={plex600} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plexItalica} as="font" type="font/woff2" crossorigin />
-    <noscript><style>.barra.arriba { background: #0e0e0e !important; }</style></noscript>
+    <link rel="preload" href={gGrande.src} as="image" type="image/avif" media="(min-width: 900.1px)" />
+    <link rel="preload" href={gChica.src} as="image" type="image/avif" media="(max-width: 900px)" />
+    <noscript><style>.cuadro picture { display: block !important; } .intro { opacity: 1 !important; } .barra.arriba { background: #0e0e0e !important; }</style></noscript>
   </head>
   <body>
     <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -92,7 +95,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     </header>
 
     <main id="contenido">
-      <Apertura demo={DEMO} />
+      <Gioconda demo={DEMO} />
 
       <section class="problema tramo" id="problema" aria-labelledby="problema-t">
         <div class="wrap">
@@ -119,6 +122,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
       <Escena demo={DEMO} />
       <Acciones demo={DEMO} />
       <Arquitectura />
+      <Documentos />
 
       <section class="cierre su-nero" id="probar" aria-labelledby="cierre-t">
         <picture>
@@ -134,7 +138,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
           <p class="equipo">
             Lo hicieron <a href="https://juferoga.pro" rel="noopener">Juan Felipe Rodríguez</a> (<a href="https://github.com/Juferoga" rel="noopener" aria-label="GitHub de Juan Felipe Rodríguez">GitHub</a>) y
             <a href="https://carlosmora.page" rel="noopener">Carlos Mora</a> (<a href="https://github.com/Fozzy3" rel="noopener" aria-label="GitHub de Carlos Mora">GitHub</a>), equipo KUPO de Lumak, en el GovTech Hackathon 2026, para el <a href={RETO} rel="noopener">reto Reconstrucción</a>.
-            Licencia GPL 2 o posterior. {REPO ? <a href={REPO} rel="noopener">Mira el código en GitHub</a> : 'El repositorio todavía es privado.'}
+            Licencia GPL 2 o posterior. <a href={REPO} rel="noopener">Mira el código en GitHub</a>.
           </p>
         </div>
       </section>
@@ -210,12 +214,14 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
 </style>
 
 <script>
-  import { barra, apertura, escena, pestanas, cupo, plano } from '../scripts/portada';
+  import { barra, apertura, escena, pestanas, cupo, casos, cadena, plano } from '../scripts/portada';
   barra();
-  apertura();
+  void apertura();
   escena();
   pestanas();
   cupo();
+  casos();
+  cadena();
   plano();
   // El ícono animado espera a que la página termine de cargar.
   addEventListener('load', () => { import('../scripts/favicon').then((m) => m.iniciarFavicon()); }, { once: true });

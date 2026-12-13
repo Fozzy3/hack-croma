@@ -214,7 +214,7 @@ make docs-serve   # http://127.0.0.1:8000, recarga al guardar
 make docs-build   # genera site/ y falla con cualquier enlace roto
 ```
 
-No se publica en GitHub Pages: con el repositorio privado, Pages exige un plan de pago. Los `.md` de `docs/` se leen igual en GitHub.
+La imagen web la compila y la publica en https://kupo.lumak.co/docs/. La guía visual está en https://kupo.lumak.co/sistema/.
 
 ## Más
 
