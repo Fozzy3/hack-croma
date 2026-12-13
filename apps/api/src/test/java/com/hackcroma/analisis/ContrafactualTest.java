@@ -141,8 +141,8 @@ class ContrafactualTest {
         Map<String, Object> r = servicio.calcular("2026-10-01");
         assertThat(((Map<?, ?>) r.get("universo")).get("contratos")).isEqualTo(1);
         assertThat(((Map<?, ?>) r.get("retenidos")).get("valor")).isEqualTo(new BigDecimal(100));
-        verify(db).list(contains("WITH c AS MATERIALIZED"), argThat((Map<String, ?> p) ->
-                p.get("ids").equals(List.of("A")) && p.get("corte").equals("2026-10-01") && p.get("sismo").equals("2026-08-10")));
+        verify(db).list(argThat((String sql) -> sql.contains("WITH c AS MATERIALIZED")
+                && sql.contains("DATE '2026-10-01'") && sql.contains("DATE '2026-08-10'") && sql.contains("'A'")), anyMap());
 
         servicio.calcular("2026-10-01");
         verify(db, times(1)).list(contains("WITH c AS MATERIALIZED"), anyMap());

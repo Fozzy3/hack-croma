@@ -99,33 +99,36 @@ public class ContrafactualService {
 
     /**
      * Una fila por contrato con una columna booleana por causa (mismo nombre que {@link Causa#clave()}), lo facturado
-     * y lo pagado hasta la fecha de corte. Los ids van en un solo IN: el resto se cruza contra esa lista.
+     * y lo pagado hasta la fecha de corte. Los ids van escritos en el SQL (validados con {@link #ID}): con parámetros el plan genérico de Postgres no ve cuántos son, recorre
+     * las tablas completas y pasa de los 15 s; con literales tarda menos de un segundo.
      */
     static final String SQL_SENALES = """
             WITH c AS MATERIALIZED (
               SELECT id_contrato, doc_proveedor, fecha_firma, valor, valor_adiciones
-              FROM core.fact_contrato WHERE id_contrato IN (:ids)
+              FROM core.fact_contrato WHERE id_contrato IN (%1$s)
             ), fac AS (
               SELECT f.id_contrato, sum(f.valor_total) AS facturado,
-                     bool_or(f.fecha_factura < CAST(:sismo AS date)) AS factura_anterior
+                     bool_or(f.fecha_factura < DATE '%2$s') AS factura_anterior
               FROM core.fact_factura f JOIN c USING (id_contrato)
-              WHERE f.fecha_factura IS NULL OR f.fecha_factura <= CAST(:corte AS date)
+              WHERE f.fecha_factura IS NULL OR f.fecha_factura <= DATE '%3$s'
               GROUP BY 1
             ), pag AS (
               SELECT p.id_contrato,
-                     sum(p.valor_total) FILTER (WHERE p.fecha_pago <= CAST(:corte AS date)) AS pagado,
-                     min(p.fecha_pago) FILTER (WHERE p.fecha_pago <= CAST(:corte AS date)) AS primer_pago,
+                     sum(p.valor_total) FILTER (WHERE p.fecha_pago <= DATE '%3$s') AS pagado,
+                     min(p.fecha_pago) FILTER (WHERE p.fecha_pago <= DATE '%3$s') AS primer_pago,
                      bool_or(p.cufe IN (SELECT cufe FROM mart.v_cufe_duplicado)) AS cufe_duplicado
               FROM core.fact_pago p JOIN c USING (id_contrato)
-              WHERE p.fecha_emision IS NULL OR p.fecha_emision <= CAST(:corte AS date)
+              WHERE p.fecha_emision IS NULL OR p.fecha_emision <= DATE '%3$s'
               GROUP BY 1
             ), dir AS MATERIALIZED (
               SELECT DISTINCT unnest(nits) AS nit FROM mart.v_direccion_repetida
+            ), atip AS MATERIALIZED (
+              SELECT DISTINCT a.id_contrato FROM mart.v_precio_atipico a JOIN c USING (id_contrato)
             ), fdup AS MATERIALIZED (
               SELECT DISTINCT unnest(ids_contrato) AS id_contrato FROM mart.v_factura_duplicada
             )
             SELECT c.id_contrato,
-                   c.id_contrato IN (SELECT id_contrato FROM mart.v_precio_atipico) AS precio_atipico,
+                   c.id_contrato IN (SELECT id_contrato FROM atip) AS precio_atipico,
                    coalesce(p.fecha_matricula > c.fecha_firma - INTERVAL '6 months', false) AS empresa_reciente,
                    coalesce(c.doc_proveedor IN (SELECT nit FROM dir), false) AS direccion_repetida,
                    EXISTS (SELECT 1 FROM core.fact_multa m
@@ -199,8 +202,7 @@ public class ContrafactualService {
                 })
                 .toList();
         List<Map<String, Object>> senales = base.isEmpty() ? List.of()
-                : db.list(SQL_SENALES, Map.of("ids", base.stream().map(c -> c.get("id_contrato")).distinct().toList(),
-                        "corte", corte.toString(), "sismo", SISMO.toString()));
+                : db.list(SQL_SENALES.formatted(literales(base), SISMO, corte), Map.of());
         Map<String, Object> out = resumir(base, senales, corte);
         out.put("fuentes", db.list("SELECT tabla, fuente, fecha_corte FROM core.corte WHERE tabla IN (:t)",
                 Map.of("t", List.of("fact_contrato", "fact_factura", "fact_pago", "fact_multa", "dim_proveedor"))));
@@ -364,5 +366,15 @@ public class ContrafactualService {
         }
         String s = Objects.toString(iso);
         return s.length() < 10 ? null : LocalDate.parse(s.substring(0, 10));
+    }
+
+    /** Formato de un id de contrato de SECOP: solo esto se escribe dentro del SQL. */
+    static final java.util.regex.Pattern ID = java.util.regex.Pattern.compile("[A-Za-z0-9._-]{1,64}");
+
+    static String literales(List<Map<String, Object>> base) {
+        return base.stream().map(c -> String.valueOf(c.get("id_contrato"))).distinct()
+                .filter(id -> ID.matcher(id).matches())
+                .map(id -> "'" + id + "'")
+                .collect(java.util.stream.Collectors.joining(","));
     }
 }
