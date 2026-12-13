@@ -147,7 +147,7 @@ La interfaz es un *monolito renacentista*: blanco y negro, esquinas rectas y bor
 
 ## Qué tan probado está
 
-- 502 pruebas en la API y 276 en la web. Incluyen contratos simultáneos sobre el mismo rubro.
+- Más de 500 pruebas en la API y 300 en la web. Incluyen contratos simultáneos sobre el mismo rubro.
 - 10.000 operaciones al azar sin que se rompiera ninguna regla de dinero ([cómo](docs/blindaje.md)).
 - Un [agente atacante](docs/red-team.md) lanzó 500 intentos de fraude: 231 bloqueados, 172 retenidos y **97 pasaron**. Esos huecos, como partir una compra o copiar una justificación, quedan en una cola con una regla propuesta para cerrarlos.
 

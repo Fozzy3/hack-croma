@@ -9,7 +9,7 @@ import java.util.List;
  */
 public final class Documento {
 
-    private static final String RAYA = "______________________________";
+    private static final String RAYA = "________________________";
 
     private Documento() {
     }

@@ -10,11 +10,8 @@ const acciones = [
   { id: 'mapa', nombre: 'Ver dónde falta ayuda', ruta: '/geo', enlace: 'Abrir el mapa' },
   { id: 'ataque', nombre: 'Intentar cobrar con trampa', ruta: '/ataca', enlace: 'Correr los cinco fraudes' },
   { id: 'auditoria', nombre: 'Comprobar los registros', ruta: '/cadena', enlace: 'Abrir la auditoría' },
-  // RUTAS DE ACCIÓN CIUDADANA: cuando /ciudadania esté en producción, quita el comentario de esta línea y el de
-  // su muestra (busca «ciudadania» más abajo). No hay que tocar nada más.
-  // { id: 'ciudadania', nombre: 'Preparar una petición, una veeduría o una tutela', ruta: '/ciudadania', enlace: 'Ver las rutas' },
+  { id: 'ciudadania', nombre: 'Reclamar si la ayuda no llegó', ruta: '/ciudadania', enlace: 'Abrir un caso' },
 ];
-const hay = (id: string) => acciones.some((a) => a.id === id);
 // Recorrido de Agua del README, en millones.
 const cupo = [
   { boton: 'Como está', tope: 300, asignado: 280, pide: 0, mal: false, titulo: 'Quedan $20 M', nota: 'Agua tiene el 30 % de $1.000 M.' },
@@ -91,14 +88,15 @@ const cupo = [
                 <p>Cada bloque guarda la huella del anterior. Si alguien cambia uno viejo, la cuenta deja de dar y se ve en cuál.</p>
               </div>
             )}
-            {/* Muestra de las rutas ciudadanas. Solo sale si «ciudadania» está en la lista de arriba.
-                Antes de activarla, compara los textos con la pantalla /ciudadania. */}
-            {a.id === 'ciudadania' && hay('ciudadania') && (
+            {a.id === 'ciudadania' && (
               <div class="empresas">
                 <div>
-                  <h3>La familia dijo que no le llegó</h3>
-                  <p class="estado mal">Pago detenido</p>
-                  <ul><li>Petición a la entidad que contrató.</li><li>Veeduría ciudadana sobre el contrato.</li><li>Tutela, si hay un derecho en riesgo.</li></ul>
+                  <h3>Su caso es KC-4359-8841</h3>
+                  <p>El borrador está listo. Nadie lo ha presentado: léalo, autorícelo y llévelo usted a la entidad.</p>
+                </div>
+                <div>
+                  <h3>Tres caminos para elegir</h3>
+                  <ul><li>Derecho de petición: la entidad tiene que responder.</li><li>Veeduría ciudadana: varias personas vigilan la entrega y el gasto.</li><li>Acción de tutela: un juez protege un derecho fundamental.</li></ul>
                 </div>
               </div>
             )}

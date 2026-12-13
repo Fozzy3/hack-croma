@@ -40,14 +40,14 @@
       <div class="fuera">
         <i class="hilo hilo--sale" style="--n: 4" aria-hidden="true"></i>
         <p><b>Datos abiertos</b> SECOP I y II, RUES, SIIF, Tienda Virtual, UNGRD y APC. Solo lectura.</p>
-        <p><b>Otros servicios</b> Google y OpenStreetMap.</p>
+        <p><b>Otros servicios</b> Google, OpenStreetMap y DigiCert, que sella la hora del registro.</p>
         <p><b>Solo si se configuran</b> Croma (DIAN, RUES, Procuraduría), DeepInfra, ElevenLabs y Telegram.</p>
       </div>
       <figcaption class="sr-only">
         Diagrama de KUPO en producción. Las personas entran por el navegador; la extensión de Chrome y los agentes de IA consultan la misma API.
         Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Un proxy Caddy termina el TLS y pasa la petición a otro Caddy,
         que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google, la petición va a la API de datos reales y a su base;
-        con la demo, va a la API de la demo y a la suya. Las dos API son la misma imagen. En cada base hay un registro verificable: cada movimiento guarda la huella del anterior.
+        con la demo, va a la API de la demo y a la suya. Las dos API son la misma imagen. En cada base hay un registro verificable: cada movimiento guarda la huella del anterior y DigiCert sella la hora.
       </figcaption>
     </figure>
 
@@ -59,7 +59,7 @@
       </div>
       <details class="ficha" open data-ficha><summary>Tecnologías y pruebas</summary><dl>
         <div><dt>Hecho con</dt><dd>Angular 22, Astro 7, Java 25, Spring Boot 4, PostgreSQL 18, PostGIS, Caddy, Docker Compose y GitHub Actions.</dd></div>
-        <div><dt>Probado con</dt><dd>502 pruebas en la API y 276 en la web. Un agente atacante lanzó 500 intentos de fraude: 231 bloqueados, 172 retenidos y 97 pasaron. Cada hueco quedó con una regla propuesta.</dd></div>
+        <div><dt>Probado con</dt><dd>Más de 500 pruebas en la API y 300 en la web. Un agente atacante lanzó 500 intentos de fraude: 231 bloqueados, 172 retenidos y 97 pasaron. Cada hueco quedó con una regla propuesta.</dd></div>
       </dl></details>
     </div>
   </div>

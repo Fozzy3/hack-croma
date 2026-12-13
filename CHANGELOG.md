@@ -2,6 +2,11 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.0 · 2026-12-13
+
+- Portada pública nueva: cuenta un pago de la demo que se frena, deja probar las reglas y muestra la arquitectura. Baja de 1.583 a 125 KB en el celular ([decisión](docs/decision-landing.md)).
+- La portada muestra las tres rutas para reclamar cuando la ayuda no llegó.
+
 ## 0.3.0 · 2026-12-13
 
 ### Agregado
@@ -21,7 +26,6 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 - Agente atacante en `/ataca`: cada noche cientos de fraudes generados con una semilla corren en simulacros que se revierten; lo que pasa va a una cola con la regla propuesta para el supervisor ([detalle](docs/red-team.md)).
 - Cobertura de pruebas, análisis de seguridad e imágenes firmadas.
 
-- Portada pública nueva: cuenta un pago de la demo que se frena, deja probar las reglas y muestra la arquitectura. Baja de 1.583 a 125 KB en el celular ([decisión](docs/decision-landing.md)).
 - Portada con las etapas del gasto: comprar, entregar, pagar y rendir cuentas. Se elige un contrato y cada etapa dice en qué va.
 - «Ayuda» explica la pantalla abierta, quién hace cada paso y las dudas comunes. La introducción se rehízo.
 - Una página por contrato: factura, recibido, llamada, pago y auditoría en un solo recorrido, con el paso que sigue abierto y el cargo que lo hace. La lista de contratos muestra el avance de cada uno.

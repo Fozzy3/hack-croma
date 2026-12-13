@@ -166,6 +166,7 @@ nav:
   - Diseño:
       - Arquitectura: arquitectura.md
       - Quién hace qué dónde: tres-w.md
+      - Portada pública: decision-landing.md
   - API y datos:
       - Endpoints: api.md
       - Operación de la API: api-operacion.md
