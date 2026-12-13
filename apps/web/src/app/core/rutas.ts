@@ -2,11 +2,13 @@ import { interpretar } from './respuesta.ts';
 
 /** La conversación después de «no llegó»: la voz y la pantalla mueven el mismo estado. */
 export type Ruta = 'peticion' | 'veeduria' | 'tutela';
-export type Paso = 'oferta' | 'urgente' | 'elegir' | 'consentir' | 'abrir' | 'persona' | 'fin' | 'pausa';
+export type Paso = 'oferta' | 'urgente' | 'colectivo' | 'elegir' | 'consentir' | 'abrir' | 'persona' | 'fin' | 'pausa';
 
 export interface Estado {
   paso: Paso;
   urgente: boolean;
+  /** Les pasó a varias familias. */
+  colectivo?: boolean;
   ruta: Ruta | null;
   /** Veces seguidas que no se oyó o no se entendió. A la segunda, la voz calla y quedan los botones. */
   fallos: number;
@@ -20,7 +22,7 @@ export const INICIO: Estado = { paso: 'oferta', urgente: false, ruta: null, fall
 export const NOMBRES: Record<Ruta, string> = { peticion: 'derecho de petición', veeduria: 'veeduría ciudadana', tutela: 'acción de tutela' };
 
 /** Igual que en el servidor (Ruta.aconsejar): la tutela nunca es el primer paso automático. */
-export const recomendada = (e: Pick<Estado, 'urgente'>): Ruta => (e.urgente ? 'tutela' : 'peticion');
+export const recomendada = (e: Pick<Estado, 'urgente' | 'colectivo'>): Ruta => (e.urgente ? 'tutela' : e.colectivo ? 'veeduria' : 'peticion');
 
 const limpio = (frase: string) => frase.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -49,6 +51,15 @@ function hayUrgencia(frase: string): boolean | null {
   return dicho === 'si' ? true : dicho === 'no' ? false : null;
 }
 
+/** «A los vecinos tampoco» es un sí: les pasó a varias familias. Si no sabe, se sigue como si fuera solo la suya. */
+function lesPasoAVarias(frase: string): boolean | null {
+  const texto = limpio(frase).trim();
+  if (/\b(solo|nadie mas)\b/.test(texto)) return false;
+  if (/^si\b|\btampoco\b|\bvari[ao]s\b|\btod[ao]s\b|\bvecin[ao]s?\b|\bmuch[ao]s\b/.test(texto)) return true;
+  const dicho = interpretar(frase);
+  return dicho === 'si' ? true : dicho === 'no' || dicho === 'no_sabe' ? false : null;
+}
+
 /** Lo siguiente según lo que dijo la persona. Nunca elige por ella: lo que no se entiende se vuelve a preguntar. */
 export function avanzar(e: Estado, frase: string): Estado {
   const a = (cambio: Partial<Estado>): Estado => ({ ...e, fallos: 0, silencio: false, ...cambio });
@@ -63,7 +74,12 @@ export function avanzar(e: Estado, frase: string): Estado {
       break;
     case 'urgente': {
       const urgente = hayUrgencia(frase);
-      if (urgente !== null) return a({ paso: 'elegir', urgente });
+      if (urgente !== null) return a({ paso: urgente ? 'elegir' : 'colectivo', urgente });
+      break;
+    }
+    case 'colectivo': {
+      const colectivo = lesPasoAVarias(frase);
+      if (colectivo !== null) return a({ paso: 'elegir', colectivo });
       break;
     }
     case 'elegir':
@@ -91,11 +107,13 @@ export function guion(e: Estado): string {
       return antes + 'Lamento que no le haya llegado completa. Puedo explicarle qué puede hacer. ¿Quiere que le cuente?';
     case 'urgente':
       return antes + '¿Hay ahora un riesgo urgente para la vida, la salud, la comida o el techo de su familia?';
+    case 'colectivo':
+      return antes + '¿Les pasó lo mismo a otras familias?';
     case 'elegir':
       return antes + (e.urgente ? 'Si hay peligro ahora, cuelgue y llame al uno dos tres. ' : '')
         + 'Hay tres caminos. Derecho de petición: le pide una respuesta a la entidad. Veeduría: varias personas vigilan la entrega y el gasto. '
         + 'Tutela: le pide a un juez que proteja un derecho fundamental. '
-        + (e.urgente ? 'Por la urgencia, le recomiendo la tutela. ' : 'Le recomiendo empezar por la petición: es gratis y obliga a la entidad a responder. ')
+        + (e.urgente ? 'Por la urgencia, le recomiendo la tutela. ' : e.colectivo ? 'Como les pasó a varias familias, le recomiendo la veeduría. ' : 'Le recomiendo empezar por la petición: es gratis y obliga a la entidad a responder. ')
         + '¿Cuál prefiere?';
     case 'consentir':
       return antes + `Eligió ${NOMBRES[e.ruta!]}. Para abrir su caso guardo su elección y lo que contó de la entrega. `

@@ -2,6 +2,10 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.2 · 2026-12-13
+
+- Las rutas ciudadanas preguntan si les pasó a otras familias; si es así, recomiendan la veeduría.
+
 ## 0.4.1 · 2026-12-13
 
 - `GET /ocds`: contratos y pagos en OCDS 1.1, el estándar de contratación abierta ([viabilidad](docs/viabilidad.md)).

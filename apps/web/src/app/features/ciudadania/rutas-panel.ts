@@ -53,7 +53,14 @@ import { Ciudadania, Orientacion, PIDE } from './ciudadania';
               <p>Para la vida, la salud, la comida o el techo de su familia.</p>
               <div class="botones">
                 <button type="button" class="ghost" (click)="c.tocar({ paso: 'elegir', urgente: true })">Sí</button>
-                <button type="button" class="ghost" (click)="c.tocar({ paso: 'elegir', urgente: false })">No</button>
+                <button type="button" class="ghost" (click)="c.tocar({ paso: entrega.vencida ? 'elegir' : 'colectivo', urgente: false })">No</button>
+              </div>
+            }
+            @case ('colectivo') {
+              <h2 id="t-rutas">¿Les pasó lo mismo a otras familias?</h2>
+              <div class="botones">
+                <button type="button" class="ghost" (click)="c.tocar({ paso: 'elegir', colectivo: true })">Sí, a varias</button>
+                <button type="button" class="ghost" (click)="c.tocar({ paso: 'elegir', colectivo: false })">No, solo a mí</button>
               </div>
             }
             @case ('elegir') {
@@ -138,7 +145,7 @@ export class RutasPanel {
   });
   readonly nombre = computed(() => this.guia()?.rutas.find((r) => r.codigo === this.c.estado().ruta)?.nombre ?? 'Su caso');
   readonly pide = computed(() => this.c.pide() || PIDE[this.c.estado().ruta ?? 'peticion']);
-  private readonly llave = computed(() => (this.c.estado().urgente ? 'urgente' : this.c.entrega()?.vencida ? 'vencida' : 'false'));
+  private readonly llave = computed(() => (this.c.estado().urgente ? 'urgente' : this.c.entrega()?.vencida ? 'vencida' : this.c.estado().colectivo ? 'colectivo' : 'false'));
   private readonly pedidas = new Set<string>();
 
   private async pedir(llave: string): Promise<void> {

@@ -29,7 +29,7 @@ const orientacion = (recomendada = 'peticion') => ({
   rutas: [ruta('peticion', 'Derecho de petición'), ruta('veeduria', 'Veeduría ciudadana'), ruta('tutela', 'Acción de tutela')],
   personas: [{ nombre: 'Defensoría del Pueblo', telefono: '01 8000 914 814', cuando: 'Orientación gratis.' }],
 });
-const guia = { 'GET /ciudadania/rutas': (p: Pedido) => orientacion(p.params['urgente'] ? 'tutela' : 'peticion') };
+const guia = { 'GET /ciudadania/rutas': (p: Pedido) => orientacion(p.params['urgente'] ? 'tutela' : p.params['colectivo'] ? 'veeduria' : 'peticion') };
 const cuenta = { ayudas: [{ id: 3, item: 'Tanques', unidad: 'unidades', municipio: 'Pereira', entidad: 'Alcaldía', etapa: 'pagada', respuesta: 'no' }], novedades: [], casos: [caso()] };
 
 beforeEach(() => {
@@ -52,7 +52,7 @@ describe('la llamada sigue con las rutas', () => {
   };
 
   it('no le llegó, elige veeduría, autoriza y oye el número del caso', async () => {
-    const m = await llamar(['sí', 'ninguna', 'sí', 'sí', 'no', 'la veeduría', 'sí']);
+    const m = await llamar(['sí', 'ninguna', 'sí', 'sí', 'no', 'no', 'la veeduría', 'sí']);
     const [enviado] = m.api.enviados('/ciudadania/casos');
     expect(enviado.cuerpo).toMatchObject({ ruta: 'veeduria', ayudaId: 3, urgente: false, consentimiento: true });
     expect((enviado.cuerpo as { hechos: string }).hechos).toContain('no me llegó «Tanques»');
@@ -61,13 +61,13 @@ describe('la llamada sigue con las rutas', () => {
   });
 
   it('si contestó el agente de ElevenLabs y no le llegó, el celular sigue con las rutas', async () => {
-    const m = await llamar(['sí', 'no', 'la veeduría', 'sí'], { 'GET /llamadas/entrante': { ...entrante, agente: 'a1' } });
+    const m = await llamar(['sí', 'no', 'no', 'la veeduría', 'sí'], { 'GET /llamadas/entrante': { ...entrante, agente: 'a1' } });
     expect(m.voz.dicho[0]).toContain('qué puede hacer');
     expect(m.api.enviados('/ciudadania/casos').map((p) => (p.cuerpo as { ruta: string }).ruta)).toEqual(['veeduria']);
   });
 
   it('si no autoriza, no se abre ningún caso ni se gasta el pase', async () => {
-    const m = await llamar(['sí', 'ninguna', 'sí', 'sí', 'no', 'petición', 'no']);
+    const m = await llamar(['sí', 'ninguna', 'sí', 'sí', 'no', 'no', 'petición', 'no']);
     expect(m.api.enviados('/ciudadania/entrar')).toEqual([]);
     expect(m.api.enviados('/ciudadania/casos')).toEqual([]);
   });
@@ -79,7 +79,7 @@ describe('la llamada sigue con las rutas', () => {
   });
 
   it('si el caso no se abre, la voz lo dice', async () => {
-    const m = await llamar(['sí', 'ninguna', 'sí', 'sí', 'no', 'petición', 'sí'], { 'POST /ciudadania/casos': falla(500) });
+    const m = await llamar(['sí', 'ninguna', 'sí', 'sí', 'no', 'no', 'petición', 'sí'], { 'POST /ciudadania/casos': falla(500) });
     expect(m.voz.dicho.at(-1)).toContain('No pude abrir el caso');
   });
 
@@ -102,6 +102,7 @@ describe('las rutas en la pantalla', () => {
     const m = await abrir();
     await tocar(m, 'Ver qué puedo hacer');
     await tocar(m, 'No');
+    await tocar(m, 'No, solo a mí');
     expect(texto(m.el.querySelector('.consejo')?.parentElement)).toContain('Derecho de petición');
     TestBed.inject(Ciudadania).tocar({ paso: 'elegir', urgente: true });
     await asentar(m.f);
@@ -109,6 +110,12 @@ describe('las rutas en la pantalla', () => {
     expect(texto(m.el.querySelector('.consejo')?.parentElement)).toContain('Acción de tutela');
     expect(texto(m.el)).toContain('no reemplaza a un abogado');
     expect(await accesibilidad(m.el)).toEqual([]);
+  });
+
+  it('si les pasó a varias familias recomienda la veeduría', async () => {
+    const m = await abrir();
+    for (const b of ['Ver qué puedo hacer', 'No', 'Sí, a varias']) await tocar(m, b);
+    expect(texto(m.el.querySelector('.consejo')?.parentElement)).toContain('Veeduría ciudadana');
   });
 
   it('si la voz no entendió la urgencia, la pantalla la vuelve a preguntar', async () => {
@@ -122,7 +129,7 @@ describe('las rutas en la pantalla', () => {
   it('si falla después de entrar, reintenta sin volver a gastar el pase', async () => {
     let falla1 = true;
     const m = await abrir({ 'POST /ciudadania/casos': () => (falla1 ? falla(503, { error: 'caída' }) : caso()) });
-    for (const b of ['Ver qué puedo hacer', 'No', 'Elegir derecho de petición']) await tocar(m, b);
+    for (const b of ['Ver qué puedo hacer', 'No', 'No, solo a mí', 'Elegir derecho de petición']) await tocar(m, b);
     m.el.querySelector<HTMLInputElement>('[name=acepto]')!.checked = true;
     await tocar(m, 'Abrir mi caso');
     expect(texto(m.el.querySelector('[role=alert]'))).toContain('No se abrió el caso');
@@ -149,7 +156,7 @@ describe('la página de la persona', () => {
     localStorage.setItem(CLAVE_CIUDADANO, 'c1');
     const m = await montar(CiudadaniaPage, { rutas: { ...guia, 'GET /modo': { modo: 'demo' }, 'GET /ciudadania/yo': { ...cuenta, casos: [] }, 'POST /ciudadania/casos': caso() } });
     await asentar(m.f);
-    for (const b of [/No me llegó completa/, 'No', 'Elegir derecho de petición']) await tocar(m, b);
+    for (const b of [/No me llegó completa/, 'No', 'No, solo a mí', 'Elegir derecho de petición']) await tocar(m, b);
     m.el.querySelector<HTMLInputElement>('[name=acepto]')!.checked = true;
     await tocar(m, 'Abrir mi caso');
     expect(texto(m.el.querySelector('#t-caso'))).toContain('KC-4821-0937');

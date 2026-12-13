@@ -7,18 +7,29 @@ import { INICIO, avanzar, casoAbierto, guion, rutaDicha } from './rutas.ts';
 const hablar = (...frases) => frases.reduce(avanzar, INICIO);
 
 test('de «sí» al consentimiento, con la ruta que eligió la persona', () => {
-  const e = hablar('sí, cuénteme', 'no', 'la veeduría');
+  const e = hablar('sí, cuénteme', 'no', 'no', 'la veeduría');
   assert.deepEqual([e.paso, e.ruta, e.urgente], ['consentir', 'veeduria', false]);
   assert.match(guion(e), /Eligió veeduría ciudadana.*¿Me autoriza\?/);
   assert.equal(avanzar(e, 'sí').paso, 'abrir');
 });
 
 test('la tutela solo se recomienda si hay urgencia, y primero el 123', () => {
-  assert.match(guion(hablar('sí', 'no')), /recomiendo empezar por la petición/);
+  assert.match(guion(hablar('sí', 'no', 'no')), /recomiendo empezar por la petición/);
   const urgente = hablar('sí', 'sí, no tenemos comida');
   assert.equal(urgente.paso, 'elegir');
   assert.match(guion(urgente), /uno dos tres.*recomiendo la tutela/);
   assert.equal(avanzar(urgente, 'la que me recomienda').ruta, 'tutela');
+});
+
+test('si les pasó a varias familias recomienda la veeduría; con urgencia ni lo pregunta', () => {
+  for (const frase of ['sí', 'a los vecinos tampoco les llegó', 'a varias', 'sí, a nadie le llegó']) {
+    const e = hablar('sí', 'no', frase);
+    assert.deepEqual([e.paso, e.colectivo], ['elegir', true], frase);
+    assert.match(guion(e), /recomiendo la veeduría/);
+    assert.equal(avanzar(e, 'la que me recomienda').ruta, 'veeduria');
+  }
+  for (const frase of ['no', 'no sé', 'solo a mí', 'a nadie más']) assert.equal(hablar('sí', 'no', frase).colectivo, false, frase);
+  assert.equal(hablar('sí', 'sí').paso, 'elegir');
 });
 
 test('la urgencia se entiende aunque la frase traiga un «no»', () => {
@@ -27,10 +38,10 @@ test('la urgencia se entiende aunque la frase traiga un «no»', () => {
 });
 
 test('silencio o ruido: repite una vez, luego deja los botones y nunca elige solo', () => {
-  const callado = avanzar(hablar('sí', 'no'), '');
+  const callado = avanzar(hablar('sí', 'no', 'no'), '');
   assert.match(guion(callado), /^No le escuché/);
   assert.equal(avanzar(callado, '').paso, 'pausa');
-  const confuso = avanzar(hablar('sí', 'no'), 'petición o tutela');
+  const confuso = avanzar(hablar('sí', 'no', 'no'), 'petición o tutela');
   assert.match(guion(confuso), /^No le entendí/);
   assert.equal(confuso.ruta, null);
 });
@@ -38,18 +49,19 @@ test('silencio o ruido: repite una vez, luego deja los botones y nunca elige sol
 test('si la voz se rinde, la pantalla sigue en esa misma pregunta: la urgencia no se salta', () => {
   assert.equal(hablar('', '').pausaEn, 'oferta');
   assert.equal(hablar('sí', '', '').pausaEn, 'urgente');
-  assert.equal(hablar('sí', 'no', '', '').pausaEn, 'elegir');
+  assert.equal(hablar('sí', 'no', '', '').pausaEn, 'colectivo');
+  assert.equal(hablar('sí', 'no', 'no', '', '').pausaEn, 'elegir');
 });
 
 test('puede cambiar de opinión antes de autorizar', () => {
-  const e = hablar('sí', 'no', 'petición');
+  const e = hablar('sí', 'no', 'no', 'petición');
   assert.equal(avanzar(e, 'mejor la tutela').ruta, 'tutela');
   assert.equal(avanzar(e, 'quiero otra').paso, 'elegir');
   assert.equal(avanzar(e, 'no').paso, 'fin');
 });
 
 test('en cualquier momento puede pedir una persona', () => {
-  for (const frases of [[], ['sí'], ['sí', 'no'], ['sí', 'no', 'tutela']]) {
+  for (const frases of [[], ['sí'], ['sí', 'no'], ['sí', 'no', 'no'], ['sí', 'no', 'no', 'tutela']]) {
     assert.equal(avanzar(hablar(...frases), 'quiero hablar con una persona').paso, 'persona');
   }
   assert.match(guion(hablar('con alguien por favor')), /Defensoría/);
