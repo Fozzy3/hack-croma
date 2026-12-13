@@ -37,7 +37,7 @@ Ruta [`/facturas`](https://kupo.lumak.co/demo?rd=/facturas).
 
 Reúne todas las facturas. Cada una muestra la consulta a la DIAN, el contrato, el valor y su estado. Las pestañas **Respuestas de las familias** y **A quién se llama** muestran, por ronda, lo esperado contra lo reportado y el sorteo verificable de a quién llamar. El sorteo es una recomendación que cualquiera puede repetir: no lanza llamadas ni impide lanzarlas, y para pagar la llamada sigue siendo obligatoria. Cómo funciona la llamada: [La llamada](../llamada.md).
 
-Si la DIAN no responde, por ejemplo con datos reales y sin `CROMA_API_KEY`, la factura queda **sin verificar**: se registra con la alerta `dian_sin_verificar` y no se paga hasta que la DIAN conteste. KUPO no inventa la respuesta.
+Si la DIAN no responde, por ejemplo con datos reales y sin `CROMA_API_KEY`, la factura queda **sin verificar**: se registra con la alerta `dian_sin_verificar` y no se paga hasta que el supervisor la apruebe y escriba por qué. La auditoría del pago dice que no se verificó en la DIAN. KUPO no inventa la respuesta.
 
 ## Alertas
 

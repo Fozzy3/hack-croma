@@ -55,7 +55,7 @@ La **Historia** del caso lista lo que se ha hecho, con fecha. Los estados y el d
 
 Si el supervisor lanza la ronda de llamadas y la persona contesta que no recibió o recibió menos, la misma llamada ofrece explicar las opciones. Se puede hablar o tocar los botones: la voz y la pantalla mueven el mismo estado. Al final, la llamada abre el caso y deja un enlace al borrador en `/ciudadania`.
 
-La ronda solo existe en la demo y no se ha probado con un teléfono real ([Qué es simulado](../simulado.md)).
+La llamada suena en el navegador y no se ha probado con un teléfono real ([Qué es simulado](../simulado.md)).
 
 ## Borrar los datos
 

@@ -2,6 +2,12 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.4 · 2026-12-13
+
+- Con datos reales ya se puede completar el pago, entre tres personas con cargos distintos. Suena una sola llamada en vivo, sin respuestas simuladas.
+- Si la DIAN no responde, el supervisor puede aprobar la factura con un motivo escrito; la auditoría del pago lo dice. Un endoso, un reclamo o una anulación siguen frenando el pago.
+- Con datos reales, cada paso dice a qué cargo le toca en vez de ofrecer cambiar de cargo.
+
 ## 0.4.3 · 2026-12-13
 
 - El humo de la portada A y de `/ingresar` vuelve a la versión de su autor; la mejora para equipos sin tarjeta gráfica queda como propuesta.

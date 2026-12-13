@@ -76,7 +76,7 @@ Con `CROMA_API_KEY` en el `.env` del back (nunca en la web), la API consulta en 
 
 | Consulta | Uso | Si falla o tarda |
 |---|---|---|
-| `POST /co/dian/electronic-document/v1` (CUFE + NIT del emisor, sin caché) | Al registrar la factura y otra vez antes de pagarla | Al registrar: alerta `dian_sin_verificar`, el pago queda retenido. Al pagar: F5, no se paga |
+| `POST /co/dian/electronic-document/v1` (CUFE + NIT del emisor, sin caché) | Al registrar la factura y otra vez antes de pagarla | Al registrar: alerta `dian_sin_verificar`, el pago queda retenido. Al pagar: F5, salvo que el supervisor haya liberado esa alerta |
 | `POST /co/rues/entity-by-nit/v1` | Matrícula, solo si el warehouse no la tiene (`core.dim_proveedor.fecha_matricula` va primero) | Se omite; si ninguna fuente responde, `sin_verificar` |
 | `POST /co/rues/entity-by-nit/v1` (la misma consulta y caché) | Red de proveedores (`GET /analisis/red`): representantes, socios, teléfono, CIIU y dirección, convertidos en huella al leer. En vivo solo la raíz y 5 vecinas | Se omite; la red sigue con el warehouse y lo declarado |
 | `POST /co/procuraduria/disciplinary-records/v1` (`document_type: NIT`) | Antecedentes: con registros, alerta `antecedentes_procuraduria` y el proveedor a revisión | Se omite |

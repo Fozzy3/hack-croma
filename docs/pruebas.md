@@ -47,7 +47,7 @@ Esos 97 son huecos reales de las reglas: partir una compra bajo el tope, justifi
 
 ## Qué no se probó
 
-- **Con familias reales.** La llamada usa cuatro respuestas simuladas y una en vivo. Con datos reales no hay ronda, y por eso hoy no se puede pagar ([Qué es simulado](simulado.md)).
+- **Con familias reales.** La llamada usa cuatro respuestas simuladas y una en vivo. Con datos reales suena una sola llamada y la contesta una persona en el navegador: `PagoRealTest` recorre ese pago con tres correos ([Qué es simulado](simulado.md)).
 - **Integraciones en condiciones reales.** La consulta en vivo de la DIAN por Croma está programada, pero no se probó con una factura real. Telegram y ElevenLabs también están programados y falta probarlos. La llamada a la autoridad de sellado real (DigiCert por defecto), `TsaRealTest`, solo corre a mano con `SELLO_TSA_REAL=1`; en producción se comprobó el 13 de diciembre de 2026.
 - **Ciudadanía con una persona real.** Las pruebas cubren quién ve qué, la autorización con huella y el borrado. No hay prueba de una llamada real que termine en un caso, ni de un caso presentado ante una entidad.
 - **El navegador de punta a punta.** No hay pruebas con un navegador real que recorran la web contra la API en CI. Las pantallas se prueban con el runner de Angular.

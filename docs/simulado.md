@@ -10,9 +10,9 @@ La demo muestra el ciclo completo, pero varias piezas son de mentira o están pr
 | --- | --- | --- |
 | Actores, proveedores, contratos y facturas | Ficticios. Los NIT empiezan por 999… | Salen de SECOP II y del RUES, cargados por el servicio `real` |
 | Contratos de SECOP del mapa y de la máquina del tiempo | **Reales** | Los mismos |
-| Consulta a la DIAN | Simulada, y las facturas se marcan «DIAN (simulada)» | En vivo por Croma si hay `CROMA_API_KEY`. Sin ella, o con un NIT 999…, no se inventa nada: la factura queda **sin verificar** (alerta `dian_sin_verificar`) y no se paga hasta que la DIAN responda |
+| Consulta a la DIAN | Simulada, y las facturas se marcan «DIAN (simulada)» | En vivo por Croma si hay `CROMA_API_KEY`. Sin ella, o con un NIT 999…, no se inventa nada: la factura queda **sin verificar** (alerta `dian_sin_verificar`) y solo se paga si la DIAN responde o si el supervisor la aprueba y escribe por qué |
 | Registro oficial del proveedor (RUES, SECOP) | Simulado, y las alertas lo dicen: «registro simulado» | En vivo si hay bodega y Croma |
-| Llamada a las familias | Por ronda, cuatro respuestas simuladas y una en vivo, en el celular de la misma página | No hay: responde 409 `solo_en_demo` |
+| Llamada a las familias | Por ronda, cuatro respuestas simuladas y una en vivo, en el celular de la misma página | Una sola llamada en vivo, por toda la factura. Contesta una persona en el equipo del supervisor y KUPO no comprueba quién es |
 | Cargo | Se elige en pantalla y **no autentica** | Sale del correo de la sesión |
 | Persona de ejemplo en Ciudadanía | Una persona inventada, con dos ayudas, que entra con un botón | No existe: entra quien tenga sesión de Google, con sus propias ayudas |
 | Entregas a hogares y reportes | Datos sintéticos, con una zona de cédulas inventadas | Empiezan vacías |
@@ -22,8 +22,8 @@ Lo que se hace en la demo no toca los datos reales: son dos APIs sobre dos bases
 
 ## Lo que falta
 
-- **Pagar con datos reales.** El pago exige la ronda de llamadas, y esa ronda solo existe en la demo. Hace falta la ronda con familias reales. Además, KUPO registra el pago; el giro lo hace la entidad en su sistema.
-- **La DIAN en vivo.** La consulta por Croma está programada, pero no se probó con una factura real. Mientras no haya `CROMA_API_KEY`, con datos reales ninguna factura se paga.
+- **Llamar a familias reales.** Con datos reales se puede aprobar y registrar el pago, pero contesta quien esté frente al equipo. Falta la lista de beneficiarios de la entidad y llamar a su teléfono. KUPO registra el pago; el giro lo hace la entidad en su sistema.
+- **La DIAN en vivo.** La consulta por Croma está programada, pero no se probó con una factura real. Sin `CROMA_API_KEY`, cada factura real necesita que el supervisor la apruebe por escrito.
 - **Telegram y ElevenLabs.** Están programados y falta probarlos en condiciones reales. Sin ElevenLabs, la llamada habla con la voz del celular y un guion fijo.
 - **Calibrar los umbrales.** Los topes de cada fase, el 30 % de sobreprecio, el ajuste por distancia y los demás son propuestas del equipo, por acordar con la entidad. Con las decisiones que sí están tomadas: [Decisiones del diferenciador](decisiones.md).
 - **Cubrir todo con la auditoría.** La huella que sella la cadena cubre once tablas. Las entregas a hogares y las cantidades que reportan las familias quedan por fuera ([Modelo de datos](modelo-datos.md#qué-protege-la-cadena)).

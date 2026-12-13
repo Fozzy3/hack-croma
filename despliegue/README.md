@@ -96,7 +96,16 @@ Quien entra con Google ve solo datos reales; solo la demo tiene datos ficticios.
 
 `GET /modo` responde `{modo, fuente, corte, soloLectura}`. La web lo lee al entrar y pone en la barra lateral «Datos reales · SECOP/RUES (corte …)» o «Demo con datos ficticios». El corte es el de `core.corte` en la bodega o, si no lo trae, la firma del contrato del sismo más reciente.
 
-En modo `real` la API rechaza con **409 `solo_en_demo`** todo lo que inventa datos: la demo sintética de entregas (`POST /beneficiarios/demo`), la llamada a las familias con respuestas simuladas (`POST /facturas/{id}/llamadas`), inscribir empresas ficticias (NIT `999…`) y guardar comparaciones de colusión con ellas. La web esconde esos botones, el tour de la demo y los ejemplos con empresas ficticias. Los simulacros (`/demo/ataques`, `/demo/reputacion`, `/demo/redteam`) siguen en los dos modos: se revierten y no tocan los datos del negocio. El agente atacante guarda el resumen de sus corridas y su cola de propuestas, y el panel las marca como simulacro.
+En modo `real` la API rechaza con **409 `solo_en_demo`** todo lo que inventa datos: la demo sintética de entregas (`POST /beneficiarios/demo`), inscribir empresas ficticias (NIT `999…`) y guardar comparaciones de colusión con ellas. La web esconde esos botones, el tour de la demo y los ejemplos con empresas ficticias. Los simulacros (`/demo/ataques`, `/demo/reputacion`, `/demo/redteam`) siguen en los dos modos: se revierten y no tocan los datos del negocio. El agente atacante guarda el resumen de sus corridas y su cola de propuestas, y el panel las marca como simulacro.
+
+**Pagar con datos reales.** Hacen falta tres correos en `CARGOS_REALES`, uno por cargo: `ordenador`, `supervisor` y `tesorero`. Tras cambiar el `.env`, `docker compose up -d api`.
+
+1. El supervisor libera la alerta de un contrato en revisión.
+2. El servicio `real` trae las facturas de SECOP II de ese contrato en la siguiente pasada (`SYNC_MINUTOS`), o el ordenador registra una.
+3. El supervisor revisa las alertas de la factura, registra el recibido y llama. Las de SECOP suelen traer `cobrada_en_secop`: ya se cobraron allá.
+4. El tesorero registra el pago.
+
+KUPO registra la aprobación y la sella; no gira dinero. La cadena no se borra: cada pago de ensayo queda en la base real.
 
 **Carga automática.** El servicio `real` (imagen `docker/real`) espera a que `api` esté sana y:
 

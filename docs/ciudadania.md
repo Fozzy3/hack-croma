@@ -32,7 +32,7 @@ Con la voz del navegador, la conversación y la pantalla mueven el mismo estado 
 | Se corta la llamada | Las opciones quedan en la pantalla de ese navegador y se retoman donde iban |
 | Pide hablar con una persona | Queda anotado para el supervisor y se le da el teléfono de la Defensoría |
 
-La ronda de llamadas solo existe en la demo, con la voz del navegador. **No se ha probado con un teléfono real.**
+La ronda de llamadas usa la voz del navegador: en la demo, con cuatro respuestas simuladas; con datos reales, una sola llamada en vivo. **No se ha probado con un teléfono real.**
 
 ## El caso
 

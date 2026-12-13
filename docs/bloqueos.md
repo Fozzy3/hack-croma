@@ -62,7 +62,7 @@ Cuando el supervisor libera la última alerta de un contrato en revisión, las r
 
 ## Sin respuesta no se aprueba a ciegas
 
-Cuando falta un dato, el contrato o la factura no pasa por defecto. Sin precio de referencia, el contrato queda en revisión (`sin_referencia`). Si falla la consulta del precio, queda `precio_sin_verificar`. Si la DIAN no responde al registrar, la factura queda con `dian_sin_verificar` y no se paga. Con datos reales y sin Croma pasa siempre: la API no simula la respuesta de la DIAN. La excepción es la Procuraduría: si no responde, hoy no detiene la aprobación. Si responde con antecedentes, abre `antecedentes_procuraduria` y el proveedor queda en revisión.
+Cuando falta un dato, el contrato o la factura no pasa por defecto. Sin precio de referencia, el contrato queda en revisión (`sin_referencia`). Si falla la consulta del precio, queda `precio_sin_verificar`. Si la DIAN no responde al registrar, la factura queda con `dian_sin_verificar` y no se paga hasta que el supervisor la libere con un motivo. Con datos reales y sin Croma pasa siempre: la API no simula la respuesta de la DIAN. La excepción es la Procuraduría: si no responde, hoy no detiene la aprobación. Si responde con antecedentes, abre `antecedentes_procuraduria` y el proveedor queda en revisión.
 
 ## Probarlo
 

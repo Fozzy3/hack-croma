@@ -17,7 +17,7 @@ El contrato muestra qué falta. Un pago se frena por cualquiera de estas causas:
 | Falta el recibido, o está incompleto | F5 |
 | Falta preguntar a la familia, o alguien no contestó | F5 |
 | Hay una alerta abierta sobre la factura | F5 |
-| La DIAN no responde al pagar o ya no da la factura como válida | F5 |
+| La DIAN no responde al pagar y el supervisor no liberó esa alerta, o ya no da la factura como válida | F5 |
 | La factura se endosó (RADIAN 037) o tiene un reclamo (031) después de registrada | F8 y F9 |
 | Alguna entrega del proveedor tiene abierta una alerta `entrega_fantasma` | F10, frena todos los pagos de ese proveedor |
 
@@ -25,8 +25,8 @@ Antes de pagar, KUPO vuelve a consultar el endoso y el reclamo, porque pudieron 
 
 [![Facturas y lo que contestaron las familias](../assets/capturas/demo-facturas.png)](../assets/capturas/demo-facturas.png)
 
-!!! warning "Con datos reales hoy no se puede pagar"
-    El pago exige que se haya hecho la ronda de llamadas. Con `MODO_DATOS=real` esa ronda responde 409 `solo_en_demo`, porque cuatro de las cinco respuestas son simuladas. Falta la ronda con familias reales. Ver [Qué es simulado](../simulado.md).
+!!! note "Con datos reales"
+    Pagan tres personas con correos distintos: el ordenador registra, el supervisor confirma y llama, y el tesorero paga. KUPO registra la aprobación; no mueve dinero. Si la DIAN no respondió y el supervisor aprobó la factura, la auditoría dice que se pagó sin verificar en la DIAN. Ver [Qué es simulado](../simulado.md).
 
 ## Lo que no puede
 

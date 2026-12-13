@@ -66,13 +66,13 @@ También en orden, y el intento queda guardado como `bloqueada`.
 |---|---|---|
 | F4 | Confirma el recibido el mismo cargo que pidió el contrato | `recibido_sin_separacion` |
 | F8, F9 | El endoso o el reclamo apareció después de registrar: se consulta de nuevo antes de pagar | `factura_endosada`, `factura_con_reclamo` |
-| F5 | La DIAN no responde al pagar o ya no da la factura como válida | `pago_con_pendientes` |
+| F5 | La DIAN no responde al pagar, y el supervisor no liberó una alerta `dian_sin_verificar` de esa factura, o ya no da la factura como válida | `pago_con_pendientes` |
 | F10 | La entrega de esta factura tiene abierta una alerta `entrega_fantasma` | `entrega_fantasma` |
 | F5 | Queda algún pendiente: alerta abierta, recibido incompleto o llamada sin hacer o sin contestar | `pago_con_pendientes` |
 
 La llamada es el último paso: solo se puede hacer con el recibido completo y sin alertas abiertas.
 
-> **Con `MODO_DATOS=real` hoy no se puede pagar.** El pago exige que se haya hecho la ronda de llamadas, y `POST /facturas/{id}/llamadas` responde 409 `solo_en_demo` en ese modo, porque cuatro de las cinco respuestas son simuladas. Falta la ronda con familias reales.
+> **Con `MODO_DATOS=real` la ronda es una sola llamada en vivo, sin respuestas simuladas.** Contesta una persona en el navegador y KUPO no comprueba quién es. Falta llamar a familias reales.
 
 ## Alertas
 
