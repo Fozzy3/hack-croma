@@ -29,16 +29,7 @@ export interface Mensaje {
   /** Llegó por el modo voz. */
   voz: boolean;
   bloqueado: boolean;
-  motivo: Motivo | null;
 }
-
-/** El motivo del guardrail, dicho para la persona. */
-export const MOTIVOS: Record<Motivo, string> = {
-  fuera_de_alcance: 'Solo respondo sobre el gasto de la emergencia: cupo, rubros, proveedores, facturas, alertas y auditoría.',
-  datos_sensibles: 'La pregunta traía datos personales, como un documento o una tarjeta, y no los proceso.',
-  instrucciones: 'La pregunta intentaba cambiar las reglas del asistente.',
-  vacio: 'No llegó ninguna pregunta.',
-};
 
 const CLAVE_ID = 'asistente.conversacion';
 const CLAVE_MENSAJES = 'asistente.mensajes';
@@ -96,7 +87,7 @@ export class AsistenteService {
     this.escribiendo.set(true);
     try {
       const r = await this.consultar(texto, canal);
-      this.agregar('asistente', r.respuesta, canal === 'voz', r.bloqueado, r.motivo);
+      this.agregar('asistente', r.respuesta, canal === 'voz', r.bloqueado);
       return r;
     } catch (err) {
       this.error.set(falla(err));
@@ -112,10 +103,10 @@ export class AsistenteService {
     return texto.trim();
   }
 
-  agregar(quien: Mensaje['quien'], texto: string, voz: boolean, bloqueado = false, motivo: Motivo | null = null): void {
+  agregar(quien: Mensaje['quien'], texto: string, voz: boolean, bloqueado = false): void {
     const mensajes = this.mensajes();
     const id = (mensajes.at(-1)?.id ?? 0) + 1;
-    this.mensajes.set([...mensajes, { id, quien, texto, bloques: bloques(texto), voz, bloqueado, motivo }]);
+    this.mensajes.set([...mensajes, { id, quien, texto, bloques: bloques(texto), voz, bloqueado }]);
     sessionStorage.setItem(CLAVE_MENSAJES, JSON.stringify(this.mensajes().slice(-GUARDADOS)));
   }
 

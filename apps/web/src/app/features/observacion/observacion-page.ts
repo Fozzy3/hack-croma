@@ -1,7 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { Api, apiError } from '../../core/api';
+import { cortar } from '../../core/paginas';
 import { millones, pesos } from '../../core/pesos';
+import { Paginador } from '../../shared/paginador';
+import { Pestana, Pestanas } from '../../shared/pestanas';
 import { enlaceSecop } from '../contrafactual/contrafactual';
 import { Observacion, nivelHhi, parte, ventana } from './observacion';
 
@@ -19,6 +23,7 @@ const DEPARTAMENTOS = [
  */
 @Component({
   selector: 'app-observacion-page',
+  imports: [DatePipe, Paginador, Pestanas],
   templateUrl: './observacion-page.html',
   styleUrl: './observacion-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +37,21 @@ export class ObservacionPage implements OnInit {
   readonly datos = signal<Observacion | null>(null);
   readonly cargando = signal(false);
   readonly error = signal('');
+
+  readonly vista = signal('frac');
+  readonly pestanas = computed<Pestana[]>(() => [
+    { id: 'frac', nombre: 'Compras repetidas' },
+    { id: 'ent', nombre: 'Entidades concentradas' },
+    { id: 'mun', nombre: 'Municipios concentrados' },
+    { id: 'metodo', nombre: 'Método' },
+  ]);
+  readonly porPagina = signal(10);
+  readonly pagFrac = signal(1);
+  readonly pagEnt = signal(1);
+  readonly pagMun = signal(1);
+  readonly hojaFrac = computed(() => cortar(this.datos()?.fraccionamiento ?? [], this.pagFrac(), this.porPagina()));
+  readonly hojaEnt = computed(() => cortar(this.datos()?.concentracion_entidad ?? [], this.pagEnt(), this.porPagina()));
+  readonly hojaMun = computed(() => cortar(this.datos()?.concentracion_municipio ?? [], this.pagMun(), this.porPagina()));
 
   readonly pesos = pesos;
   readonly millones = millones;

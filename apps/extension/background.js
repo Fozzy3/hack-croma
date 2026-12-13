@@ -78,7 +78,7 @@ async function analizarContrato(cfg, id) {
     tipo: 'contrato', id: c.id_contrato, entidad: c.entidad, proveedor: c.proveedor, nit,
     objeto: c.objeto, valor: num(c.valor), fecha: c.fecha_firma, estado: c.estado,
     senales: s, semaforo: semaforo(s), corte: d.corte || [],
-    enlaces: { web: `${cfg.web}/alertas?contrato=${encodeURIComponent(c.id_contrato)}`, json: `${cfg.api}/analisis/contratos/${encodeURIComponent(c.id_contrato)}` },
+    enlaces: { json: `${cfg.api}/analisis/contratos/${encodeURIComponent(c.id_contrato)}` },
   };
 }
 

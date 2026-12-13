@@ -159,7 +159,7 @@ class OperacionTest extends BaseDePrueba {
 
     private HttpRequest peticion(String ruta, String cuerpo, String... encabezados) {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + puerto + ruta))
-                .header("Content-Type", "application/json").header("X-Rol", "actor")
+                .header("Content-Type", "application/json").header("X-Rol", "ordenador")
                 .POST(HttpRequest.BodyPublishers.ofString(cuerpo));
         if (encabezados.length > 0) {
             b.headers(encabezados);

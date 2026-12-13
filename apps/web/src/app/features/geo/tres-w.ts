@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
 
 import { Api, apiError } from '../../core/api';
+import { cortar } from '../../core/paginas';
+import { Paginador } from '../../shared/paginador';
 import { millones, pesos } from '../../core/pesos';
 import { Cupo } from '../cupo/cupo.service';
 import { Conteo, verConteo } from '../../core/conteo';
@@ -75,28 +77,19 @@ const COLOR_DUPLICADA = '#c0392b';
  */
 @Component({
   selector: 'app-tres-w',
-  imports: [RouterLink],
+  imports: [Paginador, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
-    :host { display: block; margin-top: 1rem; }
+    :host { display: block; }
     .filtros { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: end; margin-bottom: .75rem; font-size: var(--t-small); }
     .filtros label { display: flex; flex-direction: column; gap: .25rem; }
-    .filtros label.marca { flex-direction: row; align-items: center; gap: .5rem; }
     .filtros select, .filtros input[type='date'] { width: auto; }
     td small { display: block; color: var(--muted); }
-    .dup { color: #c0392b; }
+    .dup { color: var(--error); }
     .duplicadas { margin: .75rem 0 0; padding-left: 1.1rem; font-size: var(--t-small); }
-    .signo { display: inline-block; width: .9rem; height: .9rem; border-radius: 3px; vertical-align: middle; margin-right: .35rem; }
   `,
   template: `
-    <section class="card" aria-labelledby="t-tres-w">
-      <div class="card-head">
-        <h2 id="t-tres-w">Quién hace qué dónde</h2>
-      </div>
-      <p class="lead">Por municipio: qué actor (entidad u organización) contrató o entregó qué ayuda, cuánto y cuándo.
-        Sale de las asignaciones de la plataforma y de las entregas reportadas. En rojo, donde dos actores compraron lo mismo
-        en menos de {{ datos()?.ventanaDias ?? 30 }} días.</p>
-
+    <section class="card" aria-labelledby="p-tresw">
       <div class="filtros">
         <label>Desde <input #desde type="date" [value]="filtroDesde()" (change)="filtroDesde.set(desde.value)"></label>
         <label>Hasta <input #hasta type="date" [value]="filtroHasta()" (change)="filtroHasta.set(hasta.value)"></label>
@@ -108,15 +101,12 @@ const COLOR_DUPLICADA = '#c0392b';
             }
           </select>
         </label>
-        <label class="marca"><input #capa type="checkbox" [checked]="enMapa()" (change)="enMapa.set(capa.checked)"> Ver en el mapa</label>
       </div>
-      <p class="small"><span class="signo" [style.background]="color" aria-hidden="true"></span>Municipio con actores
-        <span class="signo" [style.background]="colorDuplicada" aria-hidden="true" style="margin-left:1rem"></span>Compra duplicada entre actores</p>
 
       @if (error(); as mensaje) {
         <p class="notice">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
       } @else if (filas().length) {
-        <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-tres-w">
+        <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-tresw">
           <table>
             <thead>
               <tr>
@@ -125,12 +115,12 @@ const COLOR_DUPLICADA = '#c0392b';
               </tr>
             </thead>
             <tbody>
-              @for (f of filas(); track $index) {
+              @for (f of hoja().filas; track $index) {
                 <tr>
                   <td [class.dup]="f.m.duplicadas.length > 0">{{ f.m.municipio }}<small>{{ f.m.departamento ?? 'Sin ubicar' }}</small></td>
-                  <td>{{ f.a.quien }}<small>{{ f.a.tipoActor }}</small></td>
-                  <td>{{ f.a.fuente === 'entrega' ? 'Entrega de ' + f.a.que : f.a.item }}
-                    <small>{{ f.a.fuente === 'entrega' ? 'Reportada por el actor' : 'Rubro ' + f.a.que }}{{ f.a.enRevision ? ' · ' + f.a.enRevision + ' en revisión' : '' }}</small></td>
+                  <td>{{ f.a.quien }}<small>{{ tipoActor[f.a.tipoActor] ?? f.a.tipoActor }}</small></td>
+                  <td>{{ f.a.fuente === 'entrega' ? 'Entrega reportada de ' + f.a.que : f.a.item }}
+                    @if (f.a.fuente === 'asignacion') { <small>Rubro {{ f.a.que }}{{ f.a.enRevision ? ' · ' + f.a.enRevision + ' en revisión' : '' }}</small> }</td>
                   <td class="num">{{ verConteo(f.a.cantidad) }} {{ f.a.unidad ?? '' }}
                     @if (f.a.valor !== null) { <small [attr.title]="pesos(f.a.valor)">{{ millones(f.a.valor) }}</small> }</td>
                   <td>{{ rango(f.a.desde, f.a.hasta) }}</td>
@@ -139,6 +129,7 @@ const COLOR_DUPLICADA = '#c0392b';
             </tbody>
           </table>
         </div>
+        <app-paginador nombre="actividades" [hoja]="hoja()" [total]="filas().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
         @if (duplicadas().length) {
           <ul class="duplicadas" aria-label="Compras duplicadas entre actores">
             @for (d of duplicadas(); track d.d.asignacion) {
@@ -165,6 +156,7 @@ export class TresWCapa implements OnDestroy {
   /** El mapa del geovisor; mientras no exista, solo se ve la tabla. */
   readonly mapa = input<L.Map | undefined>(undefined);
 
+  readonly tipoActor: Record<string, string> = { publico: 'Público', privado: 'Privado', ong: 'ONG', cooperante: 'Cooperante' };
   readonly pesos = pesos;
   readonly millones = millones;
   readonly color = COLOR;
@@ -183,6 +175,9 @@ export class TresWCapa implements OnDestroy {
 
   readonly rubros = computed(() => this.cupo.cuadre()?.rubros.map((r) => r.nombre) ?? []);
   readonly filas = computed(() => (this.datos()?.municipios ?? []).flatMap((m) => m.actividades.map((a) => ({ m, a }))));
+  readonly pagina = signal(1);
+  readonly porPagina = signal(10);
+  readonly hoja = computed(() => cortar(this.filas(), this.pagina(), this.porPagina()));
   readonly duplicadas = computed(() => (this.datos()?.municipios ?? [])
     .flatMap((m) => m.duplicadas.map((d) => ({ municipio: m.departamento ? `${m.municipio}, ${m.departamento}` : m.municipio, d }))));
 

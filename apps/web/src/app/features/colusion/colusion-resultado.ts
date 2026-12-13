@@ -30,12 +30,12 @@ import { Comparacion, NIVELES, SENALES, porPar } from './colusion';
           </li>
         }
       </ul>
+      <p class="muted small">Son señales, no pruebas.</p>
     } @else {
-      <p class="muted small">Verde no garantiza que no haya acuerdo: solo que estas cinco pruebas no encontraron nada.</p>
+      <p class="muted small">No descarta un acuerdo.</p>
     }
     @if (r.huella) {
-      <p class="muted small">Comparación {{ r.id }} sellada en la auditoría. Huella de la evidencia:
-        <span class="mono">{{ r.huella.slice(0, 16) }}…</span></p>
+      <p class="muted small">Sellada en la auditoría: <span class="mono">{{ r.huella.slice(0, 16) }}…</span></p>
     }
   `,
   styles: `

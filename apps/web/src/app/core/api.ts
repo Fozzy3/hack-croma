@@ -14,9 +14,7 @@ export const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
     ? `http://${location.hostname}:8080`
     : `https://api.${location.hostname.replace(/^www\./, '')}`;
 
-export const ROLES = ['coordinador', 'actor', 'revisor'] as const;
-
-/** Rol elegido en la página. Queda en la auditoría junto al correo de la sesión; el login no lo fija. */
+/** Cargo elegido en la página (los de PERFILES). Queda en la auditoría junto al correo de la sesión; el login no lo fija. */
 export const rol = signal<string>('coordinador');
 
 /**

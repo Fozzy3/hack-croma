@@ -1,8 +1,7 @@
 import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild,
 } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-import { filter } from 'rxjs';
+import { Router } from '@angular/router';
 
 import { Api, apiError, rol } from '../core/api';
 import { Gasto } from '../core/gasto';
@@ -17,13 +16,13 @@ const VIGILANCIA = 3000;
 
 /**
  * Tour del flujo, solo en la demo. Tarjeta fija abajo a la izquierda del contenido: no tapa el
- * botón «Asistente» ni el aviso de llamada. Cada paso pone el rol, va a la pantalla y resalta.
+ * botón «Asistente». Cada paso pone el rol, va a la pantalla y resalta.
  */
 @Component({
   selector: 'app-tour',
   host: { '(document:keydown.escape)': 'alEscape()' },
   template: `
-    @if (estado() === 'oferta' && !ayuda() && !oculto()) {
+    @if (estado() === 'oferta' && !ayuda()) {
       <aside class="tour" role="dialog" aria-modal="false" aria-labelledby="tour-titulo" aria-describedby="tour-texto">
         <p class="tour__paso">Tour de la demo</p>
         <h2 #titulo id="tour-titulo" class="tour__titulo" tabindex="-1">¿Recorres el flujo completo?</h2>
@@ -35,7 +34,7 @@ const VIGILANCIA = 3000;
         </div>
       </aside>
     } @else if (estado() === 'abierto' && !ayuda()) {
-      <aside class="tour" [hidden]="oculto()" role="dialog" aria-modal="false" aria-labelledby="tour-titulo" aria-describedby="tour-texto">
+      <aside class="tour" role="dialog" aria-modal="false" aria-labelledby="tour-titulo" aria-describedby="tour-texto">
         <div class="tour__cabeza">
           <p class="tour__paso">{{ i() + 1 }} de {{ pasos.length }}</p>
           <button type="button" class="link" (click)="salir()">Salir</button>
@@ -72,7 +71,7 @@ const VIGILANCIA = 3000;
 export class Tour {
   private readonly router = inject(Router);
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
-  private readonly ctx: Contexto = { api: inject(Api), gasto: inject(Gasto), cupo: inject(Cupo), factura: null };
+  private readonly ctx: Contexto = { api: inject(Api), gasto: inject(Gasto), cupo: inject(Cupo), factura: null, ir: (ruta) => void this.router.navigateByUrl(ruta) };
 
   readonly pasos = PASOS;
   readonly estado = tour;
@@ -83,8 +82,6 @@ export class Tour {
   readonly mensaje = signal('');
   readonly error = signal('');
   readonly haciendo = signal(false);
-  /** En el celular del beneficiario la tarjeta estorba: se esconde y el tour sigue mirando. */
-  readonly oculto = signal(this.router.url.startsWith('/llamada'));
 
   private vuelta = 0;
   private resaltado: HTMLElement | null = null;
@@ -102,12 +99,7 @@ export class Tour {
         if (estado === 'oferta') this.enfocar();
       });
     });
-    const sub = this.router.events.pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe((e) => this.oculto.set(e.urlAfterRedirects.startsWith('/llamada')));
-    inject(DestroyRef).onDestroy(() => {
-      sub.unsubscribe();
-      this.limpiar();
-    });
+    inject(DestroyRef).onDestroy(() => this.limpiar());
   }
 
   private limpiar(): void {
@@ -125,10 +117,11 @@ export class Tour {
     this.mensaje.set('');
     this.error.set('');
     rol.set(paso.rol);
-    await this.router.navigate([paso.ruta]);
-    this.enfocar();
+    // Antes de ir: la pantalla depende de la factura que elija el paso.
     await paso.preparar?.(this.ctx).catch(() => undefined);
     if (!vigente()) return;
+    await this.router.navigateByUrl(typeof paso.ruta === 'string' ? paso.ruta : paso.ruta(this.ctx));
+    this.enfocar();
     await this.resaltar(vigente);
     if (paso.listo) this.vigilar(vigente);
   }

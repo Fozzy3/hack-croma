@@ -1,0 +1,77 @@
+.cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; margin: 2.5rem 0 2.5rem; }
+.seguir { flex: 0 1 28rem; min-width: 0; display: flex; align-items: flex-end; gap: .5rem; }
+.seguir label { flex: 1; min-width: 0; display: grid; gap: .3rem; font-size: var(--t-small); font-weight: 500; }
+.seguir select { min-height: 2.75rem; padding: .45rem .65rem; font-size: .9375rem; font-weight: 400; text-overflow: ellipsis; }
+.abrir { display: grid; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; font-weight: 500; text-decoration: none; color: var(--accent-text); background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); transition: background-color var(--mov-rapido) ease; }
+@media (hover: hover) { .abrir:hover { background: #2a2d30; } }
+.cabeza h1 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); }
+
+.proceso { margin: 0; padding: 0; list-style: none; }
+
+/* Cada etapa: a la izquierda el paso, a la derecha sus pantallas. La línea une los pasos. */
+.etapa { position: relative; display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 1.5rem; padding-bottom: 1.5rem; }
+.etapa__titulo { display: flex; gap: 1.25rem; }
+.etapa__titulo h2 { margin: 0 0 .25rem; font: 600 1.25rem/1.2 var(--sans); letter-spacing: -.02em; text-transform: none; }
+.etapa__titulo p { margin: 0; color: var(--muted); font-size: var(--t-small); text-wrap: pretty; }
+.proceso .etapa:not(:last-child)::before { content: ''; position: absolute; left: calc(1rem - .5px); top: 2rem; bottom: 0; width: 1px; background: var(--control); }
+.proceso .etapa.hecha:not(:last-child)::before { left: calc(1rem - 1px); width: 2px; background: var(--dato); }
+
+/* En qué va el contrato en esta etapa: encabeza el bloque de sus pantallas. */
+.va { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1.5rem; margin: 0; padding: .6rem 1.35rem; border: 1px solid var(--line); border-bottom: 0; font-size: .9375rem; font-weight: 500; }
+.va.hecho { color: var(--dato); }
+.va.frenado { color: var(--error); }
+.va.falta { color: var(--muted); font-weight: 400; }
+.va a { color: inherit; text-underline-offset: 3px; }
+
+.modulos { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+.modulo {
+  position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; min-height: 12.5rem;
+  display: flex; flex-direction: column; padding: 1.35rem 1.35rem 1.2rem;
+  color: var(--text); text-decoration: none; transition: color 160ms ease;
+}
+.modulo + .modulo { border-left: 1px solid var(--line); }
+.modulo svg { width: 1.75rem; height: 1.75rem; }
+.modulo h3 { margin: 2rem 0 .4rem; font-size: 1.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+.modulo p { margin: 0; max-width: 42ch; color: var(--muted); text-wrap: pretty; transition: color 160ms ease; }
+.modulo__rol { display: flex; align-items: center; gap: .45rem; margin-top: auto; padding-top: .85rem; font-size: var(--t-small); font-weight: 500; color: var(--dato); transition: color 160ms ease; }
+.modulo__rol::before { content: ''; width: .375rem; height: .375rem; border-radius: 50%; background: currentColor; }
+
+/* La tinta sube desde abajo, con la esquina cortada de los botones. */
+.modulo::before {
+  content: ''; position: absolute; inset: -1px; z-index: -1; background: var(--ink);
+  clip-path: polygon(0 100%, 100% 100%, 100% 100%, 100% 100%, 0 100%);
+  transition: clip-path 260ms var(--curva);
+}
+.modulo:focus-visible { z-index: 1; }
+.modulo:active::before { background: #2a2d30; }
+@media (hover: hover) and (pointer: fine) {
+  .modulo:hover { color: #fff; }
+  .modulo:hover p { color: #b7bec5; }
+  .modulo:hover .modulo__rol { color: #8db4d9; }
+  .modulo:hover::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+}
+
+.aparte { margin-top: 1.25rem; padding-top: 2.25rem; border-top: 1px solid var(--line); }
+.aparte .modulos { background: transparent; }
+.aparte .modulo { min-height: 0; padding-bottom: 1.5rem; }
+.aparte .modulo h3 { margin-top: 1.25rem; font-size: 1.25rem; }
+
+@media (max-width: 1180px) {
+  .etapa { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-bottom: 2.25rem; }
+  .etapa__titulo { min-height: 2.5rem; }
+  .proceso .etapa:not(:last-child)::before { display: none; }
+}
+@media (max-width: 720px) {
+  .cabeza { margin: 1.5rem 0 2rem; }
+  .seguir { flex: 1 1 100%; }
+  .va { padding-inline: 1.1rem; }
+  .modulos { flex-direction: column; }
+  .modulo { flex: none; min-height: 0; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 1rem; padding: 1.1rem; }
+  .modulo + .modulo { border-left: 0; border-top: 1px solid var(--line); }
+  .modulo svg { grid-row: 1 / span 3; margin: 0; }
+  .modulo h3, .aparte .modulo h3 { margin: 0 0 .25rem; font-size: 1.25rem; }
+  .modulo > :not(svg) { grid-column: 2; }
+  .modulo__rol { padding-top: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .modulo, .modulo *, .modulo::before { transition: none; } }

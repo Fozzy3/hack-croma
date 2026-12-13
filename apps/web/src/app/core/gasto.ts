@@ -46,7 +46,7 @@ export interface Alerta {
   estado: 'abierta' | 'liberada' | 'confirmada';
   justificacion: string | null;
   creadaEn: string;
-  /** Por qué la decidió el revisor; null si sigue abierta o se cerró en cascada. */
+  /** Por qué la decidió el supervisor; null si sigue abierta o se cerró en cascada. */
   motivo?: string | null;
 }
 
@@ -74,9 +74,15 @@ export interface Factura {
   recibida: number;
   /** Null en las facturas anteriores a esta verificación. */
   dian: 'valida' | 'no_existe' | 'anulada' | 'sin_respuesta' | null;
+  /** Respondió la simulación y no la DIAN. */
+  dianSimulada: boolean;
   secop: 'sin_cobros' | 'cobrada' | 'sin_consultar' | null;
   pendientes: { motivo: string; responsable: string; dias: number }[];
 }
+
+/** Solo le falta la llamada: con el recibido completo y sin alertas. */
+export const porLlamar = (f: Factura): boolean =>
+  f.estado === 'registrada' && f.pendientes.length === 1 && f.pendientes[0].motivo === 'Falta llamar a los beneficiarios';
 
 /** `respuesta` es null mientras no contesten. */
 export interface Llamada {

@@ -69,12 +69,12 @@ public class IntentosBloqueados {
                        count(*) FILTER (WHERE tipo = 'bloqueo') AS bloqueos,
                        count(*) FILTER (WHERE tipo = 'retencion') AS retenciones, min(momento) AS desde
                 FROM intento_bloqueado""");
-        List<PorGrupo> porRegla = jdbc.query(UNICOS.formatted(", regla") + """
+        List<PorGrupo> porRegla = jdbc.query(UNICOS.formatted(", i.regla") + """
                 SELECT i.regla AS nombre, i.intentos, COALESCE(u.pesos, 0) AS pesos
                 FROM (SELECT regla, count(*) AS intentos FROM intento_bloqueado GROUP BY regla) i
                 LEFT JOIN (SELECT regla, sum(monto) AS pesos FROM unicos GROUP BY regla) u USING (regla)
                 ORDER BY pesos DESC, intentos DESC, nombre""", IntentosBloqueados::grupo);
-        List<PorGrupo> porMunicipio = jdbc.query(UNICOS.formatted(", municipio") + """
+        List<PorGrupo> porMunicipio = jdbc.query(UNICOS.formatted(", i.municipio") + """
                 SELECT i.municipio AS nombre, i.intentos, COALESCE(u.pesos, 0) AS pesos
                 FROM (SELECT municipio, count(*) AS intentos FROM intento_bloqueado WHERE municipio IS NOT NULL GROUP BY municipio) i
                 LEFT JOIN (SELECT municipio, sum(monto) AS pesos FROM unicos GROUP BY municipio) u USING (municipio)
@@ -85,12 +85,21 @@ public class IntentosBloqueados {
                 porRegla, porMunicipio, desde == null ? null : desde.toInstant());
     }
 
-    /** Una fila por operación (factura, si no asignación, si no el intento suelto) con su monto mayor. */
+    /**
+     * Una fila por operación con su monto mayor. Reintentar no infla la cuenta: la misma factura es el mismo CUFE, y la
+     * misma compra, los mismos actor, rubro, proveedor, municipio, ítem y cantidad.
+     */
     private static final String UNICOS = """
             WITH unicos AS (
-                SELECT max(monto) AS monto%1$s
-                FROM intento_bloqueado
-                GROUP BY COALESCE('f' || factura_id, 'a' || asignacion_id, 'i' || id)%1$s
+                SELECT max(i.monto) AS monto%1$s
+                FROM intento_bloqueado i
+                LEFT JOIN factura f ON f.id = i.factura_id
+                LEFT JOIN asignacion a ON a.id = i.asignacion_id
+                GROUP BY CASE
+                    WHEN i.factura_id IS NOT NULL THEN 'f' || COALESCE(f.cufe, i.factura_id::text)
+                    WHEN a.id IS NOT NULL THEN 'a' || row(a.actor_id, a.rubro_id, a.proveedor_id, lower(a.municipio),
+                                                          lower(a.item), a.cantidad)::text
+                    ELSE 'i' || COALESCE(i.asignacion_id::text, '-' || i.id) END%1$s
             )
             """;
 

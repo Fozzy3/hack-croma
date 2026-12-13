@@ -21,7 +21,7 @@ Se abre la alerta `compra_duplicada_actores` sobre la asignación más nueva cua
 
 La asignación queda en revisión y la evidencia nombra a las dos organizaciones. Antes se llamaba `posible_duplicidad_entre_actores` y tenía 30 días fijos. Las alertas viejas conservan su nombre.
 
-Es un riesgo, no un fraude: dos actores pueden haberse repartido la compra a propósito. El revisor decide.
+Es un riesgo, no un fraude: dos actores pueden haberse repartido la compra a propósito. El supervisor decide.
 
 ## Límites
 

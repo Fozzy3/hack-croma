@@ -1,8 +1,6 @@
 <header class="page-head">
   <div class="grow">
     <h1>Entregas de ayuda</h1>
-    <p class="lead">Alcaldía, ONG y cooperantes registran lo que entregaron. Si un hogar recibe la misma ayuda de dos actores
-      en {{ config()?.ventanaDias ?? 30 }} días, se abre una alerta. La cobertura por zona está en el <a routerLink="/geo">geovisor</a>.</p>
   </div>
 </header>
 
@@ -10,14 +8,14 @@
   <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
 }
 
-<section class="card" aria-labelledby="t-registrar">
-  <div class="card-head"><h2 id="t-registrar">Registrar un lote</h2></div>
-  <p class="notice">La cédula no sale de este navegador. Aquí se convierte en un seudónimo (HMAC-SHA256 con la sal compartida)
-    y a la API solo viaja ese seudónimo. La sal no se guarda: se escribe cada vez que se abre la página.</p>
+<app-pestanas nombre="Entregas" [opciones]="pestanas()" [(activa)]="vista" />
+
+<section class="card" id="v-registrar" role="tabpanel" aria-labelledby="p-registrar" [hidden]="vista() !== 'registrar'">
   @if (!puedeRegistrar()) {
-    <p class="notice">Las entregas las registra el actor o quien coordina. Cambia el rol en «Actúas como».</p>
+    <p class="notice">Solo registra el ordenador del gasto o quien coordina.</p>
   }
-  <form class="campos" (submit)="registrar($event)">
+  <form class="campos registro" (submit)="registrar($event)">
+    <div class="campos">
     <div class="dos">
       <label>Actor que entregó
         <select name="actor" required>
@@ -36,16 +34,16 @@
       <label>Fecha de entrega
         <input name="fecha" type="date" required [max]="hoy" [value]="hoy">
       </label>
+      <label>Zona
+        <select #zona required (change)="zonaElegida.set(zona.value)">
+          <option value="" disabled selected>Elige la vereda o zona</option>
+          @for (z of zonas(); track z.id) {
+            <option [value]="z.id">{{ lugar(z) }} · {{ z.hogares }} hogares{{ z.sintetica ? ' · sintética' : '' }}</option>
+          }
+          <option value="otra">Otra (escribir el municipio)</option>
+        </select>
+      </label>
     </div>
-    <label>Zona
-      <select #zona required (change)="zonaElegida.set(zona.value)">
-        <option value="" disabled selected>Elige la vereda o zona</option>
-        @for (z of zonas(); track z.id) {
-          <option [value]="z.id">{{ lugar(z) }} · {{ z.hogares }} hogares{{ z.sintetica ? ' · sintética' : '' }}</option>
-        }
-        <option value="otra">Otra (escribir el municipio)</option>
-      </select>
-    </label>
     @if (otraZona()) {
       <div class="dos">
         <label>Código DIVIPOLA del municipio <input name="divipola" required pattern="[0-9]{5}" inputmode="numeric" placeholder="66001"></label>
@@ -57,15 +55,19 @@
       <input type="password" autocomplete="off" spellcheck="false" data-lpignore="true" required
              (input)="sal.set($any($event.target).value)">
     </label>
+    </div>
+    <div class="campos">
     <label>Cédulas de quienes recibieron, una por línea
       <textarea name="cedulas" autocomplete="off" spellcheck="false" required
                 (input)="contar($any($event.target).value)"></textarea>
     </label>
+    <p class="ayuda">Las cédulas no salen de este navegador.</p>
     <p class="muted" role="status">{{ cedulasValidas() }} cédulas listas
       @if (cedulasMalas()) { · <span class="bad">{{ cedulasMalas() }} líneas sin un número válido</span> }</p>
     <div role="alert">@if (error()) { <p class="notice bad">{{ error() }}</p> }</div>
     <div class="row">
       <button type="submit" [disabled]="enviando() || !puedeRegistrar()">{{ enviando() ? 'Enviando…' : 'Registrar entregas' }}</button>
+    </div>
     </div>
   </form>
 
@@ -81,8 +83,29 @@
   }
 </section>
 
-<section class="card" aria-labelledby="t-alertas">
-  <div class="card-head"><h2 id="t-alertas">Ayuda duplicada</h2></div>
+<section class="card" id="v-entregas" role="tabpanel" aria-labelledby="p-entregas" [hidden]="vista() !== 'entregas'">
+  @if (entregas().length) {
+    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-entregas">
+      <table>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Actor</th><th scope="col">Ayuda</th><th scope="col">Zona</th></tr></thead>
+        <tbody>
+          @for (e of hojaEntregas().filas; track e.id) {
+            <tr><td>{{ e.fecha | date: 'dd/MM/yyyy' : 'UTC' }}</td><td>{{ e.actor }}</td><td>{{ tipoNombre(e.tipo) }}</td><td>{{ lugar(e) }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginador nombre="entregas" [hoja]="hojaEntregas()" [total]="entregas().length" [(pagina)]="pagEntregas" [(porPagina)]="porPagina" />
+  } @else {
+    <p class="empty">{{ datosReales() ? 'Aún no hay entregas reales: las registra cada actor.' : 'Todavía no hay entregas.' }}</p>
+  }
+  @if (!datosReales()) {
+  <p class="row demo"><button type="button" class="link" [disabled]="rol() !== 'coordinador'" (click)="cargarDemo()">Cargar demo sintética</button>
+    <span class="muted small" role="status">{{ demo() || 'Solo quien coordina, una vez.' }}</span></p>
+  }
+</section>
+
+<section class="card" id="v-duplicadas" role="tabpanel" aria-labelledby="p-duplicadas" [hidden]="vista() !== 'duplicadas'">
   @if (alertas().length) {
     <ul class="plain">
       @for (a of alertas(); track a.id) {
@@ -100,14 +123,13 @@
   }
 </section>
 
-<section class="card" aria-labelledby="t-lotes">
-  <div class="card-head"><h2 id="t-lotes">Lotes sellados</h2></div>
+<section class="card" id="v-lotes" role="tabpanel" aria-labelledby="p-lotes" [hidden]="vista() !== 'lotes'">
   @if (lotes().length) {
-    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-lotes">
+    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-lotes">
       <table>
         <thead><tr><th scope="col">Lote</th><th scope="col">Actor</th><th scope="col" class="num">Entregas</th><th scope="col">Comprobación</th></tr></thead>
         <tbody>
-          @for (l of lotes(); track l.id) {
+          @for (l of hojaLotes().filas; track l.id) {
             <tr>
               <td>#{{ l.id }}<small>{{ l.creadoEn | date: 'dd/MM/yyyy HH:mm' }}{{ l.sintetico ? ' · sintético' : '' }}</small></td>
               <td>{{ l.actor }}</td>
@@ -116,45 +138,15 @@
                 @if (l.integro && l.sellado) { Íntegro y sellado } @else {
                   <span class="bad">{{ !l.integro ? 'Alterado después de sellar' : 'Sin bloque en la cadena' }}</span>
                 }
-                <small class="huella">{{ l.huella }}</small>
+                <small class="huella" [title]="l.huella">{{ l.huella.slice(0, 16) }}…</small>
               </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
+    <app-paginador nombre="lotes" [hoja]="hojaLotes()" [total]="lotes().length" [(pagina)]="pagLotes" [(porPagina)]="porPagina" />
   } @else {
-    <p class="empty">{{ datosReales() ? 'Aún no hay lotes reales: los registran los actores con sus entregas.' : 'Todavía no hay lotes.' }}</p>
+    <p class="empty">{{ datosReales() ? 'Aún no hay lotes reales.' : 'Todavía no hay lotes.' }}</p>
   }
 </section>
-
-<section class="card" aria-labelledby="t-entregas">
-  <div class="card-head"><h2 id="t-entregas">Últimas entregas</h2></div>
-  <p class="muted">Sin cédulas ni seudónimos: solo quién entregó qué, dónde y cuándo.</p>
-  @if (entregas().length) {
-    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-entregas">
-      <table>
-        <thead><tr><th scope="col">Fecha</th><th scope="col">Actor</th><th scope="col">Ayuda</th><th scope="col">Zona</th></tr></thead>
-        <tbody>
-          @for (e of entregas(); track e.id) {
-            <tr><td>{{ e.fecha | date: 'dd/MM/yyyy' : 'UTC' }}</td><td>{{ e.actor }}</td><td>{{ tipoNombre(e.tipo) }}</td><td>{{ lugar(e) }}</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  } @else {
-    <p class="empty">{{ datosReales() ? 'Aún no hay entregas reales. Las bases abiertas no traen hogares atendidos: las registra cada actor.' : 'Todavía no hay entregas.' }}</p>
-  }
-</section>
-
-@if (!datosReales()) {
-<section class="card" aria-labelledby="t-demo">
-  <div class="card-head"><h2 id="t-demo">Demo sintética</h2></div>
-  <p class="muted">Carga tres actores entregando en Pereira, Dosquebradas y Santa Rosa de Cabal, con duplicados y una vereda sin
-    ayuda. Veredas, hogares y cédulas son inventados. Solo quien coordina, y una vez.</p>
-  <div class="row">
-    <button type="button" class="ghost" [disabled]="rol() !== 'coordinador'" (click)="cargarDemo()">Cargar demo sintética</button>
-  </div>
-  <p role="status">{{ demo() }}</p>
-</section>
-}

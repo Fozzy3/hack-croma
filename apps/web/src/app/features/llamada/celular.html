@@ -1,0 +1,41 @@
+<section class="celular" [attr.data-voz]="fase() === 'hablando' ? voz() : 'reposo'" aria-labelledby="t-celular">
+  <div class="persona">
+    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-9a8 8 0 0 1 16 0v9M8 21v-6M12 21V11M16 21v-6"/></svg></span>
+    <h2 id="t-celular">Verificación de ayudas</h2>
+    <p class="dicho" role="status">
+      @if (fase() === 'hablando') {
+        @switch (voz()) {
+          @case ('conectando') { Conectando… }
+          @case ('habla') { Hablando }
+          @case ('escucha') { Te escucha }
+          @default { {{ llamada()?.pregunta }} }
+        }
+      } @else { {{ aviso() || item() }} }
+    </p>
+    @if (fase() === 'hablando') { <p class="tiempo" role="timer" aria-live="off">{{ tiempo() }}</p> }
+  </div>
+
+  <div class="ondas" aria-hidden="true">@for (b of barras; track $index) { <i [style.--alto]="b" [style.animation-delay.ms]="$index * -137"></i> }</div>
+
+  @if (fase() === 'hablando') {
+    @if (aviso(); as mensaje) { <p class="aviso" role="alert">{{ mensaje }}</p> }
+    <details [open]="voz() === 'no'">
+      <summary [hidden]="voz() === 'no'">Contestar en la pantalla</summary>
+      <form class="opciones" (submit)="reportar($event)">
+        <label>¿Cuántas {{ llamada()?.unidad }} llegaron?
+          <input name="cantidad" type="number" min="0" step="1" inputmode="numeric" required autocomplete="off"></label>
+        @if (llamada()?.atributoTipo; as tipo) {
+          <label>¿De qué {{ tipo }} eran? (opcional)
+            <input name="atributo" maxlength="100" autocomplete="off"></label>
+        }
+        <button [disabled]="guardando() || !llamada()">Enviar</button>
+        <div class="rapidas">
+          <button type="button" class="ghost" [disabled]="guardando() || !llamada()" (click)="responder({ cantidad: 0 })">No llegó nada</button>
+          <button type="button" class="ghost" [disabled]="guardando() || !llamada()" (click)="responder({ respuesta: 'no_sabe' })">No sé</button>
+        </div>
+      </form>
+    </details>
+  }
+  <button type="button" class="tecla" [class.tecla--colgar]="fase() === 'hablando'"
+          (click)="fase() === 'hablando' ? colgar() : llamar()"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg></span>{{ fase() === 'hablando' ? 'Colgar' : 'Llamar' }}</button>
+</section>

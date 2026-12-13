@@ -93,7 +93,7 @@ public class AsistenteController {
         }
     }
 
-    /** `canal` es web, voz o telegram (null = web); `rol`, coordinador, actor, revisor o null. */
+    /** `canal` es web, voz o telegram (null = web); `rol`, coordinador, ordenador, supervisor, tesorero o null. */
     public record Pregunta(UUID conversacion, String texto, String canal, String rol) {
     }
 }

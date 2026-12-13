@@ -44,8 +44,8 @@ public class VozDeLaComunidad {
 
     private static final long M = 1_000_000;
     private static final String COORDINADOR = "coordinador";
-    private static final String ACTOR = "actor";
-    private static final String REVISOR = "revisor";
+    private static final String ORDENADOR = "ordenador";
+    private static final String SUPERVISOR = "supervisor";
     private static final String NIT = "999000001";
     private static final String ITEM = "Tanques de agua de 2.000 litros";
     private static final long PRECIO = 1_100_000;
@@ -88,10 +88,10 @@ public class VozDeLaComunidad {
         return simulacro.correr(esquema -> {
             List<Paso> pasos = new ArrayList<>();
             long entidad = cupo.crearActor("Alcaldía del Simulacro", "publico", COORDINADOR);
-            cupo.verificar(cupo.comprometer(entidad, 1_000 * M, "CDP 001 del simulacro", ACTOR), COORDINADOR);
+            cupo.verificar(cupo.comprometer(entidad, 1_000 * M, "CDP 001 del simulacro", ORDENADOR), COORDINADOR);
             long agua = cupo.crearRubro("Agua", 3000, "36,42", COORDINADOR);
             Proveedor p = proveedores.inscribir(new SolicitudProveedor(NIT, "Acueductos Ejemplo S.A.S.",
-                    LocalDate.of(2012, 3, 1), "3600", "Calle Ejemplo 1", 14, true, false), ACTOR);
+                    LocalDate.of(2012, 3, 1), "3600", "Calle Ejemplo 1", 14, true, false), ORDENADOR);
             liberar("proveedor", p.id());
             pasos.add(new Paso("preparacion", COORDINADOR, "Emergencia de simulacro: $1.000 M verificados, 30 % para Agua y "
                     + "Acueductos Ejemplo (NIT " + NIT + ")", "Lista, en una base aparte que se borra al terminar"));
@@ -103,13 +103,13 @@ public class VozDeLaComunidad {
                 long contrato = contrato(entidad, agua, p.id(), TANQUES);
                 Factura f = facturaLista(contrato, "TQ-%03d".formatted(i));
                 facturas.recibir(f.id(), new SolicitudRecibido("Supervisión del contrato", Movimientos.hoy().minusDays(1),
-                        TANQUES, "Acta de entrega " + i), REVISOR);
-                llamadas.lanzar(f.id(), new LlamadaService.Atributo("marca", "Colempaques"), COORDINADOR);
+                        TANQUES, "Acta de entrega " + i), SUPERVISOR);
+                llamadas.lanzar(f.id(), new LlamadaService.Atributo("marca", "Colempaques"), SUPERVISOR);
                 enVivo.add(jdbc.queryForObject(
                         "SELECT id FROM llamada WHERE factura_id = ? AND respuesta IS NULL ORDER BY id LIMIT 1", Long.class, f.id()));
             }
             Limite antes = reputacion.limite(p.id());
-            pasos.add(new Paso("preparacion", ACTOR, "Tres contratos de %d tanques (%s cada uno), facturados y recibidos; "
+            pasos.add(new Paso("preparacion", ORDENADOR, "Tres contratos de %d tanques (%s cada uno), facturados y recibidos; "
                     .formatted(TANQUES, pesos(TANQUES * PRECIO)) + "el sistema llama a 5 familias por entrega",
                     "Las simuladas confirman. Reputación %d/100: %s".formatted(antes.puntaje(), antes.recortado()
                             ? "máximo " + pesos(antes.maximo()) : "sin recorte de cupo")));
@@ -135,13 +135,13 @@ public class VozDeLaComunidad {
             Asignacion grande = asignar(entidad, agua, p.id(), TANQUES, "Resolución 010 del simulacro");
             String mensaje = "P3".equals(grande.regla()) ? reputacion.mensaje(p.id()) : CupoService.mensaje(String.valueOf(grande.regla()));
             Bloque bloque = bloque("%asignación #" + grande.id() + " %");
-            pasos.add(new Paso("freno", ACTOR, "Pide otro contrato de %d tanques por %s".formatted(TANQUES, pesos(grande.valor())),
+            pasos.add(new Paso("freno", ORDENADOR, "Pide otro contrato de %d tanques por %s".formatted(TANQUES, pesos(grande.valor())),
                     grande.regla() == null ? "Asignación " + grande.estado() : "Bloqueada por la regla %s: %s".formatted(grande.regla(), mensaje)));
 
             // Uno dentro del nuevo máximo pasa la regla.
             long cabe = despues.maximo() == null ? TANQUES : Math.max(1, despues.maximo() / PRECIO);
             Asignacion chica = asignar(entidad, agua, p.id(), cabe, "Resolución 011 del simulacro");
-            pasos.add(new Paso("preparacion", ACTOR, "Pide %d tanques por %s, dentro del nuevo máximo".formatted(cabe, pesos(chica.valor())),
+            pasos.add(new Paso("preparacion", ORDENADOR, "Pide %d tanques por %s, dentro del nuevo máximo".formatted(cabe, pesos(chica.valor())),
                     chica.regla() == null ? "Pasa la regla P3 (" + ("revision".equals(chica.estado()) ? "queda en revisión por otras señales" : chica.estado()) + ")"
                             : "Bloqueada por la regla " + chica.regla()));
 
@@ -153,7 +153,7 @@ public class VozDeLaComunidad {
 
     private Asignacion asignar(long entidad, long agua, long proveedor, long cantidad, String acto) {
         return cupo.asignar(new SolicitudAsignacion(entidad, agua, proveedor, "Pereira, Risaralda", ITEM, "unidad", cantidad,
-                PRECIO, acto), ACTOR);
+                PRECIO, acto), ORDENADOR);
     }
 
     private long contrato(long entidad, long agua, long proveedor, long cantidad) {
@@ -171,7 +171,7 @@ public class VozDeLaComunidad {
     private Factura facturaLista(long contrato, String numero) {
         String cufe = HexFormat.of().formatHex(Simulacro.bytes(48)).substring(0, 92) + "5a17";
         Factura f = facturas.registrar(new SolicitudFactura(contrato, NIT, numero, cufe, Movimientos.hoy().minusDays(2),
-                TANQUES, PRECIO, null, null), ACTOR);
+                TANQUES, PRECIO, null, null), ORDENADOR);
         if (!"registrada".equals(f.estado())) {
             throw new IllegalStateException("el simulacro no pudo preparar la factura: quedó " + f.estado());
         }
@@ -182,7 +182,7 @@ public class VozDeLaComunidad {
     private void liberar(String sobre, long id) {
         for (Long alerta : jdbc.queryForList("SELECT id FROM alerta WHERE estado = 'abierta' AND " + sobre + "_id = ? ORDER BY id",
                 Long.class, id)) {
-            alertas.resolver(alerta, true, "Preparación del simulacro: revisado", REVISOR);
+            alertas.resolver(alerta, true, "Preparación del simulacro: revisado", SUPERVISOR);
         }
     }
 

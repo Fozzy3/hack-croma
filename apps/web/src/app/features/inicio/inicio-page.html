@@ -1,0 +1,64 @@
+<header class="cabeza">
+  <div>
+    <h1>Del presupuesto a la familia</h1>
+  </div>
+  @if (contrato(); as x) {
+    <div class="seguir" data-tour="seguir">
+      <label>Sigue un contrato
+        <select #s (change)="elegido.set(+s.value)">
+          @for (o of contratos(); track o.c.id) {
+            <option [value]="o.c.id" [selected]="o.c.id === x.c.id">{{ o.c.item }} · {{ o.c.municipio }}</option>
+          }
+        </select>
+      </label>
+      <a class="abrir" [routerLink]="['/contrato', x.c.id]">Abrir</a>
+    </div>
+  }
+</header>
+
+<ol class="proceso">
+  @for (e of proceso; track e.nombre; let i = $index) {
+    <li class="etapa" [attr.data-tour]="i === 0 ? 'etapas' : null" [class.hecha]="etapas()?.[i]?.estado === 'hecho'">
+      <ng-container [ngTemplateOutlet]="etapa" [ngTemplateOutletContext]="{ $implicit: e, i }" />
+    </li>
+  }
+</ol>
+
+@for (e of aparte; track e.nombre) {
+  <section class="etapa aparte">
+    <ng-container [ngTemplateOutlet]="etapa" [ngTemplateOutletContext]="{ $implicit: e }" />
+  </section>
+}
+
+<ng-template #etapa let-e let-i="i">
+  <div class="etapa__titulo">
+    @if (i !== undefined) { <app-marca-paso [numero]="i + 1" [estado]="etapas()?.[i]?.estado" /> }
+    <div>
+      <h2>{{ e.nombre }}</h2>
+      <p>{{ e.frase }}</p>
+    </div>
+  </div>
+  <div class="bloque">
+  @if (etapas()?.[i]; as p) {
+    <p class="va {{ p.estado }}">
+      <span>{{ p.texto }}</span>
+      @if (p.estado === 'aqui' || p.estado === 'frenado') { <a [routerLink]="['/contrato', contrato()!.c.id]">{{ p.estado === 'aqui' ? 'Seguir' : 'Revisar' }}</a> }
+    </p>
+  }
+  <div class="modulos">
+    @for (m of e.pantallas; track m.ruta) {
+      <a class="modulo" [routerLink]="m.ruta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path [attr.d]="m.icono"/>
+        </svg>
+        <h3>{{ m.nombre }}</h3>
+        <p>{{ m.frase }}</p>
+        @if (mias().has(m.ruta)) {
+          <span class="modulo__rol">Te toca a ti</span>
+        }
+      </a>
+    }
+  </div>
+  </div>
+</ng-template>

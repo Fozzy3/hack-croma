@@ -1,8 +1,5 @@
 <header class="page-head">
-  <div class="grow">
-    <h1>Alertas</h1>
-    <p class="lead">Una alerta señala un riesgo, no un fraude. La decide una persona y queda su justificación.</p>
-  </div>
+  <h1>Alertas</h1>
 </header>
 
 <app-protegido-banner />
@@ -12,54 +9,55 @@
 }
 
 @if (cargado()) {
-  <section class="card" aria-labelledby="t-abiertas" data-tour="alertas">
-    <div class="card-head"><h2 id="t-abiertas">Por resolver</h2></div>
+  <app-pestanas nombre="Alertas" [opciones]="pestanas()" [(activa)]="vista" />
+
+  <div id="v-abiertas" role="tabpanel" aria-labelledby="p-abiertas" [hidden]="vista() !== 'abiertas'">
+  <section class="card" aria-labelledby="p-abiertas" data-tour="alertas">
     @if (abiertas().length) {
-      @if (rol() !== 'revisor') {
-        <p class="notice">Solo el revisor resuelve alertas. Cambia el rol en «Actúas como».</p>
-      }
-      @if (!puedeExportar()) {
-        <p class="notice">El expediente para la Contraloría lo exportan el revisor o el coordinador.</p>
-      }
+      @if (rol() !== 'supervisor') { <p><app-seguir-como cargo="supervisor" /></p> }
       <ul class="plain">
-        @for (a of abiertas(); track a.id) {
-          <li class="fila">
-            <div class="grow">
-              <h3>{{ tipos[a.tipo] ?? a.tipo }}</h3>
-              <p>{{ a.sobre }}</p>
-              <p class="muted">{{ a.evidencia }} Abierta el {{ a.creadaEn | date: 'dd/MM/yyyy' }}.</p>
-              <div role="status">
-                @if (explicaciones()[a.id]; as texto) {
-                  <p class="notice">{{ texto === '…' ? 'Explicando con IA…' : 'Explicación de la IA: ' + texto }}</p>
-                }
-              </div>
-            </div>
-            <div class="row">
-              @if (!explicaciones()[a.id]) {
-                <button type="button" class="ghost" [attr.aria-label]="'Explicar alerta de ' + a.sobre" (click)="explicar(a)">Explicar</button>
-              }
-              <button type="button" class="ghost" [disabled]="!puedeExportar() || exportando() === a.id"
-                      [attr.aria-label]="'Exportar expediente Contraloría de ' + a.sobre" (click)="exportar(a)">Exportar expediente Contraloría</button>
-              <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Rechazar ' + a.sobre"
-                      (click)="abrir(a, false)">Rechazar</button>
-              <button type="button" class="ghost" [disabled]="rol() !== 'revisor'" [attr.aria-label]="'Liberar alerta de ' + a.sobre"
-                      (click)="abrir(a, true)">Liberar</button>
-            </div>
+        @for (a of hojaAbiertas().filas; track a.id) {
+          <li>
+            <app-alerta-abierta [alerta]="a" (resuelta)="cargar()" />
+            @if (contratoDe(a); as id) { <a class="small" [routerLink]="['/contrato', id]">Ver el contrato</a> }
           </li>
         }
       </ul>
+      <app-paginador nombre="alertas por resolver" [hoja]="hojaAbiertas()" [total]="abiertas().length" [(pagina)]="pagAbiertas" [(porPagina)]="porPagina" />
     } @else {
       <p class="empty">No hay alertas por resolver.</p>
     }
   </section>
-
   <app-reportes-ciudadanos />
-  @if (precision().length) {
-    <section class="card" aria-labelledby="t-precision">
-      <div class="card-head"><h2 id="t-precision">Precisión de cada regla</h2></div>
-      <p class="muted">Calibración humana: de las alertas que el revisor decidió, cuántas confirmó. Una regla con precisión baja
-        frena pagos sin razón y hay que ajustarla. No cuentan las cerradas en cascada.</p>
-      <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-precision">
+  </div>
+
+  <section class="card" id="v-resueltas" role="tabpanel" aria-labelledby="p-resueltas" [hidden]="vista() !== 'resueltas'">
+    @if (resueltas().length) {
+      <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-resueltas">
+        <table>
+          <thead><tr><th scope="col">Alerta</th><th scope="col">Decisión</th><th scope="col">Evidencia</th><th scope="col">Expediente</th></tr></thead>
+          <tbody>
+            @for (a of hojaResueltas().filas; track a.id) {
+              <tr>
+                <td>{{ tipos[a.tipo] ?? a.tipo }}<small>{{ a.sobre }}</small></td>
+                <td>{{ a.estado === 'liberada' ? 'Liberada' : 'Rechazada' }}@if (a.motivo) {<small>{{ motivos[a.motivo] ?? a.motivo }}</small>}<small>{{ a.justificacion }}</small></td>
+                <td class="motivos">{{ a.evidencia }}</td>
+                <td><button type="button" class="link" [disabled]="!puedeExportar() || exportando() === a.id"
+                            [attr.aria-label]="'Exportar expediente Contraloría de ' + a.sobre" (click)="exportar(a)">Exportar</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador nombre="alertas resueltas" [hoja]="hojaResueltas()" [total]="resueltas().length" [(pagina)]="pagResueltas" [(porPagina)]="porPagina" />
+    } @else {
+      <p class="empty">Todavía no se ha resuelto ninguna.</p>
+    }
+  </section>
+
+  <section class="card" id="v-precision" role="tabpanel" aria-labelledby="p-precision" [hidden]="vista() !== 'precision'">
+    @if (precision().length) {
+      <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-precision">
         <table>
           <thead>
             <tr><th scope="col">Regla</th><th scope="col" class="num">Confirmadas</th><th scope="col" class="num">Descartadas</th>
@@ -83,58 +81,10 @@
           </tbody>
         </table>
       </div>
-    </section>
-  }
-
-  @if (resueltas().length) {
-    <section class="card" aria-labelledby="t-resueltas">
-      <div class="card-head"><h2 id="t-resueltas">Resueltas</h2></div>
-      <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-resueltas">
-        <table>
-          <thead><tr><th scope="col">Alerta</th><th scope="col">Decisión</th><th scope="col">Evidencia</th><th scope="col">Expediente</th></tr></thead>
-          <tbody>
-            @for (a of resueltas(); track a.id) {
-              <tr>
-                <td>{{ tipos[a.tipo] ?? a.tipo }}<small>{{ a.sobre }}</small></td>
-                <td>{{ a.estado === 'liberada' ? 'Liberada' : 'Rechazada' }}@if (a.motivo) {<small>{{ motivos[a.motivo] ?? a.motivo }}</small>}<small>{{ a.justificacion }}</small></td>
-                <td class="motivos">{{ a.evidencia }}</td>
-                <td><button type="button" class="ghost" [disabled]="!puedeExportar() || exportando() === a.id"
-                            [attr.aria-label]="'Exportar expediente Contraloría de ' + a.sobre" (click)="exportar(a)">Exportar expediente Contraloría</button></td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-  }
+    } @else {
+      <p class="empty">Todavía no hay decisiones para medir.</p>
+    }
+  </section>
 } @else if (!errorCarga()) {
   <p class="lead" role="status">Cargando…</p>
 }
-
-<dialog #ventana aria-labelledby="t-decision">
-  <form class="campos" (submit)="resolver($event)">
-    @if (decision(); as d) {
-      <h2 id="t-decision">{{ d.liberar ? 'Liberar alerta' : 'Rechazar por esta alerta' }}</h2>
-      <p>{{ d.alerta.evidencia }}</p>
-      <p>{{ efecto(d.alerta, d.liberar) }}</p>
-    }
-    <label>Motivo
-      <select name="motivo" required>
-        <option value="" selected disabled>Elige uno</option>
-        @for (m of motivosDe(decision()?.liberar ?? true); track m) {
-          <option [value]="m">{{ motivos[m] }}</option>
-        }
-      </select>
-    </label>
-    <label>Justificación <input name="justificacion" required maxlength="300" autocomplete="off"></label>
-    <div role="alert">
-      @if (error(); as mensaje) {
-        <p class="notice bad">{{ mensaje }}</p>
-      }
-    </div>
-    <div class="row acciones">
-      <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
-      <button [disabled]="enviando()">{{ decision()?.liberar ? 'Liberar' : 'Rechazar' }}</button>
-    </div>
-  </form>
-</dialog>

@@ -1,0 +1,27 @@
+.nuevo { display: grid; align-items: center; min-height: 2.5rem; padding: 0 1.1rem; font-weight: 500; text-decoration: none; color: var(--accent-text); background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); transition: background-color var(--mov-rapido) ease; }
+@media (hover: hover) { .nuevo:hover { background: #2a2d30; } }
+
+.card { padding-block: .25rem; }
+ul.plain > li { padding: 0; }
+ul.plain > li.empty { padding: 1rem 0; }
+.contrato { display: grid; grid-template-columns: minmax(0, 1.5fr) 8.5rem 9rem minmax(0, 1.1fr); gap: 1.5rem; align-items: center; margin-inline: -1.25rem; padding: 1rem 1.25rem;
+  color: var(--text); text-decoration: none; transition: background-color var(--mov-rapido) ease; }
+@media (hover: hover) { .contrato:hover { background: var(--hover); } .contrato:hover .que:first-child strong { text-decoration: underline; text-underline-offset: 3px; } }
+.contrato:focus-visible { outline-offset: -2px; }
+.que { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.que strong { font-weight: 500; }
+.que small { color: var(--muted); font-size: var(--t-small); }
+.valor { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Un tramo por paso: lleno el hecho, en tinta el que sigue, en rojo el frenado. */
+.avance { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.avance i { height: .5rem; background: var(--cupo); }
+.avance .hecho { background: var(--dato); }
+.avance .aqui { background: var(--ink); }
+.avance .frenado { background: var(--error); }
+
+@media (max-width: 900px) {
+  .contrato { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; }
+  .avance { grid-column: 1 / -1; }
+  .que:last-child { grid-column: 1 / -1; }
+}

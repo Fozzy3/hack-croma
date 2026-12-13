@@ -1,18 +1,14 @@
-.agente { display: grid; gap: 1rem; margin-top: 1.5rem; }
-.agente__cabeza { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
-.agente__rotulo, .tablero__cifras dt, .feed__clase {
+.agente { display: grid; gap: 1rem; }
+.tablero__cifras dt, .feed__clase {
   font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em;
 }
-.agente__rotulo { margin: 0 0 .35rem; color: var(--error); }
-.agente h2 { margin: 0 0 .35rem; font: 600 1.5rem/1.2 var(--sans); text-transform: none; letter-spacing: -.01em; }
-.agente h3 { margin: .5rem 0 0; font: 600 1rem/1.3 var(--sans); text-transform: none; letter-spacing: 0; }
+.agente h2 { margin: .5rem 0 0; font: 600 1rem/1.3 var(--sans); text-transform: none; letter-spacing: 0; }
 .agente p { margin: 0; max-width: 48rem; text-wrap: pretty; }
-.agente__boton { min-height: 3rem; padding-inline: 1.25rem; }
+.agente__boton { justify-self: start; min-height: 3rem; padding-inline: 1.25rem; }
 
 .tablero { display: grid; gap: .75rem; padding: 1rem; color: #fff; background: var(--ink); border-radius: var(--r-card); }
 .tablero p { color: #c9cdd1; max-width: none; }
 .tablero .muted { color: #9aa1a8; }
-.tablero__frase { font: 600 1.125rem/1.35 var(--sans); color: #fff !important; }
 .tablero__cifras {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0;
   background: #3a3d40; border: 1px solid #3a3d40;
@@ -25,7 +21,7 @@
 .tablero__cifras .ancho dd { font-size: 1rem; }
 
 .barra { height: .4rem; background: #3a3d40; }
-.barra span { display: block; height: 100%; background: #8fd1ad; transition: width 300ms var(--curva); }
+.barra span { display: block; height: 100%; background: #8fd1ad; transform-origin: left; transition: scale var(--mov-lento) var(--curva); }
 
 .reglas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .reglas li { padding: .2rem .5rem; border: 1px solid #3a3d40; font-size: var(--t-small); }
@@ -58,10 +54,7 @@
 .propuesta__acciones { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 .propuesta__acciones input { flex: 1 1 14rem; min-width: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .feed__fila { animation: entra 220ms var(--curva); }
-}
-@keyframes entra { from { opacity: 0; transform: translateY(3px); } }
+.feed__fila { animation: aclara var(--mov) ease backwards; }
 
 @media (max-width: 860px) {
   .tablero__cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }

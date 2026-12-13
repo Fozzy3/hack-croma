@@ -1,16 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { Api, apiError } from '../../core/api';
 import { datosReales } from '../../core/sesion';
+import { Pestana, Pestanas } from '../../shared/pestanas';
 import { Comparacion, EJEMPLO, NIVELES } from './colusion';
 import { ColusionResultado } from './colusion-resultado';
 import { CotizacionesEditor } from './cotizaciones-editor';
 import { RedProveedores } from './red-proveedores';
 import { enVivo } from '../../core/vivo';
-
-type Pestana = 'comparar' | 'red';
 
 /**
  * Compara de 2 a 20 cotizaciones de una misma compra. Cada comparación se guarda y se sella en la
@@ -21,13 +20,9 @@ type Pestana = 'comparar' | 'red';
  */
 @Component({
   selector: 'app-colusion-page',
-  imports: [ColusionResultado, CotizacionesEditor, DatePipe, RedProveedores, RouterLink],
+  imports: [ColusionResultado, CotizacionesEditor, DatePipe, Pestanas, RedProveedores, RouterLink],
   templateUrl: './colusion-page.html',
-  styles: `
-    .pestanas { display: flex; gap: .25rem; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
-    .pestanas button { border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: 2.5rem; padding: 0 1rem; }
-    .pestanas button[aria-selected=true] { border-bottom-color: var(--ink); font-weight: 600; }
-  `,
+  styles: `.tablero { margin-top: 0; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColusionPage implements OnInit {
@@ -38,7 +33,12 @@ export class ColusionPage implements OnInit {
   /** De la URL (`?tab=red&nit=…`). */
   readonly tab = input<string | undefined>();
   readonly nit = input<string | undefined>();
-  readonly pestana = signal<Pestana>('comparar');
+  readonly pestana = signal('comparar');
+  readonly pestanas = computed<Pestana[]>(() => [
+    { id: 'comparar', nombre: 'Comparar' },
+    { id: 'red', nombre: 'Red de proveedores' },
+    { id: 'guardadas', nombre: 'Guardadas', cuenta: this.guardadas().length },
+  ]);
 
   readonly niveles = NIVELES;
   /** El ejemplo usa empresas ficticias: con datos reales no se ofrece. */
@@ -58,7 +58,7 @@ export class ColusionPage implements OnInit {
     void this.cargar();
   }
 
-  cambiar(pestana: Pestana): void {
+  cambiar(pestana: string): void {
     this.pestana.set(pestana);
     void this.router.navigate([], { queryParams: { tab: pestana === 'red' ? 'red' : null }, queryParamsHandling: 'merge', replaceUrl: true });
   }

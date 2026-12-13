@@ -45,7 +45,7 @@ class AtaqueTest {
                 TRUNCATE llamada, alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries
                 RESTART IDENTITY CASCADE""");
         long actor = cupo.crearActor("Entidad real", "publico", "coordinador");
-        cupo.verificar(cupo.comprometer(actor, 5_000_000_000L, "CDP real", "actor"), "coordinador");
+        cupo.verificar(cupo.comprometer(actor, 5_000_000_000L, "CDP real", "ordenador"), "coordinador");
     }
 
     @ParameterizedTest

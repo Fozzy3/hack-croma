@@ -1,48 +1,63 @@
-<h1>Auditoría</h1>
-<p class="sub">
-  Cada movimiento queda sellado con el hash del anterior. Si alguien edita un
-  registro por fuera del sistema, la verificación muestra dónde se rompió.
-</p>
-
-<div class="card">
-  <p class="row" style="margin: 0">
-    <button type="button" class="badge" data-tour="verificar" [class.ok]="estado() === 'ok'"
-            [class.bad]="estado() === 'bad'" [class.check]="estado() === 'check'"
-            (click)="verificar()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 2 4 5.5v6c0 4.6 3.2 8.8 8 10.5 4.8-1.7 8-5.9 8-10.5v-6L12 2Z"/>
-        <path d="m9 12 2 2 4-4"/>
-      </svg>
-      {{ etiquetaVerificacion() }}
-    </button>
-  </p>
-</div>
-
-<section class="card" aria-labelledby="t-sello">
-  <div class="card-head">
-    <h2 id="t-sello">Testigo externo</h2>
-    @if (rol() !== 'actor') {
-      <button type="button" class="ghost" [disabled]="sellando()" (click)="sellar()">
-        {{ sellando() ? 'Sellando…' : 'Sellar ahora' }}
-      </button>
+<header class="page-head">
+  <div class="grow">
+    <h1>Auditoría</h1>
+    @if (deContrato(); as c) {
+      <p class="lead"><a [routerLink]="['/contrato', c.id]">{{ c.item }}</a> · <a routerLink="/cadena">Ver todos los movimientos</a></p>
     }
   </div>
-  <p class="muted small" style="margin-top: 0">
-    Cada hora, una autoridad de sellado de tiempo pública (RFC 3161) firma el hash de la cabeza de la cadena.
-    Solo sale ese hash, ningún dato. Así, reescribir la cadena entera después ya no pasa desapercibido.
-  </p>
+  <button type="button" class="badge" data-tour="verificar" [class.ok]="estado() === 'ok'"
+          [class.bad]="estado() === 'bad'" [class.check]="estado() === 'check'"
+          title="Verificar otra vez" (click)="verificar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2 4 5.5v6c0 4.6 3.2 8.8 8 10.5 4.8-1.7 8-5.9 8-10.5v-6L12 2Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </svg>
+    {{ etiquetaVerificacion() }}
+  </button>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }}</p>
+}
+
+<app-pestanas nombre="Auditoría" [opciones]="pestanas()" [(activa)]="vista" />
+
+<section class="card" id="v-movimientos" role="tabpanel" aria-labelledby="p-movimientos" [hidden]="vista() !== 'movimientos'">
+  @if (bloques().length) {
+    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-movimientos">
+      <table>
+        <thead><tr><th scope="col">Bloque</th><th scope="col">Movimiento</th><th scope="col">Quién</th><th scope="col">Cuándo</th></tr></thead>
+        <tbody>
+          @for (b of hoja().filas; track b.id) {
+            @let m = leer(b.content);
+            <tr>
+              <td class="bloque"><button type="button" class="link mono small" [class.bad]="sospechoso(b)" [attr.aria-label]="'Ver el bloque ' + b.id" (click)="abrirContrato(b)">#{{ b.id }}</button></td>
+              <td class="motivos">{{ m.titulo }}@if (m.detalle) {<small>{{ m.detalle }}</small>}</td>
+              <td>{{ cargo(m.rol) }}</td>
+              <td><time [dateTime]="b.createdAt">{{ b.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginador nombre="movimientos" [hoja]="hoja()" [total]="bloques().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
+  } @else {
+    <p class="empty">Todavía no hay movimientos registrados.</p>
+  }
+</section>
+
+<section class="card" id="v-testigo" role="tabpanel" aria-labelledby="p-testigo" [hidden]="vista() !== 'testigo'">
   @if (sello(); as s) {
     <p class="notice" [class.ok]="s.verificacion.estado !== 'invalido'" [class.bad]="s.verificacion.estado === 'invalido'" role="status">
       {{ etiquetaSello(s) }}
     </p>
     <dl>
       <dt>Sellado por la TSA</dt><dd>{{ s.selladoEn | date: 'medium' }} · {{ s.tsaUrl }}</dd>
-      <dt>Cabeza sellada</dt><dd class="mono small">bloque #{{ s.bloqueId ?? '—' }} · {{ s.hashCadena.slice(0, 16) }}…</dd>
-      <dt>Hash enviado</dt><dd class="mono small">{{ s.hashSellado }}</dd>
+      <dt>Cabeza sellada</dt><dd>bloque #{{ s.bloqueId ?? '—' }} · {{ s.hashCadena.slice(0, 16) }}…</dd>
+      <dt>Hash enviado</dt><dd>{{ s.hashSellado }}</dd>
       <dt>Token</dt>
-      <dd><a class="link" [href]="apiBase + '/cadena/sellos/' + s.id + '/tsr'" download>Descargar sello-{{ s.id }}.tsr</a>
-        <span class="muted small"> · verificar sin la API: scripts/sellar_cadena.sh verificar {{ s.id }}</span></dd>
+      <dd><a class="link" [href]="apiBase + '/cadena/sellos/' + s.id + '/tsr'" download>Descargar sello-{{ s.id }}.tsr</a></dd>
     </dl>
   } @else {
     <p class="empty">Todavía no hay sellos externos.</p>
@@ -50,34 +65,16 @@
   @if (errorSello(); as mensaje) {
     <p class="notice bad" role="alert">{{ mensaje }}</p>
   }
+  @if (rol() === 'coordinador' || rol() === 'supervisor') {
+    <button type="button" class="ghost sellar" [disabled]="sellando()" (click)="sellar()">
+      {{ sellando() ? 'Sellando…' : 'Sellar ahora' }}
+    </button>
+  }
 </section>
 
-<div class="card">
-  @if (error(); as mensaje) {
-    <p class="notice bad">{{ mensaje }}</p>
-  }
-
-  <ul class="plain">
-    @for (bloque of bloques(); track bloque.id) {
-      <li>
-        <div class="row" style="justify-content: space-between; align-items: baseline">
-          <span style="min-width: 0; overflow-wrap: anywhere">{{ bloque.content }}</span>
-          <time class="muted small" [dateTime]="bloque.createdAt">{{ bloque.createdAt | date: 'short' }}</time>
-        </div>
-        <button type="button" class="link mono small" (click)="abrirContrato(bloque)"
-                title="Ver el detalle de este bloque">
-          #{{ bloque.hash.slice(0, 12) }}… ← {{ bloque.prevHash.slice(0, 8) }}…
-        </button>
-      </li>
-    } @empty {
-      <li class="empty">Todavía no hay movimientos registrados.</li>
-    }
-  </ul>
-</div>
-
-<dialog #contrato>
+<dialog #contrato aria-labelledby="t-bloque">
   @if (seleccionado(); as bloque) {
-    <h2>Bloque #{{ bloque.id }}</h2>
+    <h2 id="t-bloque">Bloque #{{ bloque.id }}</h2>
     <dl>
       <dt>Contenido</dt><dd>{{ bloque.content }}</dd>
       <dt>Sellado</dt><dd>{{ bloque.createdAt }}</dd>

@@ -49,7 +49,7 @@ import org.springframework.web.server.ResponseStatusException;
 class FuzzCuadreTest extends BaseDePrueba {
 
     private static final LocalDate DIA = LocalDate.of(2026, 9, 1);
-    private static final String[] ROLES = {"coordinador", "actor"};
+    private static final String[] ROLES = {"coordinador", "ordenador"};
     private static final String[] ITEMS = {"Agua en bloque", "Carpas familiares", "Mercados", "Kits de aseo", "Horas de retroexcavadora"};
     private static final String[] MUNICIPIOS = {"Pereira, Risaralda", "Armenia, Quindío", "Calarcá, Quindío", "Manizales, Caldas"};
 
@@ -216,7 +216,7 @@ class FuzzCuadreTest extends BaseDePrueba {
     private void verificarAlAzar() {
         Map<String, Object> c = unaFila("SELECT id, valor FROM compromiso WHERE vigente AND NOT verificado");
         // A veces lo intenta quien no puede: debe rechazarse sin dejar rastro.
-        String rol = azar.nextInt(8) == 0 ? "actor" : ROL;
+        String rol = azar.nextInt(8) == 0 ? "ordenador" : ROL;
         cupo.verificar((Long) c.get("id"), rol);
         esperadoComprometido += (Long) c.get("valor");
     }
@@ -244,7 +244,7 @@ class FuzzCuadreTest extends BaseDePrueba {
         List<Rubro> rubros = cupo.cuadre().rubros();
         long rubro = rubros.get(azar.nextInt(rubros.size())).id();
         long[] precios = {M / 2, M, M + M / 5, 2 * M};
-        String rol = azar.nextInt(15) == 0 ? "revisor" : ROLES[azar.nextInt(ROLES.length)];
+        String rol = azar.nextInt(15) == 0 ? "supervisor" : ROLES[azar.nextInt(ROLES.length)];
         cupo.asignar(new SolicitudAsignacion(uno(actores), rubro, uno(proveedoresIds), MUNICIPIOS[azar.nextInt(MUNICIPIOS.length)],
                 ITEMS[azar.nextInt(ITEMS.length)], "unidad", 1 + azar.nextInt(azar.nextBoolean() ? 20 : 150),
                 precios[azar.nextInt(precios.length)], "Resolución fuzz"), rol);
@@ -257,7 +257,7 @@ class FuzzCuadreTest extends BaseDePrueba {
     private void resolverAlAzar() {
         long alerta = (Long) unaFila("SELECT id FROM alerta WHERE estado = 'abierta'").get("id");
         // Más liberaciones que confirmaciones, como en la vida real; a veces sin el rol correcto.
-        String rol = azar.nextInt(10) == 0 ? ROL : "revisor";
+        String rol = azar.nextInt(10) == 0 ? ROL : "supervisor";
         alertas.resolver(alerta, azar.nextInt(4) > 0, "Decisión fuzz", rol);
     }
 
@@ -290,7 +290,7 @@ class FuzzCuadreTest extends BaseDePrueba {
         long falta = ((Number) f.get("falta")).longValue();
         long cantidad = azar.nextInt(3) == 0 ? 1 + (long) (azar.nextDouble() * falta) : falta;
         // Casi siempre otro rol; a veces el mismo que pidió el gasto (F4).
-        String rol = azar.nextInt(10) == 0 ? (String) f.get("rol") : "coordinador".equals(f.get("rol")) ? "actor" : "coordinador";
+        String rol = azar.nextInt(10) == 0 ? (String) f.get("rol") : "coordinador".equals(f.get("rol")) ? "ordenador" : "coordinador";
         facturas.recibir((Long) f.get("id"), new SolicitudRecibido("Bodega municipal", DIA, cantidad, "Remisión fuzz"), rol);
     }
 

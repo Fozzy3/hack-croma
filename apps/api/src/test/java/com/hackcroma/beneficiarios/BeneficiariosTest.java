@@ -63,12 +63,12 @@ class BeneficiariosTest extends BaseDePrueba {
 
     @Test
     void laMismaAyudaDeOtroActorDentroDeLaVentanaAbreAlerta() {
-        servicio.registrar(estado, List.of(mercado(CEDULA, DIA), mercado("111", DIA), mercado("222", DIA), mercado("333", DIA)), "actor");
+        servicio.registrar(estado, List.of(mercado(CEDULA, DIA), mercado("111", DIA), mercado("222", DIA), mercado("333", DIA)), "ordenador");
         Lote segundo = servicio.registrar(ong, List.of(
                 mercado(CEDULA, DIA.plusDays(30)),                       // justo en el borde: cuenta
                 mercado("111", DIA.plusDays(31)),                        // un día fuera: no cuenta
-                entrada("agua", "222", DIA.plusDays(1))), "actor");      // otra ayuda: no cuenta
-        Lote mismoActor = servicio.registrar(estado, List.of(mercado("333", DIA.plusDays(2))), "actor");
+                entrada("agua", "222", DIA.plusDays(1))), "ordenador");      // otra ayuda: no cuenta
+        Lote mismoActor = servicio.registrar(estado, List.of(mercado("333", DIA.plusDays(2))), "ordenador");
 
         assertThat(segundo.alertas()).hasSize(1);
         Alerta alerta = segundo.alertas().getFirst();
@@ -86,9 +86,9 @@ class BeneficiariosTest extends BaseDePrueba {
 
     @Test
     void laVentanaSeMideHaciaLosDosLados() {
-        servicio.registrar(ong, List.of(mercado(CEDULA, DIA.plusDays(20))), "actor");
+        servicio.registrar(ong, List.of(mercado(CEDULA, DIA.plusDays(20))), "ordenador");
         // Llega después, pero la entrega es anterior: igual se cruza.
-        Lote tarde = servicio.registrar(cooperante, List.of(mercado(CEDULA, DIA)), "actor");
+        Lote tarde = servicio.registrar(cooperante, List.of(mercado(CEDULA, DIA)), "ordenador");
         assertThat(tarde.alertas()).hasSize(1);
         assertThat(tarde.alertas().getFirst().actores()).containsExactly("Cooperante de prueba", "ONG de prueba");
     }
@@ -96,13 +96,13 @@ class BeneficiariosTest extends BaseDePrueba {
     @Test
     void laCedulaEnClaroNoEntraNiQuedaEnNingunLado() {
         assertThatThrownBy(() -> servicio.registrar(estado,
-                List.of(new Entrada("mercado", "66001", "Pereira", "", DIA, CEDULA)), "actor"))
+                List.of(new Entrada("mercado", "66001", "Pereira", "", DIA, CEDULA)), "ordenador"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageNotContaining(CEDULA);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM entrega", Long.class)).isZero();
 
-        Lote lote = servicio.registrar(estado, List.of(mercado(CEDULA, DIA)), "actor");
-        servicio.registrar(ong, List.of(mercado("1.020.304.050", DIA)), "actor");   // misma cédula con puntos
+        Lote lote = servicio.registrar(estado, List.of(mercado(CEDULA, DIA)), "ordenador");
+        servicio.registrar(ong, List.of(mercado("1.020.304.050", DIA)), "ordenador");   // misma cédula con puntos
         assertThat(servicio.alertas()).hasSize(1);
 
         String seudonimo = Seudonimo.calcular(SAL, CEDULA);
@@ -125,13 +125,13 @@ class BeneficiariosTest extends BaseDePrueba {
         String conCedula = """
                 {"actorId":%d,"entregas":[{"tipo":"mercado","divipola":"66001","municipio":"Pereira","fecha":"2026-10-01",
                  "beneficiario":"%s","cedula":"%s"}]}""".formatted(estado, Seudonimo.calcular(SAL, CEDULA), CEDULA);
-        mvc.perform(post("/beneficiarios/entregas").header("X-Rol", "actor").contentType(MediaType.APPLICATION_JSON).content(conCedula))
+        mvc.perform(post("/beneficiarios/entregas").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON).content(conCedula))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string(not(containsString(CEDULA))));
         String enClaro = """
                 {"actorId":%d,"entregas":[{"tipo":"mercado","divipola":"66001","municipio":"Pereira","fecha":"2026-10-01",
                  "beneficiario":"%s"}]}""".formatted(estado, CEDULA);
-        mvc.perform(post("/beneficiarios/entregas").header("X-Rol", "actor").contentType(MediaType.APPLICATION_JSON).content(enClaro))
+        mvc.perform(post("/beneficiarios/entregas").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON).content(enClaro))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error", containsString("seudonimizado")))
                 .andExpect(content().string(not(containsString(CEDULA))));
@@ -140,7 +140,7 @@ class BeneficiariosTest extends BaseDePrueba {
 
     @Test
     void elRevisorNoRegistraEntregas() {
-        assertThatThrownBy(() -> servicio.registrar(estado, List.of(mercado(CEDULA, DIA)), "revisor"))
+        assertThatThrownBy(() -> servicio.registrar(estado, List.of(mercado(CEDULA, DIA)), "supervisor"))
                 .isInstanceOf(ResponseStatusException.class);
     }
 
@@ -175,7 +175,7 @@ class BeneficiariosTest extends BaseDePrueba {
     @Test
     void lasZonasSinDatoDeAfectadosAparecenSinIndice() {
         servicio.registrar(estado, List.of(new Entrada("techo", "66682", "Santa Rosa de Cabal", "Vereda X", DIA,
-                Seudonimo.calcular(SAL, CEDULA))), "actor");
+                Seudonimo.calcular(SAL, CEDULA))), "ordenador");
         Cobertura sinDato = servicio.cobertura(null, null).getFirst();
         assertThat(sinDato.hogares()).isNull();
         assertThat(sinDato.indice()).isNull();
@@ -184,7 +184,7 @@ class BeneficiariosTest extends BaseDePrueba {
 
     @Test
     void cadaLoteQuedaSelladoYSeNotaSiAlguienLoAltera() {
-        Lote lote = servicio.registrar(estado, List.of(mercado(CEDULA, DIA), mercado("111", DIA)), "actor");
+        Lote lote = servicio.registrar(estado, List.of(mercado(CEDULA, DIA), mercado("111", DIA)), "ordenador");
         assertThat(servicio.lotes()).singleElement().satisfies(l -> {
             assertThat(l.integro()).isTrue();
             assertThat(l.sellado()).isTrue();

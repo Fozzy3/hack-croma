@@ -1,35 +1,32 @@
-/** Lo que hace cada rol, en el mismo reparto de permisos que RolesConfig en el back. */
+/** Lo que hace cada cargo, en el mismo reparto de permisos que RolesConfig en el back. La norma está en docs/legal.md. */
 export interface Perfil {
-  titulo: string;
-  resumen: string;
-  rutas: { ruta: string; nombre: string }[];
+  nombre: string;
+  /** Sus verbos, para elegir el cargo sin adivinar. */
+  hace: string;
+  /** Las pantallas donde actúa: llevan una marca en el menú. */
+  rutas: string[];
 }
 
+/** En el orden en que actúan. La llave es la que viaja en `X-Rol` y queda en la auditoría. */
 export const PERFILES: Record<string, Perfil> = {
   coordinador: {
-    titulo: 'Coordinas la emergencia',
-    resumen: 'Repartes el presupuesto: creas rubros y actores, verificas compromisos, fijas la política de proveedores y autorizas pagos.',
-    rutas: [
-      { ruta: '/cupo', nombre: 'Rubros y compromisos' },
-      { ruta: '/proveedores', nombre: 'Política de proveedores' },
-      { ruta: '/facturas', nombre: 'Pagos' },
-    ],
+    nombre: 'Coordinador de la emergencia',
+    hace: 'Reparte el presupuesto',
+    rutas: ['/cupo', '/proveedores'],
   },
-  actor: {
-    titulo: 'Gastas dentro del cupo',
-    resumen: 'Comprometes presupuesto, inscribes proveedores, asignas contratos y registras facturas. Nada pasa si no cumple las reglas.',
-    rutas: [
-      { ruta: '/cupo', nombre: 'Compromisos y contratos' },
-      { ruta: '/proveedores', nombre: 'Inscribir proveedores' },
-      { ruta: '/facturas', nombre: 'Registrar facturas' },
-    ],
+  ordenador: {
+    nombre: 'Ordenador del gasto',
+    hace: 'Contrata y registra facturas',
+    rutas: ['/contratos', '/cupo', '/proveedores'],
   },
-  revisor: {
-    titulo: 'Revisas antes del pago',
-    resumen: 'Resuelves las alertas con una justificación y confirmas que lo facturado se recibió. Tu decisión queda en la auditoría.',
-    rutas: [
-      { ruta: '/alertas', nombre: 'Alertas por resolver' },
-      { ruta: '/facturas', nombre: 'Confirmar recibidos' },
-    ],
+  supervisor: {
+    nombre: 'Supervisor del contrato',
+    hace: 'Confirma lo recibido y resuelve alertas',
+    rutas: ['/contratos', '/alertas'],
+  },
+  tesorero: {
+    nombre: 'Tesorero',
+    hace: 'Registra los pagos',
+    rutas: ['/contratos'],
   },
 };

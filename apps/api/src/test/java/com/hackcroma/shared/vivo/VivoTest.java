@@ -79,7 +79,7 @@ class VivoTest extends BaseDePrueba {
         Thread.sleep(700);
         assertThat(oyente.cambios()).isEmpty();
 
-        proveedores.inscribir(solicitud("999000077", "Calle 77"), "actor");
+        proveedores.inscribir(solicitud("999000077", "Calle 77"), "ordenador");
         Thread.sleep(700);
         assertThat(oyente.cambios()).anySatisfy(m -> assertThat(m).contains("\"area\":\"proveedores\""));
     }

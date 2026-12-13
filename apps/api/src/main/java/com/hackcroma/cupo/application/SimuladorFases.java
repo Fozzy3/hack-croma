@@ -44,7 +44,7 @@ public class SimuladorFases {
             estado.setRollbackOnly();
             TransactionSynchronizationManager.bindResource(FasesUrgencia.SIMULACION, Boolean.TRUE);
             try {
-                Asignacion a = cupo.asignar(s, "actor", fase.fecha());
+                Asignacion a = cupo.asignar(s, "ordenador", fase.fecha());
                 List<Map<String, Object>> alertas = jdbc.queryForList(
                         "SELECT tipo, evidencia FROM alerta WHERE asignacion_id = ? ORDER BY id", a.id());
                 return new Simulacion(fase, a.estado(), a.regla(), a.faltante(),

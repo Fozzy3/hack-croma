@@ -90,16 +90,6 @@ export function tipo(t: string): string {
   return TIPOS_FRAUDE[t] ?? t.replaceAll('_', ' ');
 }
 
-/** «500 intentos, 497 frenados, 3 pasaron → regla propuesta para revisión humana». Retenidos cuentan como frenados. */
-export function frase(c: Pick<Corrida, 'procesados' | 'frenados' | 'retenidos' | 'pasaron'>): string {
-  const frenados = c.frenados + c.retenidos;
-  const base = `${c.procesados} ${c.procesados === 1 ? 'intento' : 'intentos'}, ${frenados} ${frenados === 1 ? 'frenado' : 'frenados'}`;
-  if (c.pasaron === 0) {
-    return `${base}, ninguno pasó`;
-  }
-  return `${base}, ${c.pasaron} ${c.pasaron === 1 ? 'pasó' : 'pasaron'} → ${c.pasaron === 1 ? 'regla propuesta' : 'reglas propuestas'} para revisión humana`;
-}
-
 /** Las reglas que más frenaron o retuvieron, de mayor a menor. */
 export function reglas(porRegla: Record<string, number>, maximo = 8): { regla: string; veces: number }[] {
   return Object.entries(porRegla)

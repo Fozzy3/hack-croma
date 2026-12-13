@@ -196,7 +196,7 @@ def main():
                           "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
                           "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto,
                           "justificacion": JUSTIFICACION}
-                codigo, r = api.post("/asignaciones", cuerpo, "actor")
+                codigo, r = api.post("/asignaciones", cuerpo, "ordenador")
                 print(f"  {acto}: {codigo} {r.get('codigo') if isinstance(r, dict) else ''} {r.get('error', '') if isinstance(r, dict) else ''} {r.get('estado', '') if isinstance(r, dict) else ''}")
         return
     hoy = date.today().isoformat()
@@ -212,7 +212,7 @@ def main():
         codigo, cuerpo = api.post("/actores", {"nombre": x["nombre"], "tipo": "publico"}, "coordinador")
         x["id"] = anota("actor", codigo, cuerpo)["id"]
         codigo, cuerpo = api.post("/compromisos", {"actorId": x["id"], "valor": x["total"],
-                                                   "respaldo": f"Contratado en SECOP por el sismo: {x['n']} contratos (datos abiertos)"}, "actor")
+                                                   "respaldo": f"Contratado en SECOP por el sismo: {x['n']} contratos (datos abiertos)"}, "ordenador")
         comp = anota("compromiso", codigo, cuerpo)["id"]
         anota("verificación", *api.post(f"/compromisos/{comp}/verificar", {}, "coordinador"))
     for r in rubros:
@@ -224,7 +224,7 @@ def main():
         anota("proveedor", *api.post("/proveedores", {
             "nit": nit, "razonSocial": pr["nombre"], "fechaCreacion": pr.get("fecha_matricula") or "2000-01-01",
             "ciiu": pr.get("ciiu") or "0000", "direccion": (pr.get("direccion") or "Sin dirección en el RUES")[:200],
-            "contratosPrevios": max(0, int(pr.get("n_contratos") or 1) - 1), "beneficiarios": True, "antecedentes": False}, "actor"))
+            "contratosPrevios": max(0, int(pr.get("n_contratos") or 1) - 1), "beneficiarios": True, "antecedentes": False}, "ordenador"))
     ids_prov = {p["nit"]: p["id"] for p in api.get("/proveedores")}
 
     for x in actores:
@@ -239,7 +239,7 @@ def main():
                 "actorId": x["id"], "rubroId": ids_rubro[rubro_de(c["unspsc"])], "proveedorId": prov,
                 "municipio": municipio, "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
                 "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": f"{c['sistema']} {c['id_contrato']}",
-                "justificacion": JUSTIFICACION}, "actor"))
+                "justificacion": JUSTIFICACION}, "ordenador"))
 
     if not a.sin_facturas:
         facturas(api, anota)
@@ -305,7 +305,7 @@ def nuevos(api, mapa):
             "nit": nit, "razonSocial": pr["nombre"], "fechaCreacion": pr.get("fecha_matricula") or "2000-01-01",
             "ciiu": pr.get("ciiu") or "0000", "direccion": (pr.get("direccion") or "Sin dirección en el RUES")[:200],
             "contratosPrevios": max(0, int(pr.get("n_contratos") or 1) - 1), "beneficiarios": True, "antecedentes": False},
-            "actor")
+            "ordenador")
         ids_prov[nit] = r.get("id") if codigo in (200, 201) and isinstance(r, dict) else None
         cuenta["proveedores" if ids_prov[nit] else "proveedores con error"] += 1
 
@@ -319,7 +319,7 @@ def nuevos(api, mapa):
         codigo, r = api.post("/asignaciones", {
             "actorId": actor, "rubroId": ids_rubro[rubro_de(c["unspsc"])], "proveedorId": prov, "municipio": municipio,
             "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
-            "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto, "justificacion": JUSTIFICACION}, "actor")
+            "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto, "justificacion": JUSTIFICACION}, "ordenador")
         cuenta[f"contratos {r.get('estado')}" if isinstance(r, dict) and r.get("estado") else f"contratos con error {codigo}"] += 1
 
     def anota(etiqueta, codigo, cuerpo):
@@ -338,8 +338,8 @@ def nuevos(api, mapa):
 def facturas(api, anota):
     """Facturas reales de SECOP II (fact_pago: número, fecha, valor y CUFE) de cada contrato aceptado.
 
-    Solo hay contratos aceptados cuando pasaron todas las reglas o un revisor liberó su alerta: el script no decide
-    por el revisor. Pasan por las mismas reglas que cualquier factura: el CUFE en la DIAN, el NIT del proveedor y el
+    Solo hay contratos aceptados cuando pasaron todas las reglas o el supervisor liberó su alerta: el script no decide
+    por el supervisor. Pasan por las mismas reglas que cualquier factura: el CUFE en la DIAN, el NIT del proveedor y el
     saldo del contrato (F2). Como ya se cobraron en SECOP, quedan con esa alerta y el pago retenido: es lo que muestran
     los datos. Un CUFE ya registrado no se vuelve a mandar.
     """
@@ -364,7 +364,7 @@ def facturas(api, anota):
             codigo, f = api.post("/facturas", {
                 "asignacionId": asig["id"], "nit": nit_de[asig["proveedorId"]], "numero": str(pago["numero_factura"])[:60],
                 "cufe": cufe, "fecha": str(pago["fecha_emision"])[:10], "cantidad": 1, "precioUnitario": valor,
-                "maquinas": None, "dias": None}, "actor")
+                "maquinas": None, "dias": None}, "ordenador")
             estado = f" {f.get('estado')}{' ' + f['regla'] if f.get('regla') else ''}" if isinstance(f, dict) and f.get("estado") else ""
             anota("factura" + estado, codigo, f)
 

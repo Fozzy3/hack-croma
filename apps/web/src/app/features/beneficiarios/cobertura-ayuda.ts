@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
 
 import { Api, apiError } from '../../core/api';
+import { cortar } from '../../core/paginas';
+import { Paginador } from '../../shared/paginador';
 import { AlertaAyuda, Cobertura, ESTADOS, ORDEN_ESTADOS, TIPOS, lugar } from './beneficiarios';
 import { aproximar, verConteo } from '../../core/conteo';
 import { datosReales } from '../../core/sesion';
@@ -16,13 +18,14 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
  */
 @Component({
   selector: 'app-cobertura-ayuda',
-  imports: [RouterLink],
+  imports: [Paginador, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
-    :host { display: block; margin-top: 1rem; }
+    :host { display: block; }
     .filtros { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin-bottom: .75rem; font-size: var(--t-small); }
     .filtros label { display: flex; align-items: center; gap: .5rem; }
     .filtros select, .filtros input { width: auto; }
+    .filtros a { margin-left: auto; }
     .leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0 0 .75rem; padding: 0; list-style: none; font-size: var(--t-small); }
     .leyenda li { display: flex; align-items: center; gap: .4rem; }
     .signo { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; font-weight: 700;
@@ -32,14 +35,7 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
     .alertas { margin: .75rem 0 0; padding-left: 1.1rem; font-size: var(--t-small); }
   `,
   template: `
-    <section class="card" aria-labelledby="t-cobertura">
-      <div class="card-head">
-        <h2 id="t-cobertura">Ayuda humanitaria por zona</h2>
-        <a class="link" routerLink="/entregas">Registrar entregas</a>
-      </div>
-      <p class="lead">Entregas de todos los actores frente a los hogares afectados de cada zona. 1 es una ayuda por hogar.
-        Por debajo de {{ numero(0.8) }} falta; por encima de {{ numero(1.2) }} sobra.</p>
-
+    <section class="card" aria-labelledby="p-cobertura">
       <div class="filtros">
         <label>Ayuda
           <select #tipo (change)="tipoAyuda.set(tipo.value)">
@@ -50,6 +46,7 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
           </select>
         </label>
         <label><input #capa type="checkbox" [checked]="enMapa()" (change)="enMapa.set(capa.checked)"> Ver en el mapa</label>
+        <a class="link" routerLink="/entregas">Registrar entregas</a>
       </div>
 
       <ul class="leyenda" aria-label="Convenciones del mapa">
@@ -62,19 +59,19 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
         <p class="notice">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
       } @else if (zonas().length) {
         @if (sinteticas()) {
-          <p class="notice">Datos SINTÉTICOS de demostración: veredas, hogares y entregas inventados.</p>
+          <p class="notice">Datos simulados.</p>
         }
-        <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-cobertura">
+        <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-cobertura">
           <table>
             <thead>
               <tr>
                 <th scope="col">Zona</th><th scope="col">Estado</th><th scope="col" class="num">Hogares afectados</th>
                 <th scope="col" class="num">Entregas</th><th scope="col" class="num">Hogares atendidos</th>
-                <th scope="col" class="num">Con la misma ayuda de 2+ actores</th><th scope="col" class="num">Índice</th>
+                <th scope="col" class="num">Con la misma ayuda de 2+ actores</th><th scope="col" class="num">Ayudas por hogar</th>
               </tr>
             </thead>
             <tbody>
-              @for (z of zonas(); track z.divipola + z.zona) {
+              @for (z of hoja().filas; track z.divipola + z.zona) {
                 <tr>
                   <td>{{ z.zona || 'Todo el municipio' }}<small>{{ z.municipio }} · {{ z.divipola }}</small></td>
                   <td><span class="signo" [class.claro]="z.estado === 'sin_dato' || z.estado === 'equilibrada'" [style.background]="estados[z.estado].color" aria-hidden="true">{{ estados[z.estado].signo }}</span>
@@ -89,6 +86,7 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
             </tbody>
           </table>
         </div>
+        <app-paginador nombre="zonas" [hoja]="hoja()" [total]="zonas().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
         @if (alertas().length) {
           <ul class="alertas" aria-label="Alertas de ayuda duplicada">
             @for (a of alertas(); track a.id) {
@@ -122,6 +120,9 @@ export class CoberturaAyuda implements OnInit, OnDestroy {
   readonly tipoAyuda = signal('mercado');
   readonly enMapa = signal(true);
   readonly zonas = signal<Cobertura[]>([]);
+  readonly pagina = signal(1);
+  readonly porPagina = signal(10);
+  readonly hoja = computed(() => cortar(this.zonas(), this.pagina(), this.porPagina()));
   readonly alertas = signal<AlertaAyuda[]>([]);
   readonly cargado = signal(false);
   readonly error = signal('');
@@ -198,11 +199,10 @@ export class CoberturaAyuda implements OnInit, OnDestroy {
     const caja = document.createElement('div');
     const lineas: [string, string][] = [
       ['strong', lugar(z)],
-      ['span', ESTADOS[z.estado].nombre + (z.indice === null ? '' : ` · índice ${NUMERO.format(z.indice)}`)],
+      ['span', ESTADOS[z.estado].nombre + (z.indice === null ? '' : ` · ${NUMERO.format(z.indice)} por hogar`)],
       ['span', `${verConteo(z.entregas)} entregas · ${z.hogares === null ? 'sin dato de' : NUMERO.format(z.hogares)} hogares afectados`],
       ...(aproximar(z.duplicados) ? [['span', `${verConteo(z.duplicados)} hogares con la misma ayuda de 2+ actores`] as [string, string]] : []),
-      ...(z.protegida ? [['span', 'Menos de 5 se muestra como «<5» para no señalar a ningún hogar'] as [string, string]] : []),
-      ...(z.sintetica ? [['span', 'Dato sintético de demostración'] as [string, string]] : []),
+      ...(z.sintetica ? [['span', 'Dato simulado'] as [string, string]] : []),
     ];
     for (const [etiqueta, texto] of lineas) {
       const linea = document.createElement(etiqueta);

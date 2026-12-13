@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test;
 
 class NivelTest {
 
-    private static final Pendiente ALERTA = new Pendiente("Alerta: posible duplicada", "revisor", 0);
-    private static final Pendiente RECIBIDO = new Pendiente("Falta el recibido de 1 de 1", "un rol distinto de actor", 0);
+    private static final Pendiente ALERTA = new Pendiente("Alerta: posible duplicada", "supervisor", 0);
+    private static final Pendiente RECIBIDO = new Pendiente("Falta el recibido de 1 de 1", "supervisor", 0);
 
     private static String nivel(String estado, Pendiente... pendientes) {
-        return new Factura(1, 1, "F-1", "cufe", LocalDate.of(2026, 3, 1), 1, 1, 1, estado, null, 0, 0, List.of(pendientes), null, null).nivel();
+        return new Factura(1, 1, "F-1", "cufe", LocalDate.of(2026, 3, 1), 1, 1, 1, estado, null, 0, 0, List.of(pendientes), null, true, null).nivel();
     }
 
     @Test

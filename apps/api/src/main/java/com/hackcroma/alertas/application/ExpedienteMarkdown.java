@@ -178,8 +178,8 @@ public final class ExpedienteMarkdown {
                 .append("2. **Cada bloque.** `hash = SHA-256(prevHash + \"|\" + contenido + \"|\" + creadoEn)`. Para los bloques sin datos tapados ")
                 .append("se recalcula con lo que trae la tabla de arriba:\n\n```sh\npython3 -c 'import hashlib,sys; ")
                 .append("print(hashlib.sha256(f\"{sys.argv[1]}|{sys.argv[2]}|{sys.argv[3]}\".encode()).hexdigest())' PREVHASH 'CONTENIDO' CREADOEN\n```\n\n")
-                .append("   Si el bloque dice *con datos personales tapados*, el contenido original (con el correo de quien firmó) está en `GET /ledger` ")
-                .append("y se le pide a la entidad: el hash se recalcula con ese texto.\n\n")
+                .append("   Si el bloque dice *con datos personales tapados*, el contenido original ")
+                .append("se le pide a la entidad: el hash se recalcula con ese texto.\n\n")
                 .append("3. **El encadenamiento.** El `prevHash` de cada bloque es el `hash` del anterior en la cadena. `GET /ledger/verify` ")
                 .append("recalcula la cadena entera desde el génesis (64 ceros) y compara la huella del estado de los datos.\n\n")
                 .append("4. **Las cotizaciones.** El SHA-256 de la evidencia de cada comparación aparece escrito dentro del bloque que la selló.\n");

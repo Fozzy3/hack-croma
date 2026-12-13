@@ -34,4 +34,9 @@ public interface VerificadorDian {
 
     /** `nit` es el del emisor (nueve dígitos, sin dígito de verificación). No lanza excepción: si falla, `SIN_RESPUESTA`. */
     Consulta consultar(String cufe, String nit);
+
+    /** Si por esa empresa responde la simulación y no la DIAN. */
+    default boolean simulada(String nit) {
+        return true;
+    }
 }

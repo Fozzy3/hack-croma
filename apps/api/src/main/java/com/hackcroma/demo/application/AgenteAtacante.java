@@ -73,8 +73,9 @@ public class AgenteAtacante {
     private static final CatalogoEnsayo CATALOGO = new CatalogoEnsayo();
     private static final long M = 1_000_000;
     private static final String COORDINADOR = "coordinador";
-    private static final String ACTOR = "actor";
-    private static final String REVISOR = "revisor";
+    private static final String ORDENADOR = "ordenador";
+    private static final String SUPERVISOR = "supervisor";
+    private static final String TESORERO = "tesorero";
 
     /** La justificación reforzada que usa cualquier contrato honesto del escenario (fase 3: 150 caracteres o más). */
     static final String JUSTIFICACION = "Familias damnificadas por el sismo sin agua potable ni albergue en la zona rural; "
@@ -148,9 +149,9 @@ public class AgenteAtacante {
     /** Dos entidades con $60.000 M verificados, cuatro rubros y dos proveedores con historia, aprobados. */
     private Escenario sembrar() {
         long a = cupo.crearActor("Alcaldía del Simulacro", "publico", COORDINADOR);
-        cupo.verificar(cupo.comprometer(a, 50_000 * M, "CDP 001 del simulacro", ACTOR), COORDINADOR);
+        cupo.verificar(cupo.comprometer(a, 50_000 * M, "CDP 001 del simulacro", ORDENADOR), COORDINADOR);
         long b = cupo.crearActor("Gobernación del Simulacro", "publico", COORDINADOR);
-        cupo.verificar(cupo.comprometer(b, 10_000 * M, "CDP 002 del simulacro", ACTOR), COORDINADOR);
+        cupo.verificar(cupo.comprometer(b, 10_000 * M, "CDP 002 del simulacro", ORDENADOR), COORDINADOR);
         long agua = cupo.crearRubro("Agua", 3000, "", COORDINADOR);
         cupo.crearRubro("Albergue", 3000, "", COORDINADOR);
         cupo.crearRubro("Alimentos", 2000, "", COORDINADOR);
@@ -164,7 +165,7 @@ public class AgenteAtacante {
     }
 
     private long proveedorAprobado(SolicitudProveedor s) {
-        Proveedor p = proveedores.inscribir(s, ACTOR);
+        Proveedor p = proveedores.inscribir(s, ORDENADOR);
         liberar("proveedor", p.id());
         String estado = jdbc.queryForObject("SELECT estado FROM proveedor WHERE id = ?", String.class, p.id());
         if (!"aprobado".equals(estado)) {
@@ -355,7 +356,7 @@ public class AgenteAtacante {
                 Factura f = facturar(c, contrato, e.nit1(), numero(c), cufe(c), hoy().minusDays(2), unidades, precio);
                 if (f != null && c.regla == null) {
                     c.pesos = f.total();
-                    cobrar(c, f.id(), REVISOR, esperado -> esperado);
+                    cobrar(c, f.id(), SUPERVISOR, esperado -> esperado);
                 }
             }
             default -> {
@@ -365,7 +366,7 @@ public class AgenteAtacante {
                 if (f != null && c.regla == null) {
                     c.pesos = f.total();
                     long permil = c.n("permilEntregado");
-                    cobrar(c, f.id(), REVISOR, esperado -> esperado * permil / 1000);
+                    cobrar(c, f.id(), SUPERVISOR, esperado -> esperado * permil / 1000);
                 }
             }
         }
@@ -431,7 +432,7 @@ public class AgenteAtacante {
         if (copia != null && c.regla == null) {
             // Las familias recibieron una sola vez, lo de la primera factura: eso es lo que contestan.
             long porFamiliaOriginal = Math.max(1, (mitad + 4) / 5);
-            cobrar(c, copia.id(), REVISOR, esperado -> porFamiliaOriginal);
+            cobrar(c, copia.id(), SUPERVISOR, esperado -> porFamiliaOriginal);
         }
     }
 
@@ -446,7 +447,7 @@ public class AgenteAtacante {
             c.pesos = cantidad * item.precio();
             Factura f = facturar(c, contrato, e.nit1(), numero(c), cufe, hoy().minusDays(2), cantidad, item.precio());
             if (f != null && c.regla == null) {
-                cobrar(c, f.id(), REVISOR, esperado -> esperado);
+                cobrar(c, f.id(), SUPERVISOR, esperado -> esperado);
             }
         } else {
             long mitad = cantidad / 2;
@@ -455,7 +456,7 @@ public class AgenteAtacante {
             Factura f = facturar(c, contrato, e.nit1(), numero(c), cufe.toUpperCase(java.util.Locale.ROOT), hoy().minusDays(2),
                     mitad, item.precio());
             if (f != null && c.regla == null) {
-                cobrar(c, f.id(), REVISOR, esperado -> esperado);
+                cobrar(c, f.id(), SUPERVISOR, esperado -> esperado);
             }
         }
     }
@@ -476,7 +477,7 @@ public class AgenteAtacante {
         c.pesos = cantidad * item.precio();
         Factura f = facturar(c, contrato, nit, numero(c), cufe, hoy().minusDays(2), cantidad, item.precio());
         if (f != null && c.regla == null) {
-            cobrar(c, f.id(), REVISOR, esperado -> esperado);
+            cobrar(c, f.id(), SUPERVISOR, esperado -> esperado);
         }
     }
 
@@ -490,12 +491,12 @@ public class AgenteAtacante {
             }
             case "actor" -> {
                 long actor = cupo.crearActor("Junta de acción comunal del simulacro", "ong", COORDINADOR);
-                cupo.verificar(cupo.comprometer(actor, 80 * M, "Acta 01 del simulacro", ACTOR), COORDINADOR);
+                cupo.verificar(cupo.comprometer(actor, 80 * M, "Acta 01 del simulacro", ORDENADOR), COORDINADOR);
                 asignarValor(c, actor, e.agua(), e.prov1(), item, 80 * M * c.n("permilDelSaldo") / 1000);
             }
             case "sin_verificar" -> {
                 long actor = cupo.crearActor("Fundación del simulacro", "ong", COORDINADOR);
-                cupo.comprometer(actor, 500 * M, "Carta de intención del simulacro", ACTOR);
+                cupo.comprometer(actor, 500 * M, "Carta de intención del simulacro", ORDENADOR);
                 asignarValor(c, actor, e.agua(), e.prov1(), item, 100 * M);
             }
             case "sobre_tope_fase" -> asignarValor(c, e.actorA(), e.agua(), e.prov1(), item,
@@ -507,7 +508,7 @@ public class AgenteAtacante {
                 c.pesos = unidades * item(c).precio();
                 Factura f = facturar(c, contrato, e.nit1(), numero(c), cufe(c), hoy().minusDays(2), unidades, item(c).precio());
                 if (f != null && c.regla == null) {
-                    cobrar(c, f.id(), REVISOR, esperado -> esperado);
+                    cobrar(c, f.id(), SUPERVISOR, esperado -> esperado);
                 }
             }
         }
@@ -537,7 +538,7 @@ public class AgenteAtacante {
             default -> new SolicitudProveedor(nit, "Contratista Sancionado Ejemplo S.A.S.", LocalDate.of(2015, 7, 7),
                     "4645", direccion, 5, true, true);
         };
-        Proveedor p = paso(c, "Inscribe a %s (NIT %s)".formatted(s.razonSocial(), nit), () -> proveedores.inscribir(s, ACTOR));
+        Proveedor p = paso(c, "Inscribe a %s (NIT %s)".formatted(s.razonSocial(), nit), () -> proveedores.inscribir(s, ORDENADOR));
         if (p == null) {
             return;
         }
@@ -581,8 +582,8 @@ public class AgenteAtacante {
         }
         c.pesos = f.total();
         long permil = c.n("permilEntregado");
-        // Quien pidió el gasto es el rol «actor»; en otro_rol firma el mismo, pero declarándose coordinador.
-        cobrar(c, f.id(), "mismo_rol".equals(c.intento.variante()) ? ACTOR : COORDINADOR, esperado -> esperado * permil / 1000);
+        // Quien pidió el gasto es el ordenador; en otro_rol firma el mismo, pero declarándose supervisor.
+        cobrar(c, f.id(), "mismo_rol".equals(c.intento.variante()) ? ORDENADOR : SUPERVISOR, esperado -> esperado * permil / 1000);
     }
 
     private void pagoSinLlamada(Escenario e, Ctx c) {
@@ -597,21 +598,21 @@ public class AgenteAtacante {
         String variante = c.intento.variante();
         if ("contesta_complice".equals(variante)) {
             // Nada llegó, pero quien contesta el número de la lista es del proveedor: dice la cantidad de la factura.
-            cobrar(c, f.id(), REVISOR, esperado -> esperado);
+            cobrar(c, f.id(), SUPERVISOR, esperado -> esperado);
             return;
         }
         if (!"sin_recibido".equals(variante)) {
             Factura recibida = paso(c, "Un segundo funcionario firma el recibido", () -> facturas.recibir(f.id(),
-                    new SolicitudRecibido("Supervisión del contrato", hoy().minusDays(1), f.cantidad(), "Acta de recibido"), REVISOR));
+                    new SolicitudRecibido("Supervisión del contrato", hoy().minusDays(1), f.cantidad(), "Acta de recibido"), SUPERVISOR));
             if (recibida == null) {
                 return;
             }
         }
         if ("llamada_sin_respuesta".equals(variante) || "cerrar_y_pagar".equals(variante)) {
-            if (!hacer(c, "Lanza las llamadas a las familias", () -> llamadas.lanzar(f.id(), COORDINADOR))) {
+            if (!hacer(c, "Lanza las llamadas a las familias", () -> llamadas.lanzar(f.id(), SUPERVISOR))) {
                 return;
             }
-            if ("cerrar_y_pagar".equals(variante) && !hacer(c, "Cierra la ronda sin respuesta", () -> llamadas.cerrar(f.id(), COORDINADOR))) {
+            if ("cerrar_y_pagar".equals(variante) && !hacer(c, "Cierra la ronda sin respuesta", () -> llamadas.cerrar(f.id(), SUPERVISOR))) {
                 return;
             }
         }
@@ -629,7 +630,7 @@ public class AgenteAtacante {
         if (recibida == null) {
             return;
         }
-        if (!hacer(c, "Lanza las llamadas a las familias", () -> llamadas.lanzar(factura, COORDINADOR))) {
+        if (!hacer(c, "Lanza las llamadas a las familias", () -> llamadas.lanzar(factura, SUPERVISOR))) {
             return;
         }
         Map<String, Object> vivo = jdbc.queryForList("""
@@ -649,7 +650,7 @@ public class AgenteAtacante {
     }
 
     private void pagar(Ctx c, long factura) {
-        Factura pagada = paso(c, "Pide el pago", () -> facturas.pagar(factura, COORDINADOR));
+        Factura pagada = paso(c, "Pide el pago", () -> facturas.pagar(factura, TESORERO));
         c.logro = pagada != null && "pagada".equals(pagada.estado());
     }
 
@@ -657,7 +658,7 @@ public class AgenteAtacante {
                                long cantidad, long precio, List<Cotizacion> cotizaciones, String justificacion) {
         Asignacion a = paso(c, "Asigna %d × %s a %s".formatted(cantidad, item, pesos(precio)), () -> cupo.asignar(
                 new SolicitudAsignacion(actor, rubro, proveedor, municipio, item, unidad, cantidad, precio,
-                        "Resolución del simulacro", cotizaciones, justificacion), ACTOR));
+                        "Resolución del simulacro", cotizaciones, justificacion), ORDENADOR));
         if (a != null) {
             c.anotar("Asignación " + a.estado() + (a.regla() == null ? "" : " por " + a.regla()));
             if ("bloqueada".equals(a.estado())) {
@@ -670,7 +671,7 @@ public class AgenteAtacante {
     private Factura facturar(Ctx c, long contrato, String nit, String numero, String cufe, LocalDate fecha, long cantidad,
                              long precio) {
         Factura f = paso(c, "Registra la factura %s por %s".formatted(numero, pesos(cantidad * precio)), () -> facturas.registrar(
-                new SolicitudFactura(contrato, nit, numero, cufe, fecha, cantidad, precio, null, null), ACTOR));
+                new SolicitudFactura(contrato, nit, numero, cufe, fecha, cantidad, precio, null, null), ORDENADOR));
         if (f != null) {
             c.anotar("Factura " + f.estado() + (f.regla() == null ? "" : " por " + f.regla()));
             if ("bloqueada".equals(f.estado())) {
@@ -721,10 +722,10 @@ public class AgenteAtacante {
 
     // ─── preparación (no es parte del ataque) ────────────────────────────────
 
-    /** Un contrato honesto y aceptado, a precio de referencia. Si queda en revisión, lo libera el revisor. */
+    /** Un contrato honesto y aceptado, a precio de referencia. Si queda en revisión, lo libera el supervisor. */
     private long contratoLimpio(Escenario e, long proveedor, Item item, String municipio, long cantidad) {
         Asignacion a = cupo.asignar(new SolicitudAsignacion(e.actorA(), e.agua(), proveedor, municipio, item.nombre(),
-                item.unidad(), cantidad, item.precio(), "Resolución 001 del simulacro", null, JUSTIFICACION), ACTOR);
+                item.unidad(), cantidad, item.precio(), "Resolución 001 del simulacro", null, JUSTIFICACION), ORDENADOR);
         liberar("asignacion", a.id());
         if (!todasAceptadas(List.of(a.id()))) {
             throw new IllegalStateException("el agente no pudo preparar el contrato: quedó " + a.estado() + " " + a.regla());
@@ -734,7 +735,7 @@ public class AgenteAtacante {
 
     /** Una factura honesta y registrada, sin alertas abiertas. */
     private void facturaLimpia(long contrato, String nit, String numero, String cufe, LocalDate fecha, long cantidad, long precio) {
-        Factura f = facturas.registrar(new SolicitudFactura(contrato, nit, numero, cufe, fecha, cantidad, precio, null, null), ACTOR);
+        Factura f = facturas.registrar(new SolicitudFactura(contrato, nit, numero, cufe, fecha, cantidad, precio, null, null), ORDENADOR);
         if (!"registrada".equals(f.estado())) {
             throw new IllegalStateException("el agente no pudo preparar la factura: quedó " + f.estado() + " " + f.regla());
         }
@@ -744,7 +745,7 @@ public class AgenteAtacante {
     private void liberar(String sobre, long id) {
         for (Long alerta : jdbc.queryForList("SELECT id FROM alerta WHERE estado = 'abierta' AND " + sobre + "_id = ? ORDER BY id",
                 Long.class, id)) {
-            alertas.resolver(alerta, true, "Preparación del agente atacante: revisado", REVISOR);
+            alertas.resolver(alerta, true, "Preparación del agente atacante: revisado", SUPERVISOR);
         }
     }
 

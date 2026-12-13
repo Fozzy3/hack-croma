@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -45,10 +46,10 @@ public class LlamadaController {
         return llamadas.listar();
     }
 
-    /** 204 si no hay ninguna sonando. */
+    /** 204 si no hay ninguna sonando. Con `factura`, solo la de esa factura. */
     @GetMapping("/llamadas/entrante")
-    public ResponseEntity<Llamada.Entrante> entrante() {
-        return llamadas.entrante().map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
+    public ResponseEntity<Llamada.Entrante> entrante(@RequestParam(required = false) Long factura) {
+        return llamadas.entrante(factura).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
     }
 
     /**

@@ -1,6 +1,6 @@
 # Llamada al beneficiario antes de pagar
 
-Con el recibido completo y sin alertas, **Facturas → Llamar a beneficiarios** lanza una ronda de cinco familias: cuatro respuestas simuladas y una en vivo, que suena en `/llamada`. El asistente pregunta y anota; una regla decide y, si algo no cuadra, lo mira el revisor.
+Con el recibido completo y sin alertas, **Llamar**, en la página del contrato, lanza una ronda de cinco familias: cuatro respuestas simuladas y una en vivo, que suena en el celular de esa misma página y conecta de una vez con el asistente. El asistente pregunta y anota; una regla decide y, si algo no cuadra, lo mira el supervisor.
 
 ## La llamada verifica, no pregunta
 
@@ -18,13 +18,13 @@ Lo esperado **nunca** se le dice a quien contesta: `/llamadas/entrante` y las va
 | 0 | `no_recibio` | Alerta `beneficiario_no_recibio` y pago frenado |
 | La cantidad bien, otro atributo | `atributo_distinto` | Alerta con lo dicho y lo facturado |
 | No sabe | — | Queda anotado; no lo frena |
-| No contesta | — | Sigue sonando. Con **No contestan** se cierra la ronda y decide el revisor |
+| No contesta | — | Queda pendiente. Con **No contestan** se cierra la ronda y decide el supervisor |
 
 Si no dice el atributo se compara solo la cantidad. De más no frena. Las respuestas de antes (`{"respuesta": "si"}` sin cantidad) siguen valiendo, con la regla de antes.
 
 En la demo la factura se reparte por igual entre las cinco familias de la ronda (10 unidades → 2 por familia). **Las cuatro simuladas cuadran, salvo** cuando la entrega suma dos o más puntos de riesgo sin contar el monto (ver el peso en el sorteo; p. ej. dos alertas abiertas del proveedor, o cotizaciones en rojo): entonces una familia simulada reporta la mitad, otra (si hay atributo) dice «otra», y tres comparten un teléfono ficticio. Es para mostrar las alertas; no es un dato.
 
-En `/llamada`, **Respuestas frente a la factura** muestra por ronda la pregunta, esperado contra reportado, el veredicto y los teléfonos compartidos.
+En Facturas, la pestaña **Respuestas de las familias** muestra por ronda la pregunta, esperado contra reportado, el veredicto y los teléfonos compartidos.
 
 ## Mismo teléfono, varias familias
 
@@ -43,7 +43,7 @@ En prod, si ElevenLabs no conecta en 8 segundos, falla o corta apenas empieza, *
 
 1. Android con Chrome, conectado por USB y con la depuración USB activa.
 2. En el Chrome del computador: `chrome://inspect/#devices` → **Port forwarding** → `4200` a `localhost:4200` y `8080` a `localhost:8080`.
-3. En el celular: `http://localhost:4200/llamada` → **Esperar llamada** → permitir el micrófono.
+3. En el celular: `http://localhost:4200/contratos` → abrir el contrato → **Llamar** → permitir el micrófono. Quien llama contesta ahí mismo.
 
 El micrófono solo funciona en `localhost` o con `https`. Si la API tiene `API_TOKEN`, el celular también lo necesita (ver `core/api.ts`).
 
@@ -97,7 +97,7 @@ Ningún funcionario escoge. Se llama a **toda entrega desde `LLAMADAS_MONTO_SIEM
 Peso = 1 + señales, hasta 6. Sin señales, peso 1: la regla de antes. Una señal no es un fraude; solo sube la probabilidad de verificar.
 
 1. **Comprometer** (`POST /llamadas/sorteos`, coordinador): fija la lista de entregas que cubre (facturas sin bloqueo) con su peso, y sella en la cadena el SHA-256 de una semilla al azar de 32 bytes, la huella de la lista y la **huella de los pesos**. Los pesos quedan congelados: abrir o cerrar alertas después no cambia a quién le toca. La semilla no sale por la API.
-2. **Revelar** (`POST /llamadas/sorteos/{id}/revelar`, revisor): sella la semilla y la huella de la selección.
+2. **Revelar** (`POST /llamadas/sorteos/{id}/revelar`, supervisor): sella la semilla y la huella de la selección.
 3. **Ver** (`GET /llamadas/sorteos`): regla, hash, semilla, entregas con su peso y sus señales, selección con puntaje y umbral, y `verificado` (la semilla da el hash, los pesos dan su huella y el compromiso está en la cadena antes que la revelación).
 
 Solo hay un sorteo pendiente a la vez y cada compromiso queda en la cadena: repetir hasta que salga lo conveniente se nota. Las entregas que llegan después del compromiso esperan al siguiente sorteo.
@@ -117,7 +117,7 @@ ponytail: la semilla la pone el servidor, que la guarda hasta revelarla. Para no
 
 ## Denuncia asistida
 
-Si la familia dice que no recibió (`no_recibio`) o que recibió menos (`entrega_incompleta`), el teléfono de la demo (`/llamada`) y el panel «Respuestas frente a la factura» ofrecen **Preparar denuncia**. `GET /llamadas/{id}/denuncia` devuelve:
+Si la familia dice que no recibió (`no_recibio`) o que recibió menos (`entrega_incompleta`), la página del contrato y la pestaña «Respuestas de las familias» ofrecen **Preparar denuncia**. `GET /llamadas/{id}/denuncia` devuelve:
 
 - **A quién acudir**, con nombres oficiales y sitios raíz, sin rutas internas que cambien:
   - Personería de <municipio>: primero. Recibe quejas ciudadanas y orienta la veeduría. No inventamos su dirección ni su URL.
@@ -138,4 +138,4 @@ En Telegram, el recibo de `/reportar` para «no llegó», «incompleto» o «cob
 - El repositorio es público: no poner nombres ni teléfonos reales. El nombre ficticio no se guarda ni va a la auditoría, pero en modo prod sí viaja a ElevenLabs.
 - En la llamada del navegador la respuesta la envía el propio navegador y alguien podría falsificarla.
 - Chrome puede mandar el audio a Google para transcribirlo.
-- Sin llamada no se paga. Si nadie contesta, el revisor decide con una justificación.
+- Sin llamada no se paga. Si nadie contesta, el supervisor decide con una justificación.

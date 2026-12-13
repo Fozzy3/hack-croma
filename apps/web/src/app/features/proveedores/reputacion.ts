@@ -65,14 +65,14 @@ export function altura(puntaje: number): number {
           }
         </svg>
         <figcaption>
-          <strong [class.bad]="r.puntaje < 80">Reputación {{ r.puntaje }}/100</strong>
+          <strong [class.bad]="r.puntaje < 80">Reputación {{ r.puntaje }}/100.</strong>
           @if (r.maximo === null) {
-            — cupo sin recorte.
+            Cupo sin recorte.
           } @else if (r.base !== null) {
-            — cupo máximo del próximo contrato: <s>{{ pesos(r.base) }}</s> <strong>{{ pesos(r.maximo) }}</strong>
+            Cupo máximo: <s>{{ pesos(r.base) }}</s> <strong>{{ pesos(r.maximo) }}</strong>
             ({{ r.factorPb / 100 }} %).
           } @else {
-            — no recibe contratos.
+            No recibe contratos.
           }
         </figcaption>
       </figure>
@@ -81,7 +81,7 @@ export function altura(puntaje: number): number {
       }
       @if (r.eventos.length) {
         <details>
-          <summary>{{ r.eventos.length }} {{ r.eventos.length === 1 ? 'evento' : 'eventos' }} (sellados en la cadena)</summary>
+          <summary>{{ r.eventos.length }} {{ r.eventos.length === 1 ? 'evento' : 'eventos' }}</summary>
           <ul class="eventos">
             @for (e of r.eventos.slice(0, 12); track e.id) {
               <li><span [class.bad]="e.delta < 0">{{ e.delta > 0 ? '+' : '' }}{{ e.delta }}</span> → {{ e.puntaje }}.
@@ -90,7 +90,7 @@ export function altura(puntaje: number): number {
           </ul>
         </details>
       } @else {
-        <p class="empty">Aún no hay respuestas de las familias ni reportes ciudadanos sobre sus entregas.</p>
+        <p class="empty">Aún no hay respuestas ni reportes.</p>
       }
     } @else if (!error()) {
       <p class="empty" role="status">Cargando reputación…</p>

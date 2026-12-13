@@ -1,9 +1,7 @@
 <section class="hero" aria-labelledby="t-ataca">
   <div class="hero__texto">
-    <p class="hero__rotulo">Modo ataque</p>
     <h1 id="t-ataca">Ataca el sistema</h1>
-    <p>Cinco fraudes inspirados en casos reales. Cada intento corre en vivo contra las mismas reglas de la plataforma,
-      en un simulacro aparte que se borra al terminar: no toca los datos ni la auditoría de la emergencia.</p>
+    <p>Simulacro: no toca los datos de la emergencia.</p>
     <button type="button" class="hero__boton" [disabled]="ocupado() || !ataques().length" (click)="correrTodos()">
       {{ enSerie() ? 'Atacando…' : 'Correr los ' + (ataques().length || 5) }}
     </button>
@@ -15,10 +13,6 @@
     <div><span class="marcador__cifra">{{ m.frenados }}</span><span class="marcador__rotulo">frenados</span></div>
     <div><span class="marcador__cifra marcador__cifra--intento">{{ pesos(m.enJuego) }}</span><span class="marcador__rotulo">intentaron sacar</span></div>
     <div class="marcador__clave"><span class="marcador__cifra">{{ pesos(m.girados) }}</span><span class="marcador__rotulo">girados</span></div>
-    @if (m.intentos) {
-      <p class="marcador__frase">{{ m.intentos }} {{ m.intentos === 1 ? 'intento' : 'intentos' }},
-        {{ m.girados === 0 ? '0 pesos girados' : pesos(m.girados) + ' girados' }}.</p>
-    }
   </div>
 </section>
 
@@ -26,23 +20,21 @@
   <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
 }
 
+<app-pestanas nombre="Ataques" [opciones]="pestanas" [(activa)]="vista" />
+
+<div id="v-cinco" role="tabpanel" aria-labelledby="p-cinco" [hidden]="vista() !== 'cinco'">
 <ol class="ataques">
   @for (a of ataques(); track a.numero) {
     @let e = estado(a.numero);
     @let r = e.resultado;
     <li class="ataque card" [id]="'ataque-' + a.numero" [class.corriendo]="e.corriendo"
         [class.frenado]="r?.frenado && !e.corriendo" [class.paso]="r && !r.frenado && !e.corriendo">
-      <header class="ataque__cabeza">
-        <span class="ataque__num" aria-hidden="true">{{ a.numero < 10 ? '0' + a.numero : a.numero }}</span>
-        <div class="grow">
-          <h2>{{ a.titulo }}</h2>
-          <p class="ataque__intento">{{ a.intento }}</p>
-        </div>
+      <header>
+        <h2>{{ a.titulo }}</h2>
+        <p class="ataque__intento">{{ a.intento }}
+          <a class="small" [href]="a.fuente" target="_blank" rel="noopener noreferrer"
+             [attr.aria-label]="'Caso real: ' + a.titulo">Caso real</a></p>
       </header>
-      <p class="ataque__caso small">
-        <span class="badge">Caso real · evidencia {{ a.evidencia }}</span>
-        {{ a.caso }} <a [href]="a.fuente" target="_blank" rel="noopener noreferrer">Fuente</a>
-      </p>
 
       <button type="button" class="ataque__boton" [disabled]="ocupado()" (click)="intentar(a.numero)">
         {{ e.corriendo ? 'Intentando…' : r ? 'Intentar otra vez' : 'Intentar robar' }}
@@ -78,13 +70,12 @@
                 <div><dt>Intentaba sacar</dt><dd>{{ pesos(r.pesosEnJuego) }}</dd></div>
                 <div><dt>Pesos girados</dt><dd class="cero">{{ pesos(r.pesosGirados) }}</dd></div>
                 @if (r.bloque; as b) {
-                  <div class="ancho"><dt>Bloque {{ b.id }} de la cadena del simulacro</dt>
+                  <div class="ancho"><dt>Bloque {{ b.id }}</dt>
                     <dd class="mono" [title]="b.contenido">{{ corto(b.hash) }}</dd></div>
                 }
               </dl>
               <p class="muted small">{{ r.bloquesSellados }} bloques sellados, cadena
-                {{ r.cadenaIntegra ? 'íntegra' : 'con un error' }}, en {{ r.milisegundos }} ms. El simulacro se borró al
-                terminar; las mismas reglas protegen la emergencia en <a routerLink="/cadena">Auditoría</a>.</p>
+                {{ r.cadenaIntegra ? 'íntegra' : 'con un error' }}, {{ r.milisegundos }} ms</p>
             </div>
           } @else {
             <p class="notice bad" role="alert">Este intento no se frenó: {{ pesos(r.pesosGirados) }} girados. Revisa la traza.</p>
@@ -99,4 +90,6 @@
   }
 </ol>
 
-<app-agente-panel />
+</div>
+
+<app-agente-panel id="v-agente" role="tabpanel" aria-labelledby="p-agente" [hidden]="vista() !== 'agente'" />

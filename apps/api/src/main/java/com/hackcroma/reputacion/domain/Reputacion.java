@@ -13,7 +13,7 @@ package com.hackcroma.reputacion.domain;
  *
  *   factor del cupo:  80 a 100 → 100 %
  *                     50 a 79  → baja en línea de 98 % a 50 %
- *                     menos de 50 → 0 %: no contrata hasta que el revisor lo rehabilite (vuelve a 50)
+ *                     menos de 50 → 0 %: no contrata hasta que el supervisor lo rehabilite (vuelve a 50)
  * </pre>
  *
  * Umbrales propuestos para la demo; se calibran con datos de entregas reales.

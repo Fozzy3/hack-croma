@@ -20,13 +20,13 @@ import { Reputacion } from '../proveedores/reputacion';
         <p class="notice" [class.bad]="excede()" role="status">
           <strong>Reputación {{ r.puntaje }}/100.</strong>
           @if (r.base !== null) {
-            Cupo máximo de este proveedor para el próximo contrato: <s>{{ pesos(r.base) }}</s>
+            Cupo máximo: <s>{{ pesos(r.base) }}</s>
             <strong>{{ pesos(r.maximo) }}</strong>.
           } @else {
-            No recibe contratos hasta que el revisor lo rehabilite.
+            No recibe contratos hasta que el supervisor lo rehabilite.
           }
           @if (excede()) {
-            Este contrato lo pasa en {{ pesos((valor() ?? 0) - r.maximo) }}: se bloqueará con la regla P3.
+            Este contrato lo pasa en {{ pesos((valor() ?? 0) - r.maximo) }}.
           }
           <a routerLink="/proveedores">Ver la curva</a>
         </p>

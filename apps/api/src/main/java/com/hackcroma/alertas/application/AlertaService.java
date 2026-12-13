@@ -86,8 +86,8 @@ public class AlertaService {
      */
     @Transactional
     public void resolver(long id, boolean liberar, String motivo, String justificacion, String rol) {
-        if (!"revisor".equals(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo el revisor resuelve alertas");
+        if (!"supervisor".equals(rol)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo el supervisor resuelve alertas");
         }
         MotivoResolucion porQue = MotivoResolucion.leer(motivo, liberar);
         movimientos.bloquear();

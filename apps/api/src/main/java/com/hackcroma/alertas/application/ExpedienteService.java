@@ -49,7 +49,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class ExpedienteService {
 
     public static final String FORMATO = "expediente-contraloria/1";
-    public static final List<String> ROLES = List.of("revisor", "coordinador");
+    public static final List<String> ROLES = List.of("supervisor", "coordinador");
 
     /** Lo que se cita en los bloques: «factura #12», «asignación #3», «colusión #2»… */
     private static final Pattern MENCION = Pattern.compile(
@@ -135,7 +135,7 @@ public class ExpedienteService {
 
     public static void exigirRol(String rol) {
         if (rol == null || !ROLES.contains(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "el expediente lo exporta el revisor o el coordinador");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "el expediente lo exporta el supervisor o el coordinador");
         }
     }
 
@@ -589,8 +589,8 @@ public class ExpedienteService {
     private static String estadoLegible(String estado) {
         return switch (estado) {
             case "abierta" -> "abierta (sin decidir)";
-            case "liberada" -> "liberada por el revisor";
-            default -> "confirmada por el revisor";
+            case "liberada" -> "liberada por el supervisor";
+            default -> "confirmada por el supervisor";
         };
     }
 

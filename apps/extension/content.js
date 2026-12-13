@@ -57,7 +57,7 @@
       <div><strong>Valor:</strong> ${r.valor !== null ? pesos(r.valor) : 'sin datos'}</div>${comparar}
       <ul>${r.senales.map((s) => `<li><span class="luz ${s.nivel}" aria-hidden="true"></span><span><strong>${esc(s.tipo)}:</strong> ${esc(s.texto)}</span></li>`).join('') || '<li>Sin señales en los datos abiertos.</li>'}</ul>
       <div class="sec">Hechos y comparaciones sobre SECOP datos abiertos, no un juicio. Corte: ${esc(corte)}.</div>
-      <div class="fila"><a href="${esc(r.enlaces.web)}" target="_blank" rel="noopener">Abrir el análisis completo en KUPO</a><a href="${esc(r.enlaces.json)}" target="_blank" rel="noopener">Datos (JSON)</a></div>`;
+      <div class="fila"><a href="${esc(r.enlaces.json)}" target="_blank" rel="noopener">Datos (JSON)</a></div>`;
   }
 
   function lista(r) {

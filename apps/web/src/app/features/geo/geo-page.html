@@ -1,74 +1,89 @@
-<header class="page-head">
-  <div class="grow">
-    <h1>Geovisor</h1>
-    <p class="lead">Cada círculo es un municipio, no el sitio de la obra. Crece con el valor contratado.</p>
-  </div>
-</header>
-
-<app-protegido-banner />
-
-@if (error(); as mensaje) {
-  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
-}
-
-<section #visor class="visor" data-tour="mapa" aria-label="Mapa de contratos" (fullscreenchange)="completa.set(!!enPantallaCompleta())">
+<section class="visor" data-tour="mapa" aria-labelledby="t-geo">
   <div class="barra-visor">
+    <h1 id="t-geo">Geovisor</h1>
     <label class="buscar">
       <span class="sr-only">Buscar contratos</span>
       <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
       <input #buscar type="search" autocomplete="off" placeholder="Municipio, entidad, proveedor u objeto" (input)="filtro.set(buscar.value)">
     </label>
-    <label class="marca"><input #alertas type="checkbox" (change)="soloAlertas.set(alertas.checked)"> Solo con alertas abiertas</label>
-    <button type="button" class="ghost" (click)="pantallaCompleta()">
-      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
-        <path [attr.d]="completa() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'" />
-      </svg>
-      {{ completa() ? 'Salir de pantalla completa' : 'Pantalla completa' }}
+    <button #abrir type="button" class="ghost ver-tabla" [attr.aria-expanded]="conTabla()" aria-controls="tablas" (click)="verTabla(!conTabla())">
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9" /></svg>
+      Tablas
     </button>
   </div>
 
-  @if (dias().length > 1) {
-    <div class="tiempo">
-      <button type="button" class="ghost" [attr.aria-label]="enMarcha() ? 'Pausar' : 'Reproducir la contratación día por día'" (click)="reproducir()">
-        <svg class="icono lleno" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="enMarcha() ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'" /></svg>
+  <!-- Cada capa lleva el mismo signo que pinta en el mapa: la barra es la leyenda. -->
+  <div class="capas" role="group" aria-label="Capas del mapa">
+    @for (f of fuentes(); track f.id) {
+      <button type="button" class="ghost" [attr.aria-pressed]="f.visible()" (click)="f.visible.set(!f.visible())">
+        <span class="punto" [class]="f.id" aria-hidden="true"></span>{{ f.nombre }}
       </button>
-      <p class="fecha"><strong>{{ fecha(hasta()) }}</strong>Firmas en SECOP por día</p>
-      <div class="dias">
-        @for (d of dias(); track d.dia; let i = $index) {
-          <span [class.fuera]="i > dia()" [style.height.%]="d.alto"></span>
+    }
+    @if (reportes()) {
+      <button type="button" class="ghost" [attr.aria-pressed]="verReportes()" (click)="verReportes.set(!verReportes())">
+        <span class="rombo" aria-hidden="true"></span>Reportes sin verificar
+      </button>
+    }
+    <button type="button" class="ghost" [attr.aria-pressed]="tresw.enMapa()" (click)="tresw.enMapa.set(!tresw.enMapa())">
+      <span class="cuadro" [style.background]="tresw.color" aria-hidden="true">3</span>Quién hace qué
+    </button>
+    <button type="button" class="ghost" [attr.aria-pressed]="cobertura.enMapa()" (click)="cobertura.enMapa.set(!cobertura.enMapa())">
+      <span class="signo" [style.background]="estados.de_mas.color" aria-hidden="true">{{ estados.de_mas.signo }}</span>Ayuda por zona
+    </button>
+    <button type="button" class="ghost filtro" [attr.aria-pressed]="soloAlertas()" (click)="soloAlertas.set(!soloAlertas())">
+      <span class="punto alerta" aria-hidden="true"></span>Solo con alerta
+    </button>
+  </div>
+  @if (cobertura.enMapa() || tresw.enMapa()) {
+    <ul class="signos" aria-label="Signos del mapa">
+      @if (cobertura.enMapa()) {
+        @for (e of ordenEstados; track e) {
+          <li><span class="signo" [class.claro]="e === 'sin_dato' || e === 'equilibrada'" [style.background]="estados[e].color" aria-hidden="true">{{ estados[e].signo }}</span>{{ estados[e].nombre }}</li>
         }
-        <input #cursor type="range" min="0" [max]="dias().length - 1" [value]="dia()" aria-label="Contratos de SECOP firmados hasta"
-               [attr.aria-valuetext]="fecha(hasta())" (input)="irAlDia(+cursor.value)">
-      </div>
-    </div>
+      }
+      @if (tresw.enMapa()) {
+        <li><span class="cuadro" [style.background]="tresw.color" aria-hidden="true">3</span>Número de actores</li>
+        <li><span class="cuadro" [style.background]="tresw.colorDuplicada" aria-hidden="true">2</span>Compra duplicada</li>
+      }
+    </ul>
+  }
+  @if (error(); as mensaje) {
+    <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
   }
 
   <div class="cuerpo">
     <div class="panel">
       <div class="panel-titulo">
-        <h2>{{ elegido() ? nombre(elegido()!) : 'Todos los municipios' }}</h2>
         @if (elegido(); as lugar) {
-          <button type="button" class="link" (click)="rendicion.set(lugar)">Escuchar rendición de cuentas</button>
-          <button type="button" class="link" (click)="elegir(undefined)">Ver todos</button>
+          <h2>{{ lugar[0] }} <small>{{ lugar[1] }}</small></h2>
+          <button type="button" class="ghost" aria-label="Escuchar rendición de cuentas" title="Escuchar rendición de cuentas"
+                  [attr.aria-pressed]="rendicion() === lugar" (click)="rendicion.set(lugar)">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
+          </button>
+          <button type="button" class="ghost" aria-label="Ver todos los municipios" title="Ver todos los municipios" (click)="elegir(undefined)">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        } @else {
+          <h2>Todos los municipios</h2>
         }
       </div>
 
-      @for (f of fuentes(); track f.id) {
-        <label class="fuente" [class.apagada]="!f.visible()">
-          <input #capa type="checkbox" [checked]="f.visible()" (change)="f.visible.set(capa.checked)">
-          <span class="punto" [class]="f.id" aria-hidden="true"></span>
-          <span class="fuente-nombre">{{ f.nombre }}</span>
-          @if (f.cargando) {
-            <span class="fuente-cifra muted">Cargando…</span>
-          } @else if (f.falla) {
-            <span class="fuente-cifra muted">Sin conexión</span>
-          } @else {
-            <strong class="fuente-cifra" [attr.title]="pesos(f.valor)">{{ millones(f.valor) }}</strong>
-            <span class="fuente-cuenta">{{ contratos(f.cuantos) }}</span>
-          }
-        </label>
-      }
-      <p class="clave"><span class="punto alerta" aria-hidden="true"></span>Municipio con una alerta abierta</p>
+      <dl class="cifras">
+        @for (f of fuentes(); track f.id) {
+          <div [class.apagada]="!f.visible()">
+            <dt><span class="punto" [class]="f.id" aria-hidden="true"></span>{{ f.nombre }}</dt>
+            <dd>
+              @if (f.cargando) {
+                <span class="muted">Cargando…</span>
+              } @else if (f.falla) {
+                <span class="muted">Sin conexión</span>
+              } @else {
+                <strong [attr.title]="pesos(f.valor)">{{ millones(f.valor) }}</strong><span>{{ contratos(f.cuantos) }}</span>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
 
       <ol class="lugares" aria-label="Municipios por valor contratado" (mouseleave)="senalado.set(undefined)">
         @for (l of lugares(); track l.donde) {
@@ -90,95 +105,121 @@
           </li>
         } @empty {
           @if (cargado() && !cargandoSecop()) {
-            <li class="empty">Ningún municipio coincide. Cambia la búsqueda o prende otra fuente.</li>
+            <li class="empty">Ningún municipio coincide.</li>
           }
         }
       </ol>
       @if (sinUbicar()) {
-        <p class="pie-panel">{{ contratos(sinUbicar()) }} sin municipio reconocible, fuera del mapa.</p>
+        <p class="pie-panel">{{ contratos(sinUbicar()) }} sin ubicar</p>
       }
     </div>
 
-    <div #mapa class="mapa"></div>
-  </div>
-</section>
+    <div class="lienzo">
+      <div #mapa class="mapa"></div>
 
-@if (rendicion(); as lugar) {
-  <app-rendicion-municipio [municipio]="lugar" (cerrar)="rendicion.set(undefined)" />
-}
-
-<app-cobertura-ayuda [mapa]="mapaListo()" />
-
-<app-tres-w [mapa]="mapaListo()" />
-
-<section class="card contratos" aria-labelledby="t-contratos">
-  <div class="card-head">
-    <h2 id="t-contratos">Contratos</h2>
-    @if (elegido(); as lugar) {
-      <button type="button" class="ghost quitar" (click)="elegir(undefined)" [attr.aria-label]="'Quitar el filtro de ' + nombre(lugar)">
-        {{ nombre(lugar) }}
-        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-      </button>
-    }
-    <div class="pestanas" role="group" aria-label="Fuente de los contratos">
-      <button type="button" class="ghost" [attr.aria-pressed]="fuente() === 'propio'" (click)="verFuente('propio')">De la plataforma <span>{{ numero(deLaPlataforma().length) }}</span></button>
-      <button type="button" class="ghost" [attr.aria-pressed]="fuente() === 'secop'" (click)="verFuente('secop')">Del sismo en SECOP <span>{{ numero(deSecop().length) }}</span></button>
-    </div>
-  </div>
-  <p class="sr-only" role="status">{{ enMarcha() || !cargado() ? '' : contratos(lista().length) }}</p>
-
-  @if (fuente() === 'secop' && errorSecop()) {
-    <p class="notice">{{ errorSecop() }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
-  } @else if (!cargado() || (fuente() === 'secop' && cargandoSecop())) {
-    @if (!error()) { <p class="empty" role="status">Cargando…</p> }
-  } @else if (lista().length) {
-    <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-contratos">
-      <table>
-        <thead>
-          <tr>
-            @for (c of columnas(); track c.campo) {
-              <th scope="col" [class]="'col-' + c.campo" [attr.aria-sort]="orden().campo === c.campo ? (orden().sentido === 1 ? 'ascending' : 'descending') : null">
-                <button type="button" class="link" (click)="ordenarPor(c.campo)">{{ c.titulo }}
-                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
-                </button>
-              </th>
+      @if (dias().length > 1) {
+        <div class="tiempo">
+          <button type="button" class="ghost" [attr.aria-label]="enMarcha() ? 'Pausar' : 'Reproducir la contratación día por día'" (click)="reproducir()">
+            <svg class="icono lleno" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="enMarcha() ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'" /></svg>
+          </button>
+          <p class="fecha"><strong>{{ fecha(hasta()) }}</strong>Firmas por día</p>
+          <div class="dias">
+            @for (d of dias(); track d.dia; let i = $index) {
+              <span [class.fuera]="i > dia()" [style.height.%]="d.alto"></span>
             }
-          </tr>
-        </thead>
-        <tbody>
-          @for (p of hoja().filas; track p.clave) {
-            <tr>
-              <td>
-                @if (p.url) {
-                  <a class="objeto" [href]="p.url" target="_blank" rel="noopener" [title]="p.objeto">{{ p.objeto }}</a>
-                } @else {
-                  <span class="objeto" [title]="p.objeto">{{ p.objeto }}</span>
-                }
-                <small>{{ p.proveedor }}</small>
-              </td>
-              <td>
-                @if (p.donde; as donde) {
-                  <button type="button" class="link" [attr.aria-label]="'Ver ' + p.lugar + ' en el mapa'" (click)="ubicarEnMapa(donde)">{{ p.lugar }}</button>
-                } @else {
-                  {{ p.lugar }}
-                }
-              </td>
-              <td>{{ p.quien }}<small>{{ p.detalle }}</small></td>
-              @if (fuente() === 'propio') {
-                <td><span [class.bad]="p.estado === 'Bloqueado' || p.estado === 'Rechazado'" [class.espera]="p.estado === 'En revisión'">{{ p.estado }}</span>
-                  @if (p.alerta) { <small class="bad">Alerta abierta</small> }
-                </td>
-              } @else {
-                <td class="dia">{{ p.firma ? fecha(p.firma) : 'Sin fecha' }}</td>
-              }
-              <td class="num">{{ pesos(p.valor) }}</td>
-            </tr>
+            <input #cursor type="range" min="0" [max]="dias().length - 1" [value]="dia()" aria-label="Contratos de SECOP firmados hasta"
+                   [attr.aria-valuetext]="fecha(hasta())" (input)="irAlDia(+cursor.value)">
+          </div>
+        </div>
+      }
+
+      @if (rendicion(); as lugar) {
+        <div class="cajon" (keydown.escape)="rendicion.set(undefined)">
+          <app-rendicion-municipio [municipio]="lugar" (cerrar)="rendicion.set(undefined)" />
+        </div>
+      }
+
+      <div #cajon id="tablas" class="cajon" role="region" aria-label="Tablas del mapa" tabindex="-1" [hidden]="!conTabla() || !!rendicion()"
+           (keydown.escape)="verTabla(false)">
+        <div class="cajon-cabeza">
+          <app-pestanas nombre="Tablas del mapa" [opciones]="pestanas" [(activa)]="vista" />
+          <button type="button" class="ghost" aria-label="Cerrar las tablas" (click)="verTabla(false)">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <app-tres-w #tresw id="v-tresw" role="tabpanel" aria-labelledby="p-tresw" [hidden]="vista() !== 'tresw'" [mapa]="mapaListo()" />
+        <app-cobertura-ayuda #cobertura id="v-cobertura" role="tabpanel" aria-labelledby="p-cobertura" [hidden]="vista() !== 'cobertura'" [mapa]="mapaListo()" />
+
+        <section class="card contratos" id="v-contratos" role="tabpanel" aria-labelledby="p-contratos" [hidden]="vista() !== 'contratos'">
+          <div class="card-head">
+            @if (elegido(); as lugar) {
+              <button type="button" class="ghost quitar" (click)="elegir(undefined)" [attr.aria-label]="'Quitar el filtro de ' + nombre(lugar)">
+                {{ nombre(lugar) }}
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            }
+            <div class="pestanas" role="group" aria-label="Fuente de los contratos">
+              <button type="button" class="ghost" [attr.aria-pressed]="fuente() === 'propio'" (click)="verFuente('propio')">De la plataforma <span>{{ numero(deLaPlataforma().length) }}</span></button>
+              <button type="button" class="ghost" [attr.aria-pressed]="fuente() === 'secop'" (click)="verFuente('secop')">Del sismo en SECOP <span>{{ numero(deSecop().length) }}</span></button>
+            </div>
+          </div>
+          <p class="sr-only" role="status">{{ enMarcha() || !cargado() ? '' : contratos(lista().length) }}</p>
+
+          @if (fuente() === 'secop' && errorSecop()) {
+            <p class="notice">{{ errorSecop() }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+          } @else if (!cargado() || (fuente() === 'secop' && cargandoSecop())) {
+            @if (!error()) { <p class="empty" role="status">Cargando…</p> }
+          } @else if (lista().length) {
+            <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-contratos">
+              <table>
+                <thead>
+                  <tr>
+                    @for (c of columnas(); track c.campo) {
+                      <th scope="col" [class]="'col-' + c.campo" [attr.aria-sort]="orden().campo === c.campo ? (orden().sentido === 1 ? 'ascending' : 'descending') : null">
+                        <button type="button" class="link" (click)="ordenarPor(c.campo)">{{ c.titulo }}
+                          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+                        </button>
+                      </th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of hoja().filas; track p.clave) {
+                    <tr>
+                      <td>
+                        <span class="objeto" [title]="p.objeto">{{ p.objeto }}</span>
+                      <small>{{ p.proveedor }}
+                        @if (p.url) { · <a [href]="p.url" target="_blank" rel="noopener" [attr.aria-label]="'Ver en SECOP: ' + p.objeto">Ver en SECOP</a> }
+                      </small>
+                      </td>
+                      <td>
+                        @if (p.donde; as donde) {
+                          <button type="button" class="link" [attr.aria-label]="'Ver ' + p.lugar + ' en el mapa'" (click)="ubicarEnMapa(donde)">{{ p.lugar }}</button>
+                        } @else {
+                          {{ p.lugar }}
+                        }
+                      </td>
+                      <td>{{ p.quien }}<small>{{ p.detalle }}</small></td>
+                      @if (fuente() === 'propio') {
+                        <td><span [class.bad]="p.estado === 'Bloqueado' || p.estado === 'Rechazado'" [class.espera]="p.estado === 'En revisión'">{{ p.estado }}</span>
+                          @if (p.alerta) { <small class="bad">Alerta abierta</small> }
+                        </td>
+                      } @else {
+                        <td class="dia">{{ p.firma ? fecha(p.firma) : 'Sin fecha' }}</td>
+                      }
+                      <td class="num">{{ pesos(p.valor) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <app-paginador nombre="contratos" [hoja]="hoja()" [total]="lista().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
+          } @else {
+            <p class="empty">No hay contratos con ese filtro.</p>
           }
-        </tbody>
-      </table>
+        </section>
+      </div>
     </div>
-    <app-paginador nombre="contratos" [hoja]="hoja()" [total]="lista().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
-  } @else {
-    <p class="empty">No hay contratos con ese filtro.</p>
-  }
+  </div>
 </section>

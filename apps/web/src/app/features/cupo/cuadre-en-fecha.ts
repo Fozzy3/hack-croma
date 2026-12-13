@@ -33,8 +33,6 @@ import { FotoCuadre, ahoraEnBogota, fechaLegible } from './cuadre-fecha';
           <button type="button" class="link" (click)="cerrar()">Cerrar</button>
         }
       </form>
-      <p class="small muted">Se reconstruye con la historia de la plataforma: cada cambio de compromisos, rubros,
-        asignaciones y facturas queda guardado con su hora. No cambia nada del cuadre de hoy.</p>
 
       <div role="alert">
         @if (error(); as mensaje) {
@@ -46,7 +44,7 @@ import { FotoCuadre, ahoraEnBogota, fechaLegible } from './cuadre-fecha';
         <div role="status" aria-live="polite">
           <p><strong>Así estaba el {{ legible(fechaVista()) }}.</strong>
             @if (f.ultimoBloque; as b) {
-              <span class="small muted">Último bloque de la cadena hasta ese momento: #{{ b.id }} ({{ b.hash.slice(0, 12) }}…).</span>
+              <span class="small muted">Bloque #{{ b.id }} ({{ b.hash.slice(0, 12) }}…).</span>
             }
           </p>
           @if (!f.exacto && f.nota) {

@@ -194,8 +194,8 @@ public class CupoService {
     @Transactional
     public Asignacion asignar(SolicitudAsignacion s, String rol, LocalDate fecha) {
         Fase fase = fases.fase(FasesUrgencia.fechaDeEvaluacion(fecha));
-        if ("revisor".equals(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "quien revisa las alertas no pide el gasto");
+        if ("supervisor".equals(rol) || "tesorero".equals(rol)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "quien supervisa o paga no pide el gasto");
         }
         String item = texto(s.item(), "el ítem");
         String unidad = texto(s.unidad(), "la unidad");
@@ -250,7 +250,7 @@ public class CupoService {
             senales.put(CompraDuplicada.TIPO, repetida);
         }
 
-        // Colusión en rojo retiene el contrato para el revisor; en amarillo solo abre la alerta.
+        // Colusión en rojo retiene el contrato para el supervisor; en amarillo solo abre la alerta.
         String estado = fallo != null ? "bloqueada" : senales.isEmpty() && !colusionRoja ? "aceptada" : "revision";
         long id = movimientos.insertar(null, """
                 INSERT INTO asignacion (actor_id, rubro_id, proveedor_id, proveedor, municipio, item, unidad, cantidad,

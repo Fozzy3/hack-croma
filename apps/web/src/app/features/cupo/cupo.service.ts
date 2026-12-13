@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 import { Api } from '../../core/api';
-import type { Comparacion } from '../colusion/colusion';
+import { pesos } from '../../core/pesos';
 
 export interface Rubro {
   id: number;
@@ -87,6 +87,21 @@ export interface Asignacion {
   faltante: number;
 }
 
+/** Por qué no se aceptó, o null si no hay nada que explicar. */
+export function porQueNo(a: Asignacion): string | null {
+  switch (a.regla) {
+    case 'P1': return 'El proveedor no está aprobado';
+    case 'P2': return `Supera en ${pesos(a.faltante)} el máximo del proveedor`;
+    case 'P3': return `Supera en ${pesos(a.faltante)} el cupo que le dejó la comunidad al proveedor`;
+    case 'C1': return `Le faltaban ${pesos(a.faltante)} al rubro`;
+    case 'C2': return `Le faltaban ${pesos(a.faltante)} al actor`;
+    case 'U1': return 'La declaratoria ya no cubría la contratación directa';
+    case 'U2': return `Superaba en ${pesos(a.faltante)} el tope de la fase de la urgencia`;
+    case 'U3': return 'Le faltaba la justificación que pide la fase de la urgencia';
+    default: return null;
+  }
+}
+
 export interface PrecioReferencia {
   item: string;
   unidad: string;
@@ -130,11 +145,6 @@ export class Cupo {
 
   precios(item: string): Promise<PrecioReferencia[]> {
     return this.api.get<PrecioReferencia[]>('/analisis/precios', { item });
-  }
-
-  /** La comparación de cotizaciones guardada con una asignación. */
-  colusion(asignacionId: number): Promise<Comparacion> {
-    return this.api.get<Comparacion>(`/analisis/colusion/asignacion/${asignacionId}`);
   }
 
   enviar<T>(ruta: string, cuerpo: unknown): Promise<T> {

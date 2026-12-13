@@ -4,6 +4,7 @@ import com.hackcroma.blockchain.BlockchainModule;
 import com.hackcroma.blockchain.application.LedgerService;
 import com.hackcroma.blockchain.domain.Block;
 import com.hackcroma.blockchain.domain.Verification;
+import com.hackcroma.shared.Identidad;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,7 +27,8 @@ public class LedgerController {
 
     @GetMapping
     public List<Block> chain() {
-        return ledger.chain();
+        return ledger.chain().stream()
+                .map(b -> new Block(b.id(), Identidad.tapar(b.content()), b.createdAt(), b.prevHash(), b.hash())).toList();
     }
 
     @GetMapping("/verify")

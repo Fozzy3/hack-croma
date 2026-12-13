@@ -43,7 +43,7 @@
 		import cookie_demo
 		@destino expression `{query.rd}.startsWith('/') && !{query.rd}.startsWith('//') && !{query.rd}.contains('\\')`
 		redir @destino {query.rd} 302
-		redir * /cupo 302
+		redir * /inicio 302
 	}
 
 	handle /demo/salir {

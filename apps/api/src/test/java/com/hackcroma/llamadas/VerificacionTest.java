@@ -49,7 +49,7 @@ class VerificacionTest extends BaseDePrueba {
                 .isInstanceOf(IllegalArgumentException.class);
 
         registrar(4);   // llega después del compromiso: no entra a este sorteo
-        Sorteo s = sorteos.revelar(comprometido.id(), "revisor");
+        Sorteo s = sorteos.revelar(comprometido.id(), "supervisor");
         assertThat(Muestreo.sha256(s.semilla())).isEqualTo(comprometido.semillaSha256());
         List<Muestreo.Entrega> entregas = ids.stream().map(id -> new Muestreo.Entrega(id, 10 * M)).toList();
         assertThat(s.seleccion()).isEqualTo(Muestreo.seleccionar(s.semilla(),
@@ -57,14 +57,14 @@ class VerificacionTest extends BaseDePrueba {
         assertThat(s.huellaEntregas()).isEqualTo(Muestreo.huellaEntregas(entregas));
         assertThat(s.verificado()).isTrue();
         assertThat(ledger.verify().valid()).isTrue();
-        assertThatThrownBy(() -> sorteos.revelar(s.id(), "revisor")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> sorteos.revelar(s.id(), "supervisor")).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void cambiarLaSemillaDespuesSeNota() {
         registrar(1);
         long id = sorteos.comprometer(ROL).id();
-        sorteos.revelar(id, "revisor");
+        sorteos.revelar(id, "supervisor");
         jdbc.update("UPDATE sorteo SET semilla = ?", Muestreo.semilla());
         assertThat(sorteos.buscar(id).verificado()).isFalse();
     }

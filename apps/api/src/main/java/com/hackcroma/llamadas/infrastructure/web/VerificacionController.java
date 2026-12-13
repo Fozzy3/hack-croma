@@ -44,10 +44,10 @@ public class VerificacionController {
         return sorteos.comprometer(rol);
     }
 
-    /** Lo revela el revisor, no quien sorteó: otra persona ve la semilla por primera vez. */
+    /** Lo revela el supervisor, no quien sorteó: otra persona ve la semilla por primera vez. */
     @PostMapping("/llamadas/sorteos/{id}/revelar")
     public Sorteo revelar(@PathVariable long id, @RequestHeader("X-Rol") String rol) {
-        exigir(rol, "revisor");
+        exigir(rol, "supervisor");
         return sorteos.revelar(id, rol);
     }
 

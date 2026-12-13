@@ -52,7 +52,7 @@ class VeeduriaControllerTest {
         enviar("secreto", null).andExpect(status().isUnauthorized());
         // X-Rol no reemplaza el token: el reporte es del bot, no de un rol de la plataforma.
         mvc("secreto").perform(post("/veeduria/reportes").contentType(MediaType.APPLICATION_JSON).content(CUERPO)
-                .header("X-Rol", "revisor")).andExpect(status().isUnauthorized());
+                .header("X-Rol", "supervisor")).andExpect(status().isUnauthorized());
         verify(servicio, never()).reportar(any());
     }
 

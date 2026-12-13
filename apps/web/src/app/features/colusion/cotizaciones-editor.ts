@@ -13,40 +13,33 @@ type Campo = Exclude<keyof EmpresaBorrador, 'precios'>;
   selector: 'app-cotizaciones',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <fieldset class="items">
+    <fieldset>
       <legend>Ítems que se cotizan</legend>
-      <p class="ayuda">Los precios solo se comparan cuando dos empresas comparten tres ítems o más.</p>
-      @for (item of items(); track $index; let i = $index) {
-        <div class="row">
-          <input class="grow" [value]="item" (input)="ponerItem(i, $event)" maxlength="200" autocomplete="off"
-                 [attr.aria-label]="'Ítem ' + (i + 1)" placeholder="Tanque 2.000 L">
-          <button type="button" class="ghost" [disabled]="items().length === 1" (click)="quitarItem(i)"
-                  [attr.aria-label]="'Quitar ítem ' + (i + 1)">Quitar</button>
-        </div>
-      }
+      <div class="items">
+        @for (item of items(); track $index; let i = $index) {
+          <div class="row">
+            <input class="grow" [value]="item" (input)="ponerItem(i, $event)" maxlength="200" autocomplete="off"
+                   [attr.aria-label]="'Ítem ' + (i + 1)" placeholder="Tanque 2.000 L">
+            <button type="button" class="link" [disabled]="items().length === 1" (click)="quitarItem(i)"
+                    [attr.aria-label]="'Quitar ítem ' + (i + 1)">Quitar</button>
+          </div>
+        }
+      </div>
+      <p class="ayuda">Los precios se comparan desde tres ítems en común.</p>
       <button type="button" class="link" (click)="agregarItem()">Agregar ítem</button>
     </fieldset>
 
     @for (e of empresas(); track $index; let n = $index) {
       <fieldset class="empresa">
         <legend>Cotización {{ n + 1 }}{{ e.razonSocial ? ': ' + e.razonSocial : '' }}</legend>
-        <div class="par igual">
+        <div class="datos">
           <label>NIT <input [value]="e.nit" (input)="poner(n, 'nit', $event)" inputmode="numeric" autocomplete="off"
                             placeholder="900123456"></label>
           <label>Razón social <input [value]="e.razonSocial" (input)="poner(n, 'razonSocial', $event)" maxlength="500"
                                      autocomplete="off"></label>
-        </div>
-        <div class="par igual">
           <label>Dirección <input [value]="e.direccion" (input)="poner(n, 'direccion', $event)" maxlength="500"
                                   autocomplete="off"></label>
-          <label>Documento del representante legal (opcional)
-            <input [value]="e.representante" (input)="poner(n, 'representante', $event)" maxlength="100"
-                   autocomplete="off" spellcheck="false"></label>
         </div>
-        <p class="ayuda">Del documento solo sale su huella SHA-256: no se guarda ni se muestra.</p>
-        <label>Texto de la propuesta (opcional)
-          <textarea rows="3" [value]="e.propuesta" (input)="poner(n, 'propuesta', $event)" maxlength="20000"></textarea>
-        </label>
         <div class="precios">
           @for (item of items(); track $index; let i = $index) {
             <label>{{ item || 'Ítem ' + (i + 1) }}
@@ -54,6 +47,16 @@ type Campo = Exclude<keyof EmpresaBorrador, 'precios'>;
                      autocomplete="off" placeholder="Precio unitario"></label>
           }
         </div>
+        <details>
+          <summary>Documento y propuesta (opcional){{ e.representante || e.propuesta ? ', con datos' : '' }}</summary>
+          <label>Documento del representante legal
+            <input [value]="e.representante" (input)="poner(n, 'representante', $event)" maxlength="100"
+                   autocomplete="off" spellcheck="false"></label>
+          <p class="ayuda">El documento no se guarda, solo su huella.</p>
+          <label>Texto de la propuesta
+            <textarea rows="3" [value]="e.propuesta" (input)="poner(n, 'propuesta', $event)" maxlength="20000"></textarea>
+          </label>
+        </details>
         @if (empresas().length > minimo) {
           <button type="button" class="link" (click)="quitarEmpresa(n)">Quitar cotización {{ n + 1 }}</button>
         }
@@ -68,7 +71,9 @@ type Campo = Exclude<keyof EmpresaBorrador, 'precios'>;
     fieldset { border: 1px solid var(--line); border-radius: var(--r-control); padding: .85rem; margin: 0; display: grid; gap: .65rem; min-width: 0; }
     legend { font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 0 .3rem; }
     textarea { font: inherit; font-size: .9375rem; font-weight: 400; padding: .5rem .65rem; resize: vertical; }
-    .precios { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .65rem; }
+    .items, .datos, .precios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .65rem; }
+    summary { cursor: pointer; font-size: var(--t-small); }
+    details[open] { display: grid; gap: .65rem; }
     .ayuda { margin: 0 !important; }
     :host > button, fieldset > button.link { justify-self: start; }
   `,

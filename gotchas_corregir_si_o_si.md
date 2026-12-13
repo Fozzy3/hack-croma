@@ -14,7 +14,7 @@ Estado al 12 de diciembre de 2026, noche.
   - [ ] **Procuraduría:** se cuenta la longitud de `records[]`, o 1 cuando `has_records` es verdadero y no trae registros.
   - [x] **RUES:** la fecha de matrícula se lee de `data.entity.registration_date`. Si el número es la cédula de una persona (`identification_class`), no cuenta como la empresa.
 - [ ] **⚠️ Consultas lentas:** no llegó ningún 202. Con algunas empresas el RUES tardó más de 30 s y la API corta a los 6 s: sigue sin ese dato. Una que falló respondió en 1 s al repetirla. Antes del pitch, consultar las empresas de la demo hasta que queden en la caché (24 horas).
-- [ ] **Pantalla de facturas:** sigue diciendo "DIAN (simulada)" aunque Croma esté activo. Ajustar los textos de F6 y F7.
+- [x] **Pantalla de facturas:** «(simulada)» sale solo cuando respondió la simulación (`dianSimulada`). Los textos de F6 y F7 ya no lo dicen.
 
 ## 2. Colusión como compuerta
 
@@ -29,7 +29,7 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 4. Extensión de Chrome sobre SECOP II
 
-- [ ] **Enlace "Abrir el análisis completo en KUPO":** lleva a `/alertas?contrato=<id>`, pero esa ruta no existe en la web y `/alertas` ignora el parámetro. Falta una ruta de detalle de contrato.
+- [x] **Enlace "Abrir el análisis completo en KUPO":** se quitó. Queda «Datos (JSON)», que sí muestra ese contrato.
 - [ ] **Requerimiento R11:** en `docs/requerimientos.md` describe un panel lateral que no lee la página. Lo que se construyó es una insignia flotante que lee el texto si la URL no trae el código. Hay que actualizar R11 o avisarle al equipo.
 - [ ] **Sesión:** la extensión usa la sesión del navegador en kupo.lumak.co. Sin iniciar sesión, la API responde 401.
 - [ ] **Páginas reales de SECOP:** se probó con Chromium contra producción y una página local que imita SECOP. Falta probar más páginas reales de community.secop.gov.co, que cambian de estructura.
@@ -57,7 +57,7 @@ Estado al 12 de diciembre de 2026, noche.
 ## 7. Cruce de beneficiarios entre actores
 
 - [ ] **Navegador:** no se abrió en un navegador `/entregas`: formulario, hash en el navegador, borrado de la caja de la cédula y botón de demo. Tampoco la capa de cobertura del geovisor: íconos, tooltips, si se monta con los círculos de contratos y cómo se ve en celular. Solo se probó la API en vivo en local.
-- [ ] **Alertas en `/alertas`:** las alertas `ayuda_duplicada` viven en su propia tabla, así que **no salen en `/alertas`** y el revisor no las resuelve desde allí.
+- [ ] **Alertas en `/alertas`:** las alertas `ayuda_duplicada` viven en su propia tabla, así que **no salen en `/alertas`** y el supervisor no las resuelve desde allí.
 - [ ] **Integridad:** la huella de `Movimientos` no incluye las tablas de beneficiarios. Una manipulación solo se detecta lote por lote en `/beneficiarios/lotes`, no con `/ledger/verify`.
 - [ ] **Datos de afectados:** hogares afectados por vereda se cargan a mano o son sintéticos. No está conectado `fact_emergencia` (UNGRD) de la bodega.
 - [ ] **Demo:**
@@ -105,7 +105,7 @@ Estado al 12 de diciembre de 2026, noche.
   - [ ] Que `registrar_respuesta` reciba `cantidad` y `atributo` desde el SDK del navegador.
   - [ ] Que el agente acepte `atributo = "ninguno"` y siga el prompt nuevo sin sugerirle cifras al beneficiario.
 - [ ] **Voz en el celular:** la pregunta de "¿cuántas…?" con Web Speech no se probó en un celular real.
-- [ ] **Navegador:** el panel `/llamada` (cotejo y pesos del sorteo) no se revisó visualmente.
+- [ ] **Navegador:** el panel de respuestas en `/facturas` (cotejo y pesos del sorteo) no se revisó visualmente.
 - [x] **Tour de la demo:** `scripts/demo.sh` y los 15 pasos corrieron completos sobre una base vacía el 12 de diciembre de 2026: la factura se paga y la cadena queda íntegra. En la llamada hay que responder la cantidad que dice el tour (16 tanques); con menos, se abre una alerta y **el pago se frena**.
 - [ ] **Cantidades de prueba:** lo esperado por familia es la factura dividida entre 5. No es un dato real.
 - [ ] **Familias:** cada familia es un código por ronda. La misma familia real en dos facturas cuenta dos veces para el umbral de teléfono compartido.
@@ -132,7 +132,7 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **⚠️ Hoy es fase 3 (día 125):** toda asignación real necesita una justificación de 150 caracteres o más. Sin ella la bloquea U3; con una corta se va a revisión (U4). El tour de la web y "Ataca el sistema" ya mandan una. **Cualquier otro script o cliente que cree asignaciones sin justificación se va a frenar.** Ensayar el tour y `/ataca` con la fecha real.
 - [ ] **Base legal:** las fases y sus límites son una política propuesta por nosotros, no la ley: 15, 90 y 365 días; 100, 50 y 20 %; base de $1.500 M; 150 caracteres. En el código se cita el art. 66 de la Ley 1523 sin volver a leerlo. El límite de 12 meses viene de la sentencia C-394 sobre el Decreto 1420.
 - [ ] **Fecha de la declaratoria:** se sembró el 10 de agosto de 2026, el día del sismo, pero el Decreto 1171 declara el desastre el 11 de agosto. Hay que decidir cuál usar.
-- [ ] **El revisor no revisa la fase:** al aceptar una asignación en revisión no se vuelven a aplicar U1 ni U2, así que podría aceptar una después del día 365.
+- [ ] **El supervisor no revisa la fase:** al aceptar una asignación en revisión no se vuelven a aplicar U1 ni U2, así que podría aceptar una después del día 365.
 - [ ] **Integridad:** `fase`, `dia_emergencia` y `justificacion` no entran en la huella de `Movimientos`. Si se edita una justificación después, la cadena no se rompe.
 - [ ] **Simulador:**
   - [ ] Cualquier rol lo puede usar.
@@ -193,7 +193,7 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 17. Libro abierto para agentes (`/llms.txt`, `/openapi-publico.json`, `apps/mcp`)
 
-- [ ] **⚠️ Legal: `GET /ledger` expone datos personales.** Cada bloque lleva `quien <correo>` o `telegram:<id>`, que pone `Movimientos.sellar`. Eso contradice `docs/legal.md` ("los bloques no llevan datos personales"). Se dejó por fuera de llms.txt, de OpenAPI y del MCP, pero el endpoint sigue abierto. **Hay que guardar una huella del correo, no el correo.**
+- [x] **Legal: `GET /ledger` exponía correos.** Los bloques nuevos llevan `quien persona:<huella>` (HMAC con `LLAMADAS_SAL_TELEFONO`). En los viejos, el correo sale tapado y su hash solo se recalcula en la base. Falta desplegarlo: **en el servidor sigue expuesto** hasta entonces.
 - [ ] **⚠️ Personas naturales en `/analisis/sismo` en producción:** el subagente vio que la API desplegada devuelve `doc_proveedor` y `proveedor` de contratistas que son personas naturales. La bodega de Pavilion está limpia: 0 documentos que no sean de empresa en `core.fact_contrato` y en `mart.v_contratos_sismo`, el 12 de diciembre de 2026. **Revisar a qué base apunta producción.**
 - [ ] **Producción detrás de login:**
   - [ ] Sin sesión, `api.kupo.lumak.co` responde 401, salvo `/health`. Un agente anónimo solo lee los datos de demo, con la cookie `hack_demo=1`.
@@ -208,7 +208,7 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **⚠️ Resolución 0075 de 2026 de la Contraloría:** el expediente la cita marcada "por verificar". Nadie leyó su texto, solo notas de prensa. El alcance del Decreto-Ley 403 de 2020 es lectura nuestra, y los artículos de la Ley 1474 no se releyeron. **Verificar antes de mencionarla en el pitch.**
 - [ ] **Navegador:** no se abrieron el botón, la descarga ni la vista imprimible. Faltan el bloqueador de ventanas emergentes y la impresión.
 - [ ] **Sello externo:** la detección del sello RFC 3161 es genérica y nunca se probó con la tabla real de sellos.
-- [ ] **Bloques tapados:** en los bloques con `contenidoTapado`, el hash solo se puede recalcular con el texto original de `GET /ledger`, que hoy muestra el correo de quien firmó. Ver la sección 17.
+- [x] **Bloques tapados:** solo quedan así los bloques viejos. Los nuevos no llevan el correo y su hash se recalcula con lo publicado.
 - [ ] **Hash del expediente:** cambia cada vez que crece la cadena, porque incluye la verificación completa.
 - [ ] **Reportes ciudadanos:** se cruzan por nombre de municipio. Un nombre con tildes distintas o repetido en dos departamentos puede contar mal.
 - [ ] **Roles:** el rol se declara, no se autentica. Cualquiera que mande `X-Rol: coordinador` puede exportar.
@@ -236,8 +236,8 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 21. Radar de intentos frenados (`GET /alertas/protegido`, banner en `/alertas` y `/geo`)
 
-- [ ] **⚠️ Reintentos inflan los pesos:** cada `POST /asignaciones` bloqueado crea una asignación bloqueada nueva, así que la misma compra reintentada 5 veces cuenta 5 veces su monto. Solo se deduplica por fila (asignación o factura), no por «la misma compra».
-- [ ] **⚠️ Pitch:** «protegido» es «frenado antes del giro», no «fraude evitado». Una retención que el revisor luego libera sigue contando. Lo que entra a la cuenta: todo 409 por regla (C, P, U, F) y toda asignación en revisión o factura en rojo al registrarla.
+- [x] **Reintentos:** la misma compra (actor, rubro, proveedor, municipio, ítem y cantidad) o el mismo CUFE cuenta una vez en los pesos, con su monto mayor.
+- [ ] **⚠️ Pitch:** «protegido» es «frenado antes del giro», no «fraude evitado». Una retención que el supervisor luego libera sigue contando. Lo que entra a la cuenta: todo 409 por regla (C, P, U, F) y toda asignación en revisión o factura en rojo al registrarla.
 - [ ] **No cuenta:** alertas que aparecen después de registrar la factura (por ejemplo, la llamada a beneficiarios) hasta que alguien intenta pagar y sale F5. Tampoco cuenta lo que se frena dentro de `/ataca` o del simulador de fases (a propósito).
 - [ ] **Sin monto:** C3, C7, C10 y el rebloqueo al liberar una alerta (`/alertas/{id}/liberar`) cuentan con lo que faltaba como monto, que puede ser 0.
 - [ ] **Datos de la demo:** el tour y `scripts/demo.sh` generan intentos frenados de verdad; el banner los va a mostrar. Revisar la cifra antes de presentar.
@@ -246,7 +246,7 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 22. Quién hace qué dónde (`GET /geo/3w`) y denuncia asistida (`GET /llamadas/{id}/denuncia`)
 
-- [ ] **Navegador:** no se abrieron la sección "Quién hace qué dónde" de `/geo` (filtros, tabla, cuadros rojos, tooltips, celular, junto a la capa de cobertura) ni "Preparar denuncia" en `/llamada` y en el panel de cotejo.
+- [ ] **Navegador:** no se abrieron la sección "Quién hace qué dónde" de `/geo` (filtros, tabla, cuadros rojos, tooltips, celular, junto a la capa de cobertura) ni "Preparar denuncia" en la página del contrato y en el panel de cotejo.
 - [ ] **⚠️ Alerta renombrada:** `posible_duplicidad_entre_actores` ahora es `compra_duplicada_actores`. Las bases viejas conservan el tipo viejo, y se muestran las dos etiquetas. **Revisar el tour, los scripts y el guion del pitch** por si usan el nombre viejo.
 - [ ] **Umbral y ventana:** 50 % de palabras en común y 30 días son una propuesta. Cambiar `TRES_W_VENTANA_DIAS` exige reiniciar la API.
 - [ ] **Municipios ambiguos:** un municipio con nombre ambiguo queda fuera del mapa. Las entregas de beneficiarios solo traen el nombre, sin departamento.
@@ -293,7 +293,7 @@ Estado al 12 de diciembre de 2026, noche.
 ## 26. Radar ciudadano contra entregas fantasma (QR por entrega, fotos sin EXIF, regla F10, k-anonimato)
 
 - [ ] **⚠️ Riesgo de abuso:** basta que 3 personas digan "no llegó", por el QR o por veeduría, para frenar **todos** los pagos del proveedor (F10). Los reportes de veeduría cuentan para cualquier entrega con recibido del mismo municipio, no solo para la reportada. El GET del QR solo pide `X-Rol`, que se declara y no se autentica. **Acordarlo con el equipo antes del pitch.**
-- [ ] **Navegador:** no se abrieron `/confirmar/{token}`, el botón "QR para la comunidad" de `/facturas` con su hoja imprimible, ni los "<5" en `/geo`, `/alertas` y cobertura.
+- [ ] **Navegador:** no se abrieron `/confirmar/{token}`, el botón "QR para la comunidad" del contrato con su hoja imprimible, ni los "<5" en `/geo`, `/alertas` y cobertura.
 - [ ] **QR impreso:** no se escaneó con un celular. Solo se decodificó con ZXing en las pruebas.
 - [ ] **Telegram:** `/start <código>`, el teclado de respuestas y las fotos solo se probaron contra el servidor simulado.
 - [ ] **Producción:** la ruta `@radar` de Caddy y la excepción del `ApiTokenFilter` no se probaron detrás de Caddy ni de oauth2-proxy.
@@ -302,7 +302,7 @@ Estado al 12 de diciembre de 2026, noche.
   - [ ] El QR depende de `VEEDURIA_SECRETO` o `VEEDURIA_TOKEN`. Si cambian, todos los QR impresos dejan de servir. Sin ellas, los endpoints del QR dan 503.
   - [ ] `RADAR_WEB_URL` apunta a localhost por defecto y `TELEGRAM_BOT_USUARIO` viene vacía. Ninguna está puesta en producción.
 - [ ] **Identidad por IP en la web:** vecinos detrás de la misma red cuentan como uno solo.
-- [ ] **Una sola vez por factura:** si el revisor libera la alerta `entrega_fantasma`, esa factura no la vuelve a abrir aunque lleguen reportes nuevos.
+- [ ] **Una sola vez por factura:** si el supervisor libera la alerta `entrega_fantasma`, esa factura no la vuelve a abrir aunque lleguen reportes nuevos.
 - [ ] **Fotos:**
   - [ ] Se pierde la orientación EXIF, así que la foto puede salir de lado.
   - [ ] Se rechazan JPEG en CMYK, HEIC y WebP.
@@ -331,7 +331,7 @@ Estado al 12 de diciembre de 2026, noche.
   - 6 rubros.
   - 65 proveedores, todos con RUES: 47 aprobados y 18 en revisión.
   - 78 asignaciones: **0 aceptadas**, 23 en revisión por falta de precio de referencia y **55 bloqueadas** (45 por U2, el tope de la fase, y 10 por P1).
-- [ ] **⚠️ Con Google ninguna asignación real queda aceptada sola, así que la carga inicial trae 0 facturas.** Para ver facturas reales, un revisor libera contratos y luego se corre `escenario_sismo.py --solo-facturas` (está en `despliegue/README.md`). Probado: un contrato liberado cargó 5 facturas reales con su CUFE. **Para el pitch: "de 78 contratos reales del sismo, nuestras reglas habrían bloqueado 55 y mandado 23 a revisión".**
+- [ ] **⚠️ Con Google ninguna asignación real queda aceptada sola, así que la carga inicial trae 0 facturas.** Para ver facturas reales, el supervisor libera contratos y luego se corre `escenario_sismo.py --solo-facturas` (está en `despliegue/README.md`). Probado: un contrato liberado cargó 5 facturas reales con su CUFE. **Para el pitch: "de 78 contratos reales del sismo, nuestras reglas habrían bloqueado 55 y mandado 23 a revisión".**
 - [ ] **Llamadas solo en demo:** con Google, la llamada a beneficiarios devuelve 409 `solo_en_demo`, porque crea respuestas simuladas. En modo real ninguna factura llega a pagarse por ese camino. Es a propósito.
 - [ ] **⚠️ La carga tarda unos 25 minutos.** Cada proveedor tarda unos 20 s en verificarse, porque `ProveedoresWarehouse.consultar` recorre todo `core.dim_proveedor` con una regexp para contar "misma dirección". Pasa también con cada inscripción manual. Si la carga se corta, no se repite sola: hay que vaciar la base.
 - [ ] **Servicio `real` sin probar en Docker:** no se construyó la imagen `docker/real` ni se probó el servicio dentro de compose (con `--wait`, con una base que no está vacía, sin bodega).

@@ -1,9 +1,14 @@
 package com.hackcroma.shared;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -19,6 +24,9 @@ public final class Identidad {
     private static final Pattern TELEGRAM = Pattern.compile("telegram:[0-9]{1,20}");
     private static final Pattern CORREO = Pattern.compile("[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24}");
 
+    /** Lo que sellaban los bloques de antes: el correo o el id de Telegram, tal cual. */
+    private static final Pattern EN_BLOQUE = Pattern.compile("\\| quien (?!demo\\b|persona:)[^|]+");
+
     private Identidad() {
     }
 
@@ -27,6 +35,25 @@ public final class Identidad {
             return Optional.empty();
         }
         return de(atributos.getRequest());
+    }
+
+    /** Para la auditoría, que es pública: la misma persona da la misma huella, y sin la llave no se llega al correo. */
+    static String huella(String quien, String llave) {
+        if (DEMO.equals(quien)) {
+            return DEMO;
+        }
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(llave.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            return "persona:" + HexFormat.of().formatHex(mac.doFinal(quien.getBytes(StandardCharsets.UTF_8)), 0, 8);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** El texto de un bloque viejo, sin el correo. El hash se calculó con el original, que sigue en la base. */
+    public static String tapar(String contenido) {
+        return EN_BLOQUE.matcher(contenido).replaceAll("| quien [persona tapada] ");
     }
 
     static Optional<String> de(HttpServletRequest pedido) {

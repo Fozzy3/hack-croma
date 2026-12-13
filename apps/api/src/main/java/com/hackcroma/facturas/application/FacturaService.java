@@ -147,7 +147,7 @@ public class FacturaService {
         Long fantasma = entregaFantasma(f.asignacionId());
         if (fantasma != null) {
             throw new ReglaIncumplida("F10", "%s: la factura #%d tiene la alerta abierta. Los pagos del proveedor quedan retenidos "
-                    .formatted(mensaje("F10"), fantasma) + "hasta que un revisor la resuelva", 0).sobre("factura", id);
+                    .formatted(mensaje("F10"), fantasma) + "hasta que un supervisor la resuelva", 0).sobre("factura", id);
         }
         if (!f.pendientes().isEmpty()) {
             throw new ReglaIncumplida("F5", "Pago frenado: " + f.pendientes().stream().map(Pendiente::motivo)
@@ -165,7 +165,7 @@ public class FacturaService {
     /**
      * F10: la comunidad dijo «no llegó» sobre una entrega del mismo proveedor que ya tenía recibido (radar ciudadano,
      * alerta {@code entrega_fantasma}). Retiene este pago y los siguientes del proveedor, no solo el de esa factura,
-     * hasta que un revisor la resuelva. Devuelve la factura de la alerta, o null.
+     * hasta que un supervisor la resuelva. Devuelve la factura de la alerta, o null.
      */
     private Long entregaFantasma(long asignacionId) {
         return jdbc.queryForList("""
@@ -199,8 +199,8 @@ public class FacturaService {
         return switch (regla) {
             case "F1" -> "Ese CUFE ya está registrado: la factura es duplicada";
             case "F3" -> "El NIT de la factura no es el del proveedor del contrato";
-            case "F6" -> "La DIAN (simulada) no tiene una factura con ese CUFE";
-            case "F7" -> "La factura está anulada en la DIAN (simulada)";
+            case "F6" -> "La DIAN no tiene una factura con ese CUFE";
+            case "F7" -> "La factura está anulada en la DIAN";
             case "F8" -> "La factura tiene un endoso en RADIAN (evento 037): el pago le corresponde a otro, no al proveedor";
             case "F9" -> "La factura tiene un reclamo en RADIAN (evento 031): el comprador la objetó";
             case "F10" -> "La comunidad reporta que la entrega no llegó";
@@ -302,13 +302,14 @@ public class FacturaService {
                 SELECT factura_id, evidencia, (now()::date - creada_en::date) AS dias FROM alerta
                 WHERE estado = 'abierta' AND factura_id IS NOT NULL ORDER BY id
                 """).stream().collect(Collectors.groupingBy(a -> (Long) a.get("factura_id"), Collectors.mapping(
-                        a -> new Pendiente("Alerta: " + a.get("evidencia"), "revisor", (Integer) a.get("dias")), Collectors.toList())));
+                        a -> new Pendiente(Factura.ALERTA + a.get("evidencia"), "supervisor", (Integer) a.get("dias")), Collectors.toList())));
         return jdbc.query("""
-                SELECT f.*, v.dian, v.secop, a.rol AS pidio, (now()::date - f.creada_en::date) AS espera,
+                SELECT f.*, p.nit, v.dian, v.secop, (now()::date - f.creada_en::date) AS espera,
                        COALESCE((SELECT sum(r.cantidad) FROM recibido r WHERE r.factura_id = f.id), 0)::bigint AS recibida,
                        (SELECT count(*) FROM llamada l WHERE l.factura_id = f.id AND l.respuesta IS NULL) AS sin_contestar,
                        EXISTS (SELECT 1 FROM llamada l WHERE l.factura_id = f.id) AS llamada
                 FROM factura f JOIN asignacion a ON a.id = f.asignacion_id
+                LEFT JOIN proveedor p ON p.id = a.proveedor_id
                 LEFT JOIN verificacion_factura v ON v.factura_id = f.id
                 """ + filtro, (rs, n) -> {
                     long id = rs.getLong("id");
@@ -318,7 +319,7 @@ public class FacturaService {
                         pendientes.addAll(abiertas.getOrDefault(id, List.of()));
                         if (falta > 0) {
                             pendientes.add(new Pendiente("Falta el recibido de %d de %d".formatted(falta, rs.getLong("cantidad")),
-                                    "un rol distinto de " + rs.getString("pidio"), rs.getInt("espera")));
+                                    "supervisor", rs.getInt("espera")));
                         }
                         if (rs.getLong("sin_contestar") > 0) {
                             pendientes.add(new Pendiente("Falta que conteste %d beneficiario".formatted(rs.getLong("sin_contestar")),
@@ -326,13 +327,14 @@ public class FacturaService {
                         }
                         // De último: se llama cuando lo demás ya está en regla.
                         if (pendientes.isEmpty() && !rs.getBoolean("llamada")) {
-                            pendientes.add(new Pendiente(FALTA_LLAMAR, "coordinador", rs.getInt("espera")));
+                            pendientes.add(new Pendiente(FALTA_LLAMAR, "supervisor", rs.getInt("espera")));
                         }
                     }
                     return new Factura(id, rs.getLong("asignacion_id"), rs.getString("numero"), rs.getString("cufe"),
                             rs.getObject("fecha", LocalDate.class), rs.getLong("cantidad"), rs.getLong("precio_unitario"),
                             rs.getLong("total"), rs.getString("estado"), rs.getString("regla"), rs.getLong("faltante"),
-                            rs.getLong("recibida"), pendientes, rs.getString("dian"), rs.getString("secop"));
+                            rs.getLong("recibida"), pendientes, rs.getString("dian"),
+                            dian.simulada(rs.getString("nit")), rs.getString("secop"));
                 }, args);
     }
 }

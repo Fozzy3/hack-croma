@@ -16,19 +16,16 @@
 }
 .cajon::backdrop { background: rgb(14 14 14 / .45); }
 .marco { display: flex; flex-direction: column; height: 100%; }
-@media (prefers-reduced-motion: no-preference) {
-  .cajon[open] { animation: entra 320ms var(--curva); }
-  .cajon[open]::backdrop { animation: aclara 320ms ease; }
-}
-@keyframes entra { from { transform: translateX(100%); } }
-@keyframes aclara { from { opacity: 0; } }
+/* Entra y sale por la derecha; el fundido queda para el velo. */
+.cajon { opacity: 1; transform: translateX(100%); }
+.cajon[open] { transform: none; transition-duration: var(--mov-lento); }
+@starting-style { .cajon[open] { opacity: 1; transform: translateX(100%); } }
 
 .cabeza {
   display: flex; align-items: center; gap: .5rem; padding: 1rem 1rem 1rem 1.25rem;
   background: var(--ink); color: #fff; border-bottom: 3px solid #8db4d9;
 }
 .cabeza p { margin: 0; }
-.etiqueta { font: 500 .6875rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #8db4d9; }
 .titulo { font-weight: 600; font-size: 1.0625rem; letter-spacing: -.01em; }
 .icono {
   display: grid; place-items: center; width: 2.5rem; padding: 0;
@@ -43,7 +40,7 @@
 .sugerencias { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .sugerencias button { width: 100%; text-align: left; font-weight: 400; font-size: .875rem; }
 
-.msg { max-width: 92%; font-size: .9375rem; overflow-wrap: anywhere; }
+.msg { animation: aparece var(--mov) var(--curva) backwards; max-width: 92%; font-size: .9375rem; overflow-wrap: anywhere; }
 .msg p, .msg ul, .msg ol { margin: 0 0 .5rem; }
 .msg > :last-child { margin-bottom: 0; }
 .msg ul, .msg ol { padding-left: 1.2rem; }
@@ -57,7 +54,6 @@
 .msg.bloqueado { border-left: 2px dashed var(--control); color: var(--muted); }
 .bloqueo { display: flex; align-items: center; gap: .4rem; font: 500 .75rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
 .bloqueo svg { width: .95rem; height: .95rem; }
-.motivo { font-size: var(--t-small); padding: .5rem .65rem; background: var(--hover); }
 
 .escribiendo { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--muted); font-size: var(--t-small); }
 .puntos { display: inline-flex; gap: .25rem; }
@@ -87,13 +83,13 @@
 .voz .acciones { gap: .5rem; }
 .voz button { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px #5b636b; }
 .voz .terminar { background: #fff; color: var(--ink); box-shadow: none; }
-.voz .terminar:hover:not(:disabled) { background: #dfe3e6; }
+@media (hover: hover) { .voz .terminar:hover:not(:disabled) { background: #dfe3e6; } }
 .voz :focus-visible { outline-color: #8db4d9; }
 
 @media (max-width: 560px) {
   .lanzador { right: .75rem; bottom: .75rem; }
   .cajon { width: 100vw; border-left: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .puntos i { animation: none; }
-}
+
+/* En el celular solo el icono, para no tapar lo que se lee. */
+@media (max-width: 560px) { .lanzador { width: 3rem; min-height: 3rem; padding: 0; gap: 0; justify-content: center; font-size: 0; } }

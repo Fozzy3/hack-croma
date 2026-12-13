@@ -131,7 +131,7 @@ class ProveedorTest extends BaseDePrueba {
         assertThat(cara.estado()).isEqualTo("revision");
         assertThat(asignado()).isEqualTo(10 * umbral);
 
-        alertas.resolver(abiertas().getFirst().id(), true, "Incluye transporte", "revisor");
+        alertas.resolver(abiertas().getFirst().id(), true, "Incluye transporte", "supervisor");
         assertThat(asignado()).isEqualTo(20 * umbral + 10);
     }
 
@@ -143,7 +143,7 @@ class ProveedorTest extends BaseDePrueba {
         asignar(proveedor, 250, M);
 
         long alerta = abiertas().getFirst().id();
-        assertThatThrownBy(() -> alertas.resolver(alerta, true, "Se justifica", "revisor"))
+        assertThatThrownBy(() -> alertas.resolver(alerta, true, "Se justifica", "supervisor"))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("C1"));
         assertThat(abiertas()).hasSize(1);
         assertThat(asignado()).isEqualTo(250 * M);
@@ -156,7 +156,7 @@ class ProveedorTest extends BaseDePrueba {
         assertThat(asignado()).isZero();
         assertThat(abiertas()).extracting(Alerta::tipo).containsExactly("sin_referencia");
 
-        alertas.resolver(abiertas().getFirst().id(), true, "Se comparó con tres cotizaciones", "revisor");
+        alertas.resolver(abiertas().getFirst().id(), true, "Se comparó con tres cotizaciones", "supervisor");
         assertThat(asignado()).isEqualTo(20 * M);
     }
 
@@ -205,11 +205,11 @@ class ProveedorTest extends BaseDePrueba {
         Proveedor p = proveedores.inscribir(solicitud("999000002", "Calle 1"), ROL);
         long alerta = abiertas().getFirst().id();
         assertThatThrownBy(() -> alertas.resolver(alerta, true, "Yo mismo", ROL)).isInstanceOf(ResponseStatusException.class);
-        assertThatThrownBy(() -> alertas.resolver(alerta, true, " ", "revisor")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> alertas.resolver(alerta, true, " ", "supervisor")).isInstanceOf(IllegalArgumentException.class);
 
-        alertas.resolver(alerta, false, "Es la misma empresa", "revisor");
+        alertas.resolver(alerta, false, "Es la misma empresa", "supervisor");
         assertThat(buscar(p.id()).estado()).isEqualTo("rechazado");
-        assertThatThrownBy(() -> alertas.resolver(alerta, true, "Otra vez", "revisor")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> alertas.resolver(alerta, true, "Otra vez", "supervisor")).isInstanceOf(IllegalArgumentException.class);
     }
 
     private List<Alerta> abiertas() {

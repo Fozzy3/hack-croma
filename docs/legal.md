@@ -38,9 +38,28 @@ Para el mínimo bastan **L2, L4 y L6**: son campos obligatorios y una comparaci�
 
 Duda para el abogado: la Corte tumbó el inciso que extendía las adiciones sin tope a los contratos nuevos. Parece que el beneficio solo cubre contratos anteriores al decreto **(lectura nuestra)**.
 
+## Los cargos
+
+Leído en la compilación de la Cancillería el 12 de diciembre de 2026. Quien contrata no confirma que llegó ni gira.
+
+| Cargo en KUPO | Qué hace | De dónde sale |
+|---|---|---|
+| Ordenador del gasto | Compromete y contrata a nombre de su entidad | [Decreto 111 de 1996](https://cancilleria.gov.co/normograma/compilacion/docs/decreto_0111_1996.htm), art. 110: contratar, comprometer y ordenar el gasto, en cabeza del jefe del órgano, que puede delegar en el nivel directivo |
+| Supervisor del contrato | Confirma lo recibido, llama a las familias y resuelve alertas | [Ley 1474 de 2011](https://cancilleria.gov.co/normograma/compilacion/docs/ley_1474_2011.htm), arts. 83 y 84: vigila la ejecución e informa los riesgos. Certificar como recibida obra no ejecutada a cabalidad es falta gravísima |
+| Tesorero | Registra el giro de lo ya comprobado | Decreto 1068 de 2015, art. 2.8.1.7.6: la obligación es exigible con el bien recibido |
+| Coordinador de la emergencia | Reparte el presupuesto entre rubros y verifica el respaldo | Figura nuestra, parecida al gerente del Fondo Milagro. El respaldo (CDP) es del Decreto 111, art. 71 |
+
+**En qué nos apartamos (lectura nuestra):**
+
+- El art. 110 es para los órganos del Presupuesto General de la Nación; lo usamos como modelo para todos. Tiene una modificación de 2023 declarada inexequible con efecto desde el 1 de enero de 2027, cuando revive el texto anterior.
+- La ley deja que el mismo ordenador ordene el pago. Aquí el giro lo registra otro cargo, para separar funciones.
+- El supervisor resuelve también alertas de antes del contrato (proveedor, precio, cotizaciones). En una entidad eso lo decide quien evalúa la contratación.
+- No hay «control interno» que apruebe: la [Ley 87 de 1993](https://cancilleria.gov.co/normograma/compilacion/docs/ley_0087_1993.htm), art. 12, le prohíbe autorizar o refrendar. Puede mirar la auditoría, que es abierta.
+
 ## Datos personales
 
 - Cargar solo datos de empresas. Nada de cédulas, cuentas bancarias, teléfonos ni correos.
+- La auditoría es pública y no lleva el correo de quien hizo cada movimiento, sino una huella con llave secreta (`persona:…`). En los bloques de antes, el correo sale tapado.
 - Ser público no elimina las obligaciones: quien usa datos sin autorización previa igual debe cumplir la ley (art. 10).
 - Los bloques de la cadena no llevan datos personales, porque no se pueden borrar.
 - El sello de tiempo externo (freetsa.org, fuera de Colombia) solo recibe un SHA-256 de la cabeza de la cadena y la huella del estado: no es un dato personal ni permite reconstruir datos.
@@ -49,7 +68,7 @@ Duda para el abogado: la Corte tumbó el inciso que extendía las adiciones sin 
 - La consulta de la Contraloría en Croma no recibe NIT, solo documentos de personas. Queda por fuera del mínimo.
 - **Excepción acotada: entregas de ayuda a hogares.** Para cruzar beneficiarios entre actores, el hogar entra como HMAC-SHA256 de la cédula con una sal que comparten los actores y que el servidor no conoce. La cédula se convierte en el navegador y nunca llega a la API. Es seudonimización, no anonimización: si la sal se filtra, las cédulas se recuperan en minutos, así que el seudónimo sigue siendo dato personal **(lectura nuestra)**. Qué protege y qué no: [beneficiarios.md](beneficiarios.md).
 
-- **Radar ciudadano** ([radar-ciudadano.md](radar-ciudadano.md)). Quien responde el QR de una entrega queda como HMAC (de la huella del chat o de la IP), nunca el chat, el teléfono ni la IP. La foto se re-codifica sin EXIF ni GPS antes de guardarla y solo la ve el revisor; puede mostrar personas o una casa, así que sigue siendo posible dato personal **(lectura nuestra)**. La cadena guarda solo la huella de cada respuesta.
+- **Radar ciudadano** ([radar-ciudadano.md](radar-ciudadano.md)). Quien responde el QR de una entrega queda como HMAC (de la huella del chat o de la IP), nunca el chat, el teléfono ni la IP. La foto se re-codifica sin EXIF ni GPS antes de guardarla y solo la ve el supervisor; puede mostrar personas o una casa, así que sigue siendo posible dato personal **(lectura nuestra)**. La cadena guarda solo la huella de cada respuesta.
 - **k-anonimato en lo público.** Conteos que podrían señalar a una persona (reportes por municipio, entregas por vereda o por actor y municipio) salen como «<5» si son de 1 a 4. Reduce el riesgo de reidentificación; no lo elimina: cruzado con otras fuentes, un conteo de 5 en una vereda pequeña todavía puede decir mucho.
 
 ## Riesgos de lo que decimos

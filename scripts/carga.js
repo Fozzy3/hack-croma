@@ -42,7 +42,7 @@ export function setup() {
   const marca = Date.now();
   enviar('/actores', { nombre: `Carga ${marca}`, tipo: 'publico' });
   const actor = ultimo('/actores');
-  enviar('/compromisos', { actorId: actor, valor: CABEN * valor * 10, respaldo: 'Prueba de carga' }, 'actor');
+  enviar('/compromisos', { actorId: actor, valor: CABEN * valor * 10, respaldo: 'Prueba de carga' }, 'ordenador');
   enviar(`/compromisos/${ultimo('/compromisos')}/verificar`, {});
   const cuadre = http.get(`${API}/cuadre`).json();
   // Los puntos que dejan cupo para unas cien asignaciones, sea cual sea el total.
@@ -52,10 +52,10 @@ export function setup() {
   const proveedor = enviar('/proveedores', {
     nit: `9${String(marca).slice(-8)}`, razonSocial: `Carga ${marca}`, fechaCreacion: '2015-01-01', ciiu: '3600',
     direccion: `Carga ${marca}`, contratosPrevios: 5, beneficiarios: true, antecedentes: false,
-  }, 'actor').json();
-  // SECOP no conoce a este proveedor inventado: lo aprueba el revisor.
+  }, 'ordenador').json();
+  // SECOP no conoce a este proveedor inventado: lo aprueba el supervisor.
   for (const a of http.get(`${API}/alertas`).json().filter((x) => x.proveedorId === proveedor.id && x.estado === 'abierta')) {
-    enviar(`/alertas/${a.id}/liberar`, { motivo: 'justificado', justificacion: 'Prueba de carga' }, 'revisor');
+    enviar(`/alertas/${a.id}/liberar`, { motivo: 'justificado', justificacion: 'Prueba de carga' }, 'supervisor');
   }
   proveedor.estado = http.get(`${API}/proveedores`).json().find((x) => x.id === proveedor.id).estado;
   if (!id || proveedor.estado !== 'aprobado') exec.test.abort(`no se pudo preparar: rubro ${id}, ${JSON.stringify(proveedor)}`);
@@ -66,9 +66,9 @@ export default function (d) {
   const r = enviar('/asignaciones', {
     actorId: d.actor, rubroId: d.rubro, proveedorId: d.proveedor, municipio: 'Pereira', item: d.item, unidad: d.unidad,
     cantidad: 1, precioUnitario: d.valor, acto: 'Prueba de carga',
-    // Fase 3 de la urgencia: sin 150 caracteres o más, la asignación iría al revisor y no probaría el tope.
+    // Fase 3 de la urgencia: sin 150 caracteres o más, la asignación iría al supervisor y no probaría el tope.
     justificacion: 'Prueba de carga del cupo: '.padEnd(160, 'x'),
-  }, 'actor', 'asignar');
+  }, 'ordenador', 'asignar');
   check(r, {
     'aceptada, o bloqueada por el tope': (x) => x.status === 201 || (x.status === 409 && x.json('codigo') === 'tope_excedido'),
   });

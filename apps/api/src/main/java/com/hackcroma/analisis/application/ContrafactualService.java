@@ -143,15 +143,11 @@ public class ContrafactualService {
             LEFT JOIN fac USING (id_contrato)
             LEFT JOIN pag USING (id_contrato)""";
 
-    static final String METODOLOGIA = "Universo: contratos de SECOP II firmados entre el 10 de agosto de 2026 y la fecha "
-            + "de corte que el filtro de docs/requerimientos.md §6 asocia al sismo (mart.v_contratos_sismo). A cada uno se "
-            + "le aplican los controles de la plataforma que se pueden reconstruir con datos abiertos, con la información "
-            + "disponible a la fecha de corte: facturas y pagos hasta esa fecha, y multas en firme antes de la firma. Un "
-            + "contrato con al menos una causa habría quedado retenido para revisión antes del primer pago; una persona "
-            + "decide si se libera. El monto retenido es el valor del contrato. «Ya pagado» es lo que el plan de pagos de "
-            + "SECOP II marca como pagado hasta la fecha de corte: dinero que, con la plataforma, habría esperado la "
-            + "revisión. La dirección, la matrícula y la banda de precios se leen como están hoy en el warehouse, no "
-            + "como estaban el día de la firma. Ninguna causa afirma que haya fraude ni irregularidad.";
+    static final String METODOLOGIA = "Contratos de SECOP II por el sismo, firmados entre el 10 de agosto de 2026 y la fecha "
+            + "de corte. A cada uno se le aplican los controles que se pueden reconstruir con datos abiertos, con lo que se "
+            + "sabía ese día; la dirección, la matrícula y los precios se leen como están hoy. Con una causa o más quedaba "
+            + "retenido para que una persona lo revisara. El monto retenido es el valor del contrato. Ninguna causa afirma "
+            + "que haya fraude.";
 
     private final AnalisisService analisis;
     private final AnalisisDb db;

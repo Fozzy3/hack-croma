@@ -47,7 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
  *   opcional que se limpia de EXIF y GPS ({@link Foto}). Cada respuesta se sella en la cadena, solo su huella.</li>
  *   <li>Si {@code umbral} personas distintas dicen «no llegó» (por el QR o por la veeduría del municipio) sobre una
  *   entrega cuya factura tiene recibido, se abre la alerta roja {@code entrega_fantasma} sobre esa factura. La regla
- *   F10 de FacturaService frena entonces los pagos del proveedor hasta que un revisor la resuelva.</li>
+ *   F10 de FacturaService frena entonces los pagos del proveedor hasta que un supervisor la resuelva.</li>
  * </ol>
  *
  * Quien responde queda como HMAC con la misma llave y la misma forma de la veeduría ({@code canal:huella}): la misma
@@ -62,7 +62,7 @@ public class RadarService {
     private static final HexFormat HEX = HexFormat.of();
     public static final Set<String> RESPUESTAS = Set.of("llego", "no_llego", "incompleto");
     public static final String TIPO_ALERTA = "entrega_fantasma";
-    static final String AVISO = "Respuesta ciudadana, sin verificar: si varias personas dicen que no llegó, un revisor lo mira "
+    static final String AVISO = "Respuesta ciudadana, sin verificar: si varias personas dicen que no llegó, un supervisor lo mira "
             + "antes de que se pague. No es una acusación.";
 
     private final JdbcTemplate jdbc;
@@ -313,7 +313,7 @@ public class RadarService {
     private long alertar(long factura, long asignacion, String municipio, int personas, int porQr, int porVeeduria) {
         String evidencia = ("La comunidad reporta que la entrega no llegó: %d personas distintas (%d por el QR de la orden de "
                 + "entrega, %d por la veeduría ciudadana de %s), y la factura ya tiene recibido. Los pagos del proveedor quedan "
-                + "retenidos (F10) hasta que un revisor lo resuelva. Reporte ciudadano, sin verificar.")
+                + "retenidos (F10) hasta que un supervisor lo resuelva. Reporte ciudadano, sin verificar.")
                 .formatted(personas, porQr, porVeeduria, municipio);
         long alerta = jdbc.queryForObject("INSERT INTO alerta (tipo, factura_id, evidencia) VALUES (?, ?, ?) RETURNING id",
                 Long.class, TIPO_ALERTA, factura, evidencia);
@@ -333,7 +333,7 @@ public class RadarService {
 
     /**
      * Respuestas por asignación con QR. Los conteos van con k-anonimato: de 1 a 4 salen como «<5». Quien decide es
-     * el revisor desde la alerta, que trae el número real en su evidencia.
+     * el supervisor desde la alerta, que trae el número real en su evidencia.
      */
     public List<Map<String, Object>> resumen() {
         return jdbc.query("""

@@ -29,10 +29,15 @@ public class DianCroma implements VerificadorDian {
         this.croma = croma;
     }
 
+    /** Solo NIT de empresa (legal.md); las ficticias de la demo no existen en la DIAN. */
+    @Override
+    public boolean simulada(String nit) {
+        return nit == null || nit.startsWith("999") || !nit.matches("[89]\\d{8}");
+    }
+
     @Override
     public Consulta consultar(String cufe, String nit) {
-        // Solo NIT de empresa (legal.md); las ficticias de la demo no existen en la DIAN.
-        if (nit == null || nit.startsWith("999") || !nit.matches("[89]\\d{8}")) {
+        if (simulada(nit)) {
             return demo.consultar(cufe, nit);
         }
         try {

@@ -131,7 +131,7 @@ class LlamadaVerificaTest extends BaseDePrueba {
         assertThat(ledger.chain()).anySatisfy(b -> assertThat(b.content()).contains("pesos sha256 " + c.huellaPesos()));
 
         jdbc.update("DELETE FROM alerta");   // cerrar las alertas después no cambia el peso comprometido
-        Sorteo s = sorteos.revelar(c.id(), "revisor");
+        Sorteo s = sorteos.revelar(c.id(), "supervisor");
         assertThat(s.entregas()).extracting(Muestreo.Entrega::peso).containsExactly(3, 3);
         assertThat(s.seleccion()).isEqualTo(Muestreo.seleccionar(s.semilla(), new Muestreo.Regla(s.montoSiempre(),
                 s.porcentaje()), List.of(new Muestreo.Entrega(limpia, 10 * M, 3, List.of()),
@@ -155,7 +155,7 @@ class LlamadaVerificaTest extends BaseDePrueba {
         long contrato = asignar(proveedor, 10, M).id();
         long id = facturas.registrar(new SolicitudFactura(contrato, "999000001", "F-" + n, "%096x".formatted(n),
                 DIA.plusMonths(n), 10, M, null, null), ROL).id();
-        facturas.recibir(id, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión " + n), "actor");
+        facturas.recibir(id, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión " + n), "supervisor");
         return id;
     }
 

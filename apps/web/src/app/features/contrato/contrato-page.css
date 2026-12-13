@@ -1,0 +1,45 @@
+.volver { display: inline-block; margin-bottom: .5rem; font-size: .875rem; color: var(--muted); text-underline-offset: 3px; }
+.elige { display: grid; gap: .3rem; font-size: var(--t-small); font-weight: 500; }
+.elige select { min-width: 12rem; font-size: .9375rem; font-weight: 400; }
+
+.recorrido { display: grid; grid-template-columns: 19rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1rem 2rem; align-items: start; }
+.paso { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 1.5rem; }
+footer p { margin: 0 0 .5rem; }
+.enlaces { display: grid; justify-items: start; gap: .25rem; font-size: .875rem; }
+.enlaces .link { padding: 0; min-height: 2rem; }
+
+ol { margin: 0; padding: 0; list-style: none; }
+ol li { position: relative; display: flex; gap: .9rem; min-height: 4rem; color: var(--muted); }
+ol li:last-child { min-height: 2.5rem; }
+/* La línea une los pasos y se llena hasta donde llegó el contrato. */
+ol li:not(:last-child)::before { content: ''; position: absolute; left: calc(1rem - 1px); top: 2rem; bottom: 0; width: 2px;
+  background: linear-gradient(var(--dato) 0 0) 0 0 / 100% 0 no-repeat, var(--line); transition: background-size var(--mov-lento) var(--curva); }
+ol li.hecho:not(:last-child)::before { background-size: 100% 100%, auto; }
+ol li > span { display: grid; align-content: start; padding: .3rem 0 .75rem; }
+ol li strong { font-weight: 500; line-height: 1.4; }
+ol li small { font-size: var(--t-small); }
+ol li.hecho, li[aria-current] { color: var(--text); }
+ol li[aria-current] strong { font-weight: 700; }
+ol li.hecho small { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.paso h2 { margin: 0 0 1.25rem; font: 600 1.375rem/1.2 var(--sans); letter-spacing: -.02em; text-transform: none; }
+.paso form { max-width: 34rem; }
+.paso form button { justify-self: start; }
+.paso app-alerta-abierta { margin-bottom: 1.25rem; }
+.paso .notice { margin: 0 0 1rem; }
+.cifra { margin: 0 0 .25rem; font-size: 2.75rem; font-weight: 600; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.llamada { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem 3rem; }
+.llamada li { display: flex; justify-content: space-between; gap: 1rem; min-height: 0; color: var(--text); }
+.llamada li::before { display: none; }
+.llamada .ghost { margin-top: 1rem; }
+
+@media (max-width: 1000px) {
+  .recorrido { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .paso { grid-column: 1; grid-row: auto; padding: 1.25rem; }
+  .llamada { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .llamada > div { order: 1; width: 100%; }
+  .paso form button { justify-self: stretch; }
+  ol li { min-height: 3.25rem; }
+  /* En el celular manda el paso: el recorrido queda debajo. */
+  .paso { order: -1; }
+}

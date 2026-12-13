@@ -37,6 +37,23 @@ class IdentidadTest {
     }
 
     @Test
+    void laAuditoriaLlevaUnaHuellaYNoElCorreo() {
+        String ana = Identidad.huella("ana@ejemplo.org", "llave");
+        assertThat(ana).matches("persona:[0-9a-f]{16}").isEqualTo(Identidad.huella("ana@ejemplo.org", "llave"));
+        assertThat(ana).isNotEqualTo(Identidad.huella("luis@ejemplo.org", "llave")).isNotEqualTo(Identidad.huella("ana@ejemplo.org", "otra"));
+        assertThat(Identidad.huella(Identidad.DEMO, "llave")).isEqualTo("demo");
+    }
+
+    @Test
+    void losBloquesViejosSalenSinElCorreo() {
+        assertThat(Identidad.tapar("pago | rol tesorero | quien ana@ejemplo.org | estado ab")).isEqualTo("pago | rol tesorero | quien [persona tapada] | estado ab");
+        assertThat(Identidad.tapar("pago | quien telegram:123 | estado ab")).doesNotContain("123");
+        for (String limpio : new String[] {"pago | quien demo | estado ab", "pago | quien persona:00ff | estado ab", "pago | rol tesorero | estado ab"}) {
+            assertThat(Identidad.tapar(limpio)).isEqualTo(limpio);
+        }
+    }
+
+    @Test
     void sinCabeceraNoHayIdentidad() {
         assertThat(Identidad.de(con(null))).isEmpty();
     }

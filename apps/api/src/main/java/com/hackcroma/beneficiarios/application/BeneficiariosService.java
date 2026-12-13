@@ -70,7 +70,7 @@ public class BeneficiariosService {
     /** `sintetico` solo lo pone la carga de la demo: la API siempre guarda false. */
     @Transactional
     public Lote registrar(Long actorId, List<Entrada> entradas, String rol, boolean sintetico) {
-        exigirRol(rol, "actor", "coordinador");
+        exigirRol(rol, "ordenador", "coordinador");
         if (actorId == null) {
             throw new IllegalArgumentException("falta el actor que entregó");
         }
@@ -311,8 +311,8 @@ public class BeneficiariosService {
     }
 
     static void exigirRol(String rol, String... permitidos) {
-        if (rol == null || !List.of("coordinador", "actor", "revisor").contains(rol)) {
-            throw new IllegalArgumentException("el rol debe ser coordinador, actor o revisor");
+        if (rol == null || !List.of("coordinador", "ordenador", "supervisor", "tesorero").contains(rol)) {
+            throw new IllegalArgumentException("el rol debe ser coordinador, ordenador, supervisor o tesorero");
         }
         if (!List.of(permitidos).contains(rol)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "eso lo hace el rol %s y estás como %s"

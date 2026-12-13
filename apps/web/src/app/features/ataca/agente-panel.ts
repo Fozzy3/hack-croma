@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { Api, apiError, rol } from '../../core/api';
 import { pesos } from '../../core/pesos';
-import { CLASES, Corrida, Fila, Propuesta, Tablero, Vivo, duracion, frase, reglas, tipo } from './agente';
+import { CLASES, Corrida, Fila, Propuesta, Tablero, Vivo, duracion, reglas, tipo } from './agente';
 
 const RAFAGA = 50;
 const CADA_MS = 700;
@@ -12,7 +12,7 @@ const VISIBLES = 60;
 
 /**
  * El agente atacante: cada noche (y con el botón, en vivo) genera cientos de fraudes distintos y los corre contra las
- * reglas de verdad en simulacros que se borran. Lo que pasa no se esconde: va a la cola para que el revisor decida la
+ * reglas de verdad en simulacros que se borran. Lo que pasa no se esconde: va a la cola para que el supervisor decida la
  * regla que lo cerraría.
  */
 @Component({
@@ -29,7 +29,6 @@ export class AgentePanel implements OnInit {
   readonly pesos = pesos;
   readonly tipo = tipo;
   readonly clases = CLASES;
-  readonly frase = frase;
   readonly duracion = duracion;
   readonly rol = rol;
   readonly rafaga = RAFAGA;

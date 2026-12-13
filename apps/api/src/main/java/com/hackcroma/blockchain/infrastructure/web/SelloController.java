@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Sellos de tiempo externos (RFC 3161) de la cabeza de la cadena. Sellar a mano lo hace el coordinador o el
- * revisor (RolesConfig); además se sella solo cada hora si hubo movimientos.
+ * supervisor (RolesConfig); además se sella solo cada hora si hubo movimientos.
  */
 @RestController
 @RequestMapping("/cadena/sellos")

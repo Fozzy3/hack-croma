@@ -26,7 +26,7 @@ flowchart LR
   G --> H[Cuadre por rubro]
 ```
 
-**Roles en la demo:** coordinador, actor y revisor. Se eligen con un selector, sin inicio de sesión.
+**Roles en la demo:** coordinador, ordenador del gasto, supervisor y tesorero. Se eligen con un selector, sin inicio de sesión.
 
 ## 3. Reglas del cupo (lo que más pesa)
 
@@ -70,7 +70,7 @@ La contratación directa por desastre vale hasta 12 meses después de la declara
 |---|---|---|---|
 | 1 | 1 a 15 | 100 % de la base ($1.500 M) | Opcional |
 | 2 | 16 a 90 | 50 % ($750 M) | Obligatoria |
-| 3 | 91 a 365 | 20 % ($300 M) | Reforzada: 150 caracteres o más; si no, al revisor |
+| 3 | 91 a 365 | 20 % ($300 M) | Reforzada: 150 caracteres o más; si no, al supervisor |
 | — | Después del 365 | No hay contratación directa | — |
 
 | # | Regla |
@@ -78,7 +78,7 @@ La contratación directa por desastre vale hasta 12 meses después de la declara
 | U1 | Fuera de los 365 días (o antes de la declaratoria) la asignación directa se bloquea. |
 | U2 | Una asignación directa no pasa del tope de su fase; `faltante` dice por cuánto. |
 | U3 | Desde la fase 2 la asignación sin justificación se bloquea. |
-| U4 | En la fase 3, sin justificación reforzada, la asignación queda en revisión: necesita la firma del revisor (alerta `urgencia_sin_justificacion_reforzada`). |
+| U4 | En la fase 3, sin justificación reforzada, la asignación queda en revisión: necesita la firma del supervisor (alerta `urgencia_sin_justificacion_reforzada`). |
 
 Las reglas U van antes que las del cupo y el proveedor: sin base legal no hay contratación directa. Cada asignación guarda su fase, su día y su justificación. **Hecho** en `/cupo`: banner con el día y la fase, y una vista previa por día que evalúa la misma asignación sin guardar nada (`GET /cupo/fase?fecha=`, `POST /cupo/simular-fase?dia=` o `?fecha=`). `POST /asignaciones` siempre usa la fecha de hoy: no se puede fechar hacia atrás una operación real.
 
@@ -110,8 +110,8 @@ Las reglas U van antes que las del cupo y el proveedor: sin base legal no hay co
 
 ### R5. Factura y recibido
 - Cada factura tiene un nivel, con color, ícono y texto: **rojo** si está bloqueada, rechazada o con una alerta abierta; **amarillo** si falta el recibido; **verde** si está lista para pagar o pagada. Lo calcula el back (`nivel`).
-- **Hecho** en `/facturas`. El XML se lee sin IA; el PDF con texto, con IA, y una persona confirma. No lee fotos ni PDF escaneados: esos datos se llenan a mano.
-- Se bloquea si el CUFE ya existe (F1), si supera lo que queda del contrato (F2), si el NIT no es el del proveedor (F3), o si la DIAN no lo tiene (F6) o la anuló (F7). Sin `CROMA_API_KEY` la consulta a la DIAN es **simulada**: un CUFE terminado en `0000` no existe, uno en `ffff` está anulado, uno en `e037` está endosado y uno en `e031` tiene un reclamo. Con la clave va en vivo por Croma, salvo las empresas ficticias. **Innovación:** con los eventos RADIAN de la misma consulta, la factura se bloquea si fue endosada a un tercero (037, factoring: el pago le corresponde a otro; F8) o reclamada (031; F9), al registrarla y otra vez antes de pagar. Si la DIAN no responde, no se aprueba: queda en revisión. El recibido no lo registra el rol que pidió el gasto (F4) y no se paga con pendientes (F5). **Radar ciudadano:** si tres personas distintas dicen que no llegó una entrega que ya tiene recibido (por el QR de la orden de entrega o por la veeduría del municipio), se abre la alerta `entrega_fantasma` y se frenan los pagos del mismo proveedor (F10) hasta que un revisor la resuelva ([radar-ciudadano.md](radar-ciudadano.md)).
+- **Hecho** en la página de cada contrato. El XML se lee sin IA; el PDF con texto, con IA, y una persona confirma. No lee fotos ni PDF escaneados: esos datos se llenan a mano.
+- Se bloquea si el CUFE ya existe (F1), si supera lo que queda del contrato (F2), si el NIT no es el del proveedor (F3), o si la DIAN no lo tiene (F6) o la anuló (F7). Sin `CROMA_API_KEY` la consulta a la DIAN es **simulada**: un CUFE terminado en `0000` no existe, uno en `ffff` está anulado, uno en `e037` está endosado y uno en `e031` tiene un reclamo. Con la clave va en vivo por Croma, salvo las empresas ficticias. **Innovación:** con los eventos RADIAN de la misma consulta, la factura se bloquea si fue endosada a un tercero (037, factoring: el pago le corresponde a otro; F8) o reclamada (031; F9), al registrarla y otra vez antes de pagar. Si la DIAN no responde, no se aprueba: queda en revisión. El recibido no lo registra el rol que pidió el gasto (F4) y no se paga con pendientes (F5). **Radar ciudadano:** si tres personas distintas dicen que no llegó una entrega que ya tiene recibido (por el QR de la orden de entrega o por la veeduría del municipio), se abre la alerta `entrega_fantasma` y se frenan los pagos del mismo proveedor (F10) hasta que un supervisor la resuelva ([radar-ciudadano.md](radar-ciudadano.md)).
 - Al cargar una factura en PDF, la IA extrae NIT, número, CUFE, fecha, ítem, cantidad, precio unitario y total. Una persona confirma los datos.
 - Si la IA falla, los campos se llenan a mano.
 - El recibido lleva quién recibe, fecha, cantidad y soporte. Lo confirma alguien distinto de quien pidió el gasto. **(propuesto)**
@@ -140,9 +140,9 @@ Las reglas U van antes que las del cupo y el proveedor: sin base legal no hay co
 | Cotizaciones en amarillo | La asignación trae cotizaciones con alguna señal de colusión, sin par en rojo | Solo alerta; la asignación usa el cupo |
 | Ya cobrada en SECOP | El CUFE aparece en el plan de pagos de un contrato de SECOP II | Retiene el pago |
 
-**Hecho** en `/alertas`. Liberar vuelve a revisar el cupo; rechazar cierra el proveedor, el contrato o la factura. Solo lo hace el rol revisor.
+**Hecho** en `/alertas`. Liberar vuelve a revisar el cupo; rechazar cierra el proveedor, el contrato o la factura. Solo lo hace el rol supervisor.
 
-Cantidad imposible y dirección repetida salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El revisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
+Cantidad imposible y dirección repetida salen de [casos reales](como-se-paga.md). Cada alerta muestra el dato que la causó. El supervisor puede liberarla con una justificación, que queda registrada. Una alerta señala un riesgo; no afirma que haya fraude.
 
 **Colusión entre cotizaciones.** `POST /analisis/colusion` compara de a pares las cotizaciones de una misma compra. Guía para la pantalla: [front-colusion.md](front-colusion.md). Umbrales **(propuestos)**:
 
@@ -161,11 +161,14 @@ Cantidad imposible y dirección repetida salen de [casos reales](como-se-paga.md
 ### Roles
 Cada paso lo hace un rol distinto; el back rechaza lo demás con `sin_permiso`.
 
-| Rol | Puede |
+| Cargo (`X-Rol`) | Puede |
 |---|---|
-| Actor | Comprometer y retirar dinero, inscribir proveedores, pedir y anular contratos, y registrar facturas |
-| Coordinador | Verificar compromisos, crear actores y rubros, mover puntos, fijar la política, confirmar recibidos, llamar a beneficiarios y pagar |
-| Revisor | Resolver alertas y confirmar recibidos |
+| Coordinador de la emergencia (`coordinador`) | Crear actores y rubros, verificar compromisos, mover puntos y fijar la política de proveedores |
+| Ordenador del gasto (`ordenador`) | Comprometer y retirar dinero, inscribir proveedores, contratar, anular y registrar facturas |
+| Supervisor del contrato (`supervisor`) | Confirmar recibidos, llamar a beneficiarios y resolver alertas |
+| Tesorero (`tesorero`) | Registrar el pago |
+
+De qué norma sale cada uno y en qué nos apartamos: [legal.md](legal.md#los-cargos).
 
 **Límite de la demo:** el rol se elige en la página y viaja en `X-Rol`, así que no autentica. En producción saldrá del inicio de sesión de la entidad; la tabla de permisos (`RolesConfig`) no cambia.
 
@@ -183,7 +186,7 @@ Reusa el ledger de la plantilla: cada bloque lleva el hash SHA-256 del anterior,
 - El bloque se guarda **en la misma transacción** que el movimiento: se guardan los dos o ninguno.
 - Nadie escribe en la cadena por la API; solo se consulta y se verifica.
 - Cada bloque guarda también una huella de todos los datos del gasto. Al verificar se compara con la actual: así se nota un valor cambiado directo en la base o el borrado de los últimos bloques.
-- El rol solo puede ser coordinador, actor o revisor, y el revisor no pide gasto (403). El rol se declara, no se autentica.
+- El rol solo puede ser coordinador, ordenador, supervisor o tesorero; los dos últimos no piden gasto (403). El rol se declara, no se autentica.
 - Los bloques no llevan datos personales, solo identificadores, valores y motivos. Lo sellado no se puede borrar, y la Ley 1581 da derecho a suprimir datos.
 - La pantalla muestra si la cadena está íntegra y, si no, en qué bloque se rompió.
 

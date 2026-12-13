@@ -27,7 +27,7 @@ no pedimos nombre, teléfono ni cédula.</p>
 ${limpio}
 <p class="pie">O abre: ${escapar(enlaces.web)}</p>
 ${enlaces.telegram ? `<p class="pie">Por Telegram: ${escapar(enlaces.telegram)}</p>` : ''}
-<p class="pie">Si varias personas dicen que no llegó, un revisor lo mira antes de que se le pague al proveedor.
+<p class="pie">Si varias personas dicen que no llegó, un supervisor lo mira antes de que se le pague al proveedor.
 La foto que mandes se guarda sin ubicación GPS ni datos del celular.</p>
 </body></html>`;
 }

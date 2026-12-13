@@ -1,174 +1,37 @@
-<header class="page-head">
-  <div class="grow">
-    <h1>Facturas y pagos</h1>
-    @if (cargado()) {
-      <p class="lead">{{ resumen() }}</p>
-    }
-  </div>
-</header>
+<header class="page-head"><h1>Facturas</h1></header>
 
-@if (errorCarga(); as mensaje) {
+@if (error(); as mensaje) {
   <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
 }
 
 @if (cargado()) {
-  <div class="tablero">
-    <section class="card" aria-labelledby="t-facturas" data-tour="facturas">
-      <div class="card-head"><h2 id="t-facturas">Facturas</h2></div>
-      <ul class="plain">
-        @for (f of facturas(); track f.id) {
-          <li class="fila" [attr.data-tour]="'factura-' + f.id">
-            <div class="grow">
-              <div class="rubro-linea">
-                <h3>Factura {{ f.numero }}</h3>
-                <p><strong>{{ pesos(f.total) }}</strong></p>
-              </div>
-              @if (contrato(f.asignacionId); as a) {
-                <p class="muted">{{ a.item }}, {{ a.proveedor }}</p>
-              }
-              @if (f.dian && f.secop) {
-                <p class="muted">DIAN (simulada): {{ dian[f.dian] }}. SECOP: {{ secop[f.secop] }}.</p>
-              }
-              <p class="nivel {{ f.nivel }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9"/>
-                  <path [attr.d]="iconos[f.nivel]"/>
-                </svg>
-                {{ estado(f) }}
-              </p>
-              @if (f.pendientes.length) {
-                <ul class="pendientes">
-                  @for (p of f.pendientes; track p.motivo) {
-                    <li>{{ p.motivo }}{{ p.motivo.endsWith('.') ? '' : '.' }}
-                      <span class="muted">Lo resuelve: {{ p.responsable }}, {{ haceDias(p.dias) }}.</span></li>
-                  }
-                </ul>
-              }
-              @if (beneficiarios(f); as texto) {
-                <p class="muted" role="status">{{ texto }}</p>
-              }
-            </div>
-            @if (f.estado === 'registrada') {
-              <div class="row">
-                @if (f.recibida < f.cantidad) {
-                  <button type="button" class="ghost" [attr.aria-label]="'Registrar recibido de la factura ' + f.numero"
-                          (click)="abrirRecibido(f)">Registrar recibido</button>
-                }
-                @if (f.nivel === 'amarillo' && f.recibida >= f.cantidad && !beneficiarios(f) && datosReales()) {
-                  <p class="muted small">La llamada a las familias usa respuestas simuladas: solo está en la demo.</p>
-                } @else if (f.nivel === 'amarillo' && f.recibida >= f.cantidad && !beneficiarios(f)) {
-                  <button type="button" [disabled]="enviando()"
-                          [attr.aria-label]="'Llamar a beneficiarios de la factura ' + f.numero"
-                          (click)="llamar(f)">Llamar a beneficiarios</button>
-                }
-                @if (enLlamada(f)) {
-                  <button type="button" class="ghost" [disabled]="enviando()"
-                          [attr.aria-label]="'Nadie contesta la llamada de la factura ' + f.numero"
-                          (click)="cerrarLlamadas(f)">No contestan</button>
-                }
-                @if (!f.pendientes.length) {
-                  <button type="button" [disabled]="enviando()" [attr.aria-label]="'Registrar pago de la factura ' + f.numero"
-                          (click)="pagar(f)">Registrar pago</button>
-                }
-              </div>
-            }
-            @if (f.estado === 'registrada' || f.estado === 'pagada') {
-              <div class="row">
-                <button type="button" class="link" [attr.aria-label]="'QR para que la comunidad confirme la entrega de la factura ' + f.numero"
-                        (click)="imprimirQr(f)">QR para la comunidad</button>
-              </div>
-            }
-          </li>
-        } @empty {
-          <li class="empty">{{ datosReales() ? 'Aún no hay facturas reales. Se cargan las que SECOP II publica con su CUFE; aquí quedan también las que el control bloquea.' : 'No hay facturas. Aquí quedan también las que el control bloquea.' }}</li>
-        }
-      </ul>
-    </section>
+  <app-pestanas nombre="Facturas" [opciones]="pestanas" [(activa)]="vista" />
 
-    <section class="card" aria-labelledby="t-registrar" data-tour="registrar-factura">
-      <div class="card-head"><h2 id="t-registrar">Registrar factura</h2></div>
-      @if (contratos().length) {
-        <form class="campos" #formulario (submit)="registrar($event)">
-          <label>Factura electrónica (XML o PDF)
-            <input type="file" accept=".xml,text/xml,application/xml,.pdf,application/pdf" [disabled]="leyendo()" (change)="leerArchivo($event, formulario)"></label>
-          <div role="status">
-            @if (leyendo()) {
-              <p class="notice">Leyendo el PDF con IA…</p>
-            } @else if (leida(); as mensaje) {
-              <p class="notice">{{ mensaje }}</p>
+  <section class="card" id="v-respuestas" role="tabpanel" aria-labelledby="p-respuestas" [hidden]="vista() !== 'respuestas'"><app-cotejo-panel /></section>
+  <section class="card" id="v-sorteo" role="tabpanel" aria-labelledby="p-sorteo" [hidden]="vista() !== 'sorteo'"><app-verificacion-panel /></section>
+
+  <section class="card" id="v-facturas" role="tabpanel" aria-labelledby="p-facturas" [hidden]="vista() !== 'facturas'">
+    @if (facturas().length) {
+      <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-facturas">
+        <table>
+          <thead><tr><th scope="col">Factura</th><th scope="col">Contrato</th><th scope="col" class="num">Valor</th><th scope="col">Estado</th></tr></thead>
+          <tbody>
+            @for (x of hoja().filas; track x.f.id) {
+              <tr>
+                <td>{{ x.f.numero }}<small>{{ verificada(x.f) }}</small></td>
+                <td><a [routerLink]="['/contrato', x.f.asignacionId]">{{ x.contrato?.item ?? 'Ver el contrato' }}</a><small>{{ x.contrato?.proveedor }}</small></td>
+                <td class="num">{{ pesos(x.f.total) }}</td>
+                <td [class.bad]="x.paso?.estado === 'frenado'">{{ x.f.estado === 'pagada' ? 'Pagada' : x.f.estado === 'bloqueada' ? porQueBloqueada(x.f) : x.f.estado === 'rechazada' ? 'Rechazada' : x.paso?.texto }}</td>
+              </tr>
             }
-          </div>
-          <label>Contrato
-            <select name="asignacionId" required #contratoElegido (change)="contratoId.set(+contratoElegido.value)">
-              <option value="">Elige un contrato</option>
-              @for (a of contratos(); track a.id) {
-                <option [value]="a.id">{{ a.item }}, {{ a.proveedor }} (quedan {{ pesos(porFacturar(a)) }})</option>
-              }
-            </select>
-          </label>
-          <div class="par igual">
-            <label>Número <input name="numero" required maxlength="50" autocomplete="off"></label>
-            <label>Fecha <input name="fecha" type="date" required [max]="hoy"></label>
-          </div>
-          <label>NIT del proveedor <input name="nit" required maxlength="15" inputmode="numeric" autocomplete="off"></label>
-          <label>CUFE <input name="cufe" required minlength="96" maxlength="96" autocomplete="off" spellcheck="false"
-              aria-describedby="a-cufe"></label>
-          <p id="a-cufe" class="ayuda">Código de 96 caracteres que identifica la factura ante la DIAN.</p>
-          <div class="par">
-            <label>Cantidad <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
-            <label>Precio unitario <input name="precioUnitario" required inputmode="numeric" autocomplete="off"></label>
-          </div>
-          @if (porHoras()) {
-            <div class="par igual">
-              <label>Máquinas <input name="maquinas" type="number" required min="1" max="1000" step="1"></label>
-              <label>Días trabajados <input name="dias" type="number" required min="1" max="1000" step="1"></label>
-            </div>
-          }
-          <button [disabled]="enviando()">Registrar factura</button>
-        </form>
-      } @else {
-        <p class="empty">Para registrar una factura hace falta un contrato aceptado.</p>
-      }
-      <div role="alert">
-        @if (error(); as mensaje) {
-          <p class="notice bad">{{ mensaje }}</p>
-        }
+          </tbody>
+        </table>
       </div>
-      <div role="status">
-        @if (aviso(); as mensaje) {
-          <p class="notice ok">{{ mensaje }}</p>
-        }
-      </div>
-    </section>
-  </div>
-} @else if (!errorCarga()) {
+      <app-paginador nombre="facturas" [hoja]="hoja()" [total]="facturas().length" [(pagina)]="pagina" [(porPagina)]="porPagina" />
+    } @else {
+      <p class="empty">No hay facturas. <a routerLink="/contratos">Ver los contratos</a></p>
+    }
+  </section>
+} @else if (!error()) {
   <p class="lead" role="status">Cargando…</p>
 }
-
-<dialog #ventana aria-labelledby="t-recibido">
-  <form class="campos" (submit)="recibir($event)">
-    <h2 id="t-recibido">Registrar recibido</h2>
-    @if (recibiendo(); as f) {
-      <p>Factura {{ f.numero }}: faltan {{ f.cantidad - f.recibida }} de {{ f.cantidad }}.</p>
-      @if (contrato(f.asignacionId)?.rol === rol()) {
-        <p class="notice bad">El gasto lo pidió el rol {{ rol() }}. El recibido lo confirma otro: cámbialo en «Actúas como».</p>
-      }
-    }
-    <label>Dependencia que recibe <input name="recibe" required maxlength="200" autocomplete="off"></label>
-    <div class="par igual">
-      <label>Cantidad recibida <input name="cantidad" required inputmode="numeric" autocomplete="off"></label>
-      <label>Fecha <input name="fecha" type="date" required [max]="hoy"></label>
-    </div>
-    <label>Soporte <input name="soporte" required maxlength="200" autocomplete="off" placeholder="Remisión 45 de 2026"></label>
-    <div role="alert">
-      @if (errorRecibido(); as mensaje) {
-        <p class="notice bad">{{ mensaje }}</p>
-      }
-    </div>
-    <div class="row acciones">
-      <button type="button" class="ghost" (click)="ventana.close()">Cancelar</button>
-      <button [disabled]="enviando()">Guardar</button>
-    </div>
-  </form>
-</dialog>

@@ -8,7 +8,7 @@ import java.util.List;
  * `acto` es el acto administrativo que justifica el contrato (docs/legal.md, regla L2).
  *
  * `cotizaciones` es opcional: las ofertas que compitieron por este contrato. Si llegan, se comparan
- * (señales de colusión); en rojo el contrato queda en revisión hasta que lo decida el revisor.
+ * (señales de colusión); en rojo el contrato queda en revisión hasta que lo decida el supervisor.
  *
  * `justificacion` es opcional en la fase 1 de la urgencia, obligatoria desde la fase 2 y reforzada en
  * la fase 3 (ver {@link Fase}): por qué este contrato no da espera a la modalidad ordinaria.

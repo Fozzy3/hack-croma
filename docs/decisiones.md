@@ -49,7 +49,7 @@ Fuente: [Banco Mundial, 2019](https://blogs.worldbank.org/en/developmenttalk/tes
 
 ## Abierto
 
-- [x] ¿Un nivel rojo de colusión frena la asignación o solo avisa? Se decidió frenarla: queda en revisión hasta que decida el revisor. Amarillo solo avisa.
+- [x] ¿Un nivel rojo de colusión frena la asignación o solo avisa? Se decidió frenarla: queda en revisión hasta que decida el supervisor. Amarillo solo avisa.
 - [ ] ¿«Peso con Destino» es el producto? Cada aporte tiene un destino y quien lo puso ve en qué ayuda terminó.
 - [ ] ¿Entra la detección de soportes imposibles entre actores, como la misma máquina el mismo día en dos municipios? El usuario la ve como funcionalidad, no como diferenciador.
 

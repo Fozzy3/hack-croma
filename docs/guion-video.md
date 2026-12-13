@@ -64,7 +64,7 @@ Es la que hay que presumir. Aquí se acaba la música y el video cambia de ritmo
 | Tiempo | Plano | Se oye |
 |---|---|---|
 | 57–60 s | El funcionario vuelve a levantar el sello | **Funcionario:** «Papeles en regla. ¿Ahora sí?» **Croma:** «Falta preguntarle a alguien». |
-| 60–62 s | Clic en **Llamar a beneficiarios**. La música se corta en seco | Un celular timbra |
+| 60–62 s | Clic en **Llamar**. La música se corta en seco | Un celular timbra |
 | 62–70 s | Pantalla partida: a la izquierda la mesa quieta; a la derecha Marta contesta | **Asistente (voz real del sistema):** «Nos informan que en Pereira ya entregaron: tanques de agua. ¿Usted recibió lo suyo?» |
 | 70–73 s | Primer plano de Marta | **Marta:** «No. No me ha llegado nada». |
 | 73–75 s | Silencio. El funcionario, con el sello en el aire, mira a cámara | Nada. Dos segundos completos |
@@ -121,13 +121,13 @@ Base recién cargada: `make reset`, `make dev`, `make web` y `make demo`. Ventan
 |---|---|---|
 | A. Proveedor | cualquiera | **Proveedores**, quieto sobre Obras Nuevas Ejemplo |
 | B. Cupo bloqueado | actor | 50 tanques de $1.100.000 para Agua, proveedor Acueductos Ejemplo |
-| C. Sube el tope | actor, luego coordinador | Cooperante Ejemplo compromete $150 millones; el coordinador lo verifica y la barra de Agua sube |
-| D. Factura repetida | actor | Cargar `docs/demo/factura-tanques.xml` dos veces |
+| C. Sube el tope | ordenador del gasto, luego coordinador | Cooperante Ejemplo compromete $150 millones; el coordinador lo verifica y la barra de Agua sube |
+| D. Factura repetida | actor | En el contrato de tanques, cargar `docs/demo/factura-tanques.xml`. Después, **Registrar otra factura** con el mismo archivo |
 | E. DIAN la anuló | actor | Registrar una factura con un CUFE de 96 caracteres terminado en `ffff` |
-| F. Otro ya compró | actor, luego revisor | Fundación Ejemplo pide 2 tanques iguales para Pereira, Risaralda. Mostrar la alerta |
+| F. Otro ya compró | ordenador del gasto, luego supervisor | Fundación Ejemplo pide 2 tanques iguales para Pereira, Risaralda. Mostrar la alerta |
 | G. Geovisor | cualquiera | Un acercamiento lento. Necesita el warehouse; si no está, se quita |
-| H. Recibido | coordinador | Recibido completo de EJ-101, 80 tanques |
-| I. Llamada | coordinador | **Llamar a beneficiarios** con `/llamada` abierta en el celular ([cómo](llamada.md)). Marta dice que no |
+| H. Recibido | supervisor | Recibido completo de EJ-101, 80 tanques |
+| I. Llamada | supervisor | Desde el celular, abrir el contrato de tanques → **Llamar** ([cómo](llamada.md)). Marta dice que no |
 | J. Cadena | cualquiera | **Auditoría**: cadena verificada |
 
 La voz del asistente se toma de la toma I. Del saludo a la pregunta se corta en edición.

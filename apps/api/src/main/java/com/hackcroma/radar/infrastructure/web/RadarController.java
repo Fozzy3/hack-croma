@@ -36,7 +36,7 @@ import org.springframework.web.server.ResponseStatusException;
  *   aceptada para imprimir, en PNG o SVG, y sus enlaces. Llevan el token: no son públicos.</li>
  *   <li>Comunidad, sin sesión: `GET /entregas/confirmar/{token}` dice qué entrega es y `POST` la responde. Desde el bot
  *   va con `X-Veeduria-Token` y la huella del chat; desde la web, sin nada.</li>
- *   <li>Revisor: la foto ya limpia y el resumen por asignación.</li>
+ *   <li>Supervisor: la foto ya limpia y el resumen por asignación.</li>
  * </ul>
  */
 @RestController
@@ -44,7 +44,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RadarModule
 public class RadarController {
 
-    private static final List<String> FUNCIONARIOS = List.of("coordinador", "actor", "revisor");
+    private static final List<String> FUNCIONARIOS = List.of("coordinador", "ordenador", "supervisor", "tesorero");
     static final String HEADER_BOT = "X-Veeduria-Token";
 
     private final RadarService radar;
@@ -79,7 +79,7 @@ public class RadarController {
 
     @PostMapping("/qr/{asignacionId}/rotar")
     public Enlaces rotar(@PathVariable long asignacionId, @RequestHeader(value = "X-Rol", required = false) String rol) {
-        exigir(rol, List.of("coordinador", "revisor"));
+        exigir(rol, List.of("coordinador", "supervisor"));
         return radar.rotar(asignacionId, rol);
     }
 
@@ -88,10 +88,10 @@ public class RadarController {
         return radar.resumen();
     }
 
-    /** Solo el revisor: una foto del lugar puede mostrar personas o la fachada de una casa. Nunca el original. */
+    /** Solo el supervisor: una foto del lugar puede mostrar personas o la fachada de una casa. Nunca el original. */
     @GetMapping("/fotos/{id}")
     public ResponseEntity<byte[]> foto(@PathVariable long id, @RequestHeader(value = "X-Rol", required = false) String rol) {
-        exigir(rol, List.of("revisor"));
+        exigir(rol, List.of("supervisor"));
         Foto.Limpia f = radar.foto(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "no existe esa foto"));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.parseMediaType(f.tipo()))
                 .header("X-Content-Type-Options", "nosniff").body(f.bytes());

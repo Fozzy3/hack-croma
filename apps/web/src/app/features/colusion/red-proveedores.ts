@@ -42,7 +42,7 @@ const ALTO = 80;
     <div role="status">
       @if (red(); as r) {
         <p class="muted small">
-          {{ r.nodos.length === 1 ? 'Sin empresas vinculadas en las fuentes consultadas.' : r.nodos.length - 1 + (r.nodos.length === 2 ? ' empresa vinculada' : ' empresas vinculadas') + ', hasta dos saltos.' }}
+          {{ r.nodos.length === 1 ? 'Sin empresas vinculadas.' : r.nodos.length - 1 + (r.nodos.length === 2 ? ' empresa vinculada' : ' empresas vinculadas') + '.' }}
           Fuentes: {{ r.fuentes.length ? r.fuentes.join(', ') : 'ninguna respondió' }}.
           @if (r.recortada) { Se muestran las primeras {{ r.nodos.length }}. }
         </p>
@@ -71,7 +71,7 @@ const ALTO = 80;
           <figcaption class="muted small">
             <span class="clave solida"></span> vínculo en el registro
             <span class="clave punteada"></span> cotizaron juntas
-            <span class="clave marca">!</span> con banderas. Toca una empresa para ver su detalle.
+            <span class="clave marca">!</span> con banderas
           </figcaption>
         </figure>
 
@@ -124,11 +124,9 @@ const ALTO = 80;
           </ul>
         }
 
-        <p class="muted small">Son señales para revisar, no pruebas: decide una persona. Representantes, socios y teléfonos
-          se comparan por huella; ni el documento ni el número salen del servidor.</p>
+        <p class="muted small">Son señales, no pruebas.</p>
       } @else if (!cargando() && !error()) {
-        <p class="empty">Escribe un NIT para ver con qué empresas comparte representante legal, socios, teléfono o
-          dirección, y con cuáles ha cotizado.{{ datosReales() ? '' : ' Prueba con el ejemplo: cuatro empresas ficticias forman un anillo.' }}</p>
+        <p class="empty">Escribe un NIT para ver sus empresas vinculadas.</p>
       }
     </div>
   `,

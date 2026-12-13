@@ -24,7 +24,7 @@ public class ReputacionController {
         return reputacion.informe(nit);
     }
 
-    /** Solo el revisor: devuelve a 50 a un proveedor en estado crítico. */
+    /** Solo el supervisor: devuelve a 50 a un proveedor en estado crítico. */
     @PostMapping("/proveedores/{nit}/reputacion/rehabilitar")
     public Informe rehabilitar(@PathVariable String nit, @RequestBody Motivo m, @RequestHeader("X-Rol") String rol) {
         return reputacion.rehabilitar(nit, m.motivo(), rol);

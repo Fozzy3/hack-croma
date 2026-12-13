@@ -54,12 +54,12 @@ class AuditoriaTest extends BaseDePrueba {
     @Test
     void resolverAlertasYRechazarProveedoresDejaLaAuditoriaAlDia() {
         long dudoso = proveedores.inscribir(solicitud("999000002", "Calle 1"), ROL).id();
-        alertas.resolver(alertas.listar().getFirst().id(), true, "Son del mismo edificio", "revisor");
+        alertas.resolver(alertas.listar().getFirst().id(), true, "Son del mismo edificio", "supervisor");
         assertThat(buscar(dudoso).estado()).isEqualTo("aprobado");
         assertThat(ledger.verify().valid()).isTrue();
 
         proveedores.inscribir(solicitud("999000003", "Calle 1"), ROL);
-        alertas.resolver(alertas.listar().getFirst().id(), false, "Sin soporte", "revisor");
+        alertas.resolver(alertas.listar().getFirst().id(), false, "Sin soporte", "supervisor");
         assertThat(ledger.verify().valid()).isTrue();
 
         proveedores.inscribir(new SolicitudProveedor("999000004", "X", LocalDate.of(2015, 1, 1), "3600", "Calle 9", 3, true, true), ROL);
@@ -77,7 +77,7 @@ class AuditoriaTest extends BaseDePrueba {
     @Test
     void quienRevisaNoPideGasto() {
         var s = new SolicitudAsignacion(estado, agua, proveedor, "Pereira", "Agua", "unidad", 1, M, "Resolución 1");
-        assertThatThrownBy(() -> cupo.asignar(s, "revisor")).isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> cupo.asignar(s, "supervisor")).isInstanceOf(ResponseStatusException.class);
     }
 
     @Test

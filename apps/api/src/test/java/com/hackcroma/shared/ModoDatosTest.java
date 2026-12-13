@@ -95,17 +95,17 @@ class ModoDatosTest extends BaseDePrueba {
                 .andExpect(jsonPath("$.fuente").value("SECOP II y RUES (datos abiertos)"));
         mvc.perform(post("/beneficiarios/demo").header("X-Rol", "coordinador"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("solo_en_demo"));
-        mvc.perform(post("/facturas/1/llamadas").header("X-Rol", "coordinador"))
+        mvc.perform(post("/facturas/1/llamadas").header("X-Rol", "supervisor"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("solo_en_demo"));
-        mvc.perform(post("/proveedores").header("X-Rol", "actor").contentType(MediaType.APPLICATION_JSON).content(EMPRESA_FICTICIA))
+        mvc.perform(post("/proveedores").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON).content(EMPRESA_FICTICIA))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("solo_en_demo"));
-        mvc.perform(post("/analisis/colusion").header("X-Rol", "actor").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/analisis/colusion").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON)
                         .content("[{\"nit\":\"999000001\",\"razonSocial\":\"A\"},{\"nit\":\"900123456\",\"razonSocial\":\"B\"}]"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("solo_en_demo"));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM lote_entregas", Long.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM proveedor WHERE nit = '999000077'", Long.class)).isZero();
         // Una empresa con NIT real sí se inscribe.
-        mvc.perform(post("/proveedores").header("X-Rol", "actor").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/proveedores").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON)
                         .content(EMPRESA_FICTICIA.replace("999000077", "900123456")))
                 .andExpect(status().isCreated());
     }
@@ -115,10 +115,10 @@ class ModoDatosTest extends BaseDePrueba {
         MockMvc mvc = mvc(new ModoDatos("demo"));
         mvc.perform(post("/beneficiarios/demo").header("X-Rol", "coordinador")).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sintetica").value(true));
-        mvc.perform(post("/proveedores").header("X-Rol", "actor").contentType(MediaType.APPLICATION_JSON).content(EMPRESA_FICTICIA))
+        mvc.perform(post("/proveedores").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON).content(EMPRESA_FICTICIA))
                 .andExpect(status().isCreated());
         // La llamada llega al servicio: la factura 1 no existe, así que es otro error, no solo_en_demo.
-        mvc.perform(post("/facturas/1/llamadas").header("X-Rol", "coordinador"))
+        mvc.perform(post("/facturas/1/llamadas").header("X-Rol", "supervisor"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("datos_invalidos"));
     }
 }

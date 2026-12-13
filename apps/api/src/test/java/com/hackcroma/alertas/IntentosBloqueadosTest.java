@@ -56,7 +56,7 @@ class IntentosBloqueadosTest extends BaseDePrueba {
     @Test
     void elBloqueoSigueSiendo409YQuedaContado() throws Exception {
         // 400 M en un rubro de 300 M: C1.
-        mvc.perform(post("/asignaciones").header("X-Rol", "actor").contentType("application/json").content(asignacion(400, M)))
+        mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(400, M)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("tope_excedido"))
                 .andExpect(jsonPath("$.regla").value("C1"))
@@ -70,7 +70,7 @@ class IntentosBloqueadosTest extends BaseDePrueba {
 
     @Test
     void laRetencionPorSobreprecioTambienCuentaYSigueSiendo201() throws Exception {
-        mvc.perform(post("/asignaciones").header("X-Rol", "actor").contentType("application/json").content(asignacion(10, 3 * M)))
+        mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(10, 3 * M)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("revision"));
 
@@ -81,10 +81,10 @@ class IntentosBloqueadosTest extends BaseDePrueba {
     @Test
     void sobreviveAlRollbackDelNegocio() throws Exception {
         long asignada = cupo.asignar(new SolicitudAsignacion(estado, agua, proveedor, "Pereira, Risaralda", "Agua", "unidad",
-                10, M, "Decreto 1 de 2026"), "actor").id();
+                10, M, "Decreto 1 de 2026"), "ordenador").id();
         // El actor ya contrató: retirar todo lo bloquea C10 dentro de la transacción, que se revierte.
         long compromiso = jdbc.queryForObject("SELECT id FROM compromiso ORDER BY id LIMIT 1", Long.class);
-        mvc.perform(post("/compromisos/{id}/retirar", compromiso).header("X-Rol", "actor").contentType("application/json")
+        mvc.perform(post("/compromisos/{id}/retirar", compromiso).header("X-Rol", "ordenador").contentType("application/json")
                         .content("{\"motivo\":\"Se cayó el convenio\"}"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.regla").value("C10"));
         assertThat(jdbc.queryForObject("SELECT regla FROM intento_bloqueado", String.class)).isEqualTo("C10");
@@ -114,21 +114,24 @@ class IntentosBloqueadosTest extends BaseDePrueba {
 
     @Test
     void elContadorSumaUnaVezPorOperacion() throws Exception {
-        mvc.perform(post("/asignaciones").header("X-Rol", "actor").contentType("application/json").content(asignacion(400, M)))
+        // La misma compra, reintentada: otro intento, los mismos pesos.
+        mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(400, M)))
                 .andExpect(status().isConflict());
-        mvc.perform(post("/asignaciones").header("X-Rol", "actor").contentType("application/json").content(asignacion(10, 3 * M)))
+        mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(400, M)))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType("application/json").content(asignacion(10, 3 * M)))
                 .andExpect(status().isCreated());
         long retenida = jdbc.queryForObject("SELECT id FROM asignacion WHERE estado = 'revision'", Long.class);
         // La misma asignación frenada dos veces: dos intentos, un solo monto.
         intentos.bloqueo("C1", 0, "asignacion", retenida);
 
         mvc.perform(get("/alertas/protegido")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.intentos").value(3))
-                .andExpect(jsonPath("$.bloqueos").value(2))
+                .andExpect(jsonPath("$.intentos").value(4))
+                .andExpect(jsonPath("$.bloqueos").value(3))
                 .andExpect(jsonPath("$.retenciones").value(1))
                 .andExpect(jsonPath("$.pesosProtegidos").value(430 * M))
                 .andExpect(jsonPath("$.porRegla[0].nombre").value("C1"))
-                .andExpect(jsonPath("$.porRegla[0].intentos").value(2))
+                .andExpect(jsonPath("$.porRegla[0].intentos").value(3))
                 .andExpect(jsonPath("$.porRegla[0].pesos").value(430 * M))
                 .andExpect(jsonPath("$.porMunicipio[0].nombre").value("Pereira, Risaralda"))
                 .andExpect(jsonPath("$.porMunicipio[0].pesos").value(430 * M))
