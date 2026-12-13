@@ -180,6 +180,7 @@ nav:
       - Radar ciudadano: radar-ciudadano.md
       - Veeduría: veeduria.md
   - Despliegue:
+      - Viabilidad y piloto: viabilidad.md
       - Despliegue en una VM: despliegue.md
   - Pruebas y calidad:
       - Pruebas: pruebas.md

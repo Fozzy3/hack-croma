@@ -153,6 +153,9 @@ La interfaz es un *monolito renacentista*: blanco y negro, esquinas rectas y bor
 
 ## Qué es simulado y qué falta
 
+Cómo arranca un piloto, con qué sistemas del Estado se conecta (SIIF, SIGOB, DIAN por la plataforma de interoperabilidad), cuánto cuesta al mes y qué falta para producción: [docs/viabilidad.md](docs/viabilidad.md). Los contratos y pagos también salen en OCDS 1.1, el estándar de contratación abierta: `GET /ocds`.
+
+
 - **La demo es ficticia:** actores, proveedores (NIT 999…), contratos y facturas. Los contratos de SECOP del mapa y de la máquina del tiempo sí son reales.
 - **DIAN:** en la demo es simulada. La consulta en vivo por Croma está programada, pero no la hemos probado con una factura real.
 - **Llamada:** suena en el celular de la demo, no por la red telefónica. En cada ronda, cuatro familias son simuladas y una responde en vivo.

@@ -43,6 +43,7 @@ En las tablas, **–** quiere decir que no hay un cargo específico.
 | Endpoint | Cargo | Qué hace |
 |---|---|---|
 | `GET /metricas/reto` | – | La métrica de éxito del reto: el porcentaje de lo facturado que ya tiene proveedor validado, rubro aprobado, factura y recibido completo. Trae `porcentaje` (nulo sin facturas), `conSoportes`, `facturado`, `pagado` y `pagadoConSoportes`. Se calcula en cada consulta |
+| `GET /ocds` | – | Los contratos aceptados y sus pagos en OCDS 1.1, el estándar de contratación abierta: un paquete de entregas con entidad, proveedor (NIT), adjudicación, contrato y cada factura pagada como transacción. Sin datos de beneficiarios ni intentos bloqueados ([viabilidad](viabilidad.md#ocds)) |
 | `GET /cuadre` | – | Total, reserva y, por rubro: tope, asignado, facturado y pagado |
 | `GET /cupo/cuadre?fecha=` | – | El cuadre como estaba en esa fecha. `exacto: false` si no hay historia completa |
 | `GET /actores` | – | Actores, con lo comprometido y lo asignado |
