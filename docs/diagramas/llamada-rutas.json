@@ -1,0 +1,49 @@
+{
+  "id": "diagrama-llamada-rutas",
+  "antetitulo": "Llamada y denuncia",
+  "titulo": "Qué pasa cuando la familia contesta",
+  "subtitulo": "La llamada pide un hecho que se puede comparar, no un «sí».",
+  "alternativo": "Recorrido de la llamada al beneficiario, tal como está programada hoy. Cuando la factura tiene el recibido completo y ninguna alerta abierta, el supervisor lanza una ronda de cinco familias: cuatro respuestas simuladas y una en vivo. La ronda solo existe en la demo. Habla la voz del celular o, si está configurado, ElevenLabs. Se pregunta cuántas unidades llegaron y, si la factura lo trae, la marca o la presentación; nunca se dice lo esperado. Una regla compara la respuesta con la factura, con 10 % de tolerancia. Si cuadra, el veredicto es confirmado y el pago puede seguir. Si no cuadra, se abre una alerta, por beneficiario_no_recibio, entrega_incompleta, atributo_distinto, telefono_compartido o sin_respuesta, y el pago se frena. El supervisor la libera, y el pago puede seguir, o la confirma, y la factura queda rechazada. Si la familia dice que no recibió o recibió menos, se puede preparar un borrador de denuncia con los datos del caso y sin datos de la familia. KUPO nunca lo envía: la persona lo lleva a la Personería, la Contraloría, la Procuraduría o la Fiscalía.",
+  "fuentes": ["llamadas/application/LlamadaService.java", "llamadas/domain/Cotejo.java", "llamadas/infrastructure/web/LlamadaController.java", "llamadas/application/DenunciaService.java", "llamadas/domain/Denuncia.java", "facturas/application/FacturaService.java", "alertas/application/AlertaService.java", "reputacion/domain/Reputacion.java", "docs/llamada.md", "apps/web/src/app/features/llamada"],
+  "margenes": [16, 44],
+  "nodos": [
+    {"id": "llamada-lista", "numero": 1, "tipo": "persona", "icono": "factura", "rotulo": "Supervisor", "nombre": "La factura está lista", "texto": "Recibido completo y ninguna alerta abierta."},
+    {"id": "llamada-ronda", "numero": 2, "icono": "personas", "rotulo": "Solo en la demo", "nombre": "Ronda de cinco familias", "texto": "Cuatro respuestas son simuladas y una es en vivo, en el celular."},
+    {"id": "llamada-voz-celular", "icono": "telefono", "nombre": "Voz del celular", "texto": "Guion fijo, sin costo."},
+    {"id": "llamada-voz-elevenlabs", "tipo": "condicional", "icono": "elevenlabs", "nombre": "ElevenLabs", "texto": "Si está configurado. Si falla, sigue la otra voz."},
+    {"id": "llamada-pregunta", "numero": 3, "icono": "pregunta", "nombre": "¿Cuántas unidades llegaron a su hogar?", "texto": "Y de qué marca o presentación, si la factura lo dice. Nunca se le cuenta lo esperado."},
+    {"id": "llamada-cotejo", "numero": 4, "tipo": "sistema", "icono": "cotejo", "nombre": "Cotejo con la factura", "texto": "Una regla compara, con 10 % de tolerancia. La respuesta se sella y mueve la reputación del proveedor."},
+    {"id": "llamada-confirmado", "icono": "escudo", "nombre": "Cuadra", "texto": "Veredicto:", "reglas": [["confirmado", "sigue", []]]},
+    {"id": "llamada-no-cuadra", "icono": "alerta", "nombre": "No cuadra",
+     "reglas": [["Abre una alerta", "bloquea", [["beneficiario_no_recibio", "No llegó nada"], ["entrega_incompleta", "Llegó menos de lo facturado"], ["atributo_distinto", "Era otra marca o presentación"], ["telefono_compartido", "Un teléfono para tres familias o más"], ["sin_respuesta", "La ronda se cerró sin contestar"]]]]},
+    {"id": "llamada-pago", "icono": "pago", "nombre": "El pago puede seguir", "texto": "Si no queda nada más pendiente."},
+    {"id": "llamada-supervisor", "numero": 5, "tipo": "persona", "icono": "supervisor", "rotulo": "Pago frenado", "nombre": "Decide el supervisor", "texto": ["Libera: se cierra esa alerta.", "Confirma: la factura queda rechazada."]},
+    {"id": "llamada-denuncia", "numero": 6, "icono": "denuncia", "rotulo": "Si no recibió o recibió menos", "nombre": "Borrador de denuncia", "texto": ["Lleva los datos del caso y ninguno de la familia.", "Se edita, se copia o se descarga. KUPO nunca lo envía."],
+     "reglas": [["A dónde llevarlo", "nota", [["", "Personería del municipio: primero"], ["", "Contraloría: posible daño fiscal"], ["", "Procuraduría: conducta de servidores públicos"], ["", "Fiscalía: si hubo un delito"]]]]}
+  ],
+  "cuerpo": [
+    {"fila": ["llamada-lista"]},
+    {"fila": ["llamada-ronda"], "antes": 50},
+    {"fila": ["llamada-voz-celular", "llamada-voz-elevenlabs"], "antes": 50},
+    {"fila": ["llamada-pregunta"], "antes": 50},
+    {"fila": ["llamada-cotejo"], "antes": 50},
+    {"fila": ["llamada-confirmado", "llamada-no-cuadra"], "anchos": [5, 9], "antes": 50, "hueco": 46},
+    {"fila": ["llamada-pago", "llamada-supervisor"], "anchos": [5, 9], "antes": 58, "hueco": 46},
+    {"fila": ["llamada-denuncia"], "antes": 58}
+  ],
+  "aristas": [
+    {"de": "llamada-lista", "a": "llamada-ronda"},
+    {"de": "llamada-ronda", "a": "llamada-voz-celular"},
+    {"de": "llamada-ronda", "a": "llamada-voz-elevenlabs", "tipo": "apoyo"},
+    {"de": "llamada-voz-celular", "a": "llamada-pregunta"},
+    {"de": "llamada-voz-elevenlabs", "a": "llamada-pregunta", "tipo": "apoyo"},
+    {"de": "llamada-pregunta", "a": "llamada-cotejo"},
+    {"de": "llamada-cotejo", "a": "llamada-confirmado", "tipo": "sigue"},
+    {"de": "llamada-cotejo", "a": "llamada-no-cuadra", "tipo": "freno"},
+    {"de": "llamada-confirmado", "a": "llamada-pago", "tipo": "sigue"},
+    {"de": "llamada-no-cuadra", "a": "llamada-supervisor", "tipo": "freno"},
+    {"de": "llamada-supervisor", "a": "llamada-pago", "tipo": "sigue"},
+    {"de": "llamada-no-cuadra", "a": "llamada-denuncia", "tipo": "apoyo", "carril": 698, "entra": 60}
+  ],
+  "leyenda": [["principal", "Recorrido de la llamada"], ["condicional", "Solo si está configurado"]]
+}
