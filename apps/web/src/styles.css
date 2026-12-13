@@ -76,7 +76,7 @@ button {
 }
 button:active:not(:disabled) { transform: scale(.97); }
 /* Esquina triangular: los botones sólidos llevan cortada la esquina inferior derecha. */
-button:not(.ghost):not(.link):not(.salir) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+button:not(.ghost):not(.link):not(.salir):not(.guia-boton) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
 button:disabled { opacity: .5; cursor: default; }
 button:hover:not(:disabled):not(.ghost):not(.link) { background: #2a2d30; }
 button.ghost {
@@ -374,3 +374,64 @@ main { view-transition-name: contenido; }
 @keyframes timbre-entra { from { opacity: 0; transform: translate(-50%, -8px); } }
 @keyframes timbre-pulso { 50% { box-shadow: 0 0 0 6px rgb(141 180 217 / .18); } }
 @media (max-width: 600px) { .timbre { flex-wrap: wrap; } .timbre__contestar { width: 100%; } }
+
+/* ─── guías: primeros pasos y tour de la demo ──────────────────────────── */
+.guias { display: flex; flex-direction: column; gap: .15rem; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #2a2d30; }
+.side .guia-boton {
+  display: flex; align-items: center; gap: .6rem; min-height: 0; padding: .55rem .65rem;
+  color: #b7bec5; background: transparent; font-weight: 400; font-size: .9375rem; text-align: left; clip-path: none;
+}
+.side .guia-boton:hover:not(:disabled) { background: rgb(255 255 255 / .06); color: #fff; }
+.side .guia-boton svg { width: 1.15rem; height: 1.15rem; flex: none; color: #8db4d9; }
+@media (max-width: 860px) {
+  .guias { order: 4; width: 100%; flex-direction: row; margin: 0; padding: 0; border: 0; overflow-x: auto; }
+  .side .guia-boton { min-height: 2.75rem; white-space: nowrap; }
+}
+
+/* Lo que señala el tour. */
+.tour-foco { outline: 3px solid #8db4d9 !important; outline-offset: 4px; box-shadow: 0 0 0 8px rgb(141 180 217 / .25); scroll-margin: 6rem; }
+
+/* Primeros pasos: el velo atenúa todo menos la marca; el aviso de llamada (z 60) queda encima. */
+.guia-velo, .guia-hueco { position: fixed; z-index: 50; pointer-events: none; }
+.guia-velo { inset: 0; background: rgb(14 14 14 / .55); }
+.guia-hueco { border-radius: 2px; outline: 3px solid #8db4d9; box-shadow: 0 0 0 100vmax rgb(14 14 14 / .55); }
+.guia {
+  position: fixed; z-index: 55; width: min(20rem, calc(100vw - 1.5rem)); padding: 1rem 1.1rem;
+  background: var(--ink); color: #fff; border-left: 3px solid #8db4d9; box-shadow: 8px 8px 0 rgb(14 14 14 / .18);
+}
+.guia h2 { margin: 0 0 .35rem; font: 600 1rem/1.3 var(--sans); text-transform: none; letter-spacing: -.01em; color: #fff; }
+.guia h2:focus { outline: 0; }
+.guia p { margin: 0 0 .75rem; font-size: var(--t-small); color: #d6dbe0; }
+.guia__progreso { font: 500 .6875rem/1.3 var(--mono) !important; text-transform: uppercase; letter-spacing: .08em; color: #8db4d9 !important; margin-bottom: .4rem !important; }
+.guia__barra { height: 2px; margin-bottom: .85rem; background: #2a2d30; }
+.guia__barra span { display: block; height: 100%; background: #8db4d9; }
+.guia__nota { color: #8b949e !important; }
+.guia__botones { justify-content: flex-end; flex-wrap: wrap; }
+
+/* Tour: abajo a la izquierda del contenido, lejos del «Asistente» y del aviso de llamada. */
+.tour {
+  position: fixed; z-index: 40; left: calc(14rem + 1.25rem); bottom: 1.25rem;
+  width: min(25rem, calc(100vw - 14rem - 13rem)); max-height: calc(100vh - 7rem); overflow-y: auto; padding: 1rem 1.1rem;
+  background: var(--ink); color: #fff; border-left: 3px solid #8db4d9; box-shadow: 8px 8px 0 rgb(14 14 14 / .18);
+}
+.tour p { margin: 0; }
+.tour__cabeza { display: flex; justify-content: space-between; align-items: center; margin-bottom: .35rem; }
+.tour__paso { font: 500 .6875rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #8db4d9; }
+.tour__titulo { margin: 0 0 .35rem; font: 600 1rem/1.3 var(--sans); text-transform: none; letter-spacing: -.01em; color: #fff; }
+.tour__titulo:focus { outline: 0; }
+.tour__texto { font-size: var(--t-small); color: #d6dbe0; margin-bottom: .5rem !important; }
+.tour a { color: #8db4d9; }
+.tour__nota { margin: .25rem 0 .5rem !important; padding: .45rem .6rem; font-size: var(--t-small); color: #fff; border-left: 2px solid #8db4d9; background: rgb(255 255 255 / .06); }
+.tour__nota.mal { border-left-color: var(--error); }
+.tour__botones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+.tour .link, .guia .link { color: #d6dbe0; text-decoration-color: #5b636b; }
+.tour button.ghost, .guia button.ghost { color: #fff; background: transparent; border-color: #5b636b; }
+.tour button.ghost:hover:not(:disabled), .guia button.ghost:hover:not(:disabled) { background: rgb(255 255 255 / .08); border-color: #fff; }
+.tour .tour__principal, .guia button:not(.ghost):not(.link) { background: #fff; color: var(--ink); }
+.tour button.tour__principal:hover:not(:disabled), .guia button:not(.ghost):not(.link):hover:not(:disabled) { background: #d6dbe0; }
+@media (max-width: 1100px) { .tour { width: min(22rem, calc(100vw - 14rem - 2.5rem)); bottom: 5rem; } }
+@media (max-width: 860px) { .tour { left: .75rem; right: .75rem; width: auto; bottom: 4.5rem; max-height: 50vh; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tour, .guia { animation: aparece 240ms var(--curva) both; }
+  .tour-foco { transition: outline-offset 200ms ease, box-shadow 200ms ease; }
+}

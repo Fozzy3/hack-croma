@@ -13,11 +13,11 @@
 
 @if (cargado()) {
   <div class="tablero">
-    <section class="card" aria-labelledby="t-facturas">
+    <section class="card" aria-labelledby="t-facturas" data-tour="facturas">
       <div class="card-head"><h2 id="t-facturas">Facturas</h2></div>
       <ul class="plain">
         @for (f of facturas(); track f.id) {
-          <li class="fila">
+          <li class="fila" [attr.data-tour]="'factura-' + f.id">
             <div class="grow">
               <div class="rubro-linea">
                 <h3>Factura {{ f.numero }}</h3>
@@ -78,7 +78,7 @@
       </ul>
     </section>
 
-    <section class="card" aria-labelledby="t-registrar">
+    <section class="card" aria-labelledby="t-registrar" data-tour="registrar-factura">
       <div class="card-head"><h2 id="t-registrar">Registrar factura</h2></div>
       @if (contratos().length) {
         <form class="campos" #formulario (submit)="registrar($event)">

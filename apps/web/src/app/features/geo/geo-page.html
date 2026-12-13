@@ -9,7 +9,7 @@
   <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
 }
 
-<section class="card" aria-label="Mapa de contratos">
+<section class="card" aria-label="Mapa de contratos" data-tour="mapa">
   <div class="campos filtros">
     <label>Buscar por municipio, rubro, entidad o proveedor
       <input #buscar type="search" autocomplete="off" (input)="filtro.set(buscar.value)"></label>

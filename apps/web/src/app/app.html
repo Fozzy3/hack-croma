@@ -11,7 +11,7 @@
       hack-croma
     </p>
 
-    <nav class="nav" aria-label="Principal">
+    <nav class="nav" aria-label="Principal" data-tour="menu">
       <a routerLink="/cupo" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua('/cupo')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -72,7 +72,26 @@
       </a>
     </nav>
 
-    <label class="rol">Actúas como
+    <div class="guias">
+      <button type="button" class="guia-boton" (click)="abrirAyuda()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/>
+        </svg>
+        Ayuda
+      </button>
+      @if (yo()?.demo) {
+        <button type="button" class="guia-boton" (click)="abrirTour()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 21V4M5 4h11l-2 4 2 4H5"/>
+          </svg>
+          Tour de la demo
+        </button>
+      }
+    </div>
+
+    <label class="rol" data-tour="rol">Actúas como
       <select #selector (change)="rol.set(selector.value)">
         @for (r of roles; track r) {
           <option [value]="r" [selected]="r === rol()">{{ r }}</option>
@@ -84,7 +103,7 @@
       <p class="quien">{{ yo()?.demo ? 'Sesión de demo' : 'Sesión' }}<span>{{ yo()?.demo ? 'Datos ficticios que se reinician' : correo }}</span></p>
     }
 
-    <button type="button" class="salir" (click)="salir()">
+    <button type="button" class="salir" data-tour="sesion" (click)="salir()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
@@ -95,7 +114,7 @@
 
   <main #contenido tabindex="-1">
     @for (p of [perfil()]; track rol()) {
-      <section class="perfil" aria-live="polite">
+      <section class="perfil" aria-live="polite" data-tour="perfil">
         <p class="perfil__rol">{{ rol() }}</p>
         <div>
           <p class="perfil__titulo">{{ p.titulo }}</p>
@@ -111,6 +130,10 @@
     <router-outlet />
   </main>
   <app-timbre />
+  @if (yo()?.demo) {
+    <app-tour />
+  }
 </div>
 <app-asistente />
+<app-primeros-pasos />
 }
