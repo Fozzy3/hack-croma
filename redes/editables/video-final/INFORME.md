@@ -1,4 +1,11 @@
-﻿# KUPO · Sigue el rastro · Entrega para el siguiente agente
+# KUPO · Sigue el rastro · Entrega para el siguiente agente
+
+## V4 · Entrega recomendada
+
+Usa **redes/entregables/video-final/kupo-v4.mp4** y **kupo-v4.srt**. La V4 conserva las pantallas y la mezcla de V3. El aviso de 01:06 a 01:13 dice solo «Llamada simulada». Desde 01:53 vuelve la toma 095026 del pasillo. A 01:55,70 comienza un fundido de 20 cuadros hacia el humo y la Mona Lisa. Para regenerar, sigue los pasos de V3 y sustituye el último comando por `python -X utf8 v3.py --v4`. Requiere la toma original en crudo y trabajo/humo.mp4.
+
+## Historial de versiones
+
 
 Usa la rama `video/kupo-audio-corregido`. En `redes/entregables/video-final/` están las dos versiones de 119,8 s, 1920 × 1080 y 30 fps.
 
@@ -30,7 +37,7 @@ Instala Pillow y ten ffmpeg y ffprobe en PATH. Usa Python en modo UTF-8. Con el 
 
 La exportación original usó Arial Bold en Windows. En otro sistema puedes definir KUPO_FONT con la ruta de una fuente TTF compatible. Revisa el ancho de los subtítulos si cambias la fuente.
 
-## V3 · Versión recomendada
+## V3 · Versión anterior
 
 Usa **redes/entregables/video-final/kupo-v3.mp4** y **kupo-v3.srt**. Conserva los cortes de voz del commit 888d360 y la estructura de pantallas explicativas de main (3b39ece). Los siete clips provienen de video/pantallas-aplicativo (5d1de31). Se ajustó la velocidad de cada pantalla para mantener la voz original en sus tiempos. Se mantuvo el aviso de llamada simulada. Los clips de la rama de pantallas omiten el aviso general de datos ficticios. Las pruebas que se ven son de demostración.
 

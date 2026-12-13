@@ -23,6 +23,12 @@ m['video']=[toma(0),toma(4.5),pantalla(1,12,18.5,6.6),
 m['rotulos']=[r for r in m['rotulos'] if 'aviso-llamada' in r['png']]
 m['musica']=dict(archivo='insumos/USAFB-Czardas.ogg',vol=.285)
 m['mezcla_v3']=True
-plan=base/'montaje-v3.json'
+import sys
+version='v3'
+if '--v4' in sys.argv:
+    from cierre_v4 import preparar
+    preparar(m,base)
+    version='v4'
+plan=base/f'montaje-{version}.json'
 plan.write_text(json.dumps(m,ensure_ascii=False,indent=1),encoding='utf8')
-montar.main(plan,dest/'kupo-v3.mp4',False)
+montar.main(plan,dest/f'kupo-{version}.mp4',False)

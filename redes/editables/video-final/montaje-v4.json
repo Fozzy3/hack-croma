@@ -1,0 +1,404 @@
+{
+ "video": [
+  {
+   "de": 0,
+   "a": 4.5,
+   "archivo": "crudo/20261213_094618.mp4",
+   "entra": 0
+  },
+  {
+   "de": 4.5,
+   "a": 12,
+   "archivo": "crudo/20261213_095910.mp4",
+   "entra": 1.0
+  },
+  {
+   "de": 12,
+   "a": 18.5,
+   "archivo": "../../entregables/video-final/pantallas/01-cifras.mp4",
+   "color": "setpts=0.98484848*PTS,fps=30,tpad=stop_mode=clone:stop_duration=0.25"
+  },
+  {
+   "de": 18.5,
+   "a": 25,
+   "archivo": "crudo/20261213_095749.mp4",
+   "entra": 1
+  },
+  {
+   "de": 25,
+   "a": 28.4,
+   "archivo": "crudo/20261213_095434.mp4",
+   "entra": 4.0
+  },
+  {
+   "de": 28.4,
+   "a": 34,
+   "archivo": "../../entregables/video-final/pantallas/02-vista.mp4",
+   "color": "setpts=1.09803922*PTS,fps=30,tpad=stop_mode=clone:stop_duration=0.25"
+  },
+  {
+   "de": 34,
+   "a": 49,
+   "archivo": "../../entregables/video-final/pantallas/03-presupuesto.mp4",
+   "color": "setpts=1.11940299*PTS,fps=30,tpad=stop_mode=clone:stop_duration=0.25"
+  },
+  {
+   "de": 49,
+   "a": 51,
+   "archivo": "crudo/20261213_100411.mp4",
+   "entra": 2.0
+  },
+  {
+   "de": 51,
+   "a": 66,
+   "archivo": "../../entregables/video-final/pantallas/04-fraudes.mp4",
+   "color": "setpts=1.11111111*PTS,fps=30,tpad=stop_mode=clone:stop_duration=0.25"
+  },
+  {
+   "de": 66,
+   "a": 69,
+   "archivo": "crudo/20261213_100520.mp4",
+   "entra": 0.0
+  },
+  {
+   "de": 69,
+   "a": 73,
+   "archivo": "crudo/20261213_100520.mp4",
+   "entra": 9.0
+  },
+  {
+   "de": 73,
+   "a": 86,
+   "archivo": "../../entregables/video-final/pantallas/05-llamada.mp4",
+   "color": "setpts=1.12068966*PTS,fps=30,tpad=stop_mode=clone:stop_duration=0.25"
+  },
+  {
+   "de": 86,
+   "a": 89,
+   "archivo": "crudo/20261213_095526.mp4",
+   "entra": 0.0
+  },
+  {
+   "de": 89,
+   "a": 99,
+   "archivo": "../../entregables/video-final/pantallas/06-reclamo.mp4",
+   "color": "setpts=0.98039216*PTS,fps=30,tpad=stop_mode=clone:stop_duration=0.25"
+  },
+  {
+   "de": 99,
+   "a": 106,
+   "archivo": "../../entregables/video-final/pantallas/07-auditoria.mp4",
+   "color": "setpts=1.04477612*PTS,fps=30,tpad=stop_mode=clone:stop_duration=0.25"
+  },
+  {
+   "de": 106,
+   "a": 109.8,
+   "archivo": "crudo/20261213_094818.mp4",
+   "entra": 3.05
+  },
+  {
+   "de": 109.8,
+   "a": 113,
+   "archivo": "insumos/conexiones-09.mp4",
+   "entra": 2.73
+  },
+  {
+   "de": 113,
+   "a": 119.8,
+   "archivo": "trabajo/salida-v4.mp4"
+  }
+ ],
+ "voz": [
+  {
+   "en": 1.5,
+   "archivo": "trabajo/voz/01.wav"
+  },
+  {
+   "en": 11.35,
+   "archivo": "insumos/voz/02a-sismo.wav"
+  },
+  {
+   "en": 17.6,
+   "archivo": "trabajo/voz/02b.wav"
+  },
+  {
+   "en": 25.65,
+   "archivo": "insumos/voz/03-creamos-kupo.wav"
+  },
+  {
+   "en": 34.2,
+   "archivo": "trabajo/voz/04a.wav"
+  },
+  {
+   "en": 43.8,
+   "archivo": "trabajo/voz/04b.wav"
+  },
+  {
+   "en": 49.55,
+   "archivo": "trabajo/voz/05a.wav"
+  },
+  {
+   "en": 56.48,
+   "archivo": "trabajo/voz/05b.wav"
+  },
+  {
+   "en": 59.48,
+   "archivo": "trabajo/voz/05c.wav"
+  },
+  {
+   "en": 67,
+   "archivo": "insumos/voz/06-asistente.wav"
+  },
+  {
+   "en": 69.65,
+   "archivo": "insumos/voz/06-familia.wav"
+  },
+  {
+   "en": 73.0,
+   "archivo": "trabajo/voz/06a.wav"
+  },
+  {
+   "en": 80.9,
+   "archivo": "trabajo/voz/06b.wav"
+  },
+  {
+   "en": 86,
+   "archivo": "insumos/voz/07a-ciudadania.wav"
+  },
+  {
+   "en": 91.0,
+   "archivo": "trabajo/voz/07b.wav"
+  },
+  {
+   "en": 99.2,
+   "archivo": "trabajo/voz/08.wav"
+  },
+  {
+   "en": 106.0,
+   "archivo": "trabajo/voz/09.wav"
+  },
+  {
+   "en": 113.2,
+   "archivo": "trabajo/voz/10.wav"
+  }
+ ],
+ "rotulos": [
+  {
+   "de": 66,
+   "a": 73,
+   "png": "trabajo/llamada.png"
+  }
+ ],
+ "subtitulos": [
+  {
+   "de": 1.5,
+   "a": 4.05,
+   "texto": "Hay algo curioso en las emergencias:"
+  },
+  {
+   "de": 4.05,
+   "a": 6.4,
+   "texto": "el dinero puede estar perfectamente justificado"
+  },
+  {
+   "de": 6.4,
+   "a": 8.9,
+   "texto": "en los documentos… y aun así no llegar"
+  },
+  {
+   "de": 8.9,
+   "a": 10.62,
+   "texto": "a quienes lo necesitan."
+  },
+  {
+   "de": 11.35,
+   "a": 14.35,
+   "texto": "Después del sismo se firmaron 1.215 contratos."
+  },
+  {
+   "de": 14.35,
+   "a": 17.46,
+   "texto": "El 89 % del valor se contrató sin concurso."
+  },
+  {
+   "de": 17.75,
+   "a": 20.65,
+   "texto": "Y cuando hay tanto dinero en movimiento,"
+  },
+  {
+   "de": 20.65,
+   "a": 22.95,
+   "texto": "una pregunta resulta inevitable:"
+  },
+  {
+   "de": 22.95,
+   "a": 25.05,
+   "texto": "¿cómo seguimos su rastro?"
+  },
+  {
+   "de": 25.65,
+   "a": 28.25,
+   "texto": "Creamos KUPO para responder esa pregunta."
+  },
+  {
+   "de": 28.25,
+   "a": 30.5,
+   "texto": "Una plataforma que permite controlar los recursos"
+  },
+  {
+   "de": 30.5,
+   "a": 32.51,
+   "texto": "antes de contratar y antes de pagar."
+  },
+  {
+   "de": 34.35,
+   "a": 36.61,
+   "texto": "Empecemos por el presupuesto."
+  },
+  {
+   "de": 36.61,
+   "a": 39.09,
+   "texto": "¿Qué pasa si alguien intenta comprometer"
+  },
+  {
+   "de": 39.09,
+   "a": 41.31,
+   "texto": "más dinero del disponible?"
+  },
+  {
+   "de": 41.31,
+   "a": 42.81,
+   "texto": "KUPO lo bloquea."
+  },
+  {
+   "de": 43.95,
+   "a": 45.9,
+   "texto": "¿Y si los recursos cambian?"
+  },
+  {
+   "de": 45.9,
+   "a": 47.43,
+   "texto": "El presupuesto se actualiza."
+  },
+  {
+   "de": 49.7,
+   "a": 51.79,
+   "texto": "Después vienen las pruebas."
+  },
+  {
+   "de": 51.79,
+   "a": 55.65,
+   "texto": "Cinco formas de intentar desviar los recursos."
+  },
+  {
+   "de": 56.63,
+   "a": 58.66,
+   "texto": "Cinco intentos detectados."
+  },
+  {
+   "de": 59.63,
+   "a": 64.2,
+   "texto": "178 millones y medio en juego."
+  },
+  {
+   "de": 64.2,
+   "a": 65.73,
+   "texto": "Cero pesos girados."
+  },
+  {
+   "de": 67,
+   "a": 68.86,
+   "texto": "¿Usted recibió la ayuda?"
+  },
+  {
+   "de": 69.65,
+   "a": 71.71,
+   "texto": "No. No me ha llegado nada."
+  },
+  {
+   "de": 73.15,
+   "a": 75.37,
+   "texto": "Entonces aparece una contradicción."
+  },
+  {
+   "de": 75.37,
+   "a": 78.15,
+   "texto": "Los documentos dicen que la entrega se hizo."
+  },
+  {
+   "de": 78.15,
+   "a": 80.42,
+   "texto": "La familia dice que nunca recibió nada."
+  },
+  {
+   "de": 81.05,
+   "a": 82.39,
+   "texto": "El pago se detiene."
+  },
+  {
+   "de": 82.39,
+   "a": 84.75,
+   "texto": "Una persona debe revisar y decidir."
+  },
+  {
+   "de": 86,
+   "a": 88.5,
+   "texto": "Pero la investigación no termina ahí."
+  },
+  {
+   "de": 88.5,
+   "a": 90.91,
+   "texto": "La ciudadanía también puede actuar."
+  },
+  {
+   "de": 91.15,
+   "a": 92.95,
+   "texto": "KUPO explica las alternativas,"
+  },
+  {
+   "de": 92.95,
+   "a": 95.75,
+   "texto": "prepara un borrador y permite hacer seguimiento."
+  },
+  {
+   "de": 95.75,
+   "a": 98.33,
+   "texto": "La decisión siempre es de la persona."
+  },
+  {
+   "de": 99.35,
+   "a": 101.97,
+   "texto": "Y si alguien intenta alterar la información,"
+  },
+  {
+   "de": 101.97,
+   "a": 103.25,
+   "texto": "queda registrado."
+  },
+  {
+   "de": 103.25,
+   "a": 105.57,
+   "texto": "Cada movimiento deja una huella."
+  },
+  {
+   "de": 106.15,
+   "a": 108.11,
+   "texto": "Software libre. Código documentado."
+  },
+  {
+   "de": 108.11,
+   "a": 109.73,
+   "texto": "Una solución que ya funciona."
+  },
+  {
+   "de": 113.35,
+   "a": 116.44,
+   "texto": "Porque seguir el dinero no debería ser un misterio."
+  }
+ ],
+ "musica": {
+  "archivo": "insumos/USAFB-Czardas.ogg",
+  "vol": 0.285
+ },
+ "mezcla_v3": true
+}
