@@ -13,7 +13,7 @@
   <section class="card" id="v-facturas" role="tabpanel" aria-labelledby="p-facturas" [hidden]="vista() !== 'facturas'">
     @if (facturas().length) {
       <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="p-facturas">
-        <table>
+        <table class="apilada">
           <thead><tr><th scope="col">Factura</th><th scope="col">Contrato</th><th scope="col" class="num">Valor</th><th scope="col">Estado</th></tr></thead>
           <tbody>
             @for (x of hoja().filas; track x.f.id) {

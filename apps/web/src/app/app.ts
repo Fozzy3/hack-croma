@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { Api, rol } from './core/api';
@@ -54,6 +54,14 @@ export class App {
     if (this.publica()) {
       return;
     }
+    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // En el celular el menú se desliza: la entrada abierta queda a la vista.
+    afterRenderEffect(() => {
+      this.abierto(); this.yo();
+      const activa = el.querySelector<HTMLElement>('.nav a.active');
+      const nav = activa?.parentElement;
+      if (activa && nav) nav.scrollLeft = activa.offsetLeft - nav.offsetLeft;
+    });
     const api = inject(Api);
     // Una vez: el distintivo de la cabecera y qué se esconde con datos reales. Si falla, todo queda como antes.
     api.get<Modo>('/modo').then((m) => modo.set(m), () => undefined);

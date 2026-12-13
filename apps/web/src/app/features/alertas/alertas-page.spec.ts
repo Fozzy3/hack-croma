@@ -46,6 +46,12 @@ it('R7: el contador dice cuánta plata frenaron las reglas antes del giro', asyn
   expect(texto(el.querySelector('.protegido'))).toBe('$85,5 millones protegidos antes del giroen 1 intento frenado (1 bloqueado y 0 en revisión).');
 });
 
+it('R7: cada regla sale con su nombre, no con el código interno', async () => {
+  const { el } = await montar(ProtegidoBanner, { rutas: { 'GET /alertas/protegido': { ...protegido, porRegla: [...protegido.porRegla, { nombre: 'sin_referencia', intentos: 2, pesos: 1_000_000 }] } } });
+  expect(texto(el.querySelector('.reglas'))).toContain('Regla C1: 1');
+  expect(texto(el.querySelector('.reglas'))).toContain('Sin precio de referencia: 2');
+});
+
 it('R7: sin intentos frenados o sin respuesta, el contador no inventa una cifra', async () => {
   const { f, el, api } = await montar(ProtegidoBanner, { rutas: { 'GET /alertas/protegido': { ...protegido, intentos: 0 } } });
   expect(texto(el)).toBe('');

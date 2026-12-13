@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { Api } from '../../core/api';
 import { pesos } from '../../core/pesos';
 import { enVivo } from '../../core/vivo';
+import { TIPOS } from './alerta-abierta';
 
 /** Lo que devuelve GET /alertas/protegido. */
 export interface Protegido {
@@ -41,7 +42,7 @@ const MILLONES = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
           </p>
           <p class="reglas">
             @for (r of d.porRegla.slice(0, 4); track r.nombre) {
-              <span>{{ r.nombre }}: {{ r.intentos }} · {{ pesos(r.pesos) }}</span>@if (!$last) { · }
+              <span>{{ nombre(r.nombre) }}: {{ r.intentos }} · {{ pesos(r.pesos) }}</span>@if (!$last) { · }
             }
             @if (d.porMunicipio.length) {
               <br>Donde más: {{ d.porMunicipio[0].nombre }} ({{ pesos(d.porMunicipio[0].pesos) }}).
@@ -57,6 +58,8 @@ export class ProtegidoBanner implements OnInit {
 
   readonly datos = signal<Protegido | null>(null);
   readonly pesos = pesos;
+  /** Las alertas tienen nombre; una regla que bloquea se busca por su código en la ayuda y en docs/reglas.md. */
+  readonly nombre = (codigo: string): string => TIPOS[codigo] ?? `Regla ${codigo}`;
   readonly cifra = computed(() => {
     const valor = this.datos()?.pesosProtegidos ?? 0;
     return valor >= 1e6 ? `$${MILLONES.format(valor / 1e6)} millones` : pesos(valor);

@@ -134,7 +134,7 @@ button.link {
 }
 .vivo-punto--off { background: #d9a441; }
 @media (min-width: 861px) { .brand:has(+ .modo-datos) { margin-bottom: .35rem; } }
-@media (max-width: 860px) { .modo-datos { order: 5; flex: 1 1 100%; margin: 0; padding: 0; border: 0; } }
+@media (max-width: 860px) { .modo-datos { order: 4; flex: 1 1 0; min-width: 0; margin: 0; padding: 0; border: 0; } }
 /* En pantallas bajas se desplaza el menú; el rol y «Salir» siempre quedan a la vista. */
 .nav { display: flex; flex-direction: column; gap: .1rem; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5b636b transparent; }
 .nav > *, .side > :not(.nav) { flex-shrink: 0; }
@@ -200,7 +200,7 @@ main { padding: 1.5rem 2rem 5rem; max-width: 82rem; width: 100%; }
   .rol { flex: 1; min-width: 0; margin: 0; padding: 0; font-size: 0; }
   .rol select { margin: 0; min-height: 2.5rem; }
   .quien, .side .privacidad { display: none; }   /* «Datos personales» ya está en el pie */
-  .nav { order: 3; flex: 1 1 60%; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .nav { order: 3; flex: 1 1 100%; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
     .nav a { min-height: 2.75rem; white-space: nowrap; }
   main { padding: 1.25rem 1rem 5rem; }
 }
@@ -260,6 +260,12 @@ tbody tr { border-top: 1px solid var(--line); }
 td small { display: block; color: var(--muted); font-size: var(--t-small); }
 td:first-child { min-width: 7.5rem; overflow-wrap: anywhere; }
 td .link { min-height: 2.5rem; margin: -.6rem 0; }
+/* En el celular cada fila se apila, sin deslizar la tabla hacia los lados. */
+@media (max-width: 560px) {
+  .apilada thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .apilada tr { display: grid; gap: .35rem; padding: .85rem 0; }
+  .apilada td { min-width: 0; padding: 0; text-align: left; }
+}
 .motivos { min-width: 12rem; overflow-wrap: anywhere; }
 .num { text-align: right; white-space: nowrap; }
 
@@ -414,7 +420,7 @@ dialog[open], dialog[open]::backdrop { opacity: 1; transform: none; transition-d
 @media (hover: hover) { .side .guia-boton:hover:not(:disabled) { background: rgb(255 255 255 / .06); color: #fff; } }
 .side .guia-boton svg { width: 1.15rem; height: 1.15rem; flex: none; color: #8db4d9; }
 @media (max-width: 860px) {
-  .guias { order: 4; flex: none; flex-direction: row; margin: 0; padding: 0 0 0 .35rem; border: 0; border-left: 1px solid #2a2d30; }
+  .guias { order: 5; flex: none; flex-direction: row; margin: 0; padding: 0; border: 0; }
   .side .guia-boton { min-height: 2.75rem; justify-content: center; width: 2.75rem; padding: 0; gap: 0; font-size: 0; }
 }
 
