@@ -207,3 +207,13 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Sin límite de lecturas por IP:** un agente podría martillar `/analisis/contrafactual`, que es pesado.
 - [ ] **Springdoc:** `/v3/api-docs` le pone a `/alertas` el esquema `Alerta` de beneficiarios, porque hay dos records con el mismo nombre.
 - [ ] **MCP:** no se probó dentro de Claude Desktop ni Claude Code, solo con un handshake JSON-RPC manual.
+
+## 18. Expediente para la Contraloría (`/alertas/{id}/expediente.json` y `.md`)
+
+- [ ] **⚠️ Resolución 0075 de 2026 de la Contraloría:** el expediente la cita marcada "por verificar". Nadie leyó su texto, solo notas de prensa. El alcance del Decreto-Ley 403 de 2020 es lectura nuestra, y los artículos de la Ley 1474 no se releyeron. **Verificar antes de mencionarla en el pitch.**
+- [ ] **Navegador:** no se abrieron el botón, la descarga ni la vista imprimible. Faltan el bloqueador de ventanas emergentes y la impresión.
+- [ ] **Sello externo:** la detección del sello RFC 3161 es genérica y nunca se probó con la tabla real de sellos.
+- [ ] **Bloques tapados:** en los bloques con `contenidoTapado`, el hash solo se puede recalcular con el texto original de `GET /ledger`, que hoy muestra el correo de quien firmó. Ver la sección 17.
+- [ ] **Hash del expediente:** cambia cada vez que crece la cadena, porque incluye la verificación completa.
+- [ ] **Reportes ciudadanos:** se cruzan por nombre de municipio. Un nombre con tildes distintas o repetido en dos departamentos puede contar mal.
+- [ ] **Roles:** el rol se declara, no se autentica. Cualquiera que mande `X-Rol: coordinador` puede exportar.
