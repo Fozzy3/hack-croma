@@ -27,6 +27,9 @@ export class App {
   readonly yo = yo;
 
   readonly perfil = computed(() => PERFILES[rol()]);
+
+  /** La página del QR de una entrega la abre cualquier vecino desde el celular: no pide sesión ni muestra el menú. */
+  readonly publica = location.pathname.startsWith('/confirmar/');
   readonly abrirAyuda = abrirAyuda;
   readonly abrirTour = abrirTour;
 
@@ -35,6 +38,9 @@ export class App {
    * Cualquier otro error (la API caída, en local) deja entrar igual.
    */
   constructor() {
+    if (this.publica) {
+      return;
+    }
     inject(Api).get<Yo>('/yo').then(
       (y) => {
         yo.set(y);

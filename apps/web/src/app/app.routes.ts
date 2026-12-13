@@ -66,5 +66,11 @@ export const routes: Routes = [
     title: 'Ataca el sistema',
     loadComponent: () => import('./features/ataca/ataca-page').then((m) => m.AtacaPage),
   },
+  {
+    // Pública: la abre el QR impreso en la orden de entrega (radar ciudadano). App la muestra sin menú ni sesión.
+    path: 'confirmar/:token',
+    title: '¿Llegó la ayuda?',
+    loadComponent: () => import('./features/radar/confirmar-page').then((m) => m.ConfirmarPage),
+  },
   { path: '**', redirectTo: 'cupo' },
 ];

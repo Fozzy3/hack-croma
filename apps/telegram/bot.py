@@ -4,10 +4,12 @@ Solo librería estándar. Long polling con getUpdates, sin webhook. Contrato en
 docs/asistente.md. Los logs llevan eventos y códigos, nunca el texto ni el token.
 """
 
+import base64
 import hashlib
 import json
 import logging
 import os
+import re
 import signal
 import sys
 import threading
@@ -24,6 +26,7 @@ ROLES = ("coordinador", "actor", "revisor")
 MAX_TEXTO = 1000
 MAX_AUDIO = 2 * 1024 * 1024
 MAX_MP3 = 10 * 1024 * 1024  # el audio de la rendición de cuentas; Telegram acepta hasta 50 MB
+MAX_FOTO = 700_000  # la foto de una entrega; la API la re-codifica sin EXIF ni GPS y no acepta más
 MAX_MENSAJE_TELEGRAM = 4000  # el límite real es 4096
 ESPERA_LARGA = 50  # timeout de getUpdates
 INTENTOS = 3
@@ -222,6 +225,53 @@ class Veeduria:
                 raise ErrorApi(estado or 0, codigo)
             self._dormir(2 ** intento)
         return {}
+
+
+class Radar:
+    """Cliente del QR de una orden de entrega: GET y POST /entregas/confirmar/{codigo}. Contrato en
+    docs/radar-ciudadano.md. Va con el token de la veeduría: la API sabe que es el bot y usa la huella del chat."""
+
+    def __init__(self, base, token, api_token="", dormir=time.sleep):
+        self._url = f"{base.rstrip('/')}/entregas/confirmar/"
+        self._token = token
+        self._api_token = api_token
+        self._dormir = dormir
+
+    def _pedir(self, codigo, cuerpo=None, llave=None):
+        cabeceras = {"Accept": "application/json", "X-Veeduria-Token": self._token}
+        if cuerpo is not None:
+            cabeceras["Content-Type"] = "application/json"
+            cabeceras["Idempotency-Key"] = llave
+        if self._api_token:
+            cabeceras["X-Api-Token"] = self._api_token
+        datos = None if cuerpo is None else json.dumps(cuerpo).encode()
+        for intento in range(1, INTENTOS + 1):
+            req = urllib.request.Request(self._url + codigo, data=datos, headers=cabeceras)
+            try:
+                estado, crudo = _http(req, 30)
+            except (OSError, ValueError) as e:
+                log.warning("radar fallo=%s intento=%d", type(e).__name__, intento)
+                estado, crudo = None, b""
+            r = _json(crudo)
+            if estado in (200, 201):
+                return r
+            codigo_error = r.get("codigo") if isinstance(r, dict) else None
+            if estado is not None:
+                log.warning("radar estado=%s codigo=%s intento=%d", estado, codigo_error, intento)
+            reintentable = estado is None or (estado >= 500 and estado != 503)
+            if not reintentable or intento == INTENTOS:
+                raise ErrorApi(estado or 0, codigo_error)
+            self._dormir(2 ** intento)
+        return {}
+
+    def entrega(self, codigo):
+        return self._pedir(codigo)
+
+    def responder(self, codigo, respuesta, respondente, foto, llave):
+        cuerpo = {"respuesta": respuesta, "respondente": respondente}
+        if foto:
+            cuerpo["foto"] = base64.b64encode(foto).decode()
+        return self._pedir(codigo, cuerpo, llave)
 
 
 class Rendicion:
@@ -438,6 +488,56 @@ def _orientacion(r):
     )
 
 
+# ─── Radar ciudadano: QR de la orden de entrega ─────────
+CODIGO_QR = re.compile(r"^[A-Za-z2-7]{26}$")
+RESPUESTAS_QR = {"✅ Llegó": "llego", "❌ No llegó": "no_llego", "⚠️ Llegó incompleto": "incompleto"}
+NOMBRES_QR = {"llego": "Llegó", "no_llego": "No llegó", "incompleto": "Llegó incompleto"}
+SIN_FOTO = "Sin foto"
+TECLADO_QR = {
+    "keyboard": [[{"text": t}] for t in RESPUESTAS_QR] + [[{"text": BOTON_CANCELAR}]],
+    "resize_keyboard": True,
+    "one_time_keyboard": True,
+}
+TECLADO_FOTO = {"keyboard": [[{"text": SIN_FOTO}], [{"text": BOTON_CANCELAR}]], "resize_keyboard": True, "one_time_keyboard": True}
+PIDE_FOTO = (
+    "¿Tienes una foto de la entrega (o del lugar donde debía llegar)? Mándala ahora o toca «" + SIN_FOTO + "».\n"
+    "Antes de guardarla le quitamos la ubicación GPS y los datos del celular. Procura que no salgan caras."
+)
+
+
+def _texto_entrega(e):
+    cantidad = e.get("cantidad")
+    que = " ".join(str(x) for x in (cantidad, e.get("unidad"), "de" if cantidad else None, e.get("item")) if x)
+    return (
+        f"Orden de entrega: {que} en {e.get('municipio') or 'tu municipio'}.\n\n"
+        "¿Llegó a tu comunidad? Tu respuesta es anónima: no guardamos tu número ni tu ID de Telegram."
+    )
+
+
+def _recibo_qr(r, municipio):
+    texto = (
+        f"✅ Gracias. Recibimos tu respuesta {r.get('ticket')}: {NOMBRES_QR.get(r.get('respuesta'), r.get('respuesta'))}."
+        + (" Con foto." if r.get("foto") else "")
+        + "\n\nSi varias personas dicen que no llegó, un revisor lo mira antes de que se le pague al proveedor. "
+        "Es una respuesta ciudadana, sin verificar: no es una acusación."
+    )
+    return texto + _orientacion({"tipo": r.get("respuesta"), "municipio": municipio})
+
+
+def _mensaje_qr(e, con_foto=False):
+    if e.estado == 404:
+        return "Ese código de entrega no existe o ya no sirve. Revisa que escaneaste el QR completo."
+    if e.estado == 409:
+        return "Ya habías respondido por esta entrega. Gracias."
+    if e.estado == 429:
+        return "Recibimos muchas respuestas en este momento. Intenta de nuevo en un rato."
+    if e.estado == 400 and con_foto:
+        return "No pude usar esa foto (solo JPEG o PNG de menos de 700 KB). Vuelve a escanear el QR y responde sin foto."
+    if e.estado == 503:
+        return "La confirmación de entregas no está activa en este momento."
+    return "No pude guardar tu respuesta ahora. Vuelve a escanear el QR en unos minutos."
+
+
 def _mensaje_error(e):
     if e.codigo == "servicio_no_disponible" or e.estado == 503:
         return "El asistente no está disponible en este momento. Intenta más tarde."
@@ -457,9 +557,12 @@ class Bot:
         self.limite = Limite(config.limite, reloj=reloj)
         self.veeduria = Veeduria(config.veeduria_api, config.veeduria_token, config.api_token, dormir)
         self.rendicion = Rendicion(config.api_token, dormir)
+        self.radar = Radar(config.veeduria_api, config.veeduria_token, config.api_token, dormir)
         self._reloj = reloj
         # Solo en memoria: ni la ubicación ni el texto del reporte tocan el disco del bot.
         self._flujos = {}
+        # Respuestas al QR de una entrega a medio camino; la foto tampoco toca el disco.
+        self._confirmaciones = {}
         self._offset = None
         self._chats = {}
         self._candado = threading.Lock()
@@ -512,6 +615,9 @@ class Bot:
             self.enviar(chat, "Vas muy rápido: el máximo es %d mensajes por minuto. Espera un momento." % self.c.limite)
             return
         texto = m.get("text")
+        confirmacion = self._confirmacion(chat)
+        if confirmacion is not None and ("photo" in m or (texto is not None and not texto.startswith("/"))):
+            return self._paso_confirmacion(chat, m, confirmacion, texto)
         if "location" in m:
             return self._ubicacion(chat, m)
         flujo = self._flujo(chat)
@@ -528,7 +634,7 @@ class Bot:
         if "voice" in m:
             return self._voz(chat, usuario, m["voice"])
         log.info("evento=no_soportado")
-        self.enviar(chat, "Por ahora entiendo texto y notas de voz.")
+        self.enviar(chat, "Por ahora entiendo texto y notas de voz. Las fotos solo al responder el QR de una entrega.")
 
     def _clave(self, chat, usuario):
         return f"{chat}:{usuario}"
@@ -548,8 +654,12 @@ class Bot:
         if cmd == "resumen":
             resto = texto.split(maxsplit=1)[1].strip() if len(partes) > 1 else ""
             return self._resumen(chat, usuario, resto)
+        if cmd == "start" and len(partes) > 1 and CODIGO_QR.match(partes[1]):
+            # t.me/<bot>?start=<código>: alguien escaneó el QR de una orden de entrega.
+            return self._iniciar_confirmacion(chat, partes[1].lower())
         if cmd == "cancelar":
             self._flujos.pop(chat, None)
+            self._confirmaciones.pop(chat, None)
             return self.enviar(chat, "Listo, no enviamos nada.", SIN_TECLADO)
         if cmd == "start":
             real = self.destino(usuario)[2] == "real"
@@ -635,6 +745,64 @@ class Bot:
         except ErrorApi as e:
             return self.enviar(chat, _mensaje_veeduria(e), SIN_TECLADO)
         self.enviar(chat, _recibo(r), SIN_TECLADO)
+
+    # ── Radar ciudadano: QR de la orden de entrega ───────
+    def _confirmacion(self, chat):
+        c = self._confirmaciones.get(chat)
+        if c is not None and self._reloj() - c["desde"] > FLUJO_VENCE:
+            self._confirmaciones.pop(chat, None)
+            return None
+        return c
+
+    def _iniciar_confirmacion(self, chat, codigo):
+        log.info("evento=radar_qr")
+        if not self.c.veeduria_token:
+            return self.enviar(chat, "La confirmación de entregas no está activa en este momento.")
+        try:
+            e = self.radar.entrega(codigo)
+        except ErrorApi as err:
+            return self.enviar(chat, _mensaje_qr(err))
+        self._flujos.pop(chat, None)
+        self._confirmaciones[chat] = {"desde": self._reloj(), "codigo": codigo, "respuesta": None,
+                                      "municipio": e.get("municipio")}
+        self.enviar(chat, _texto_entrega(e), TECLADO_QR)
+
+    def _paso_confirmacion(self, chat, m, c, texto):
+        if texto is not None and texto.strip().lower() == BOTON_CANCELAR.lower():
+            self._confirmaciones.pop(chat, None)
+            return self.enviar(chat, "Listo, no enviamos nada.", SIN_TECLADO)
+        if c["respuesta"] is None:
+            respuesta = RESPUESTAS_QR.get((texto or "").strip())
+            if respuesta is None:
+                return self.enviar(chat, "Toca una de las opciones: llegó, no llegó o llegó incompleto.", TECLADO_QR)
+            c["respuesta"] = respuesta
+            return self.enviar(chat, PIDE_FOTO, TECLADO_FOTO)
+        foto = None
+        if "photo" in m:
+            try:
+                foto = self._bajar_foto(m["photo"])
+            except (ErrorApi, KeyError, TypeError):
+                return self.enviar(chat, "No pude bajar la foto. Mándala de nuevo o toca «" + SIN_FOTO + "».", TECLADO_FOTO)
+        elif (texto or "").strip().lower() != SIN_FOTO.lower():
+            return self.enviar(chat, "Manda una foto o toca «" + SIN_FOTO + "».", TECLADO_FOTO)
+        self._confirmaciones.pop(chat, None)
+        log.info("evento=radar_respuesta foto=%s", foto is not None)
+        try:
+            r = self.radar.responder(
+                c["codigo"], c["respuesta"], respondente=_huella(self.c.token, "telegram", chat), foto=foto,
+                llave="tg-" + _huella(self.c.token, "radar", chat, m.get("message_id"))[:40],
+            )
+        except ErrorApi as e:
+            return self.enviar(chat, _mensaje_qr(e, foto is not None), SIN_TECLADO)
+        self.enviar(chat, _recibo_qr(r, c.get("municipio")), SIN_TECLADO)
+
+    def _bajar_foto(self, tamanos):
+        """Telegram manda la foto en varios tamaños: el más grande que quepa. Ya viene re-comprimida por Telegram;
+        la API igual la vuelve a codificar sin metadatos."""
+        caben = [t for t in tamanos if (t.get("file_size") or 0) <= MAX_FOTO]
+        elegida = (caben or sorted(tamanos, key=lambda t: t.get("file_size") or 0))[-1 if caben else 0]
+        archivo = self.tg.llamar("getFile", file_id=elegida["file_id"])
+        return self.tg.descargar(archivo["file_path"], MAX_FOTO)
 
     # ── Rendición de cuentas ──────────────────────────────
     def _resumen(self, chat, usuario, municipio):

@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import * as L from 'leaflet';
 
 import { Api } from '../../core/api';
+import { Conteo, aproximar, esUno, verConteo } from '../../core/conteo';
 
 /** Lo que devuelve GET /veeduria/alertas. Sin datos de quien reporta: ni ID, ni teléfono, ni HMAC. */
 export interface AlertaCiudadana {
@@ -12,8 +13,9 @@ export interface AlertaCiudadana {
   departamento: string;
   lat: number | null;
   lon: number | null;
-  reportes: number;
-  vecinos: number;
+  /** Con k-anonimato: de 1 a 4 llega «<5». */
+  reportes: Conteo;
+  vecinos: Conteo;
   contratos: number;
   valor: number;
   principales: { fuente: 'plataforma' | 'secop'; id: string; objeto: string; proveedor: string; valor: number }[];
@@ -30,9 +32,10 @@ export interface MunicipioReportado {
   departamento: string;
   lat: number | null;
   lon: number | null;
-  reportes: number;
-  vecinos: number;
-  tipos: Record<string, number>;
+  /** Con k-anonimato: de 1 a 4 llega «<5». */
+  reportes: Conteo;
+  vecinos: Conteo;
+  tipos: Record<string, Conteo>;
   ultimo: string;
   verificado: false;
 }
@@ -77,15 +80,15 @@ export async function capaReportesCiudadanos(mapa: L.Map, veeduria: Veeduria): P
     return undefined;
   }
   const capa = L.layerGroup();
-  const tope = Math.max(1, ...lugares.map((m) => m.reportes));
+  const tope = Math.max(1, ...lugares.map((m) => aproximar(m.reportes)));
   for (const m of lugares) {
-    const lado = Math.round(14 + 22 * Math.sqrt(m.reportes / tope));
+    const lado = Math.round(14 + 22 * Math.sqrt(aproximar(m.reportes) / tope));
     const icono = L.divIcon({
       className: '',
       iconSize: [lado, lado],
       html: `<span style="display:grid;place-items:center;width:${lado}px;height:${lado}px;transform:rotate(45deg);`
         + `background:${COLOR}cc;border:2px dashed #fff;color:#0e0e0e;font:600 11px/1 sans-serif">`
-        + `<span style="transform:rotate(-45deg)">${Number(m.reportes)}</span></span>`,
+        + `<span style="transform:rotate(-45deg)">${verConteo(m.reportes).replace('<', '&lt;')}</span></span>`,
     });
     L.marker([m.lat!, m.lon!], { icon: icono, keyboard: false, title: `${SIN_VERIFICAR}: ${m.municipio}` })
       .bindTooltip(() => ficha(m), { direction: 'top' })
@@ -96,7 +99,8 @@ export async function capaReportesCiudadanos(mapa: L.Map, veeduria: Veeduria): P
   leyenda.onAdd = () => {
     const caja = L.DomUtil.create('div');
     caja.style.cssText = 'background:#14171aee;color:#fff;padding:.4rem .6rem;border:1px solid #2b3137;font-size:12px;max-width:16rem';
-    caja.textContent = `◆ ${SIN_VERIFICAR}: ${NUMERO.format(lugares.reduce((s, m) => s + m.reportes, 0))} en `
+    const ocultos = lugares.some((m) => typeof m.reportes !== 'number');
+    caja.textContent = `◆ ${SIN_VERIFICAR}: ${ocultos ? 'al menos ' : ''}${NUMERO.format(lugares.reduce((s, m) => s + aproximar(m.reportes), 0))} en `
       + `${lugares.length} ${lugares.length === 1 ? 'municipio' : 'municipios'}. Abre una revisión, no es una acusación.`;
     return caja;
   };
@@ -107,11 +111,12 @@ export async function capaReportesCiudadanos(mapa: L.Map, veeduria: Veeduria): P
 /** Con textContent: el texto viene de ciudadanos y nunca se interpreta como HTML. */
 function ficha(m: MunicipioReportado): HTMLElement {
   const caja = document.createElement('div');
-  const tipos = Object.entries(m.tipos).map(([t, n]) => `${TIPOS[t] ?? t}: ${n}`).join(' · ');
+  const tipos = Object.entries(m.tipos).map(([t, n]) => `${TIPOS[t] ?? t}: ${verConteo(n)}`).join(' · ');
   for (const [etiqueta, texto] of [
     ['strong', `${m.municipio}, ${m.departamento}`],
     ['span', `${SIN_VERIFICAR}`],
-    ['span', `${NUMERO.format(m.reportes)} ${m.reportes === 1 ? 'reporte' : 'reportes'} de ${NUMERO.format(m.vecinos)} ${m.vecinos === 1 ? 'persona' : 'personas'}`],
+    ['span', `${verConteo(m.reportes)} ${esUno(m.reportes) ? 'reporte' : 'reportes'} de ${verConteo(m.vecinos)} ${esUno(m.vecinos) ? 'persona' : 'personas'}`],
+    ['span', 'Menos de 5 se muestra como «<5» para no señalar a nadie.'],
     ['span', tipos],
   ]) {
     const linea = document.createElement(etiqueta);

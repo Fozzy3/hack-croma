@@ -71,6 +71,12 @@
                 }
               </div>
             }
+            @if (f.estado === 'registrada' || f.estado === 'pagada') {
+              <div class="row">
+                <button type="button" class="link" [attr.aria-label]="'QR para que la comunidad confirme la entrega de la factura ' + f.numero"
+                        (click)="imprimirQr(f)">QR para la comunidad</button>
+              </div>
+            }
           </li>
         } @empty {
           <li class="empty">No hay facturas. Aquí quedan también las que el control bloquea.</li>

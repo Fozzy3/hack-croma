@@ -105,7 +105,10 @@ public class AlertaService {
         boolean quedan = jdbc.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM alerta WHERE estado = 'abierta' AND " + sobre + "_id = ?)", Boolean.class, entidad);
         if (!liberar) {
-            jdbc.update("UPDATE " + sobre + " SET estado = ? WHERE id = ?",
+            // Una factura ya pagada no pasa a rechazada: el dinero ya salió, y liberar su valor dejaría volver a
+            // facturar el contrato. La confirmación queda en la cadena y en el expediente (p. ej. entrega_fantasma).
+            jdbc.update("UPDATE " + sobre + " SET estado = ? WHERE id = ?"
+                            + (sobre.equals("factura") ? " AND estado <> 'pagada'" : ""),
                     sobre.equals("proveedor") ? "rechazado" : "rechazada", entidad);
         } else if (!quedan && sobre.equals("proveedor")) {
             jdbc.update("UPDATE proveedor SET estado = 'aprobado' WHERE id = ?", entidad);

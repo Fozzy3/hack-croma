@@ -39,6 +39,7 @@ const TIPOS: Record<string, string | undefined> = {
   atributo_distinto: 'Una familia describe algo distinto a lo facturado',
   telefono_compartido: 'El mismo teléfono para varias familias',
   urgencia_sin_justificacion_reforzada: 'Fase 3 de la urgencia sin justificación reforzada',
+  entrega_fantasma: 'La comunidad dice que la entrega no llegó (radar ciudadano, F10)',
 };
 
 /** Los motivos que acepta la API, según la decisión. */

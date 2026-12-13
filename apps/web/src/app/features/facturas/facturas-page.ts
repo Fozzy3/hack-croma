@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 
-import { apiError, rol } from '../../core/api';
+import { Api, apiError, rol } from '../../core/api';
 import { campos, haceDias, hoy } from '../../core/formulario';
 import { Factura, Gasto } from '../../core/gasto';
 import { aPesos, pesos } from '../../core/pesos';
 import { Asignacion, Cupo } from '../cupo/cupo.service';
+import { EnlacesQr, hojaQr } from '../radar/hoja-qr';
 import { FacturaLeida, leerFactura } from './factura-xml';
 
 const BLOQUEOS: Record<string, string> = {
@@ -31,6 +32,7 @@ const ICONOS = { rojo: 'm9 9 6 6m0-6-6 6', amarillo: 'M12 7v5l3 2', verde: 'm8 1
 export class FacturasPage implements OnInit, OnDestroy {
   private readonly gasto = inject(Gasto);
   private readonly cupo = inject(Cupo);
+  private readonly api = inject(Api);
   private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
 
   readonly pesos = pesos;
@@ -237,6 +239,32 @@ export class FacturasPage implements OnInit, OnDestroy {
       this.errorRecibido.set(`No se guardó: ${apiError(err)}.`);
     } finally {
       this.enviando.set(false);
+    }
+  }
+
+  /**
+   * La hoja con el QR de la orden de entrega (radar ciudadano), para imprimirla y dejarla con la comunidad. La ventana
+   * se abre antes de esperar a la API, como el expediente: si no, el navegador la bloquea.
+   */
+  async imprimirQr(factura: Factura): Promise<void> {
+    const vista = window.open('', '_blank');
+    this.error.set('');
+    try {
+      const id = factura.asignacionId;
+      const [svg, enlaces] = await Promise.all([
+        this.api.textoConRol(`/entregas/qr/${id}.svg`),
+        this.api.textoConRol(`/entregas/qr/${id}`).then((t) => JSON.parse(t) as EnlacesQr),
+      ]);
+      const a = this.contrato(id);
+      const pagina = URL.createObjectURL(new Blob([hojaQr(svg, enlaces, a ? `${a.item} en ${a.municipio}` : 'Orden de entrega')],
+        { type: 'text/html;charset=utf-8' }));
+      if (vista) {
+        vista.location.href = pagina;
+      }
+      setTimeout(() => URL.revokeObjectURL(pagina), 60_000);
+    } catch (err) {
+      vista?.close();
+      this.error.set(`No se pudo sacar el QR de la entrega: ${apiError(err)}.`);
     }
   }
 

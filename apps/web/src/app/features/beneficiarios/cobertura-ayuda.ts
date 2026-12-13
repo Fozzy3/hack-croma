@@ -4,6 +4,7 @@ import * as L from 'leaflet';
 
 import { Api, apiError } from '../../core/api';
 import { AlertaAyuda, Cobertura, ESTADOS, ORDEN_ESTADOS, TIPOS, lugar } from './beneficiarios';
+import { aproximar, verConteo } from '../../core/conteo';
 
 const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 
@@ -78,9 +79,9 @@ const NUMERO = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
                   <td><span class="signo" [class.claro]="z.estado === 'sin_dato' || z.estado === 'equilibrada'" [style.background]="estados[z.estado].color" aria-hidden="true">{{ estados[z.estado].signo }}</span>
                     {{ estados[z.estado].nombre }}</td>
                   <td class="num">{{ z.hogares === null ? 'Sin dato' : numero(z.hogares) }}</td>
-                  <td class="num">{{ numero(z.entregas) }}</td>
-                  <td class="num">{{ numero(z.atendidos) }}</td>
-                  <td class="num" [class.bad]="z.duplicados > 0">{{ numero(z.duplicados) }}</td>
+                  <td class="num">{{ verConteo(z.entregas) }}</td>
+                  <td class="num">{{ verConteo(z.atendidos) }}</td>
+                  <td class="num" [class.bad]="aproximar(z.duplicados) > 0">{{ verConteo(z.duplicados) }}</td>
                   <td class="num">{{ z.indice === null ? '—' : numero(z.indice) }}</td>
                 </tr>
               }
@@ -113,6 +114,8 @@ export class CoberturaAyuda implements OnInit, OnDestroy {
   readonly ordenEstados = ORDEN_ESTADOS;
   readonly tipos = Object.entries(TIPOS);
   readonly numero = (n: number): string => NUMERO.format(n);
+  readonly verConteo = verConteo;
+  readonly aproximar = aproximar;
   readonly tipoNombre = (t: string): string => (TIPOS[t] ?? t).toLowerCase();
 
   readonly tipoAyuda = signal('mercado');
@@ -194,8 +197,9 @@ export class CoberturaAyuda implements OnInit, OnDestroy {
     const lineas: [string, string][] = [
       ['strong', lugar(z)],
       ['span', ESTADOS[z.estado].nombre + (z.indice === null ? '' : ` · índice ${NUMERO.format(z.indice)}`)],
-      ['span', `${NUMERO.format(z.entregas)} entregas · ${z.hogares === null ? 'sin dato de' : NUMERO.format(z.hogares)} hogares afectados`],
-      ...(z.duplicados ? [['span', `${NUMERO.format(z.duplicados)} hogares con la misma ayuda de 2+ actores`] as [string, string]] : []),
+      ['span', `${verConteo(z.entregas)} entregas · ${z.hogares === null ? 'sin dato de' : NUMERO.format(z.hogares)} hogares afectados`],
+      ...(aproximar(z.duplicados) ? [['span', `${verConteo(z.duplicados)} hogares con la misma ayuda de 2+ actores`] as [string, string]] : []),
+      ...(z.protegida ? [['span', 'Menos de 5 se muestra como «<5» para no señalar a ningún hogar'] as [string, string]] : []),
       ...(z.sintetica ? [['span', 'Dato sintético de demostración'] as [string, string]] : []),
     ];
     for (const [etiqueta, texto] of lineas) {

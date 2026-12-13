@@ -117,9 +117,10 @@ public class BeneficiariosController {
     }
 
     @GetMapping("/cobertura")
-    public List<Cobertura> cobertura(@RequestParam(required = false) String tipo,
-                                     @RequestParam(required = false) Integer ventana) {
-        return servicio.cobertura(tipo, ventana);
+    public List<Cobertura.Publica> cobertura(@RequestParam(required = false) String tipo,
+                                             @RequestParam(required = false) Integer ventana) {
+        // k-anonimato: una vereda con 1 a 4 entregas podría señalar a un hogar.
+        return servicio.cobertura(tipo, ventana).stream().map(Cobertura::publica).toList();
     }
 
     @GetMapping("/alertas")

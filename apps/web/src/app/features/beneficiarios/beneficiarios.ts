@@ -1,3 +1,5 @@
+import { Conteo } from '../../core/conteo';
+
 /** Lo que responde /beneficiarios. Ninguna respuesta trae seudónimos ni cédulas. */
 
 export type Estado = 'sin_ayuda' | 'de_menos' | 'equilibrada' | 'de_mas' | 'sin_dato';
@@ -9,9 +11,11 @@ export interface Cobertura {
   lat: number | null;
   lon: number | null;
   hogares: number | null;
-  entregas: number;
-  atendidos: number;
-  duplicados: number;
+  /** Con k-anonimato: de 1 a 4 llega «<5», y entonces `indice` llega null. */
+  entregas: Conteo;
+  atendidos: Conteo;
+  duplicados: Conteo;
+  protegida?: boolean;
   indice: number | null;
   estado: Estado;
   sintetica: boolean;

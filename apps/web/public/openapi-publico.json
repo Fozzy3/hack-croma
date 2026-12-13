@@ -1344,18 +1344,28 @@
       "description": "Hogares afectados; null si no hay dato."
      },
      "entregas": {
-      "type": "integer",
-      "format": "int64"
+      "type": [
+       "integer",
+       "string"
+      ],
+      "format": "int64",
+      "description": "Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
      },
      "atendidos": {
-      "type": "integer",
+      "type": [
+       "integer",
+       "string"
+      ],
       "format": "int64",
-      "description": "Hogares distintos (seudónimos distintos)."
+      "description": "Hogares distintos (seudónimos distintos). Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
      },
      "duplicados": {
-      "type": "integer",
+      "type": [
+       "integer",
+       "string"
+      ],
       "format": "int64",
-      "description": "Hogares con la misma ayuda de dos o más actores dentro de la ventana."
+      "description": "Hogares con la misma ayuda de dos o más actores dentro de la ventana. Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
      },
      "indice": {
       "type": [
@@ -1402,18 +1412,29 @@
       ]
      },
      "reportes": {
-      "type": "integer",
-      "format": "int64"
+      "type": [
+       "integer",
+       "string"
+      ],
+      "format": "int64",
+      "description": "Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
      },
      "vecinos": {
-      "type": "integer",
+      "type": [
+       "integer",
+       "string"
+      ],
       "format": "int64",
-      "description": "Personas distintas que reportaron (huella, no identidad)."
+      "description": "Personas distintas que reportaron (huella, no identidad). Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
      },
      "tipos": {
       "type": "object",
       "additionalProperties": {
-       "type": "number"
+       "type": [
+        "integer",
+        "string"
+       ],
+       "description": "Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
       },
       "description": "Reportes por tipo."
      },
@@ -1455,12 +1476,20 @@
       ]
      },
      "reportes": {
-      "type": "integer",
-      "format": "int32"
+      "type": [
+       "integer",
+       "string"
+      ],
+      "format": "int64",
+      "description": "Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
      },
      "vecinos": {
-      "type": "integer",
-      "format": "int32"
+      "type": [
+       "integer",
+       "string"
+      ],
+      "format": "int64",
+      "description": "Con k-anonimato (k = 5): de 1 a 4 llega el texto «<5» (o «≥5» si se oculta para que otra celda no se despeje restando)."
      },
      "contratos": {
       "type": "integer",

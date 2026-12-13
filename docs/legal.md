@@ -49,6 +49,9 @@ Duda para el abogado: la Corte tumbó el inciso que extendía las adiciones sin 
 - La consulta de la Contraloría en Croma no recibe NIT, solo documentos de personas. Queda por fuera del mínimo.
 - **Excepción acotada: entregas de ayuda a hogares.** Para cruzar beneficiarios entre actores, el hogar entra como HMAC-SHA256 de la cédula con una sal que comparten los actores y que el servidor no conoce. La cédula se convierte en el navegador y nunca llega a la API. Es seudonimización, no anonimización: si la sal se filtra, las cédulas se recuperan en minutos, así que el seudónimo sigue siendo dato personal **(lectura nuestra)**. Qué protege y qué no: [beneficiarios.md](beneficiarios.md).
 
+- **Radar ciudadano** ([radar-ciudadano.md](radar-ciudadano.md)). Quien responde el QR de una entrega queda como HMAC (de la huella del chat o de la IP), nunca el chat, el teléfono ni la IP. La foto se re-codifica sin EXIF ni GPS antes de guardarla y solo la ve el revisor; puede mostrar personas o una casa, así que sigue siendo posible dato personal **(lectura nuestra)**. La cadena guarda solo la huella de cada respuesta.
+- **k-anonimato en lo público.** Conteos que podrían señalar a una persona (reportes por municipio, entregas por vereda o por actor y municipio) salen como «<5» si son de 1 a 4. Reduce el riesgo de reidentificación; no lo elimina: cruzado con otras fuentes, un conteo de 5 en una vereda pequeña todavía puede decir mucho.
+
 ## Riesgos de lo que decimos
 
 - Una alerta no es una acusación. En la demo salta sobre proveedores ficticios.

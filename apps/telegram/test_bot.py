@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import bot
 
 TOKEN = "123:secreto"
+CODIGO = "abcdefghijklmnopqrstuvwxyz"  # 26 letras: tiene la forma de un token del QR
 REAL, DEMO, OTRO = 111, 222, 333
 
 
@@ -38,6 +39,12 @@ class Falso(BaseHTTPRequestHandler):
         if self.path == f"/file/bot{TOKEN}/voice/nota.ogg":
             return self._responder(200, s.audio, "audio/ogg")
         destino, _, ruta = self.path[1:].partition("/")
+        if ruta.startswith("entregas/confirmar/"):
+            s.api.append({"destino": destino, "ruta": "/" + ruta, "metodo": "GET", "cabeceras": dict(self.headers)})
+            if ruta.endswith(CODIGO):
+                return self._responder(200, {"item": "Agua en bloque", "unidad": "unidad", "cantidad": 100,
+                                             "municipio": "Pereira, Risaralda"})
+            return self._responder(404, {"error": "x", "codigo": "no_encontrado"})
         if ruta.startswith("rendicion/"):
             s.api.append({"destino": destino, "ruta": "/" + ruta, "usuario": self.headers.get("Remote-User"),
                           "metodo": "GET", "cabeceras": dict(self.headers)})
@@ -81,6 +88,12 @@ class Falso(BaseHTTPRequestHandler):
         if s.fallos_api:
             s.fallos_api -= 1
             return self._responder(500, {"error": "x", "codigo": "error_interno"})
+        if ruta.startswith("entregas/confirmar/"):
+            if s.radar_estado != 201:
+                return self._responder(s.radar_estado, {"error": "x", "codigo": "y"})
+            pedido = json.loads(cuerpo)
+            return self._responder(201, {"ticket": "RC-000007", "respuesta": pedido["respuesta"],
+                                         "foto": "foto" in pedido, "huella": "ab" * 32})
         if ruta == "veeduria/reportes":
             if s.veeduria_estado != 201:
                 return self._responder(s.veeduria_estado, {"error": "x", "codigo": "y"})
@@ -106,6 +119,7 @@ class Base(unittest.TestCase):
         self.srv.updates, self.srv.telegram, self.srv.api = [], [], []
         self.srv.fallos_api = self.srv.fallos_telegram = 0
         self.srv.veeduria_estado, self.srv.vecinos = 201, 0
+        self.srv.radar_estado = 201
         self.srv.audio = b"OggS" + b"\0" * 100
         self.srv.rendicion_estado, self.srv.mp3 = 200, None
         self.srv.rendicion = {
@@ -138,7 +152,7 @@ class Base(unittest.TestCase):
     def nuevo_bot(self):
         return bot.Bot(bot.Config(self.env), dormir=lambda s: None, reloj=lambda: self.ahora[0])
 
-    def mandar(self, usuario, texto=None, voz=None, tipo="private", ubicacion=None):
+    def mandar(self, usuario, texto=None, voz=None, tipo="private", ubicacion=None, foto=None):
         self._id += 1
         m = {"message_id": self._id, "from": {"id": usuario}, "chat": {"id": usuario, "type": tipo}}
         if texto is not None:
@@ -147,6 +161,8 @@ class Base(unittest.TestCase):
             m["voice"] = voz
         if ubicacion is not None:
             m["location"] = {"latitude": ubicacion[0], "longitude": ubicacion[1]}
+        if foto is not None:
+            m["photo"] = foto
         self.srv.updates.append({"update_id": self._id, "message": m})
         self.bot.ciclo(esperar=True)
 
@@ -298,6 +314,70 @@ class Voz(Base):
         self.mandar(OTRO, voz={"file_id": "f1"})
         self.assertEqual(self.srv.api, [])
         self.assertIn("2 MB", self.enviados()[-1])
+
+
+class Radar(Base):
+    """/start <código>: la comunidad responde el QR de una orden de entrega, con foto opcional."""
+
+    def confirmaciones(self):
+        return [a for a in self.srv.api if a["ruta"].startswith("/entregas/confirmar/") and a.get("metodo") != "GET"]
+
+    def test_responde_no_llego_con_foto_sin_mandar_el_id(self):
+        self.mandar(OTRO, f"/start {CODIGO}")
+        self.assertIn("Agua en bloque", self.enviados()[-1])
+        self.assertIn("Pereira, Risaralda", self.enviados()[-1])
+        teclado = [f[0]["text"] for f in self.srv.telegram[-1][1]["reply_markup"]["keyboard"]]
+        self.assertIn("❌ No llegó", teclado)
+        self.mandar(OTRO, "❌ No llegó")
+        self.assertIn("foto", self.enviados()[-1])
+        self.mandar(OTRO, foto=[{"file_id": "chica", "file_size": 1000}, {"file_id": "grande", "file_size": 90_000},
+                                {"file_id": "enorme", "file_size": 5_000_000}])
+        self.assertEqual([p["file_id"] for m, p in self.srv.telegram if m == "getFile"], ["grande"])
+        r = self.confirmaciones()[-1]
+        self.assertEqual(r["destino"], "real")
+        cuerpo = json.loads(r["cuerpo"])
+        self.assertEqual(cuerpo["respuesta"], "no_llego")
+        self.assertRegex(cuerpo["respondente"], "^[0-9a-f]{64}$")
+        self.assertTrue(cuerpo["foto"])
+        self.assertEqual(r["cabeceras"]["X-Veeduria-Token"], "token-veeduria")
+        self.assertEqual(set(cuerpo), {"respuesta", "respondente", "foto"})  # nada más: ni el chat ni el usuario
+        self.assertNotIn(str(OTRO), json.dumps(r["cabeceras"]))
+        self.assertIn("RC-000007", self.enviados()[-1])
+        self.assertIn("sin verificar", self.enviados()[-1])
+        self.assertIn("Personería de Pereira", self.enviados()[-1])
+        # La huella es la misma de la veeduría para ese chat: la API no la cuenta dos veces.
+        self.mandar(OTRO, "/reportar no llegó nada")
+        self.mandar(OTRO, ubicacion=(4.8, -75.7))
+        self.assertEqual(json.loads(self.reportes()[-1]["cuerpo"])["reportante"], cuerpo["respondente"])
+
+    def test_sin_foto_y_ya_respondido(self):
+        self.mandar(OTRO, f"/start {CODIGO.upper()}")
+        self.mandar(OTRO, "no sé")
+        self.assertIn("Toca una de las opciones", self.enviados()[-1])
+        self.mandar(OTRO, "✅ Llegó")
+        self.mandar(OTRO, "Sin foto")
+        cuerpo = json.loads(self.confirmaciones()[-1]["cuerpo"])
+        self.assertEqual(cuerpo["respuesta"], "llego")
+        self.assertNotIn("foto", cuerpo)
+        self.assertNotIn("Personería", self.enviados()[-1])
+        self.srv.radar_estado = 409
+        self.mandar(OTRO, f"/start {CODIGO}")
+        self.mandar(OTRO, "⚠️ Llegó incompleto")
+        self.mandar(OTRO, "Sin foto")
+        self.assertIn("Ya habías respondido", self.enviados()[-1])
+
+    def test_codigo_que_no_existe_y_cancelar(self):
+        self.mandar(OTRO, "/start " + "z" * 26)
+        self.assertIn("no existe", self.enviados()[-1])
+        self.assertEqual(self.confirmaciones(), [])
+        self.mandar(OTRO, f"/start {CODIGO}")
+        self.mandar(OTRO, "Cancelar")
+        self.assertIn("no enviamos nada", self.enviados()[-1])
+        self.mandar(OTRO, "❌ No llegó")
+        self.assertEqual(self.confirmaciones(), [])
+        # /start sin código sigue siendo el saludo.
+        self.mandar(OTRO, "/start")
+        self.assertIn("Soy el asistente", self.enviados()[-1])
 
 
 class Veeduria(Base):

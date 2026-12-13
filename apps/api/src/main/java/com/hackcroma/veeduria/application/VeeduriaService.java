@@ -73,6 +73,10 @@ public class VeeduriaService {
     @org.springframework.beans.factory.annotation.Autowired
     private ReputacionService reputacion;
 
+    /** Radar ciudadano (QR por entrega). Opcional: el módulo se puede apagar. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private ObjectProvider<com.hackcroma.radar.application.RadarService> radar;
+
     public VeeduriaService(JdbcTemplate jdbc, Municipios municipios, LedgerService ledger, Movimientos movimientos,
                            ObjectProvider<AnalisisService> analisis, ObjectMapper json, PlatformTransactionManager transacciones,
                            @Value("${veeduria.secreto:}") String secreto, @Value("${veeduria.token:}") String token,
@@ -173,6 +177,10 @@ public class VeeduriaService {
         String municipio = TipoReporte.normalizar(donde.municipio());
         String depto = TipoReporte.normalizar(donde.departamento());
         reputacion.alReporteCiudadano(reporte, tipo.codigo(), m -> mismoMunicipio(m, municipio, depto));
+        if (tipo.codigo().equals("no_llego")) {
+            // Radar ciudadano: con suficientes «no llegó» sobre una entrega con recibido, alerta entrega_fantasma (F10).
+            radar.ifAvailable(r -> r.evaluar(null, donde.municipio(), donde.departamento()));
+        }
         Map<String, Object> cuenta = jdbc.queryForMap("""
                 SELECT a.reportes, count(DISTINCT r.reportante) AS vecinos
                 FROM veeduria_alerta a JOIN veeduria_reporte r ON r.alerta_id = a.id
@@ -296,7 +304,7 @@ public class VeeduriaService {
     }
 
     /** «Pereira, Risaralda» o «Pereira»: el nombre igual y, si la asignación lo dice, el mismo departamento. */
-    static boolean mismoMunicipio(String texto, String municipio, String depto) {
+    public static boolean mismoMunicipio(String texto, String municipio, String depto) {
         if (texto == null) {
             return false;
         }

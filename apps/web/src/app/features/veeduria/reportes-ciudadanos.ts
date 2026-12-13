@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
+import { esUno, verConteo } from '../../core/conteo';
 import { pesos } from '../../core/pesos';
 import { SIN_VERIFICAR, Veeduria } from './veeduria';
 
@@ -19,6 +20,7 @@ import { SIN_VERIFICAR, Veeduria } from './veeduria';
         <p class="notice">
           <strong>{{ sinVerificar }}.</strong> Llegan por el bot de Telegram con /reportar. Abren una revisión de los contratos
           del municipio; no son una acusación ni frenan pagos. No guardamos quién reporta y la ubicación va redondeada a 1 km.
+          De 1 a 4 se muestra «&lt;5», para no señalar a nadie.
         </p>
         <ul class="plain">
           @for (a of veeduria.alertas(); track a.id) {
@@ -27,8 +29,8 @@ import { SIN_VERIFICAR, Veeduria } from './veeduria';
                 <h3>{{ a.tipoNombre }} en {{ a.municipio }}<small class="muted">, {{ a.departamento }}</small></h3>
                 <p>
                   <span class="badge">{{ sinVerificar }}</span>
-                  {{ a.reportes }} {{ a.reportes === 1 ? 'reporte' : 'reportes' }} de {{ a.vecinos }}
-                  {{ a.vecinos === 1 ? 'persona' : 'personas' }}. Último el {{ a.ultimoEn | date: 'dd/MM/yyyy HH:mm' }}.
+                  {{ verConteo(a.reportes) }} {{ esUno(a.reportes) ? 'reporte' : 'reportes' }} de {{ verConteo(a.vecinos) }}
+                  {{ esUno(a.vecinos) ? 'persona' : 'personas' }}. Último el {{ a.ultimoEn | date: 'dd/MM/yyyy HH:mm' }}.
                 </p>
                 <p class="muted">
                   {{ a.contratos }} {{ a.contratos === 1 ? 'contrato' : 'contratos' }} de la plataforma en el municipio, por {{ pesos(a.valor) }}.
@@ -50,6 +52,8 @@ import { SIN_VERIFICAR, Veeduria } from './veeduria';
 export class ReportesCiudadanos implements OnInit {
   readonly veeduria = inject(Veeduria);
   readonly pesos = pesos;
+  readonly verConteo = verConteo;
+  readonly esUno = esUno;
   readonly sinVerificar = SIN_VERIFICAR;
   readonly error = signal(false);
 

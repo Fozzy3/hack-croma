@@ -12,6 +12,7 @@ import com.hackcroma.facturas.domain.SolicitudFactura;
 import com.hackcroma.facturas.domain.SolicitudRecibido;
 import com.hackcroma.facturas.domain.VerificadorDian;
 import com.hackcroma.proveedores.domain.Nit;
+import com.hackcroma.radar.application.RadarService;
 import com.hackcroma.shared.Movimientos;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -35,14 +36,16 @@ public class FacturaService {
     private final CupoService cupo;
     private final VerificadorDian dian;
     private final ObjectProvider<CobrosSecop> cobros;
+    private final ObjectProvider<RadarService> radar;
 
     public FacturaService(JdbcTemplate jdbc, Movimientos movimientos, CupoService cupo, VerificadorDian dian,
-                          ObjectProvider<CobrosSecop> cobros) {
+                          ObjectProvider<CobrosSecop> cobros, ObjectProvider<RadarService> radar) {
         this.jdbc = jdbc;
         this.movimientos = movimientos;
         this.cupo = cupo;
         this.dian = dian;
         this.cobros = cobros;
+        this.radar = radar;
     }
 
     /** No lanza excepción si se bloquea: el intento se guarda y se sella como evidencia. */
@@ -128,6 +131,8 @@ public class FacturaService {
                 """, facturaId, texto(s.recibe(), "quién recibe"), Movimientos.pasada(s.fecha(), "la fecha del recibido"),
                 s.cantidad(), texto(s.soporte(), "el soporte"), texto(rol, "el rol"));
         movimientos.sellar(rol, "recibido #%d | factura #%d | cantidad %d de %d".formatted(id, facturaId, s.cantidad(), f.cantidad()));
+        // La comunidad pudo decir «no llegó» antes de que alguien firmara el recibido: ahora sí cuenta.
+        radar.ifAvailable(r -> r.evaluar(f.asignacionId(), null, null));
         return buscar(facturaId);
     }
 
@@ -139,6 +144,11 @@ public class FacturaService {
         radianAntesDePagar(antes.cufe(), contrato(antes.asignacionId()).nit());
         movimientos.bloquear();
         Factura f = registrada(id);
+        Long fantasma = entregaFantasma(f.asignacionId());
+        if (fantasma != null) {
+            throw new ReglaIncumplida("F10", "%s: la factura #%d tiene la alerta abierta. Los pagos del proveedor quedan retenidos "
+                    .formatted(mensaje("F10"), fantasma) + "hasta que un revisor la resuelva", 0).sobre("factura", id);
+        }
         if (!f.pendientes().isEmpty()) {
             throw new ReglaIncumplida("F5", "Pago frenado: " + f.pendientes().stream().map(Pendiente::motivo)
                     .collect(Collectors.joining("; ")), 0);
@@ -150,6 +160,20 @@ public class FacturaService {
         movimientos.sellar(rol, "factura #%d pagada | asignación #%d | total %d%s".formatted(id, f.asignacionId(), f.total(),
                 excedente > 0 ? " | rubro #%d excedido en %d".formatted(rubro, excedente) : ""));
         return buscar(id);
+    }
+
+    /**
+     * F10: la comunidad dijo «no llegó» sobre una entrega del mismo proveedor que ya tenía recibido (radar ciudadano,
+     * alerta {@code entrega_fantasma}). Retiene este pago y los siguientes del proveedor, no solo el de esa factura,
+     * hasta que un revisor la resuelva. Devuelve la factura de la alerta, o null.
+     */
+    private Long entregaFantasma(long asignacionId) {
+        return jdbc.queryForList("""
+                SELECT l.factura_id FROM alerta l
+                JOIN factura f ON f.id = l.factura_id JOIN asignacion a ON a.id = f.asignacion_id
+                WHERE l.tipo = 'entrega_fantasma' AND l.estado = 'abierta'
+                  AND a.proveedor_id = (SELECT proveedor_id FROM asignacion WHERE id = ?)
+                ORDER BY l.id LIMIT 1""", Long.class, asignacionId).stream().findFirst().orElse(null);
     }
 
     /** Frena el pago si RADIAN tiene un endoso (037) o un reclamo (031), o si la DIAN no responde: sin verificar no se paga. */
@@ -179,6 +203,7 @@ public class FacturaService {
             case "F7" -> "La factura está anulada en la DIAN (simulada)";
             case "F8" -> "La factura tiene un endoso en RADIAN (evento 037): el pago le corresponde a otro, no al proveedor";
             case "F9" -> "La factura tiene un reclamo en RADIAN (evento 031): el comprador la objetó";
+            case "F10" -> "La comunidad reporta que la entrega no llegó";
             default -> "La factura supera lo que queda del contrato";
         };
     }

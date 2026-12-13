@@ -1,4 +1,7 @@
-@if (yo()) {
+@if (publica) {
+<!-- Página pública (QR de una entrega): sin menú, sin sesión y sin pedir /yo. -->
+<main class="publica"><router-outlet /></main>
+} @else if (yo()) {
 <a class="salto" href="#contenido" (click)="saltar($event, contenido)">Ir al contenido</a>
 <div class="shell">
   <aside class="side">

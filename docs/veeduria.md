@@ -32,7 +32,9 @@ Responde `201`:
 
 Errores: `400` sin texto o sin municipio que se pueda ubicar; `401` token que no coincide; `429` más de `VEEDURIA_LIMITE_HORA` reportes de la misma persona en una hora; `503` sin `VEEDURIA_TOKEN`.
 
-Lecturas abiertas, sin datos de quien reporta: `GET /veeduria/alertas` (con los tres últimos textos saneados) y `GET /veeduria/municipios` (conteo por municipio para el mapa).
+Lecturas abiertas, sin datos de quien reporta: `GET /veeduria/alertas` (con los tres últimos textos saneados) y `GET /veeduria/municipios` (conteo por municipio para el mapa). Sus conteos van con k-anonimato: de 1 a 4 reportes o vecinos llega `"<5"` ([radar-ciudadano.md](radar-ciudadano.md#k-anonimato-en-lo-público)).
+
+Los reportes `no_llego` también cuentan para el [radar ciudadano](radar-ciudadano.md): con tres personas distintas sobre una entrega que ya tiene recibido, se abre `entrega_fantasma` y se frenan los pagos del proveedor (F10).
 
 ## Reglas
 

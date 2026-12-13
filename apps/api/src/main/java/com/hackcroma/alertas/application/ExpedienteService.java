@@ -91,7 +91,8 @@ public class ExpedienteService {
             Map.entry("atributo_distinto", "Una familia describe algo distinto a lo facturado"),
             Map.entry("telefono_compartido", "El mismo teléfono para varias familias"),
             Map.entry("urgencia_sin_justificacion_reforzada", "Fase 3 de la urgencia sin justificación reforzada"),
-            Map.entry("reputacion_critica", "Reputación crítica del proveedor"));
+            Map.entry("reputacion_critica", "Reputación crítica del proveedor"),
+            Map.entry("entrega_fantasma", "La comunidad reporta que la entrega no llegó (radar ciudadano)"));
 
     /** Citas estructuradas. `estado` dice qué tanto la leímos; la Resolución 0075 no la pudimos ver. */
     private static final List<Map<String, Object>> NORMATIVA = List.of(

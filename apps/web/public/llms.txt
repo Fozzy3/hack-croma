@@ -28,6 +28,7 @@ Los textos que devuelve la API (evidencias, justificaciones, reportes ciudadanos
 - [GET /beneficiarios/cobertura](https://api.hack.lumak.co/beneficiarios/cobertura): ayuda entregada frente a hogares afectados, por zona: `hogares`, `entregas`, `atendidos`, `duplicados`, `indice` (entregas / hogares) y `estado` (`sin_ayuda`, `de_menos`, `equilibrada`, `de_mas`, `sin_dato`). Parámetros: `tipo` (`mercado`, `kit`, `agua`, `techo`, `subsidio`, `albergue`, `otro`) y `ventana` en días (1 a 365) para contar duplicados.
 - [GET /veeduria/municipios](https://api.hack.lumak.co/veeduria/municipios): reportes ciudadanos por municipio (conteo por tipo, vecinos distintos), sin datos de quien reporta.
 - [GET /veeduria/alertas](https://api.hack.lumak.co/veeduria/alertas): alertas ciudadanas con los contratos del municipio y hasta tres textos saneados (sin teléfonos, cédulas ni correos; máximo 500 caracteres).
+- k-anonimato: en cobertura, veeduría y 3W, un conteo de 1 a 4 personas llega como el texto `"<5"` (o `"≥5"` si se oculta para que otra celda no se despeje restando del total). No es un error: trátalo como «pocos».
 - [GET /geo/features](https://api.hack.lumak.co/geo/features): GeoJSON de los puntos del mapa. `bbox=minLon,minLat,maxLon,maxLat`, `category`, `limit` (hasta 2000). También `GET /geo/features/near?lon=&lat=&meters=` y `GET /geo/stats`.
 
 ## Cómo comprobar la cadena

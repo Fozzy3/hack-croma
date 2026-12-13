@@ -97,6 +97,13 @@
 		reverse_proxy api-demo:8080
 	}
 
+	# Radar ciudadano: el vecino que escanea el QR de una entrega no tiene sesión. Solo leer la entrega y
+	# responderla; la API limita por IP y el token del QR tiene 128 bits.
+	@radar path /entregas/confirmar/*
+	handle @radar {
+		reverse_proxy api:8080
+	}
+
 	handle {
 		forward_auth oauth2-proxy:4180 {
 			uri /oauth2/auth

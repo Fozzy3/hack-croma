@@ -46,6 +46,11 @@ public class ApiTokenFilter extends OncePerRequestFilter {
             return true;   // sin token configurado, o preflight de CORS: pasa
         }
         String path = request.getRequestURI();
+        // La respuesta de la comunidad al QR de una entrega (radar ciudadano) es pública: la persona no tiene el
+        // token de la API. La protegen el token del QR (128 bits), su límite por IP y el de LimitesFilter.
+        if (path.startsWith("/entregas/confirmar/") && "POST".equals(request.getMethod())) {
+            return true;
+        }
         return !(path.startsWith("/ai") || ESCRITURAS.contains(request.getMethod()));
     }
 

@@ -5,6 +5,7 @@ import * as L from 'leaflet';
 import { Api, apiError } from '../../core/api';
 import { millones, pesos } from '../../core/pesos';
 import { Cupo } from '../cupo/cupo.service';
+import { Conteo, verConteo } from '../../core/conteo';
 
 /** Una fila del 3W: quién hace qué, cuánto y cuándo. `fuente` dice si es un contrato o una entrega reportada. */
 export interface Actividad3W {
@@ -13,7 +14,8 @@ export interface Actividad3W {
   fuente: 'asignacion' | 'entrega';
   que: string;
   item: string;
-  cantidad: number;
+  /** En las entregas, con k-anonimato: de 1 a 4 llega «<5» (o «≥5» si se oculta para proteger otra). */
+  cantidad: Conteo;
   unidad: string | null;
   valor: number | null;
   registros: number;
@@ -44,7 +46,8 @@ export interface Municipio3W {
   actores: string[];
   valor: number;
   asignaciones: number;
-  entregas: number;
+  /** Con k-anonimato: de 1 a 4 llega «<5». */
+  entregas: Conteo;
   desde: string | null;
   hasta: string | null;
   actividades: Actividad3W[];
@@ -127,7 +130,7 @@ const COLOR_DUPLICADA = '#c0392b';
                   <td>{{ f.a.quien }}<small>{{ f.a.tipoActor }}</small></td>
                   <td>{{ f.a.fuente === 'entrega' ? 'Entrega de ' + f.a.que : f.a.item }}
                     <small>{{ f.a.fuente === 'entrega' ? 'Reportada por el actor' : 'Rubro ' + f.a.que }}{{ f.a.enRevision ? ' · ' + f.a.enRevision + ' en revisión' : '' }}</small></td>
-                  <td class="num">{{ numero(f.a.cantidad) }} {{ f.a.unidad ?? '' }}
+                  <td class="num">{{ verConteo(f.a.cantidad) }} {{ f.a.unidad ?? '' }}
                     @if (f.a.valor !== null) { <small [attr.title]="pesos(f.a.valor)">{{ millones(f.a.valor) }}</small> }</td>
                   <td>{{ rango(f.a.desde, f.a.hasta) }}</td>
                 </tr>
@@ -166,6 +169,7 @@ export class TresWCapa implements OnDestroy {
   readonly color = COLOR;
   readonly colorDuplicada = COLOR_DUPLICADA;
   readonly numero = (n: number): string => NUMERO.format(n);
+  readonly verConteo = verConteo;
   readonly fecha = (dia: string): string => FECHA.format(new Date(dia));
 
   readonly filtroDesde = signal('');
@@ -249,7 +253,7 @@ export class TresWCapa implements OnDestroy {
       ['strong', m.departamento ? `${m.municipio}, ${m.departamento}` : m.municipio],
       ['span', `${m.actores.length} ${m.actores.length === 1 ? 'actor' : 'actores'}: ${m.actores.join(', ')}`],
       ...m.actividades.slice(0, 6).map((a): [string, string] => ['span',
-        `${a.quien}: ${a.fuente === 'entrega' ? `${NUMERO.format(a.cantidad)} entregas de ${a.que}` : `${a.item} (${millones(a.valor ?? 0)})`}`]),
+        `${a.quien}: ${a.fuente === 'entrega' ? `${verConteo(a.cantidad)} entregas de ${a.que}` : `${a.item} (${millones(a.valor ?? 0)})`}`]),
       ...(m.actividades.length > 6 ? [['span', `y ${m.actividades.length - 6} más`] as [string, string]] : []),
       ...(m.duplicadas.length ? [['span', `${m.duplicadas.length} compra(s) duplicada(s) entre actores`] as [string, string]] : []),
     ];

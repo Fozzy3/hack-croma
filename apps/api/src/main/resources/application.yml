@@ -107,6 +107,9 @@ modules:
     enabled: ${MODULE_VEEDURIA:true}
   beneficiarios:
     enabled: ${MODULE_BENEFICIARIOS:true}
+  # Radar ciudadano: QR por orden de entrega y alerta entrega_fantasma (docs/radar-ciudadano.md).
+  radar:
+    enabled: ${MODULE_RADAR:true}
   # «Ataca el sistema» (/demo/ataques): cinco fraudes en un simulacro que se revierte; no toca datos reales.
   demo:
     enabled: ${MODULE_DEMO:true}
@@ -196,6 +199,17 @@ veeduria:
   token: ${VEEDURIA_TOKEN:}
   secreto: ${VEEDURIA_SECRETO:}
   limite-por-hora: ${VEEDURIA_LIMITE_HORA:5}
+
+# ─── Radar ciudadano contra entregas fantasma (docs/radar-ciudadano.md) ─────
+# El token del QR y el HMAC de quien responde usan la llave de la veeduría (VEEDURIA_SECRETO o VEEDURIA_TOKEN).
+# Con `umbral` personas distintas diciendo «no llegó» sobre una entrega con recibido: alerta entrega_fantasma y F10.
+radar:
+  umbral: ${RADAR_UMBRAL:3}
+  web-url: ${RADAR_WEB_URL:http://localhost:4200}     # dónde vive la página /confirmar/{token}
+  telegram-bot: ${TELEGRAM_BOT_USUARIO:}               # @usuario del bot, para el enlace t.me/<bot>?start=<token>
+  limite-por-hora: ${RADAR_LIMITE_HORA:10}             # respuestas por persona por hora
+  limite-qr-por-hora: ${RADAR_LIMITE_QR_HORA:200}      # respuestas por QR por hora
+  limite-ip-por-minuto: ${RADAR_LIMITE_IP_MINUTO:30}   # lecturas y respuestas por IP (la web)
 
 # ─── Módulo IA ──────────────────────────────────────────────────────────────
 ai:
