@@ -52,6 +52,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/contrafactual/contrafactual-page').then((m) => m.ContrafactualPage),
   },
   {
+    path: 'observacion',
+    title: 'Observación SECOP',
+    loadComponent: () => import('./features/observacion/observacion-page').then((m) => m.ObservacionPage),
+  },
+  {
     path: 'llamada',
     title: 'Llamada al beneficiario',
     loadComponent: () => import('./features/llamada/llamada-page').then((m) => m.LlamadaPage),

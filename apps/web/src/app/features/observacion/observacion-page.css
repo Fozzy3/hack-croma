@@ -1,0 +1,18 @@
+.modos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.modo { padding: .75rem 1rem; border-radius: 6px; border: 1px solid var(--line); }
+.modo p { margin: 0 0 .4rem; }
+.modo--obs { border-left: 4px solid var(--espera); }
+.modo--ctl { border-left: 4px solid var(--ink, currentColor); }
+.insignia { display: inline-block; font-size: var(--t-small); font-weight: 600; letter-spacing: .02em; }
+.card-head .insignia { padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--line); }
+.reglas { margin: .4rem 0 0; padding-left: 1.1rem; }
+.reglas li + li { margin-top: .15rem; }
+
+.filtro { margin-bottom: 1rem; }
+.filtro__campos { flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
+.filtro__campos .campos { flex: 0 1 20rem; }
+.filtro .ayuda { margin: .6rem 0 0 !important; }
+
+@media (max-width: 800px) {
+  .modos { grid-template-columns: minmax(0, 1fr); }
+}

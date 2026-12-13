@@ -75,5 +75,6 @@ Las vistas muestran **hechos**, no acusaciones: una señal no afirma que haya fr
 | `GET /analisis/precios?item=&unidad=` | Precio de referencia y umbral de sobreprecio |
 | `GET /precios/ajustado?item=&unidad=&municipio=&precio=` | Banda ajustada por el factor geográfico del municipio (módulo cupo; sin warehouse acepta `base=`) |
 | `GET /analisis/contrafactual?corte=AAAA-MM-DD` | Máquina del tiempo: contratos del sismo en SECOP II que los controles de la plataforma habrían retenido para revisión, por causa, con lo ya pagado. Se guarda una hora por fecha de corte. Pantalla `/contrafactual` |
+| `GET /analisis/observacion?departamento=&limit=` | Modo observación SECOP: posible fraccionamiento (3 o más contratos de mínima o menor cuantía, misma entidad, proveedor y clase UNSPSC, en un mes, desde el sismo) y concentración (HHI por entidad en el año, de `v_concentracion_proveedor`, y por municipio desde el sismo). No bloquea nada: son señales para revisar. Se guarda una hora por departamento y límite. Pantalla `/observacion` |
 
 Si el warehouse no está configurado o no responde, responde 503. Un id o NIT mal formado da 400, y uno que no está da 404.
