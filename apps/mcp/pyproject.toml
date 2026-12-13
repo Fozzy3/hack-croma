@@ -1,0 +1,16 @@
+[project]
+name = "hack-croma-libro-abierto-mcp"
+version = "0.1.0"
+description = "Servidor MCP de solo lectura sobre la API pública de Hack Croma"
+requires-python = ">=3.11"
+dependencies = ["mcp==2.3.0"]
+
+[project.scripts]
+libro-abierto-mcp = "libro_abierto.servidor:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["libro_abierto"]

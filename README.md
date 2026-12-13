@@ -48,3 +48,7 @@ make test   # pruebas del back
 Swagger: http://localhost:8080/swagger-ui.html
 
 Para la lectura de PDF y las explicaciones hace falta `DEEPINFRA_API_KEY` en el `.env` (ver `env.example`). Lo demás funciona sin ella.
+
+## Para agentes
+
+Las lecturas públicas (solo GET) se describen en [`/llms.txt`](apps/web/public/llms.txt) y en [`/openapi-publico.json`](apps/web/public/openapi-publico.json); Caddy los sirve sin sesión en el dominio de la API. Para Claude Desktop o Claude Code hay un servidor MCP de solo lectura en [apps/mcp](apps/mcp/README.md).
