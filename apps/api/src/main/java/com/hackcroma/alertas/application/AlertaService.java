@@ -4,6 +4,7 @@ import com.hackcroma.alertas.domain.Alerta;
 import com.hackcroma.alertas.domain.MotivoResolucion;
 import com.hackcroma.alertas.domain.PrecisionRegla;
 import com.hackcroma.cupo.application.CupoService;
+import com.hackcroma.shared.ListaBlanca;
 import com.hackcroma.shared.Movimientos;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -93,7 +94,8 @@ public class AlertaService {
         movimientos.bloquear();
         String razon = Movimientos.texto(justificacion, "la justificación");
         Alerta alerta = listarUna(id);
-        String sobre = alerta.proveedorId() != null ? "proveedor" : alerta.asignacionId() != null ? "asignacion" : "factura";
+        String sobre = ListaBlanca.de(alerta.proveedorId() != null ? "proveedor" : alerta.asignacionId() != null ? "asignacion" : "factura",
+                "proveedor", "asignacion", "factura");
         long entidad = alerta.proveedorId() != null ? alerta.proveedorId()
                 : alerta.asignacionId() != null ? alerta.asignacionId() : alerta.facturaId();
 

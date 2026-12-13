@@ -13,6 +13,7 @@ import com.hackcroma.cupo.domain.ReglaIncumplida;
 import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.reputacion.application.ReputacionService;
+import com.hackcroma.shared.ListaBlanca;
 import com.hackcroma.shared.Movimientos;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -489,14 +490,14 @@ public class CupoService {
 
     /** La base ya impide el nombre idéntico; aquí también «agua» y «Agua». */
     private void exigirLibre(String tabla, String nombre) {
-        if (jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + tabla + " WHERE lower(nombre) = lower(?))", Boolean.class,
+        if (jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + ListaBlanca.de(tabla, "actor", "rubro") + " WHERE lower(nombre) = lower(?))", Boolean.class,
                 texto(nombre, "el nombre"))) {
             throw new IllegalArgumentException("ya existe un " + tabla + " con ese nombre");
         }
     }
 
     private void exigirExiste(String tabla, long id) {
-        if (!jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + tabla + " WHERE id = ?)", Boolean.class, id)) {
+        if (!jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + ListaBlanca.de(tabla, "actor", "rubro") + " WHERE id = ?)", Boolean.class, id)) {
             throw new IllegalArgumentException("no existe el " + tabla + " " + id);
         }
     }
