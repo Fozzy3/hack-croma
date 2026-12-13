@@ -47,6 +47,8 @@ public enum CodigoError {
     PAGO_CON_PENDIENTES(409, "F5: la factura tiene pendientes"),
     FACTURA_NO_EXISTE(409, "F6: la DIAN no tiene una factura con ese CUFE (simulado)"),
     FACTURA_ANULADA(409, "F7: la factura está anulada en la DIAN (simulado)"),
+    FACTURA_ENDOSADA(409, "F8: la factura está endosada en RADIAN (evento 037); el pago le corresponde a otro"),
+    FACTURA_CON_RECLAMO(409, "F9: la factura tiene un reclamo en RADIAN (evento 031)"),
     ENTREGA_FANTASMA(409, "F10: la comunidad reporta que la entrega no llegó; los pagos del proveedor esperan al supervisor"),
     REGLA_INCUMPLIDA(409, "Otra regla impide la operación"),
     SOLO_EN_DEMO(409, "La operación inventa datos y esta instancia sirve datos reales (MODO_DATOS=real)");
