@@ -217,8 +217,11 @@ public class AnalisisService {
         return out;
     }
 
-    /** Sincronizado: si llegan varios a la vez, uno consulta y los demás esperan su resultado. */
-    private synchronized List<Map<String, Object>> contratosSismo() {
+    /**
+     * Sincronizado: si llegan varios a la vez, uno consulta y los demás esperan su resultado. Lo usa también la
+     * máquina del tiempo (ContrafactualService), así los dos comparten la misma lectura de 8 segundos.
+     */
+    public synchronized List<Map<String, Object>> contratosSismo() {
         if (sismo == null || sismoLeido.isBefore(Instant.now().minus(Duration.ofHours(1)))) {
             sismo = db.list("SELECT * FROM mart.v_contratos_sismo ORDER BY valor DESC NULLS LAST, id_contrato", Map.of());
             sismoLeido = Instant.now();

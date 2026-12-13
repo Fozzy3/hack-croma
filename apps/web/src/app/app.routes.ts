@@ -47,6 +47,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/beneficiarios/entregas-page').then((m) => m.EntregasPage),
   },
   {
+    path: 'contrafactual',
+    title: 'Máquina del tiempo del sismo',
+    loadComponent: () => import('./features/contrafactual/contrafactual-page').then((m) => m.ContrafactualPage),
+  },
+  {
     path: 'llamada',
     title: 'Llamada al beneficiario',
     loadComponent: () => import('./features/llamada/llamada-page').then((m) => m.LlamadaPage),

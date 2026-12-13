@@ -1,0 +1,168 @@
+<header class="page-head">
+  <div class="grow">
+    <h1>Máquina del tiempo del sismo</h1>
+    <p class="lead">¿Qué habría pasado si esta plataforma hubiera existido el 10 de agosto? Corremos sus controles sobre
+      los contratos reales de SECOP II firmados por el sismo y contamos cuáles habrían quedado retenidos para revisión
+      antes del primer pago. Retener no es acusar: una persona revisa y decide.</p>
+  </div>
+</header>
+
+<form class="card corte" (submit)="cargar($event)" aria-labelledby="t-corte">
+  <h2 id="t-corte">Fecha de corte</h2>
+  <div class="row corte__campos">
+    <div class="campos">
+      <label>
+        Con lo que se sabía hasta el
+        <input type="date" [min]="desde" [max]="hasta" [value]="corte()"
+               (change)="elegir($any($event.target).value)" />
+      </label>
+    </div>
+    <button [disabled]="cargando()">{{ cargando() ? 'Calculando…' : 'Calcular' }}</button>
+  </div>
+  <p class="ayuda small muted">Entran los contratos firmados hasta esa fecha, con las facturas y pagos que había hasta
+    ese día. La primera consulta tarda unos segundos.</p>
+</form>
+
+<div role="alert">
+  @if (error(); as mensaje) {
+    <p class="notice bad">{{ mensaje }} Este cálculo necesita el data warehouse conectado.</p>
+  }
+</div>
+
+<div role="status" aria-live="polite">
+  @if (cargando() && !datos()) {
+    <p class="empty">Corriendo los controles sobre los contratos del sismo…</p>
+  }
+</div>
+
+@if (datos(); as d) {
+  <section class="card" aria-labelledby="t-cifras">
+    <h2 id="t-cifras">Del {{ d.desde }} al {{ d.corte }}</h2>
+    <dl class="strip cifras">
+      <div>
+        <dt>Contratos retenidos para revisión</dt>
+        <dd class="principal">{{ d.retenidos.contratos.toLocaleString('es-CO') }}</dd>
+        <dd class="small muted">de {{ d.universo.contratos.toLocaleString('es-CO') }} contratos
+          ({{ fraccion(d.retenidos.fraccion_contratos) }})</dd>
+      </div>
+      <div>
+        <dt>Monto retenido</dt>
+        <dd class="principal" [attr.title]="pesos(d.retenidos.valor)">{{ millones(d.retenidos.valor) }}</dd>
+        <dd class="small muted">{{ fraccion(d.retenidos.fraccion_valor) }} de {{ millones(d.universo.valor) }}</dd>
+      </div>
+      <div>
+        <dt>Ya pagado en la realidad</dt>
+        <dd [attr.title]="pesos(d.retenidos.pagado)">{{ millones(d.retenidos.pagado) }}</dd>
+        <dd class="small muted">en {{ d.retenidos.contratos_con_pagos }} contratos; habría esperado la revisión.
+          Facturado: {{ millones(d.retenidos.facturado) }}</dd>
+      </div>
+      <div>
+        <dt>Con dos causas o más</dt>
+        <dd>{{ d.retenidos.con_dos_o_mas_causas.contratos.toLocaleString('es-CO') }}</dd>
+        <dd class="small muted">{{ millones(d.retenidos.con_dos_o_mas_causas.valor) }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="t-causas">
+    <div class="card-head"><h2 id="t-causas">Por qué se habrían retenido</h2></div>
+    <p class="small muted">Un contrato puede tener varias causas, así que las barras suman más que el total. La barra es el
+      monto; la cifra de la derecha, los contratos.</p>
+    <ul class="plain causas">
+      @for (c of causas(); track c.causa) {
+        <li>
+          <div class="causa__linea">
+            <h3>{{ c.nombre }}</h3>
+            <p><strong>{{ c.contratos.toLocaleString('es-CO') }}</strong> contratos ·
+              <span [attr.title]="pesos(c.valor)">{{ millones(c.valor) }}</span></p>
+          </div>
+          <div class="barra" aria-hidden="true">
+            <span class="tope" style="width: 100%"></span>
+            <span class="uso" [style.width.%]="ancho(c.valor, maximo())"></span>
+          </div>
+          <p class="small muted">Control de la plataforma: {{ c.control }}. Etapa: {{ c.etapa }}.
+            Ya pagado: {{ millones(c.pagado) }}. Solo por esta causa: {{ c.solo_esta_causa }}.</p>
+          <p class="small muted">{{ c.criterio }}</p>
+        </li>
+      }
+    </ul>
+    @if (d.por_numero_de_causas.length) {
+      <p class="small">Contratos por número de causas:
+        @for (n of d.por_numero_de_causas; track n.causas; let ultimo = $last) {
+          {{ n.causas }} {{ n.causas === 1 ? 'causa' : 'causas' }}: {{ n.contratos }} ({{ millones(n.valor) }}){{ ultimo ? '.' : ';' }}
+        }
+      </p>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="t-top">
+    <div class="card-head"><h2 id="t-top">Los 20 de mayor valor que habrían quedado retenidos</h2></div>
+    @if (d.contratos.length) {
+      <div class="tabla-marco">
+        <table>
+          <caption class="sr-only">Contratos reales de SECOP II que habrían quedado retenidos para revisión, por valor</caption>
+          <thead>
+            <tr>
+              <th scope="col">Contrato</th>
+              <th scope="col">Entidad</th>
+              <th scope="col">Municipio</th>
+              <th scope="col" class="num">Valor</th>
+              <th scope="col" class="num">Ya pagado</th>
+              <th scope="col">Causas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of d.contratos; track c.id_contrato) {
+              <tr>
+                <td class="mono">
+                  @if (enlace(c.url); as url) {
+                    <a [href]="url" target="_blank" rel="noopener noreferrer">{{ c.id_contrato }}<span class="sr-only"> (abre SECOP en otra pestaña)</span></a>
+                  } @else {
+                    {{ c.id_contrato }}
+                  }
+                  <small>Firmado el {{ c.fecha_firma ?? 'sin fecha' }}</small>
+                </td>
+                <td>{{ c.entidad ?? 'Sin dato' }}</td>
+                <td>{{ c.municipio ?? 'Sin municipio' }}<small>{{ c.departamento }}</small></td>
+                <td class="num" [attr.title]="pesos(c.valor)">{{ millones(c.valor) }}</td>
+                <td class="num">{{ c.pagado > 0 ? millones(c.pagado) : '—' }}</td>
+                <td class="motivos">
+                  <ul class="plain etiquetas">
+                    @for (k of c.causas; track k) {
+                      <li>{{ nombres().get(k) ?? k }}</li>
+                    }
+                  </ul>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Son contratos reales y ninguno está calificado como irregular: con la plataforma habrían
+        quedado retenidos para revisión, y una persona habría decidido si se pagaban.</p>
+    } @else {
+      <p class="empty">Ningún contrato habría quedado retenido hasta esta fecha.</p>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="t-metodo">
+    <h2 id="t-metodo">Cómo se calculó</h2>
+    <p class="small">{{ d.metodologia }}</p>
+    <h3 class="sub-titulo">Lo que no se pudo aplicar</h3>
+    <ul class="small">
+      @for (n of d.no_aplicadas; track n.regla) {
+        <li><strong>{{ n.regla }}.</strong> {{ n.motivo }}</li>
+      }
+    </ul>
+    <p class="small muted">Fuente: datos abiertos de SECOP II, RUES y Tienda Virtual (datos.gov.co), en el data warehouse.
+      @if (d.fuentes?.length) {
+        Corte de las tablas:
+        @for (f of d.fuentes; track f.tabla; let ultimo = $last) {
+          {{ f.tabla }} {{ f.fecha_corte }}{{ ultimo ? '.' : ',' }}
+        }
+      } @else {
+        El warehouse no reporta la fecha de corte de cada tabla; la descarga es del 12 de diciembre de 2026.
+      }
+      Calculado: {{ d.calculado_en }}.</p>
+  </section>
+}
