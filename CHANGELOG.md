@@ -2,6 +2,12 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## 0.4.1 · 2026-12-13
+
+- `GET /ocds`: contratos y pagos en OCDS 1.1, el estándar de contratación abierta ([viabilidad](docs/viabilidad.md)).
+- En el celular, la entrada abierta del menú queda a la vista y las tablas de proveedores y facturas se apilan.
+- Las reglas del contador de alertas salen con su nombre.
+
 ## 0.4.0 · 2026-12-13
 
 - Portada pública nueva: cuenta un pago de la demo que se frena, deja probar las reglas y muestra la arquitectura. Baja de 1.583 a 125 KB en el celular ([decisión](docs/decision-landing.md)).
