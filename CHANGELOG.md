@@ -6,6 +6,7 @@ Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus
 
 - Una sola portada: abre con La Gioconda de Juan Felipe y sigue con el recorrido del pago. Termina la prueba A/B y se retira la cookie `kupo_ab` ([decisión](docs/decision-landing.md#prueba-ab-y-portada-final)).
 - «Ponlo a prueba» reemplaza a «Qué puedes hacer»: cinco fraudes, una empresa, un pago alterado, el presupuesto, el mapa y las rutas para reclamar, todos con respuesta.
+- En una pantalla horizontal cada sección de la portada cabe completa. El diagrama de arquitectura se recorre pieza por pieza, primero con datos reales y luego con la demo, y se puede pausar.
 - La documentación abre en [kupo.lumak.co/docs](https://kupo.lumak.co/docs/) y la guía visual en [/sistema](https://kupo.lumak.co/sistema/); la portada las reúne en «Todo está documentado».
 - Sin tarjeta gráfica, el humo de la portada y de `/ingresar` se detiene y queda la pintura quieta.
 

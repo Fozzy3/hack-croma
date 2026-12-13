@@ -10,7 +10,7 @@ const documentos = [
 ];
 const pigmentos = [['Ultramar', '--m-dato'], ['Lapislázuli', '--p-lapis-chiaro'], ['Papel', '--m-paper'], ['Ocre', '--p-ocra'], ['Bermellón', '--p-cinabro']];
 ---
-<section class="documentos tramo" id="documentacion" aria-labelledby="docs-t">
+<section class="documentos tramo pantalla" id="documentacion" aria-labelledby="docs-t">
   <div class="wrap">
     <div class="cabeza">
       <h2 class="titular" id="docs-t">Todo está documentado</h2>
@@ -30,7 +30,6 @@ const pigmentos = [['Ultramar', '--m-dato'], ['Lapislázuli', '--p-lapis-chiaro'
 </section>
 
 <style>
-  .documentos { padding-top: 0; }
   .cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; }
   .cabeza .enlace { display: inline-block; padding-block: 10px; }
   .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(20px, 3vw, 40px); }
@@ -59,5 +58,6 @@ const pigmentos = [['Ultramar', '--m-dato'], ['Lapislázuli', '--p-lapis-chiaro'
     .pigmentos i { padding: 6px; font-size: 11px; }
     li a { grid-template-columns: minmax(0, 1fr); align-content: center; }
   }
+  @media (min-width: 1081px) { .wrap { display: grid; grid-template-rows: auto 1fr; } .cuerpo { margin-top: 16px; } li a { padding-block: 8px; } .letras { padding-block: 12px; } }
   @media (prefers-reduced-motion: reduce) { .pigmentos i { transition: none; } }
 </style>

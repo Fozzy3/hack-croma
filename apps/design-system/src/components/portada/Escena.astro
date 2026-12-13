@@ -15,7 +15,7 @@ const pasos = [
   { nombre: 'Pago', dato: 'Detenido', frena: 'queda algo por resolver', estado: 'quieto' },
 ];
 ---
-<section class="escena su-nero tramo" id="como" aria-labelledby="como-t" data-escena>
+<section class="escena su-nero tramo pantalla" id="como" aria-labelledby="como-t" data-escena>
   <div class="wrap escena__cabeza">
     <h2 class="titular" id="como-t">Los papeles estaban en orden. <em class="s">La ayuda no llegó.</em></h2>
     <p class="entrada">Un contrato de la demo: 80 botiquines para Armenia, paso a paso.</p>
@@ -106,6 +106,21 @@ const pasos = [
     .veredicto { grid-row: 1; grid-column: 1 / -1; justify-self: center; margin-bottom: -4px; }
     .manos { margin-top: 4px; }
     .escena__pie { display: grid; justify-items: start; gap: 16px; margin-top: 24px; }
+  }
+
+  @media (min-width: 1081px) {
+    .escena { grid-template-rows: auto auto minmax(190px, 1fr) auto; padding-block: 28px 24px; }
+    .escena__cabeza { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .camino { margin-top: 20px; }
+    .marca-paso { margin-bottom: 8px; }
+    .regla { font-size: 13px; }
+    .manos { display: grid; grid-template-rows: minmax(0, 1fr); margin-top: 4px; }
+    .manos > * { grid-area: 1 / 1; }
+    .manos__cuadro { height: 100%; }
+    .manos__cuenta { align-self: end; margin-top: 0; }
+    .cuenta b { font-size: clamp(80px, 15svh, 150px); }
+    .cuenta span { max-width: none; }
+    .escena__pie { align-items: center; margin-top: 16px; }
   }
 
   /* Con JS y movimiento, la escena empieza antes de que corra la plata. Los textos siempre se leen. */

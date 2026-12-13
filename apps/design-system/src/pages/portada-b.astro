@@ -97,7 +97,8 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     <main id="contenido">
       <Gioconda demo={DEMO} />
 
-      <section class="problema tramo" id="problema" aria-labelledby="problema-t">
+      <div class="pantalla doble">
+      <section class="problema" id="problema" aria-labelledby="problema-t">
         <div class="wrap">
           <h2 class="titular" id="problema-t">Cuando preguntan, la plata ya salió.</h2>
           <p class="cifra">$17.579 <span>millones</span></p>
@@ -118,12 +119,14 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
           </dl>
         </div>
       </section>
+      </div>
 
       <Escena demo={DEMO} />
       <Acciones demo={DEMO} />
       <Arquitectura />
       <Documentos />
 
+      <div class="pantalla final">
       <section class="cierre su-nero" id="probar" aria-labelledby="cierre-t">
         <picture>
           <source type="image/avif" srcset={`${ciudad820.src} 820w, ${ciudad1880.src} 1880w`} sizes="100vw" />
@@ -136,14 +139,12 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
             <a class="btn" href={DEMO}>Probar KUPO</a>
           </div>
           <p class="equipo">
-            Lo hicieron <a href="https://juferoga.pro" rel="noopener">Juan Felipe Rodríguez</a> (<a href="https://github.com/Juferoga" rel="noopener" aria-label="GitHub de Juan Felipe Rodríguez">GitHub</a>) y
+            Lo hicieron <a href="https://juferoga.pro" rel="noopener">Juan Felipe Rodríguez</a> (<a href="https://github.com/Juferoga" rel="noopener" aria-label="GitHub de Juan Felipe Rodríguez">GitHub</a>) y{' '}
             <a href="https://carlosmora.page" rel="noopener">Carlos Mora</a> (<a href="https://github.com/Fozzy3" rel="noopener" aria-label="GitHub de Carlos Mora">GitHub</a>), equipo KUPO de Lumak, en el GovTech Hackathon 2026, para el <a href={RETO} rel="noopener">reto Reconstrucción</a>.
             Licencia GPL 2 o posterior. <a href={REPO} rel="noopener">Mira el código en GitHub</a>.
           </p>
         </div>
       </section>
-    </main>
-
     <footer class="pie su-nero">
       <div class="wrap pie__in">
         <p>Una alerta señala un riesgo; no afirma que haya fraude. KUPO no reemplaza a SECOP ni a SIIF, ni es control fiscal.</p>
@@ -154,6 +155,8 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
         <p>Hecho en el Claustro de la Universidad del Rosario, Bogotá. Datos abiertos de datos.gov.co. Obras de dominio público: {pinturas.map((o, i) => <>{i > 0 && ', '}<a href={o.fuente} rel="noopener">{o.titulo}</a></>)}.</p>
       </div>
     </footer>
+      </div>
+    </main>
   </body>
 </html>
 
@@ -193,6 +196,7 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
     .quien dl div { grid-template-columns: 1fr; gap: 4px; }
   }
 
+  .doble { padding-block: clamp(36px, 5vw, 72px); }
   .cierre { position: relative; }
   .cierre img { width: 100%; height: clamp(140px, 25vw, 480px); object-fit: cover; }
   .cierre picture { position: relative; display: block; }
@@ -211,6 +215,26 @@ const pinturas = [obra('gioconda'), obra('sistina'), obra('citta-ideale')];
   .pie p { max-width: 96ch; }
   .pie nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .pie nav a { padding-block: 6px; color: var(--m-ink-text); }
+
+  @media (min-width: 1081px) {
+    .doble { align-content: space-evenly; gap: 20px; padding-block: 24px; }
+    .problema, .quien { padding: 0; }
+    .cifra { margin-block: 20px 16px; font-size: clamp(84px, min(13.6vw, 23svh), 206px); }
+    .quien dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 16px; }
+    .quien dl div { grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; }
+    .quien dt { font-size: 30px; }
+    .quien dd { font-size: 17px; }
+    .final { display: grid; grid-template-rows: 1fr auto; padding: 0; background: var(--m-ink); }
+    .cierre { display: grid; grid-template-rows: minmax(150px, 1fr) auto; }
+    .cierre picture { min-height: 0; }
+    .cierre img { position: absolute; inset: 0; height: 100%; }
+    .cierre__in { padding-block: 12px 20px; }
+    .cierre .titular { font-size: clamp(38px, min(6vw, 8.5svh), 80px); }
+    .cierre__in > div { gap: 10px; }
+    .pie { padding-bottom: 16px; font-size: 13px; }
+    .pie__in { gap: 4px; }
+    .pie p { max-width: none; }
+  }
 </style>
 
 <script>

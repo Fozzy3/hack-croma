@@ -145,9 +145,36 @@ export function cadena(): void {
   }));
 }
 
-/** El diagrama se recorre una vez, al verse. Quieto se entiende igual. */
+/** Una petición recorre el diagrama: apenas llega a una pieza, sale hacia la siguiente. Primero la real, luego la demo. */
 export function plano(): void {
-  const p = $('[data-plano]')!;
-  if (innerWidth <= 760) $<HTMLDetailsElement>('[data-ficha]')!.open = false;
-  if (!quieto) alVer(p, '0px 0px -40% 0px').then(() => p.classList.add('corre'));
+  if (quieto) return;   // el diagrama completo y los pasos ya se leen sin animación
+  const p = $('[data-plano]')!, boton = $<HTMLButtonElement>('[data-pausa]')!;
+  const pasos = [...$('[data-pasos]')!.children], piezas = [...p.querySelectorAll<HTMLElement>('[data-hop]')];
+  const rutas = ['r', 'd'].map((v) => ['entrada', 'h0', 'proxy', 'h1', 'puerta', `${v}1`, `${v}2`, `${v}3`, `${v}4`, 'registro']
+    .map((hop) => piezas.find((x) => x.dataset.hop === hop)!));
+  let visible = false, pausado = false, andando = false, vez = 0;
+  const correr = async () => {
+    if (andando) return;
+    andando = true;
+    for (; visible && !pausado; vez++) {
+      piezas.forEach((x) => x.classList.remove('vivo'));
+      await espera(60);
+      for (const pieza of rutas[vez % 2]) {
+        if (!visible || pausado) break;
+        pieza.classList.add('vivo');
+        const paso = pieza.dataset.paso;
+        if (paso) pasos.forEach((li, i) => li.classList.toggle('ahora', i === Number(paso)));
+        await espera(paso === '4' ? 1400 : paso ? 560 : 380);
+      }
+    }
+    andando = false;
+  };
+  p.classList.add('anima');
+  boton.hidden = false;
+  boton.addEventListener('click', () => {
+    pausado = !pausado;
+    boton.textContent = pausado ? 'Seguir' : 'Pausar';
+    void correr();
+  });
+  new IntersectionObserver((es) => { visible = es.at(-1)!.isIntersecting; void correr(); }, { threshold: 0.35 }).observe(p);
 }

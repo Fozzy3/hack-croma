@@ -65,7 +65,7 @@ const titulo = { recto: ['Ningún', 'peso', 'avanza'], cursiva: ['si', 'no', 'cu
     .palabra > span { transform: translateY(105%) rotate(4deg); transform-origin: 0 100%; animation: sube 1s cubic-bezier(0.2, 0.85, 0.15, 1) var(--d) forwards; }
     .intro { opacity: 0; transform: translateY(16px); animation: entra 0.8s cubic-bezier(0.2, 0.85, 0.15, 1) var(--d) forwards; }
     @supports (animation-timeline: scroll()) {
-      .apertura { height: 175svh; }
+      .apertura { height: 160svh; }
       .quieta { position: sticky; top: 0; height: 100svh; }
       .texto { animation: aparta linear both; animation-timeline: scroll(root); animation-range: 0 55svh; }
       .cuadro::after { animation: destapa linear both; animation-timeline: scroll(root); animation-range: 15svh 60svh; }
