@@ -25,6 +25,16 @@ Encargo para el agente que edita el video. Las tomas ya están grabadas: sobran,
 
 Si a las 11:45 no hay borrador completo, aplica el plan de emergencia de la sección 13.
 
+### Las tres versiones que se muestran
+
+| Versión | Qué es | Dónde |
+|---|---|---|
+| **1. Editable** | Primer armado completo: voz en orden, tomas elegidas y `montaje.json`. Sin color ni música | `redes/entregables/video-final/borradores/v1-editable.mp4` |
+| **2. Modificación** | Con los cambios pedidos, audio limpio, capturas, rótulos, subtítulos y música | `redes/entregables/video-final/borradores/v2-modificacion.mp4` |
+| **3. Final** | Aprobada y comprobada con la fase 9 | `redes/entregables/video-final/kupo-sigue-el-rastro.mp4` |
+
+Los borradores van en 720p y pesan menos de 25 MB. Cada versión se avisa en el issue del video con el commit y lo que cambió. Mejorar tomas con Gemini es opcional y va **después** de tener una versión final completa: sin cambiar caras, voces ni lo que la persona dijo, y con permiso de quien aparece.
+
 ## 2. Reglas que no se negocian
 
 1. **El guion no se cambia.** Las 18 frases del anexo A van literales: no se reescriben, no se resumen y no se les cortan palabras. Se pueden quitar silencios, respiraciones, muletillas y repeticiones.
@@ -34,7 +44,7 @@ Si a las 11:45 no hay borrador completo, aplica el plan de emergencia de la secc
 5. **No publiques.** Ni en LinkedIn, ni en X, ni en YouTube. Lo hace el equipo.
 6. **No subas las tomas crudas** a git ni a servicios externos: pueden traer personas, voces y ubicación GPS.
 7. **No toques otros archivos del repositorio.** Otra sesión está editando `apps/`. Trabaja solo en `redes/editables/video-final/` y `redes/entregables/video-final/`.
-8. **Commit y push solo si el equipo lo pide.** En español, formato conventional commits, sin atribución a IA, agregando únicamente tus carpetas. Nunca `git add -A` ni `--force`.
+8. **Haz commit y push de cada versión** para que la otra parte la vea. En español, formato conventional commits, sin atribución a IA, agregando únicamente tus carpetas. Nunca `git add -A` ni `--force`.
 9. **No hagas preguntas menores.** Decide lo más simple, anótalo en `INFORME.md` y sigue. Pregunta solo si falta una toma que no se puede reemplazar.
 
 ### Lo que el video no puede decir ni sugerir
@@ -64,7 +74,6 @@ Abre cada PNG antes de usarlo. Si trae un lema que no está en el guion, haz uno
 |---|---|
 | Guion definitivo completo | Anexo A de este documento |
 | Hoja con la que se grabó, por lugares | `redes/editables/rodaje/hoja-de-rodaje.pdf` |
-| Versión en pixel art, sirve para el ritmo, no para el texto | `docs/video/referencia-3/propuesta.mp4` |
 | Rótulos transparentes de 1920 × 1080 | `docs/video/rotulos/*.png` |
 | 22 capturas de la aplicación | `docs/video/pantallas/*.webp`. Son de ayer: revisa que coincidan con la aplicación de hoy |
 | Clips del Claustro, sin personas | `redes/editables/material/videos/1080p/` |
