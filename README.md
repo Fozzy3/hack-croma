@@ -188,6 +188,17 @@ El ciclo completo de la demo funciona sin claves. Para lo demás se agregan al `
 
 La API se documenta sola en http://localhost:8080/swagger-ui.html. Para trabajar en el back: [guía](apps/api/README.md) · [endpoints](docs/api.md) · [reglas y alertas](docs/reglas.md) · [modelo de datos](docs/modelo-datos.md).
 
+## Documentación
+
+Está en `docs/` y se compila con MkDocs Material (necesita Docker):
+
+```bash
+make docs-serve   # http://127.0.0.1:8000, recarga al guardar
+make docs-build   # genera site/ y falla con cualquier enlace roto
+```
+
+No se publica en GitHub Pages: con el repositorio privado, Pages exige un plan de pago. Los `.md` de `docs/` se leen igual en GitHub.
+
 ## Más
 
 [La llamada](docs/llamada.md) · [Cómo se paga hoy](docs/como-se-paga.md) · [Datos](docs/datos.md) · [Extensión sobre SECOP](apps/extension/README.md) · [Bot de Telegram](apps/telegram/README.md) · [Radar ciudadano](docs/radar-ciudadano.md) · [Quién hace qué y dónde](docs/tres-w.md) · [MCP para agentes](apps/mcp/README.md) · [Despliegue](despliegue/README.md)

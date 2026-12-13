@@ -12,6 +12,7 @@ exclude_docs: |
   /demo/
   /video/
   /guion-video.md
+  /guias/ciudadania.md
 watch:
   - docs/overrides
   - docs/hooks
@@ -131,28 +132,51 @@ markdown_extensions:
 
 nav:
   - Inicio: index.md
-  - Reglas de control:
-      - Reglas y alertas: reglas.md
-      - Requerimientos: requerimientos.md
-      - Reputación del proveedor: reputacion.md
-      - Decisiones del diferenciador: decisiones.md
+  - Visión general: vision-general.md
+  - Empezar: empezar.md
+  - Guía por rol:
+      - guias/index.md
+      - Coordinador: guias/coordinador.md
+      - Ordenador del gasto: guias/ordenador.md
+      - Supervisor: guias/supervisor.md
+      - Tesorero: guias/tesorero.md
   - Funciones:
+      - funciones/index.md
+      - Comprar: funciones/comprar.md
+      - Entregar: funciones/entregar.md
+      - Pagar: funciones/pagar.md
+      - Rendir cuentas: funciones/rendir-cuentas.md
+      - Poner a prueba: funciones/poner-a-prueba.md
       - La llamada: llamada.md
       - Cómo se paga hoy: como-se-paga.md
       - Asistente: asistente.md
       - Rendición en audio: rendicion.md
       - Colusión en el front: front-colusion.md
+  - Reglas de control:
+      - Reglas y alertas: reglas.md
+      - Cuando una regla bloquea: bloqueos.md
+      - Requerimientos: requerimientos.md
+      - Reputación del proveedor: reputacion.md
+      - Decisiones del diferenciador: decisiones.md
+  - Diseño:
+      - Arquitectura: arquitectura.md
       - Quién hace qué dónde: tres-w.md
   - API y datos:
       - Endpoints: api.md
       - Operación de la API: api-operacion.md
       - Modelo de datos: modelo-datos.md
       - Datos abiertos: datos.md
+      - Guía del back: desarrollo-api.md
   - Seguridad y marco legal:
+      - Seguridad: seguridad.md
       - Marco legal: legal.md
       - Entregas y datos personales: beneficiarios.md
       - Radar ciudadano: radar-ciudadano.md
       - Veeduría: veeduria.md
+  - Despliegue:
+      - Despliegue en una VM: despliegue.md
   - Pruebas y calidad:
+      - Pruebas: pruebas.md
       - Blindaje técnico: blindaje.md
       - Agente atacante: red-team.md
+  - Qué es simulado: simulado.md

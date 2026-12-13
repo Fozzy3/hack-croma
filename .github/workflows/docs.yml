@@ -1,0 +1,39 @@
+name: docs
+
+# Solo compila la documentación: con el repositorio privado no se publica (GitHub Pages pide un plan de pago).
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - Makefile
+      - apps/api/README.md
+      - despliegue/README.md
+      - .github/workflows/docs.yml
+  pull_request:
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - Makefile
+      - apps/api/README.md
+      - despliegue/README.md
+      - .github/workflows/docs.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar con --strict
+        run: make docs-build
