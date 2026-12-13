@@ -2,7 +2,7 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
-## Sin publicar
+## 0.4.8 · 2026-12-13
 
 - «Probar la demo» muestra los datos reales, sin cuenta y en solo lectura. Los datos de ejemplo y el tour quedan para el entorno local y el bot de Telegram.
 - «Sigue un contrato» se busca por objeto, municipio o proveedor, y cada opción muestra el valor.
