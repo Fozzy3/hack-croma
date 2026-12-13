@@ -49,7 +49,8 @@ public abstract class BaseDePrueba {
     @BeforeEach
     void escenario() {
         jdbc.execute("""
-                TRUNCATE llamada, alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries
+                TRUNCATE llamada, alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries,
+                    comparacion_colusion, croma_consulta
                 RESTART IDENTITY CASCADE""");
         jdbc.update("UPDATE emergencia SET fecha_corte = '2999-12-31', maximo_tardio = ?", 100 * M);
         // Día 3 de la emergencia: las pruebas que no son de fases corren en la fase 1, sin endurecer nada.
