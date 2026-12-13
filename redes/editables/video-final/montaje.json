@@ -3,19 +3,19 @@
   {
    "de": 0,
    "a": 4.5,
-   "archivo": "trabajo/proxy/20261213_094618.mp4",
+   "archivo": "crudo/20261213_094618.mp4",
    "entra": 0
   },
   {
    "de": 4.5,
    "a": 12,
-   "archivo": "trabajo/proxy/20261213_095910.mp4",
+   "archivo": "crudo/20261213_095910.mp4",
    "entra": 1.0
   },
   {
    "de": 12,
    "a": 18,
-   "archivo": "trabajo/proxy/20261213_100118.mp4",
+   "archivo": "crudo/20261213_100118.mp4",
    "entra": 2.0
   },
   {
@@ -26,24 +26,24 @@
   {
    "de": 21.5,
    "a": 25,
-   "archivo": "trabajo/proxy/20261213_095749.mp4",
+   "archivo": "crudo/20261213_095749.mp4",
    "entra": 2.0
   },
   {
    "de": 25,
-   "a": 30,
-   "archivo": "trabajo/proxy/20261213_095434.mp4",
+   "a": 28.4,
+   "archivo": "crudo/20261213_095434.mp4",
    "entra": 4.0
   },
   {
-   "de": 30,
+   "de": 28.4,
    "a": 34,
    "archivo": "insumos/capturas/03-inicio.png"
   },
   {
    "de": 34,
    "a": 36.5,
-   "archivo": "trabajo/proxy/20261213_095749.mp4",
+   "archivo": "crudo/20261213_095749.mp4",
    "entra": 4.5
   },
   {
@@ -74,7 +74,7 @@
   {
    "de": 49,
    "a": 51,
-   "archivo": "trabajo/proxy/20261213_100411.mp4",
+   "archivo": "crudo/20261213_100411.mp4",
    "entra": 2.0
   },
   {
@@ -110,13 +110,13 @@
   {
    "de": 66,
    "a": 69,
-   "archivo": "trabajo/proxy/20261213_100520.mp4",
+   "archivo": "crudo/20261213_100520.mp4",
    "entra": 0.0
   },
   {
    "de": 69,
    "a": 73,
-   "archivo": "trabajo/proxy/20261213_100520.mp4",
+   "archivo": "crudo/20261213_100520.mp4",
    "entra": 9.0
   },
   {
@@ -132,17 +132,17 @@
   {
    "de": 80.4,
    "a": 84.8,
-   "archivo": "../../../docs/video/pantallas/16-pago-frenado.webp"
+   "archivo": "trabajo/16-pago-frenado.png"
   },
   {
    "de": 84.8,
    "a": 86,
-   "archivo": "../../../docs/video/pantallas/17-decide-una-persona.webp"
+   "archivo": "trabajo/17-decide-una-persona.png"
   },
   {
    "de": 86,
    "a": 91,
-   "archivo": "trabajo/proxy/20261213_095526.mp4",
+   "archivo": "crudo/20261213_095526.mp4",
    "entra": 0.0
   },
   {
@@ -163,7 +163,7 @@
   {
    "de": 99,
    "a": 101.8,
-   "archivo": "trabajo/proxy/20261213_095910.mp4",
+   "archivo": "crudo/20261213_095910.mp4",
    "entra": 7.5
   },
   {
@@ -179,25 +179,25 @@
   {
    "de": 106,
    "a": 109.8,
-   "archivo": "trabajo/proxy/20261213_094818.mp4",
+   "archivo": "crudo/20261213_094818.mp4",
    "entra": 3.05
   },
   {
    "de": 109.8,
    "a": 113,
    "archivo": "insumos/conexiones-09.mp4",
-   "entra": 2.8
+   "entra": 2.73
   },
   {
    "de": 113,
    "a": 115.5,
-   "archivo": "trabajo/proxy/20261213_095026.mp4",
+   "archivo": "crudo/20261213_095026.mp4",
    "entra": 4.5
   },
   {
    "de": 115.5,
-   "a": 120,
-   "archivo": "trabajo/proxy/20261213_095026.mp4",
+   "a": 119.8,
+   "archivo": "crudo/20261213_095026.mp4",
    "color": "eq=brightness=-0.42:saturation=0.6",
    "entra": 7.0
   }
@@ -208,28 +208,44 @@
    "archivo": "trabajo/voz/01.wav"
   },
   {
+   "en": 11.35,
+   "archivo": "insumos/voz/02a-sismo.wav"
+  },
+  {
    "en": 17.6,
    "archivo": "trabajo/voz/02b.wav"
+  },
+  {
+   "en": 25.65,
+   "archivo": "insumos/voz/03-creamos-kupo.wav"
   },
   {
    "en": 34.2,
    "archivo": "trabajo/voz/04a.wav"
   },
   {
-   "en": 43.2,
+   "en": 43.8,
    "archivo": "trabajo/voz/04b.wav"
   },
   {
-   "en": 49.2,
+   "en": 49.55,
    "archivo": "trabajo/voz/05a.wav"
   },
   {
-   "en": 56.6,
+   "en": 56.48,
    "archivo": "trabajo/voz/05b.wav"
   },
   {
-   "en": 60.0,
+   "en": 59.48,
    "archivo": "trabajo/voz/05c.wav"
+  },
+  {
+   "en": 67,
+   "archivo": "insumos/voz/06-asistente.wav"
+  },
+  {
+   "en": 69.65,
+   "archivo": "insumos/voz/06-familia.wav"
   },
   {
    "en": 73.0,
@@ -238,6 +254,10 @@
   {
    "en": 80.9,
    "archivo": "trabajo/voz/06b.wav"
+  },
+  {
+   "en": 86,
+   "archivo": "insumos/voz/07a-ciudadania.wav"
   },
   {
    "en": 91.0,
@@ -273,12 +293,12 @@
    "png": "insumos/rotulos/aviso-secop.png"
   },
   {
-   "de": 30,
+   "de": 28.4,
    "a": 33.6,
    "png": "insumos/rotulos/logo.png"
   },
   {
-   "de": 30,
+   "de": 28.4,
    "a": 34,
    "png": "insumos/rotulos/aviso-ficticios.png"
   },
@@ -308,17 +328,17 @@
    "png": "insumos/rotulos/aviso-ficticios.png"
   },
   {
-   "de": 56.9,
-   "a": 60,
+   "de": 56.7,
+   "a": 59.5,
    "png": "insumos/rotulos/cifra-intentos.png"
   },
   {
-   "de": 60.2,
-   "a": 63.6,
+   "de": 59.6,
+   "a": 64,
    "png": "insumos/rotulos/cifra-en-juego.png"
   },
   {
-   "de": 63.6,
+   "de": 64,
    "a": 66,
    "png": "insumos/rotulos/cifra-girados.png"
   },
@@ -355,9 +375,14 @@
    "texto": "a quienes lo necesitan."
   },
   {
-   "de": 12.3,
-   "a": 17.8,
-   "texto": "FALTA VOZ: «Después del sismo… 1.215 contratos… 89 %»"
+   "de": 11.35,
+   "a": 14.35,
+   "texto": "Después del sismo se firmaron 1.215 contratos."
+  },
+  {
+   "de": 14.35,
+   "a": 17.46,
+   "texto": "El 89 % del valor se contrató sin concurso."
   },
   {
    "de": 17.75,
@@ -375,9 +400,19 @@
    "texto": "¿cómo seguimos su rastro?"
   },
   {
-   "de": 25.3,
-   "a": 33.6,
-   "texto": "FALTA VOZ: «Creamos KUPO para responder esa pregunta…»"
+   "de": 25.65,
+   "a": 28.25,
+   "texto": "Creamos KUPO para responder esa pregunta."
+  },
+  {
+   "de": 28.25,
+   "a": 30.5,
+   "texto": "Una plataforma que permite controlar los recursos"
+  },
+  {
+   "de": 30.5,
+   "a": 32.51,
+   "texto": "antes de contratar y antes de pagar."
   },
   {
    "de": 34.35,
@@ -400,58 +435,63 @@
    "texto": "KUPO lo bloquea."
   },
   {
-   "de": 43.35,
-   "a": 46.32,
+   "de": 43.95,
+   "a": 45.9,
    "texto": "¿Y si los recursos cambian?"
   },
   {
-   "de": 46.32,
-   "a": 48.21,
+   "de": 45.9,
+   "a": 47.43,
    "texto": "El presupuesto se actualiza."
   },
   {
-   "de": 49.35,
-   "a": 52.35,
+   "de": 49.7,
+   "a": 51.79,
    "texto": "Después vienen las pruebas."
   },
   {
-   "de": 52.35,
-   "a": 56.43,
+   "de": 51.79,
+   "a": 55.65,
    "texto": "Cinco formas de intentar desviar los recursos."
   },
   {
-   "de": 56.75,
-   "a": 59.67,
+   "de": 56.63,
+   "a": 58.66,
    "texto": "Cinco intentos detectados."
   },
   {
-   "de": 60.15,
-   "a": 63.67,
+   "de": 59.63,
+   "a": 64.2,
    "texto": "178 millones y medio en juego."
   },
   {
-   "de": 63.67,
-   "a": 65.51,
+   "de": 64.2,
+   "a": 65.73,
    "texto": "Cero pesos girados."
   },
   {
-   "de": 66.3,
-   "a": 72.6,
-   "texto": "FALTA VOZ: asistente «¿Usted recibió la ayuda?» y familia «No…»"
+   "de": 67,
+   "a": 68.86,
+   "texto": "¿Usted recibió la ayuda?"
+  },
+  {
+   "de": 69.65,
+   "a": 71.71,
+   "texto": "No. No me ha llegado nada."
   },
   {
    "de": 73.15,
-   "a": 75.71,
+   "a": 75.37,
    "texto": "Entonces aparece una contradicción."
   },
   {
-   "de": 75.71,
-   "a": 78.49,
+   "de": 75.37,
+   "a": 78.15,
    "texto": "Los documentos dicen que la entrega se hizo."
   },
   {
-   "de": 78.49,
-   "a": 80.45,
+   "de": 78.15,
+   "a": 80.42,
    "texto": "La familia dice que nunca recibió nada."
   },
   {
@@ -465,38 +505,43 @@
    "texto": "Una persona debe revisar y decidir."
   },
   {
-   "de": 86.3,
-   "a": 90.7,
-   "texto": "FALTA VOZ: «Pero la investigación no termina ahí…»"
+   "de": 86,
+   "a": 88.5,
+   "texto": "Pero la investigación no termina ahí."
+  },
+  {
+   "de": 88.5,
+   "a": 90.91,
+   "texto": "La ciudadanía también puede actuar."
   },
   {
    "de": 91.15,
-   "a": 93.29,
+   "a": 92.95,
    "texto": "KUPO explica las alternativas,"
   },
   {
-   "de": 93.29,
-   "a": 96.09,
+   "de": 92.95,
+   "a": 95.75,
    "texto": "prepara un borrador y permite hacer seguimiento."
   },
   {
-   "de": 96.09,
-   "a": 98.67,
+   "de": 95.75,
+   "a": 98.33,
    "texto": "La decisión siempre es de la persona."
   },
   {
    "de": 99.35,
-   "a": 102.25,
+   "a": 101.97,
    "texto": "Y si alguien intenta alterar la información,"
   },
   {
-   "de": 102.25,
-   "a": 103.53,
+   "de": 101.97,
+   "a": 103.25,
    "texto": "queda registrado."
   },
   {
-   "de": 103.53,
-   "a": 105.69,
+   "de": 103.25,
+   "a": 105.57,
    "texto": "Cada movimiento deja una huella."
   },
   {
@@ -511,7 +556,7 @@
   },
   {
    "de": 113.35,
-   "a": 116.39,
+   "a": 116.44,
    "texto": "Porque seguir el dinero no debería ser un misterio."
   }
  ]
