@@ -1,0 +1,82 @@
+---
+// Diseño común de las páginas legales: misma cabecera, navegación entre ellas y pie con la licencia.
+import '../styles/monolito.css';
+
+interface Props { titulo: string; descripcion: string; actual: string; vigente?: string }
+const { titulo, descripcion, actual, vigente = 'Vigente desde el 13 de diciembre de 2026.' } = Astro.props;
+const CORREO = 'lumak.colombia@lumak.co';
+const paginas = [
+  ['/privacidad', 'Datos personales'],
+  ['/terminos', 'Términos de uso'],
+  ['/cookies', 'Cookies'],
+  ['/accesibilidad', 'Accesibilidad'],
+  ['/seguridad', 'Seguridad'],
+];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo} · KUPO</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <header class="su-nero">
+      <div class="wrap barra">
+        <a href="/" class="marca" aria-label="KUPO, inicio">KUPO</a>
+        <nav class="legal-nav" aria-label="Páginas legales">
+          {paginas.map(([ruta, nombre]) => (
+            <a href={ruta} aria-current={ruta === actual ? 'page' : undefined}>{nombre}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="contenido" class="wrap texto">
+      <h1>{titulo}</h1>
+      <p class="vigente">{vigente}</p>
+      <slot />
+    </main>
+    <footer class="pie su-nero">
+      <div class="wrap pie__in">
+        <p>Dudas o reclamos: <a href={`mailto:${CORREO}`}>{CORREO}</a></p>
+        <p>KUPO es software libre, bajo la <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" rel="noopener">GPL versión 2 o posterior</a>. Obras de dominio público. Datos abiertos de datos.gov.co.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  .salto { position: absolute; left: -999px; }
+  .salto:focus { left: 12px; top: 12px; z-index: 5; padding: 8px 12px; background: var(--m-ink); color: var(--m-on-ink); }
+  .su-nero { background: var(--m-ink); color: var(--m-on-ink); }
+  .barra { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 28px; min-height: var(--m-bar); padding-block: 10px; }
+  .marca { text-decoration: none; font: 600 18px/1 var(--m-sans); letter-spacing: -0.02em; }
+  .legal-nav { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-left: auto; font-size: 14px; }
+  .legal-nav a { color: var(--m-ink-text); text-decoration: none; padding-block: 4px; border-bottom: 2px solid transparent; }
+  .legal-nav a:hover { color: var(--m-on-ink); }
+  .legal-nav a[aria-current='page'] { color: var(--m-on-ink); border-bottom-color: #8db4d9; }
+  .texto { padding-block: clamp(40px, 7vw, 88px); line-height: 1.6; }
+  .texto > * { max-width: 72ch; }
+  .texto h1 { font-size: clamp(36px, 5vw, 60px); margin-bottom: 16px; }
+  .texto h2 { font-size: 24px; margin: 48px 0 12px; }
+  .vigente { color: var(--m-muted); }
+  .texto p + p, .texto ul + p, .texto dl + p, .texto table + p { margin-top: 12px; }
+  .texto ul, .texto ol { padding-left: 20px; }
+  .texto p + ul, .texto p + ol { margin-top: 12px; }
+  .texto li + li { margin-top: 4px; }
+  .texto a { overflow-wrap: anywhere; }
+  .texto dl > div { display: grid; grid-template-columns: 16rem 1fr; gap: 4px 24px; padding-block: 14px; border-top: 1px solid var(--m-line); }
+  .texto dt { font-weight: 600; }
+  .texto table { width: 100%; max-width: 72ch; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+  .texto th { text-align: left; font: 500 12px/1.3 var(--m-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--m-muted); padding: 0 12px 10px 0; border-bottom: 1px solid var(--m-ink); }
+  .texto td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--m-line); vertical-align: top; }
+  .texto code { font: 500 13px/1 var(--m-mono); }
+  .pie { padding-block: 32px; }
+  .pie__in { display: grid; gap: 8px; font-size: 14px; color: var(--m-ink-text); }
+  .pie a { color: var(--m-on-ink); }
+  @media (max-width: 640px) { .texto dl > div { grid-template-columns: 1fr; } .legal-nav { margin-left: 0; } }
+</style>

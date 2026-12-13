@@ -191,3 +191,9 @@ La API se documenta sola en http://localhost:8080/swagger-ui.html. Para trabajar
 ## Más
 
 [La llamada](docs/llamada.md) · [Cómo se paga hoy](docs/como-se-paga.md) · [Datos](docs/datos.md) · [Extensión sobre SECOP](apps/extension/README.md) · [Bot de Telegram](apps/telegram/README.md) · [Radar ciudadano](docs/radar-ciudadano.md) · [Quién hace qué y dónde](docs/tres-w.md) · [MCP para agentes](apps/mcp/README.md) · [Despliegue](despliegue/README.md)
+
+## Seguridad y licencia
+
+Para reportar una vulnerabilidad, mira [SECURITY.md](SECURITY.md). Las conexiones con la plataforma usan TLS 1.3 con intercambio de llaves poscuántico (ML-KEM-768 híbrido con X25519).
+
+KUPO es software libre: puedes usarlo, estudiarlo, compartirlo y modificarlo bajo los términos de la [GNU General Public License, versión 2 o posterior](LICENSE) (`GPL-2.0-or-later`). Se distribuye sin ninguna garantía.

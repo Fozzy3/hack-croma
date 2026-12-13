@@ -1,0 +1,37 @@
+---
+// Cookies y almacenamiento del navegador. Todo es necesario: no hay analítica ni rastreadores.
+import Legal from '../layouts/Legal.astro';
+---
+<Legal titulo="Cookies" descripcion="Qué cookies y qué datos guarda KUPO en tu navegador, para qué y por cuánto tiempo." actual="/cookies">
+  <p>KUPO solo usa cookies y almacenamiento del navegador necesarios para funcionar. No usamos cookies de analítica, de publicidad ni de terceros que te sigan entre sitios, así que no hace falta pedirte permiso para ellas.</p>
+
+  <h2>Cookies</h2>
+  <table>
+    <thead><tr><th>Nombre</th><th>Para qué</th><th>Duración</th></tr></thead>
+    <tbody>
+      <tr><td><code>_hack_sesion</code></td><td>Mantener tu sesión de Google. Va cifrada y el navegador no la deja leer a ningún script.</td><td>8 horas</td></tr>
+      <tr><td><code>_hack_sesion_csrf</code></td><td>Proteger el inicio de sesión contra solicitudes falsificadas, mientras vuelves de Google.</td><td>Unos minutos</td></tr>
+      <tr><td><code>hack_demo</code></td><td>Recordar que entraste a la demo y no a los datos reales.</td><td>8 horas</td></tr>
+    </tbody>
+  </table>
+  <p>Todas viajan solo por HTTPS, no se mandan desde otros sitios (<code>SameSite=Lax</code>) y se borran al salir.</p>
+
+  <h2>Almacenamiento del navegador</h2>
+  <table>
+    <thead><tr><th>Dónde</th><th>Para qué</th><th>Cuánto dura</th></tr></thead>
+    <tbody>
+      <tr><td>Local</td><td>No volver a mostrarte el tutorial de primeros pasos.</td><td>Hasta que lo borres</td></tr>
+      <tr><td>Sesión</td><td>No ofrecerte el tour de la demo dos veces, y seguir tu conversación con el asistente mientras la pestaña esté abierta.</td><td>Hasta cerrar la pestaña</td></tr>
+      <tr><td>Local</td><td>En la portada de pruebas del sistema de diseño: el tema y el banner elegidos.</td><td>Hasta que lo borres</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Servicios que se cargan solo si los usas</h2>
+  <ul>
+    <li><strong>El mapa</strong> descarga sus mosaicos de OpenStreetMap, que recibe tu dirección IP.</li>
+    <li><strong>La voz</strong>, si la activas, conecta con ElevenLabs o con el servicio de voz de tu navegador.</li>
+  </ul>
+
+  <h2>Cómo borrarlas</h2>
+  <p>Al salir de KUPO se cierra la sesión y se borran las cookies de la demo. También puedes borrar las cookies y el almacenamiento de <code>kupo.lumak.co</code> desde la configuración de tu navegador; lo único que pierdes es la sesión y lo que recuerda la página. Más sobre tus datos en <a href="/privacidad">Datos personales</a>.</p>
+</Legal>

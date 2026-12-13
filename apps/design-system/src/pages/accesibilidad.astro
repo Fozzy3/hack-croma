@@ -1,0 +1,29 @@
+---
+// Declaración de accesibilidad. Referencia: Resolución 1519 de 2020 de MinTIC (anexo 1, WCAG 2.1 nivel AA).
+import Legal from '../layouts/Legal.astro';
+const CORREO = 'lumak.colombia@lumak.co';
+---
+<Legal titulo="Accesibilidad" descripcion="Qué hace KUPO para que cualquier persona pueda usarlo, qué limitaciones conocemos y cómo reportar una barrera." actual="/accesibilidad">
+  <p>Queremos que cualquier persona pueda usar KUPO, con o sin discapacidad, con el dispositivo y la tecnología de apoyo que prefiera. Nuestro objetivo es cumplir las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.1 en el nivel AA, que es lo que pide la <a href="https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm" rel="noopener">Resolución 1519 de 2020 de MinTIC</a> a los sitios del Estado, en desarrollo de la <a href="https://cancilleria.gov.co/normograma/compilacion/docs/ley_1618_2013.htm" rel="noopener">Ley 1618 de 2013</a>.</p>
+
+  <h2>Lo que hacemos</h2>
+  <ul>
+    <li>Se puede usar con teclado: enlace para saltar al contenido, foco visible, orden lógico y <kbd>Esc</kbd> para cerrar paneles y callar al asistente.</li>
+    <li>Los botones con solo icono tienen nombre para lectores de pantalla, la navegación marca la página actual y los avisos importantes se anuncian (regiones <code>aria-live</code>).</li>
+    <li>El texto y los controles buscan contraste AA, el color nunca es la única señal (los estados también se dicen con palabras) y la página funciona al ampliar el texto.</li>
+    <li>Con «reducir movimiento» activado en tu sistema, se apagan las animaciones y los fondos animados quedan quietos.</li>
+    <li>El asistente se puede usar por texto o por voz, y la llamada al beneficiario se puede contestar con botones en la pantalla.</li>
+    <li>Se adapta a celulares y pantallas pequeñas.</li>
+  </ul>
+
+  <h2>Limitaciones que conocemos</h2>
+  <ul>
+    <li>El mapa del geovisor es difícil de recorrer con lector de pantalla. La misma información está en la tabla que lo acompaña.</li>
+    <li>El reconocimiento de voz depende del navegador; en algunos no está disponible y se usa texto.</li>
+    <li>Las pinturas y los fondos animados son decorativos y no aportan información.</li>
+    <li>Todavía no tenemos una auditoría externa de accesibilidad. Esta declaración se basa en revisiones propias.</li>
+  </ul>
+
+  <h2>Si encuentras una barrera</h2>
+  <p>Escríbenos a <a href={`mailto:${CORREO}`}>{CORREO}</a> contando en qué página estabas, qué intentabas hacer y qué tecnología usas. Te respondemos en máximo 15 días hábiles y, mientras lo arreglamos, te ayudamos a obtener la información por otro medio.</p>
+</Legal>
