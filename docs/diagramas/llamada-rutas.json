@@ -1,11 +1,14 @@
 {
   "id": "diagrama-llamada-rutas",
-  "antetitulo": "Llamada y denuncia",
+  "antetitulo": "Llamada y caminos",
   "titulo": "Qué pasa cuando la familia contesta",
-  "subtitulo": "La llamada pide un hecho que se puede comparar, no un «sí».",
-  "alternativo": "Recorrido de la llamada al beneficiario, tal como está programada hoy. Cuando la factura tiene el recibido completo y ninguna alerta abierta, el supervisor lanza una ronda de cinco familias: cuatro respuestas simuladas y una en vivo. La ronda solo existe en la demo. Habla la voz del celular o, si está configurado, ElevenLabs. Se pregunta cuántas unidades llegaron y, si la factura lo trae, la marca o la presentación; nunca se dice lo esperado. Una regla compara la respuesta con la factura, con 10 % de tolerancia. Si cuadra, el veredicto es confirmado y el pago puede seguir. Si no cuadra, se abre una alerta, por beneficiario_no_recibio, entrega_incompleta, atributo_distinto, telefono_compartido o sin_respuesta, y el pago se frena. El supervisor la libera, y el pago puede seguir, o la confirma, y la factura queda rechazada. Si la familia dice que no recibió o recibió menos, se puede preparar un borrador de denuncia con los datos del caso y sin datos de la familia. KUPO nunca lo envía: la persona lo lleva a la Personería, la Contraloría, la Procuraduría o la Fiscalía.",
-  "fuentes": ["llamadas/application/LlamadaService.java", "llamadas/domain/Cotejo.java", "llamadas/infrastructure/web/LlamadaController.java", "llamadas/application/DenunciaService.java", "llamadas/domain/Denuncia.java", "facturas/application/FacturaService.java", "alertas/application/AlertaService.java", "reputacion/domain/Reputacion.java", "docs/llamada.md", "apps/web/src/app/features/llamada"],
+  "subtitulo": "Si la ayuda no llegó, el pago se frena y la familia sabe qué puede hacer.",
+  "alternativo": "Recorrido de la llamada al beneficiario, tal como está programada hoy. Cuando la factura tiene el recibido completo y ninguna alerta abierta, el supervisor lanza una ronda de cinco familias: cuatro respuestas simuladas y una en vivo. La ronda solo existe en la demo. Habla la voz del celular o, si está configurado, ElevenLabs. Se pregunta cuántas unidades llegaron y, si la factura lo trae, la marca o la presentación; nunca se dice lo esperado. Una regla compara la respuesta con la factura, con 10 % de tolerancia. Si cuadra, el veredicto es confirmado y el pago puede seguir. Si no cuadra, se abre una alerta, por beneficiario_no_recibio, entrega_incompleta, atributo_distinto, telefono_compartido o sin_respuesta, y el pago se frena. El supervisor la libera, y el pago puede seguir, o la confirma, y la factura queda rechazada. Si la familia dice que no recibió o que recibió menos, la conversación sigue con la voz del celular o con botones en la pantalla. Primero se le ofrece contarle qué puede hacer. Después se le pregunta si hay un riesgo urgente; si lo hay, lo primero es llamar al 123. Luego elige entre derecho de petición, veeduría ciudadana o acción de tutela: KUPO recomienda la petición, o la tutela si hay urgencia, pero nunca elige por ella. Si autoriza guardar lo que contó, se abre un caso con número y un borrador que solo ella ve. La persona lo lee, lo corrige, lo autoriza, lo firma y lo presenta; KUPO nunca lo presenta. Si dos veces seguidas no se le entiende, la voz calla y quedan los botones. Si pide hablar con una persona, queda el aviso para el supervisor y se le da el teléfono de la Defensoría del Pueblo. Aparte, se puede preparar un borrador de denuncia con los datos del caso y sin datos de la familia. KUPO nunca lo envía: la persona lo lleva a la Personería, la Contraloría, la Procuraduría o la Fiscalía.",
+  "fuentes": ["llamadas/application/LlamadaService.java", "llamadas/domain/Cotejo.java", "llamadas/infrastructure/web/LlamadaController.java", "llamadas/application/DenunciaService.java", "llamadas/domain/Denuncia.java", "facturas/application/FacturaService.java", "alertas/application/AlertaService.java", "reputacion/domain/Reputacion.java", "docs/llamada.md", "docs/ciudadania.md", "ciudadania/application/CiudadaniaService.java", "ciudadania/domain/Ruta.java", "apps/web/src/app/core/rutas.ts", "apps/web/src/app/features/ciudadania", "apps/web/src/app/features/llamada"],
   "margenes": [16, 44],
+  "capas": [
+    {"id": "capa-rutas", "nombre": "Si no recibió o recibió menos", "aire": 28}
+  ],
   "nodos": [
     {"id": "llamada-lista", "numero": 1, "tipo": "persona", "icono": "factura", "rotulo": "Supervisor", "nombre": "La factura está lista", "texto": "Recibido completo y ninguna alerta abierta."},
     {"id": "llamada-ronda", "numero": 2, "icono": "personas", "rotulo": "Solo en la demo", "nombre": "Ronda de cinco familias", "texto": "Cuatro respuestas son simuladas y una es en vivo, en el celular."},
@@ -18,7 +21,18 @@
      "reglas": [["Abre una alerta", "bloquea", [["beneficiario_no_recibio", "No llegó nada"], ["entrega_incompleta", "Llegó menos de lo facturado"], ["atributo_distinto", "Era otra marca o presentación"], ["telefono_compartido", "Un teléfono para tres familias o más"], ["sin_respuesta", "La ronda se cerró sin contestar"]]]]},
     {"id": "llamada-pago", "icono": "pago", "nombre": "El pago puede seguir", "texto": "Si no queda nada más pendiente."},
     {"id": "llamada-supervisor", "numero": 5, "tipo": "persona", "icono": "supervisor", "rotulo": "Pago frenado", "nombre": "Decide el supervisor", "texto": ["Libera: se cierra esa alerta.", "Confirma: la factura queda rechazada."]},
-    {"id": "llamada-denuncia", "numero": 6, "icono": "denuncia", "rotulo": "Si no recibió o recibió menos", "nombre": "Borrador de denuncia", "texto": ["Lleva los datos del caso y ninguno de la familia.", "Se edita, se copia o se descarga. KUPO nunca lo envía."],
+    {"id": "ruta-oferta", "numero": 6, "icono": "voz", "nombre": "¿Quiere que le cuente qué puede hacer?", "texto": "La voz del celular y los botones mueven la misma conversación. Con ElevenLabs sigue en los botones."},
+    {"id": "ruta-urgencia", "numero": 7, "icono": "alerta", "nombre": "¿Hay un riesgo urgente ahora?", "texto": "Para la vida, la salud, la comida o el techo.", "reglas": [["Si dice que sí", "bloquea", [["123", "Es lo primero que se le dice: llame si hay peligro"]]]]},
+    {"id": "ruta-elegir", "numero": 8, "tipo": "persona", "icono": "persona", "nombre": "La persona elige un camino", "texto": "KUPO recomienda uno. Nunca elige por ella."},
+    {"id": "ruta-peticion", "nombre": "Petición", "texto": "Pedirle una respuesta a la entidad. Es la recomendada."},
+    {"id": "ruta-veeduria", "nombre": "Veeduría", "texto": "Vigilar la entrega y el gasto entre varias personas."},
+    {"id": "ruta-tutela", "nombre": "Tutela", "texto": "Acudir a un juez. Se recomienda solo si hay urgencia."},
+    {"id": "ruta-consentir", "numero": 9, "icono": "candado", "nombre": "¿Autoriza guardar lo que contó?", "texto": "Sin un sí, no se abre el caso. Nunca se pide el nombre, el documento ni el teléfono."},
+    {"id": "ruta-caso", "numero": 10, "tipo": "sistema", "icono": "etiqueta", "nombre": "Caso con número y borrador", "texto": "Queda en la página de la persona. Solo ella lo ve."},
+    {"id": "ruta-presenta", "numero": 11, "tipo": "persona", "icono": "personas", "nombre": "La persona autoriza y presenta", "texto": ["Lee el borrador, lo corrige y lo autoriza. Esa versión queda sellada.", "Lo firma, lo lleva y anota la fecha. KUPO nunca lo presenta."]},
+    {"id": "ruta-silencio", "tipo": "nota", "nombre": "Dos veces sin entender", "texto": "La voz calla y quedan los botones en la pantalla."},
+    {"id": "ruta-persona", "tipo": "nota", "nombre": "«Hablar con una persona»", "texto": "Aviso al supervisor y el teléfono de la Defensoría."},
+    {"id": "llamada-denuncia", "numero": 12, "icono": "denuncia", "rotulo": "Ante un órgano de control", "nombre": "También: borrador de denuncia", "texto": ["Lleva los datos del caso y ninguno de la familia.", "Se edita, se copia o se descarga. KUPO nunca lo envía."],
      "reglas": [["A dónde llevarlo", "nota", [["", "Personería del municipio: primero"], ["", "Contraloría: posible daño fiscal"], ["", "Procuraduría: conducta de servidores públicos"], ["", "Fiscalía: si hubo un delito"]]]]}
   ],
   "cuerpo": [
@@ -29,7 +43,17 @@
     {"fila": ["llamada-cotejo"], "antes": 50},
     {"fila": ["llamada-confirmado", "llamada-no-cuadra"], "anchos": [5, 9], "antes": 50, "hueco": 46},
     {"fila": ["llamada-pago", "llamada-supervisor"], "anchos": [5, 9], "antes": 58, "hueco": 46},
-    {"fila": ["llamada-denuncia"], "antes": 58}
+    {"capa": "capa-rutas", "antes": 58, "cuerpo": [
+      {"fila": ["ruta-oferta"]},
+      {"fila": ["ruta-urgencia"], "antes": 50},
+      {"fila": ["ruta-elegir"], "antes": 50},
+      {"fila": ["ruta-peticion", "ruta-veeduria", "ruta-tutela"], "antes": 50, "hueco": 14},
+      {"fila": ["ruta-consentir"], "antes": 50},
+      {"fila": ["ruta-caso"], "antes": 50},
+      {"fila": ["ruta-presenta"], "antes": 50},
+      {"fila": ["ruta-silencio", "ruta-persona"], "antes": 28}
+    ]},
+    {"fila": ["llamada-denuncia"], "antes": 50}
   ],
   "aristas": [
     {"de": "llamada-lista", "a": "llamada-ronda"},
@@ -43,6 +67,17 @@
     {"de": "llamada-confirmado", "a": "llamada-pago", "tipo": "sigue"},
     {"de": "llamada-no-cuadra", "a": "llamada-supervisor", "tipo": "freno"},
     {"de": "llamada-supervisor", "a": "llamada-pago", "tipo": "sigue"},
+    {"de": "llamada-no-cuadra", "a": "capa-rutas", "carril": 698, "entra": 30},
+    {"de": "ruta-oferta", "a": "ruta-urgencia"},
+    {"de": "ruta-urgencia", "a": "ruta-elegir"},
+    {"de": "ruta-elegir", "a": "ruta-peticion"},
+    {"de": "ruta-elegir", "a": "ruta-veeduria"},
+    {"de": "ruta-elegir", "a": "ruta-tutela"},
+    {"de": "ruta-peticion", "a": "ruta-consentir"},
+    {"de": "ruta-veeduria", "a": "ruta-consentir"},
+    {"de": "ruta-tutela", "a": "ruta-consentir"},
+    {"de": "ruta-consentir", "a": "ruta-caso"},
+    {"de": "ruta-caso", "a": "ruta-presenta"},
     {"de": "llamada-no-cuadra", "a": "llamada-denuncia", "tipo": "apoyo", "carril": 698, "entra": 60}
   ],
   "leyenda": [["principal", "Recorrido de la llamada"], ["condicional", "Solo si está configurado"]]

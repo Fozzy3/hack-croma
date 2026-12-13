@@ -3,8 +3,8 @@
   "antetitulo": "Arquitectura",
   "titulo": "KUPO en producción",
   "subtitulo": "Una máquina virtual, dos API separadas y un registro que se puede comprobar.",
-  "alternativo": "Arquitectura de KUPO en producción, de arriba hacia abajo. Las personas entran por el navegador; la extensión de Chrome y los agentes MCP consultan la misma API. Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Ahí, un proxy de entrada termina el TLS y pasa la petición a Caddy, que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google la petición va a la API de datos reales; con «Probar la demo» va a la API de la demo. Las dos son la misma imagen con dos bases de PostgreSQL separadas: la real y la de datos ficticios. El bot de Telegram, si está configurado, usa las mismas API. Cada movimiento queda en el registro verificable, una cadena de huellas SHA-256 dentro de cada base. Está programado un sello de tiempo externo cada hora, aún sin comprobar en producción. Las API leen la bodega de datos abiertos y, si están configurados, consultan Croma, DeepInfra y ElevenLabs. El inicio de sesión usa Google y el mapa base viene de OpenStreetMap.",
-  "fuentes": ["despliegue/compose.yml", "despliegue/README.md", "despliegue/desplegar.sh", "apps/web/Caddyfile", "apps/web/Dockerfile", "docker/demo/reiniciar.sh", "docker/real/cargar.py", "docker/postgres/Dockerfile", "apps/api/src/main/resources/application.yml", "shared/Movimientos.java", "blockchain/application/SelloService.java", "shared/croma/ConCroma.java"],
+  "alternativo": "Arquitectura de KUPO en producción, de arriba hacia abajo. Las personas entran por el navegador; la extensión de Chrome y los agentes MCP consultan la misma API. Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Ahí, un proxy de entrada termina el TLS y pasa la petición a Caddy, que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google la petición va a la API de datos reales; con «Probar la demo» va a la API de la demo. Las dos son la misma imagen con dos bases de PostgreSQL separadas: la real y la de datos ficticios. El bot de Telegram, si está configurado, usa las mismas API. Cada movimiento queda en el registro verificable, una cadena de huellas SHA-256 dentro de cada base. Cada hora, si hubo cambios, DigiCert sella la huella de esa cadena con un sello de tiempo externo. Las API leen la bodega de datos abiertos y, si están configurados, consultan Croma, DeepInfra y ElevenLabs. El inicio de sesión usa Google y el mapa base viene de OpenStreetMap.",
+  "fuentes": ["despliegue/compose.yml", "despliegue/README.md", "despliegue/desplegar.sh", "apps/web/Caddyfile", "apps/web/Dockerfile", "docker/demo/reiniciar.sh", "docker/real/cargar.py", "docker/postgres/Dockerfile", "apps/api/src/main/resources/application.yml", "shared/Movimientos.java", "blockchain/application/SelloService.java", "blockchain/infrastructure/tsa/TsaHttp.java", "ciudadania/application/CiudadaniaService.java", "shared/croma/ConCroma.java"],
   "capas": [
     {"id": "capa-entradas", "nombre": "Quién entra", "descripcion": "Clientes que consultan o usan KUPO."},
     {"id": "capa-vm", "nombre": "Google Cloud · VM con Docker", "icono": "gcp", "color": "#2a62c9", "relleno": 26, "descripcion": "Todo KUPO corre en contenedores dentro de una sola máquina virtual."},
@@ -13,7 +13,7 @@
     {"id": "capa-condicional", "nombre": "Solo si está configurado", "relleno": 18, "texto": "Está programado. Se prende con una clave en la VM.", "descripcion": "Integraciones que dependen de claves del despliegue."}
   ],
   "nodos": [
-    {"id": "nodo-personas", "capa": "capa-entradas", "tipo": "persona", "icono": "personas", "rotulo": "Navegador", "nombre": "Entidades y ciudadanía", "texto": "Con cuenta de Google o con «Probar la demo».", "estado": "en producción", "descripcion": "Equipos públicos, veedores y ciudadanos que usan la web desde el navegador."},
+    {"id": "nodo-personas", "capa": "capa-entradas", "tipo": "persona", "icono": "personas", "rotulo": "Navegador", "nombre": "Entidades y ciudadanía", "texto": "Con cuenta de Google o con «Probar la demo».", "estado": "en producción", "descripcion": "Equipos públicos, veedores y ciudadanos que usan la web. Cada persona ve solo sus ayudas y sus casos."},
     {"id": "nodo-extension", "capa": "capa-entradas", "icono": "chrome", "nombre": "Extensión de Chrome", "texto": "Sobre SECOP II. Solo lee.", "estado": "se instala a mano", "descripcion": "Muestra el análisis de KUPO encima de una página de SECOP II. Usa la sesión abierta en la web."},
     {"id": "nodo-agentes", "capa": "capa-entradas", "icono": "mcp", "nombre": "Agentes de IA", "texto": "Por un servidor MCP. Solo leen.", "estado": "se instala a mano", "descripcion": "Un servidor MCP local, en el equipo de quien lo usa, que consulta rutas de lectura de la API."},
 
@@ -27,7 +27,7 @@
     {"id": "nodo-bd-demo", "capa": "capa-vm", "icono": "postgresql", "rotulo": "PostgreSQL", "nombre": "Base de la demo", "texto": "Datos ficticios. Vuelve a empezar cada 6 horas.", "estado": "en producción", "descripcion": "Otra base en el mismo servidor. Se restaura desde una plantilla; nada de aquí toca la base real."},
     {"id": "nodo-registro", "capa": "capa-vm", "tipo": "sistema", "icono": "cadena", "rotulo": "Dentro de cada base", "nombre": "Registro verificable", "texto": "Cada movimiento guarda la huella SHA-256 del anterior. Si alguien cambia uno, la cadena deja de cuadrar.", "estado": "en producción", "descripcion": "Cadena de huellas en la misma base y en la misma transacción que el movimiento. No es una red distribuida."},
 
-    {"id": "nodo-sello", "capa": "capa-externos", "tipo": "condicional", "icono": "sello", "rotulo": "Previsto", "nombre": "Sello de tiempo externo", "texto": "freeTSA firmaría la huella cada hora. Programado, sin comprobar en producción.", "estado": "previsto", "descripcion": "Sello RFC 3161 sobre la cabeza de la cadena. Solo sale una huella, ningún dato."},
+    {"id": "nodo-sello", "capa": "capa-externos", "icono": "sello", "nombre": "Sello de tiempo externo", "texto": "DigiCert firma la huella de la cadena cada hora, si hubo cambios.", "estado": "previsto", "descripcion": "Sello RFC 3161 sobre la cabeza de la cadena. Solo sale una huella, ningún dato."},
     {"id": "nodo-bodega", "capa": "capa-externos", "icono": "bodega", "nombre": "Datos abiertos", "texto": "SECOP, RUES y Tienda Virtual. Solo lectura.", "estado": "en producción", "descripcion": "Bodega propia en PostgreSQL con datos de datos.gov.co: contratos, facturas, proveedores y precios de referencia."},
     {"id": "nodo-google", "capa": "capa-externos", "icono": "google", "nombre": "Google", "texto": "Inicio de sesión.", "estado": "en producción", "descripcion": "Confirma quién entra, por medio de oauth2-proxy."},
     {"id": "nodo-mapa", "capa": "capa-externos", "icono": "mapa", "nombre": "OpenStreetMap", "texto": "El mapa base. Lo pide el navegador.", "estado": "en producción", "descripcion": "Las imágenes del mapa. El navegador las pide directo, sin pasar por la API."},
@@ -69,7 +69,7 @@
     {"de": "nodo-api-demo", "a": "nodo-bd-demo", "descripcion": "Lee y escribe su propia base."},
     {"de": "nodo-bd-real", "a": "nodo-registro", "descripcion": "Cada movimiento se sella en la misma transacción."},
     {"de": "nodo-bd-demo", "a": "nodo-registro", "descripcion": "La demo tiene su propia cadena."},
-    {"de": "nodo-registro", "a": "nodo-sello", "tipo": "apoyo", "ly": 62, "etiqueta": "solo sale una huella", "descripcion": "Previsto: la API envía la huella a la autoridad de sellado."},
+    {"de": "nodo-registro", "a": "nodo-sello", "tipo": "apoyo", "ly": 62, "etiqueta": "solo sale una huella", "descripcion": "La API envía la huella a DigiCert y guarda la respuesta firmada."},
     {"id": "arista-api-externos", "de": "capa-api", "a": "capa-externos", "tipo": "apoyo", "carril": 690, "sale": 150, "baja": true, "descripcion": "Las API consultan servicios externos por HTTPS."},
     {"de": "nodo-oauth", "a": "nodo-google", "dibujada": false, "descripcion": "Confirma la cuenta de quien entra."},
     {"de": "nodo-personas", "a": "nodo-mapa", "dibujada": false, "descripcion": "El navegador pide el mapa base."},
@@ -82,6 +82,6 @@
   "leyenda": [
     ["principal", "Recorrido de una petición"],
     ["apoyo", "Relación de apoyo"],
-    ["condicional", "Previsto, o solo si está configurado"]
+    ["condicional", "Solo si está configurado"]
   ]
 }
