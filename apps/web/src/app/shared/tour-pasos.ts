@@ -46,6 +46,13 @@ async function facturas(c: Contexto): Promise<Factura[]> {
 const seguida = async (c: Contexto) => (await facturas(c)).find((f) => f.id === c.factura);
 const enFactura = (c: Contexto) => (c.factura ? `[data-tour="factura-${c.factura}"]` : '[data-tour="facturas"]');
 
+/** Cuánto le toca a cada hogar, según las llamadas simuladas: la que suena no lo trae, para no sugerir la respuesta. */
+async function pista(c: Contexto, facturaId: number): Promise<string> {
+  await c.gasto.cargarLlamadas();
+  const n = c.gasto.llamadas().find((l) => l.facturaId === facturaId && l.cantidadEsperada != null)?.cantidadEsperada;
+  return n == null ? '' : ` Responde ${n} para que cuadre con la factura; con menos, el pago se frena.`;
+}
+
 /** Justificación reforzada: hoy la emergencia va en la fase 3 de la urgencia y sin ella la asignación iría a revisión (U4). */
 const JUSTIFICACION = 'Familias damnificadas por el sismo en Risaralda siguen sin techo ni agua potable; la Secretaría de '
   + 'Gestión del Riesgo reporta el daño en su censo y no hay otro proveedor disponible en la zona.';
@@ -262,12 +269,12 @@ export const PASOS: Paso[] = [
     hacer: async (c) => {
       const f = (await seguida(c)) ?? (await facturas(c)).find(soloLlamar);
       if (f && c.gasto.llamadas().some((l) => l.facturaId === f.id && l.respuesta === null)) {
-        return 'Ya está sonando: toca «Contestar aquí» en el aviso de arriba.';
+        return `Ya está sonando: toca «Contestar aquí» en el aviso de arriba.${await pista(c, f.id)}`;
       }
       if (!f || !soloLlamar(f)) return 'No hay facturas listas para llamar: confirma antes un recibido (paso anterior).';
       await c.gasto.enviar(`/facturas/${f.id}/llamadas`);
       c.factura = f.id;
-      return `Llamando por la factura ${f.numero}. Ya contestaron cuatro; falta una: toca «Contestar aquí» arriba.`;
+      return `Llamando por la factura ${f.numero}. Ya contestaron cuatro; falta una: toca «Contestar aquí» arriba.${await pista(c, f.id)}`;
     },
     listo: async (c) => {
       const f = await seguida(c);
