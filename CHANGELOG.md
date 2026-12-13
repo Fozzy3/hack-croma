@@ -2,6 +2,18 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada una publica sus imágenes firmadas: ver [despliegue](despliegue/README.md).
 
+## Sin publicar
+
+- La barra de la portada ya no repite «Ingresar».
+- Portada más limpia: el azul sale de «Para quién es» y del recorrido del pago. Queda blanco y gris, con rojo solo donde algo se frena.
+- «Todo lo que hace KUPO» reemplaza a «Ponlo a prueba»: 13 funciones en el orden del gasto, cada una con su pantalla real.
+- Nueva sección con *El hombre de Vitruvio*: extensión de Chrome, Telegram y agentes de IA por MCP. WhatsApp sale como «En camino».
+- «Cómo está hecho» empieza con las tres entradas, Google Cloud y las dos fuentes, ClickHouse y Croma; al abrir Google Cloud se ve la infraestructura.
+- Nueva sección «Aliados del hackathon», con sus logos.
+- El diagrama de «Cómo está hecho» lleva el logo de cada tecnología.
+- El estilo visual está detrás del humo, sobre *La escuela de Atenas*: se revela poco a poco al pasar por encima, o con un clic.
+- El cierre y el pie de la portada van centrados y con más espacio.
+
 ## 0.4.7 · 2026-12-13
 
 - «Probar KUPO» lleva al ingreso, donde se escoge entre Google (datos reales) y la demo.

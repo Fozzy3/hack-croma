@@ -38,13 +38,13 @@ src/styles/
 src/components/
   Galleria.astro  retícula de obras con detalle por GSAP Flip y parallax interno opcional
   Mecenati.astro  patrocinadores por niveles, logos monocromos y revelado sfumato rápido
-  portada/        secciones de la landing: apertura, escena del pago, acciones y arquitectura
+  portada/        secciones de la landing: apertura, escena del pago, acciones (funciones), conecta (canales), arquitectura y documentos
   moto.css        estados iniciales y View Transitions entre páginas
 src/scripts/
   moto.ts         Lenis + GSAP con atributos declarativos (se carga bajo demanda)
   tema.ts         cambio Notte / Carta
   affresco.ts     shader WebGL: velo de humo con domain warping (OGL)
-  humo.ts         velo de humo de la landing (WebGL sin librerías)
+  humo.ts         velo de humo de la landing (WebGL sin librerías); despejar() lo quita y detener() lo deja como va
   portada.ts      comportamiento de la landing
 src/data/
   obras.ts        catálogo de obras con punto focal y fuente

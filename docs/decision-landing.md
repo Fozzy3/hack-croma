@@ -51,7 +51,10 @@ Las versiones 0.4.1 a 0.4.4 repartieron dos portadas al azar: la A, de Juan Feli
 - **Arriba, la apertura de Juan Felipe:** el humo que reconstruye La Gioconda entera (`banner-gl.ts`). Al bajar, el texto se aparta y la pintura se queda sola un momento; es CSS, sin tocar el desplazamiento.
 - **Debajo, el contenido de la B:** el problema, para quién es, las manos que frenan un pago, las pruebas y la arquitectura.
 - **Más liviana:** la pintura pasa de 1.170 a 124 KB en escritorio y 39 KB en el celular. Sin tarjeta gráfica, el humo se detiene y queda el cuadro.
-- **«Ponlo a prueba»:** cada opción tiene botones y una respuesta. Las cifras de los cinco fraudes son las que devuelve la demo, y la huella de la auditoría se calcula en el navegador.
+- **«Todo lo que hace KUPO»:** 13 funciones a la vista, en el orden del gasto, y una pantalla real que cambia al escoger. Reemplaza a «Ponlo a prueba», que solo mostraba tres. Las capturas (`src/assets/pantallas/`) son de la demo; cada una dice si sus datos son de ejemplo o de SECOP.
+- **Infraestructura a pedido:** el diagrama muestra Google Cloud como una sola pieza y se abre con un clic. A la derecha van las dos fuentes con su logo: ClickHouse aloja la bodega de datos abiertos y por Croma se consultan en vivo la DIAN, el RUES y la Procuraduría (con clave).
+- **Aliados del hackathon:** logos oficiales sin cambios, agrupados por su papel según hack.usecroma.com. ClickHouse va solo en su recuadro por su política de marca; SIGOB va escrito porque no tenemos su logo.
+- **El hombre de Vitruvio:** cada mano o pie llega a un canal. Solo se muestra como disponible lo que existe en el repositorio.
 - **Una pantalla por sección:** en horizontal cada una cabe completa y alterna fondo claro y oscuro, para que se note dónde termina.
 
 `landing.astro` sigue en el repositorio, sin publicarse. `/portada-b` lleva a `/`.
