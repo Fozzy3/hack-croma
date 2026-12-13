@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 
 import { Api, apiError } from '../../core/api';
 import { Alerta, Llamada } from '../../core/gasto';
+import { DenunciaAsistida } from './denuncia-asistida';
 
 const VEREDICTOS: Record<string, string> = {
   confirmado: 'Cuadra con la factura',
@@ -30,6 +31,7 @@ interface Ronda {
  */
 @Component({
   selector: 'app-cotejo-panel',
+  imports: [DenunciaAsistida],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host { display: block; text-align: left; }
@@ -55,7 +57,11 @@ interface Ronda {
                 </td>
                 <td>{{ l.cantidadEsperada ?? '—' }}{{ l.atributoEsperado ? ' · ' + l.atributoTipo + ' ' + l.atributoEsperado : '' }}</td>
                 <td>{{ l.cantidadReportada ?? '—' }}{{ l.atributoReportado ? ' · ' + l.atributoReportado : '' }}</td>
-                <td [class.mal]="l.veredicto && l.veredicto !== 'confirmado'">{{ resultado(l) }}</td>
+                <td [class.mal]="l.veredicto && l.veredicto !== 'confirmado'">{{ resultado(l) }}
+                  @if (denunciable(l)) {
+                    <br><button type="button" class="link" (click)="denuncia.set(l.id)">Preparar denuncia</button>
+                  }
+                </td>
               </tr>
             }
           </tbody>
@@ -71,6 +77,7 @@ interface Ronda {
           }
         </ul>
       }
+      <app-denuncia-asistida [llamada]="denuncia()" />
       <button type="button" class="ghost" (click)="cargar()">Actualizar</button>
       @if (error(); as e) { <p class="notice bad small">{{ e }}</p> }
     </details>
@@ -82,6 +89,8 @@ export class CotejoPanel implements OnInit {
   readonly llamadas = signal<Llamada[]>([]);
   readonly compartidos = signal<Alerta[]>([]);
   readonly error = signal('');
+  /** La llamada cuya denuncia asistida se está viendo. */
+  readonly denuncia = signal<number | null>(null);
 
   /** Las tres rondas más recientes. */
   readonly rondas = computed<Ronda[]>(() => {
@@ -112,6 +121,12 @@ export class CotejoPanel implements OnInit {
     } catch (err) {
       this.error.set(apiError(err));
     }
+  }
+
+  /** No recibió o recibió menos: se ofrece la denuncia asistida. */
+  denunciable(l: Llamada): boolean {
+    return l.veredicto === 'no_recibio' || l.veredicto === 'entrega_incompleta'
+      || (!l.veredicto && (l.respuesta === 'no' || l.respuesta === 'incompleto'));
   }
 
   resultado(l: Llamada): string {

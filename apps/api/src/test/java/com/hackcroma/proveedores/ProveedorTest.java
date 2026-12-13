@@ -176,8 +176,9 @@ class ProveedorTest extends BaseDePrueba {
         Asignacion otra = comprar(ong, "pereira", "Bloques de agua");
         assertThat(otra.estado()).isEqualTo("revision");
         assertThat(abiertas()).singleElement().satisfies(a -> {
-            assertThat(a.tipo()).isEqualTo("posible_duplicidad_entre_actores");
-            assertThat(a.evidencia()).contains("Entidad de prueba", "Agua en bloque", "$ 10.000.000");
+            assertThat(a.tipo()).isEqualTo("compra_duplicada_actores");
+            assertThat(a.evidencia()).as("nombra a los dos actores").contains("Entidad de prueba", "Fundación", "Agua en bloque",
+                    "Bloques de agua", "$ 10.000.000", "asignación #");
         });
         assertThat(comprar(ong, "Pereira, Antioquia", "Agua en bloque").estado()).as("homónimo").isEqualTo("aceptada");
         assertThat(comprar(ong, "Armenia, Quindío", "Agua en bloque").estado()).as("otro municipio").isEqualTo("aceptada");

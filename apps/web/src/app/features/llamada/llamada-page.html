@@ -9,6 +9,7 @@
           <input name="nombre" value="Marta" required maxlength="40" autocomplete="off"></label>
         <button>Esperar llamada</button>
       </form>
+      <app-denuncia-asistida [llamada]="contestada()" />
       <app-cotejo-panel />
       <app-verificacion-panel />
     }

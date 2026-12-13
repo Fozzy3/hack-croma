@@ -3,6 +3,7 @@ package com.hackcroma.cupo.application;
 import com.hackcroma.colusion.application.ColusionService;
 import com.hackcroma.colusion.domain.Colusion;
 import com.hackcroma.cupo.domain.Asignacion;
+import com.hackcroma.cupo.domain.CompraDuplicada;
 import com.hackcroma.cupo.domain.Cuadre;
 import com.hackcroma.cupo.domain.Fase;
 import com.hackcroma.cupo.domain.PreciosReferencia;
@@ -12,7 +13,6 @@ import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.reputacion.application.ReputacionService;
 import com.hackcroma.shared.Movimientos;
-import com.hackcroma.shared.Parecido;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,6 +40,10 @@ public class CupoService {
     private final ObjectProvider<PreciosReferencia> precios;
     private final ColusionService colusiones;
     private final FasesUrgencia fases;
+
+    /** Días en que dos actores comprando lo mismo para el mismo municipio abren `compra_duplicada_actores`. */
+    @org.springframework.beans.factory.annotation.Value("${tres-w.ventana-dias:30}")
+    private int ventanaDuplicadas;
 
     /** P3. Por campo, para no tocar el constructor que otros cambian. */
     @org.springframework.beans.factory.annotation.Autowired
@@ -241,9 +245,9 @@ public class CupoService {
                     .formatted(ciiu, rubro.nombre(), rubro.ciiu()));
         }
         String municipio = texto(s.municipio(), "el municipio");
-        String repetida = compraDeOtroActor(s.actorId(), s.rubroId(), municipio, item);
+        String repetida = compraDeOtroActor(s.actorId(), rubro, municipio, item, valor);
         if (repetida != null) {
-            senales.put("posible_duplicidad_entre_actores", repetida);
+            senales.put(CompraDuplicada.TIPO, repetida);
         }
 
         // Colusión en rojo retiene el contrato para el revisor; en amarillo solo abre la alerta.
@@ -273,24 +277,23 @@ public class CupoService {
         return asignacion(id);
     }
 
-    /** Otro actor ya compró algo parecido para el mismo municipio en los últimos 30 días (umbrales propuestos). */
-    private String compraDeOtroActor(long actorId, long rubroId, String municipio, String item) {
+    /**
+     * Otro actor ya compró algo parecido para el mismo municipio dentro de la ventana (`tres-w.ventana-dias`,
+     * umbrales propuestos). La evidencia nombra a los dos actores, que son organizaciones.
+     */
+    private String compraDeOtroActor(long actorId, Rubro rubro, String municipio, String item, long valor) {
+        String actual = jdbc.queryForObject("SELECT nombre FROM actor WHERE id = ?", String.class, actorId);
         return jdbc.queryForList("""
-                SELECT a.item, a.municipio, a.valor, c.nombre, (a.creada_en AT TIME ZONE 'America/Bogota')::date AS dia
+                SELECT a.id, a.item, a.municipio, a.valor, c.nombre, (a.creada_en AT TIME ZONE 'America/Bogota')::date AS dia
                 FROM asignacion a JOIN actor c ON c.id = a.actor_id
-                WHERE a.rubro_id = ? AND a.actor_id <> ? AND a.estado IN ('aceptada', 'revision') AND a.creada_en > now() - interval '30 days'
-                ORDER BY a.id DESC""", rubroId, actorId).stream()
-                .filter(a -> mismoLugar((String) a.get("municipio"), municipio) && Parecido.items((String) a.get("item"), item) >= 0.5)
-                .findFirst().map(a -> "%s ya contrató «%s» para %s el %s, por %s.".formatted(a.get("nombre"), a.get("item"),
-                        a.get("municipio"), a.get("dia"), pesos((Long) a.get("valor")))).orElse(null);
-    }
-
-    /** «Pereira» y «Pereira, Risaralda» son el mismo sitio; Armenia de Quindío y la de Antioquia, no. */
-    private static boolean mismoLugar(String a, String b) {
-        String[] x = a.split(",", 2);
-        String[] y = b.split(",", 2);
-        return Parecido.limpiar(x[0]).equals(Parecido.limpiar(y[0]))
-                && (x.length < 2 || y.length < 2 || Parecido.limpiar(x[1]).equals(Parecido.limpiar(y[1])));
+                WHERE a.rubro_id = ? AND a.actor_id <> ? AND a.estado IN ('aceptada', 'revision')
+                  AND a.creada_en > now() - make_interval(days => ?)
+                ORDER BY a.id DESC""", rubro.id(), actorId, ventanaDuplicadas).stream()
+                .filter(a -> CompraDuplicada.mismoLugar((String) a.get("municipio"), municipio)
+                        && CompraDuplicada.parecidos((String) a.get("item"), item))
+                .findFirst().map(a -> CompraDuplicada.evidencia(actual, item, municipio, pesos(valor), (String) a.get("nombre"),
+                        (String) a.get("item"), (Long) a.get("id"), String.valueOf(a.get("dia")), pesos((Long) a.get("valor")),
+                        rubro.nombre(), ventanaDuplicadas)).orElse(null);
     }
 
     // ponytail: solo contratos sin facturas; liquidar el saldo de uno a medias cuando haga falta.

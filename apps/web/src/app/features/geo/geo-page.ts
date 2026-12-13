@@ -15,6 +15,7 @@ import { Veeduria, capaReportesCiudadanos } from '../veeduria/veeduria';
 import { CoberturaAyuda } from '../beneficiarios/cobertura-ayuda';
 import { RendicionMunicipio } from '../rendicion/rendicion-municipio';
 import { ProtegidoBanner } from '../alertas/protegido-banner';
+import { TresWCapa } from './tres-w';
 
 interface ContratoSecop {
   id_contrato: string;
@@ -44,7 +45,7 @@ const quieto = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').mat
 
 @Component({
   selector: 'app-geo-page',
-  imports: [Paginador, CoberturaAyuda, RendicionMunicipio, ProtegidoBanner],
+  imports: [Paginador, CoberturaAyuda, RendicionMunicipio, ProtegidoBanner, TresWCapa],
   templateUrl: './geo-page.html',
   styleUrl: './geo-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

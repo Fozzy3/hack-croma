@@ -117,6 +117,12 @@ modules:
 beneficiarios:
   ventana-dias: ${BENEFICIARIOS_VENTANA_DIAS:30}
 
+# ─── 3W: quién hace qué dónde (GET /geo/3w) ─────────────────────────────────
+# Dos actores distintos que contratan el mismo rubro y un ítem parecido para el mismo municipio a esta
+# distancia en días o menos abren la alerta compra_duplicada_actores (docs/tres-w.md). Umbral propuesto.
+tres-w:
+  ventana-dias: ${TRES_W_VENTANA_DIAS:30}
+
 # ─── Módulo análisis (R10/R11) ──────────────────────────────────────────────
 # Data warehouse de solo lectura con SECOP I/II, facturas, pagos con CUFE, RUES,
 # Tienda Virtual, SIIF y cooperación ya limpios (schemas core y mart, ver

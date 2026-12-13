@@ -79,6 +79,7 @@ public class ExpedienteService {
             Map.entry("multas_secop", "Multas en SECOP"),
             Map.entry("direccion_en_secop", "Dirección compartida en SECOP"),
             Map.entry("posible_duplicidad_entre_actores", "Otro actor ya compró lo mismo"),
+            Map.entry("compra_duplicada_actores", "Compra duplicada entre actores (3W)"),
             Map.entry("colusion_rojo", "Cotizaciones en rojo: posible acuerdo entre empresas"),
             Map.entry("colusion_amarillo", "Cotizaciones con una señal por revisar"),
             Map.entry("cobrada_en_secop", "Factura (CUFE) ya cobrada en SECOP"),

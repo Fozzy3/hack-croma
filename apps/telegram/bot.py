@@ -415,6 +415,26 @@ def _recibo(r):
         f"{vecinos}\n"
         f"Lo cruzamos con {contratos} {'contrato' if contratos == 1 else 'contratos'} de la emergencia en tu municipio.\n\n"
         "Es un reporte ciudadano, sin verificar: abre una revisión, no es una acusación. Guarda el número del ticket."
+        + _orientacion(r)
+    )
+
+
+# Denuncia asistida: a qué entidad acudir si la ayuda no llegó o llegó incompleta. Solo nombres y sitios
+# oficiales raíz; de la Personería no se inventa dirección. El bot orienta, no presenta nada por la persona.
+ORIENTA_TIPOS = ("no_llego", "incompleto", "cobro_indebido")
+
+
+def _orientacion(r):
+    if r.get("tipo") not in ORIENTA_TIPOS:
+        return ""
+    municipio = r.get("municipio") or "tu municipio"
+    return (
+        "\n\nSi quieres poner una queja formal:\n"
+        f"• Personería de {municipio}: recibe quejas ciudadanas y orienta la veeduría. Es el primer paso.\n"
+        "• Contraloría General de la República (www.contraloria.gov.co): si se pagó por ayuda que no llegó.\n"
+        "• Procuraduría General de la Nación (www.procuraduria.gov.co): si un servidor público certificó o pagó lo que no se entregó.\n"
+        "• Fiscalía General de la Nación (www.fiscalia.gov.co): si crees que hubo un delito, como cobrar por la ayuda.\n"
+        "Lleva el número del ticket. Nosotros no enviamos la queja por ti."
     )
 
 

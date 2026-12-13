@@ -28,6 +28,7 @@ const TIPOS: Record<string, string | undefined> = {
   multas_secop: 'Multas en SECOP',
   direccion_en_secop: 'Dirección compartida en SECOP',
   posible_duplicidad_entre_actores: 'Otro actor ya compró lo mismo',
+  compra_duplicada_actores: 'Compra duplicada entre actores (3W)',
   colusion_rojo: 'Cotizaciones en rojo: posible acuerdo entre empresas',
   colusion_amarillo: 'Cotizaciones con una señal por revisar',
   cobrada_en_secop: 'Ya cobrada en SECOP',

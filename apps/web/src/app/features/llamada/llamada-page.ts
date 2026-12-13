@@ -7,6 +7,7 @@ import { abrirTour } from '../../core/guia';
 import { yo } from '../../core/sesion';
 import { VerificacionPanel } from './verificacion-panel';
 import { CotejoPanel } from './cotejo-panel';
+import { DenunciaAsistida } from './denuncia-asistida';
 import { Dicho, Pregunta, VozDispositivo } from './voz-dispositivo';
 
 /** Sin lo esperado: el celular de quien contesta nunca sabe cuántos debían llegar. */
@@ -25,7 +26,7 @@ const ESPERA_VOZ = 8000;
  */
 @Component({
   selector: 'app-llamada-page',
-  imports: [VerificacionPanel, CotejoPanel],
+  imports: [VerificacionPanel, CotejoPanel, DenunciaAsistida],
   templateUrl: './llamada-page.html',
   styleUrl: './llamada-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +50,8 @@ export class LlamadaPage implements OnDestroy {
   readonly voz = signal<'no' | 'conectando' | 'escucha' | 'habla'>('no');
   readonly aviso = signal('');
   readonly guardando = signal(false);
+  /** La última llamada contestada aquí: si no llegó lo facturado, se ofrece la denuncia asistida. */
+  readonly contestada = signal<number | null>(null);
 
   private nombre = '';
   private respondida = false;
@@ -93,6 +96,7 @@ export class LlamadaPage implements OnDestroy {
     evento.preventDefault();
     this.nombre = String(new FormData(evento.currentTarget as HTMLFormElement).get('nombre')).trim();
     this.aviso.set('');
+    this.contestada.set(null);
     this.audio ??= new AudioContext();
     void this.audio.resume();
     void navigator.wakeLock?.request('screen').catch(() => undefined);
@@ -242,6 +246,7 @@ export class LlamadaPage implements OnDestroy {
     try {
       await this.api.post(`/llamadas/${this.llamada()?.id}/respuesta`, dicho);
       this.respondida = true;
+      this.contestada.set(this.llamada()?.id ?? null);
       return true;
     } catch (err) {
       this.aviso.set(`${apiError(err)}.`);

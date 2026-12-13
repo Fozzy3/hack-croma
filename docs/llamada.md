@@ -146,6 +146,21 @@ Huella de la lista: SHA-256 de una línea `id:total` por entrega, en orden. Huel
 
 ponytail: la semilla la pone el servidor, que la guarda hasta revelarla. Para no confiar ni en él, mezclarla con un faro público de azar (drand) publicado después del compromiso.
 
+## Denuncia asistida
+
+Si la familia dice que no recibió (`no_recibio`) o que recibió menos (`entrega_incompleta`), el teléfono de la demo (`/llamada`) y el panel «Respuestas frente a la factura» ofrecen **Preparar denuncia**. `GET /llamadas/{id}/denuncia` devuelve:
+
+- **A quién acudir**, con nombres oficiales y sitios raíz, sin rutas internas que cambien:
+  - Personería de <municipio>: primero. Recibe quejas ciudadanas y orienta la veeduría. No inventamos su dirección ni su URL.
+  - Contraloría General de la República (www.contraloria.gov.co): posible daño fiscal. Se marca como recomendada cuando la factura ya está pagada.
+  - Procuraduría General de la Nación (www.procuraduria.gov.co): conducta de servidores públicos.
+  - Fiscalía General de la Nación (www.fiscalia.gov.co): si hubo un delito.
+- **Un borrador en Markdown** con los datos del caso: municipio, entidad que contrató, proveedor, ítem, asignación, número y CUFE de la factura, cantidad facturada, lo que le correspondía a la familia y lo que reportó, alerta abierta, bloque de la cadena y su huella SHA-256.
+
+Sin datos de la familia: ni nombre, ni teléfono, ni su código en la lista de la entidad. Los campos de quien presenta quedan entre corchetes para que los llene ella, si quiere. El borrador se edita, se copia o se descarga en el navegador. **La plataforma nunca lo envía.** Con `aplica: false` (por ejemplo, `confirmado`) no hay borrador.
+
+En Telegram, el recibo de `/reportar` para «no llegó», «incompleto» o «cobro indebido» agrega la misma orientación.
+
 ## Límites
 
 - **La ronda de la demo es una simulación.** Las cuatro respuestas simuladas siguen; la llamada real necesita la lista de beneficiarios de la entidad, con permiso para llamarlos, y con lo que le tocaba a cada familia (aquí se reparte la factura por igual).

@@ -331,6 +331,15 @@ class Veeduria(Base):
         self.assertEqual(self.envios()[-1]["reply_markup"], {"remove_keyboard": True})
         self.assertEqual(self.preguntas(), [])  # nada de esto pasó por el asistente
 
+    def test_si_no_llego_orienta_a_que_entidad_acudir(self):
+        r = {"ticket": "VC-1", "tipo": "no_llego", "municipio": "Pereira", "departamento": "Risaralda", "vecinos": 1}
+        texto = bot._recibo(r)
+        self.assertIn("Personería de Pereira", texto)
+        for sitio in ("www.contraloria.gov.co", "www.procuraduria.gov.co", "www.fiscalia.gov.co"):
+            self.assertIn(sitio, texto)
+        self.assertIn("no enviamos la queja", texto)
+        self.assertNotIn("Personería", bot._recibo({**r, "tipo": "mala_calidad"}))
+
     def test_no_manda_el_id_del_chat_a_la_api(self):
         self.mandar(REAL, "/reportar no llegó nada")
         self.mandar(REAL, ubicacion=(4.8, -75.7))
