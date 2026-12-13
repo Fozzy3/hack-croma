@@ -303,7 +303,7 @@ class Diagrama:
         raya = "" if fk else ' stroke-dasharray="9 7"'
         s = f'<path class="linea" d="{camino}" fill="none" stroke="{color}" stroke-width="2.2"{raya}/>'
         if fk:
-            s += self.patas(p[0], p[1], "uno", color) + self.patas(p[-1], p[-2], a.get("muchos", "muchos"), color)
+            s += self.patas(p[0], p[1], a.get("desde", "uno"), color) + self.patas(p[-1], p[-2], a.get("muchos", "muchos"), color)
         else:
             (hx, hy), (kx, ky) = p[-1], p[-2]
             ux, uy = (hx - kx) / (max(abs(hx - kx), abs(hy - ky)) or 1), (hy - ky) / (max(abs(hx - kx), abs(hy - ky)) or 1)

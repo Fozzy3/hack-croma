@@ -3,7 +3,7 @@
   "antetitulo": "Despliegue",
   "titulo": "De un commit a producción",
   "subtitulo": "GitHub no guarda llaves de la nube, y si algo falla se vuelve a la versión anterior.",
-  "alternativo": "Camino de un commit a producción. Antes de confirmar, un gancho que se activa con make hooks busca secretos en el equipo de quien programa. En cada cambio, GitHub Actions corre dos flujos: ci prueba la API, la web, el bot, el servidor MCP y la extensión; seguridad busca secretos y vulnerabilidades en los flujos, las dependencias y la imagen de la API. Una persona pone una etiqueta de versión y eso arranca release: busca secretos otra vez, construye seis imágenes con su inventario de componentes, las publica en GitHub Packages y las firma con Cosign. Después despliegue entra a Google Cloud con una identidad temporal, lee la llave de acceso en Secret Manager, abre un túnel privado a la máquina virtual y corre desplegar.sh, que baja las imágenes, levanta los contenedores, espera a que estén sanos y vuelve a sembrar la demo. Por último consulta /health hasta veinte veces. Si responde UP, la versión queda en producción. Si no, vuelve a las imágenes y la configuración anteriores; las migraciones de la base no se deshacen.",
+  "alternativo": "Camino de un commit a producción. Antes de confirmar, un gancho que se activa con make hooks busca secretos en el equipo de quien programa. En cada cambio, GitHub Actions corre dos flujos: ci prueba la API, la web, el bot, el servidor MCP y la extensión; seguridad busca secretos y vulnerabilidades en los flujos, las dependencias y la imagen de la API. Una persona pone una etiqueta de versión, sin que se exija que ci ni seguridad estén en verde, y eso arranca release: busca secretos otra vez, construye seis imágenes con su inventario de componentes, las publica en GitHub Packages y las firma con Cosign. Después despliegue entra a Google Cloud con una identidad temporal, lee la llave de acceso en Secret Manager, abre un túnel privado a la máquina virtual y corre desplegar.sh, que baja las imágenes, levanta los contenedores, espera a que estén sanos y vuelve a sembrar la demo. Por último consulta /health hasta veinte veces. Si responde UP, la versión queda en producción. Si no, o si desplegar.sh falla, vuelve a las imágenes y la configuración anteriores; las migraciones de la base no se deshacen.",
   "fuentes": [".githooks/pre-commit", ".github/workflows/ci.yml", ".github/workflows/seguridad.yml", ".github/workflows/gitleaks.yml", ".github/workflows/release.yml", ".github/workflows/despliegue.yml", "despliegue/desplegar.sh", "despliegue/README.md"],
   "capas": [
     {"id": "capa-cambio", "nombre": "GitHub Actions · en cada cambio", "icono": "actions", "aire": 28},
@@ -14,7 +14,7 @@
     {"id": "paso-commit", "numero": 1, "tipo": "persona", "icono": "commit", "rotulo": "En el equipo de quien programa", "nombre": "Commit", "texto": "Si está activado, un gancho con gitleaks no deja confirmar un secreto."},
     {"id": "paso-ci", "numero": 2, "icono": "pruebas", "nombre": "ci", "texto": "Pruebas de la API, la web, el bot, el MCP y la extensión."},
     {"id": "paso-seguridad", "numero": 3, "icono": "escudo", "nombre": "seguridad", "texto": "Secretos, flujos, dependencias e imagen de la API."},
-    {"id": "paso-etiqueta", "numero": 4, "tipo": "persona", "icono": "etiqueta", "rotulo": "A mano", "nombre": "Etiqueta vX.Y.Z", "texto": "Una persona decide cuándo se publica."},
+    {"id": "paso-etiqueta", "numero": 4, "tipo": "persona", "icono": "etiqueta", "rotulo": "A mano", "nombre": "Etiqueta vX.Y.Z", "texto": "Una persona decide cuándo se publica. No exige que ci ni seguridad estén en verde."},
     {"id": "paso-imagenes", "numero": 5, "icono": "docker", "nombre": "Seis imágenes", "texto": ["api, web, db, demo, real y telegram.", "Antes se buscan secretos otra vez."]},
     {"id": "paso-registro-imagenes", "numero": 6, "icono": "github", "rotulo": "GitHub Packages", "nombre": "Almacén de imágenes", "texto": "Cada imagen queda con su inventario de componentes y firmada con Cosign."},
     {"id": "paso-identidad", "numero": 7, "icono": "gcp", "nombre": "Identidad temporal", "texto": "Workload Identity. La llave de la VM se lee de Secret Manager y se borra al final."},
@@ -22,7 +22,7 @@
     {"id": "paso-desplegar", "numero": 9, "tipo": "sistema", "icono": "servidor", "rotulo": "En la VM", "nombre": "desplegar.sh", "texto": ["Guarda la versión anterior y baja las imágenes.", "Levanta los contenedores y espera a que estén sanos.", "Vuelve a sembrar la demo desde cero."]},
     {"id": "paso-salud", "numero": 10, "icono": "salud", "nombre": "¿/health responde UP?", "texto": "Hasta veinte intentos."},
     {"id": "paso-listo", "tipo": "persona", "icono": "escudo", "nombre": "En producción", "texto": "La versión nueva ya atiende."},
-    {"id": "paso-volver", "icono": "volver", "nombre": "Vuelve atrás", "texto": "Imágenes y compose anteriores. Las migraciones no se deshacen."}
+    {"id": "paso-volver", "icono": "volver", "rotulo": "Si algo falla", "nombre": "Vuelve atrás", "texto": "Imágenes y compose anteriores. Las migraciones no se deshacen."}
   ],
   "cuerpo": [
     {"fila": ["paso-commit"]},
@@ -42,6 +42,7 @@
     {"de": "paso-identidad", "a": "paso-tunel"},
     {"de": "paso-tunel", "a": "paso-desplegar"},
     {"de": "paso-desplegar", "a": "paso-salud"},
+    {"de": "paso-desplegar", "a": "paso-volver", "tipo": "freno", "carril": 694, "baja": true},
     {"de": "paso-salud", "a": "paso-listo", "tipo": "sigue", "etiqueta": "sí", "ly": 62, "lado": "derecha"},
     {"de": "paso-salud", "a": "paso-volver", "tipo": "freno", "etiqueta": "no", "ly": 62, "lado": "derecha"}
   ],
