@@ -10,6 +10,8 @@ Cuando una familia contesta que la ayuda no llegó o llegó incompleta, KUPO no 
 | Veeduría ciudadana | Vigilar entre varias personas la entrega y el gasto | Cuando les pasó a varias familias (la API la recomienda con `colectivo=true`; la página todavía no lo pregunta) |
 | Acción de tutela | Pedirle a un juez que proteja un derecho fundamental | Solo con un riesgo urgente o con una petición vencida |
 
+[![Página de Ciudadanía en un celular: las tres rutas, con la recomendada para el caso, y el botón para pedir hablar con una persona](assets/capturas/demo-ciudadania.png){ width="300" }](assets/capturas/demo-ciudadania.png)
+
 La recomendación la calcula `Ruta.aconsejar`. La persona puede elegir otra. La tutela nunca es el primer paso automático.
 
 ## En la llamada
