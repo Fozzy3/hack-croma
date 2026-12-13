@@ -189,7 +189,7 @@ export const PASOS: Paso[] = [
       const abiertas = c.gasto.alertas().filter((a) => a.estado === 'abierta');
       const a: Alerta | undefined = abiertas.find((x) => x.asignacionId !== null) ?? abiertas[0];
       if (!a) return 'No hay alertas abiertas. Asigna un contrato sin precio de referencia (paso 3) y vuelve.';
-      await c.gasto.enviar(`/alertas/${a.id}/liberar`, { justificacion: 'Tour: precio comparado con tres cotizaciones' });
+      await c.gasto.enviar(`/alertas/${a.id}/liberar`, { motivo: 'justificado', justificacion: 'Tour: precio comparado con tres cotizaciones' });
       return `Liberada: ${a.sobre}. La justificación queda en la auditoría.`;
     },
   },

@@ -2,12 +2,13 @@ package com.hackcroma.ai.infrastructure.deepinfra;
 
 import com.hackcroma.ai.AiModule;
 import com.hackcroma.ai.domain.EmbeddingModel;
+import com.hackcroma.ai.domain.RedactorPii;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/** Adaptador de salida al modelo de embeddings de DeepInfra. */
+/** Adaptador de salida al modelo de embeddings de DeepInfra. Lo personal se tapa justo antes de enviar. */
 @Component
 @AiModule
 class DeepInfraEmbeddingModel implements EmbeddingModel {
@@ -29,7 +30,7 @@ class DeepInfraEmbeddingModel implements EmbeddingModel {
 
         Response respuesta = client.post()
                 .uri("/embeddings")
-                .body(new Request(props.embeddingModel(), texts, "float"))
+                .body(new Request(props.embeddingModel(), RedactorPii.redactarTodos(texts), "float"))
                 .retrieve()
                 .body(Response.class);
 

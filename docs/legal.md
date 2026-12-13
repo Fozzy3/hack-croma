@@ -44,6 +44,7 @@ Duda para el abogado: la Corte tumbó el inciso que extendía las adiciones sin 
 - Ser público no elimina las obligaciones: quien usa datos sin autorización previa igual debe cumplir la ley (art. 10).
 - Los bloques de la cadena no llevan datos personales, porque no se pueden borrar.
 - A ClickHouse Cloud, Croma y el modelo de IA no se envían datos personales: la ley limita transferirlos a otros países (art. 26).
+- Antes de cada llamada a DeepInfra, un filtro determinista tapa cédulas, teléfonos y correos (`[CEDULA]`, `[TEL]`, `[EMAIL]`) y deja NIT, valores y CUFE: [blindaje.md](blindaje.md#2-datos-personales-tapados-antes-de-la-ia). El audio que va a Whisper no pasa por ese filtro.
 - La consulta de la Contraloría en Croma no recibe NIT, solo documentos de personas. Queda por fuera del mínimo.
 - **Excepción acotada: entregas de ayuda a hogares.** Para cruzar beneficiarios entre actores, el hogar entra como HMAC-SHA256 de la cédula con una sal que comparten los actores y que el servidor no conoce. La cédula se convierte en el navegador y nunca llega a la API. Es seudonimización, no anonimización: si la sal se filtra, las cédulas se recuperan en minutos, así que el seudónimo sigue siendo dato personal **(lectura nuestra)**. Qué protege y qué no: [beneficiarios.md](beneficiarios.md).
 

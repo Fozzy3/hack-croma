@@ -65,7 +65,7 @@ asignar "${ids[1]}" "${rubros[2]}" "${proveedores[3]}" 'Armenia, Quindío' 'Boti
 # Sin precio de referencia, cada contrato espera al revisor.
 ROL=revisor
 for id in $(curl -fsS "$API/alertas" | jq '.[] | select(.estado == "abierta" and .tipo == "sin_referencia") | .id'); do
-  enviar "/alertas/$id/liberar" '{"justificacion":"Precio comparado con tres cotizaciones"}'
+  enviar "/alertas/$id/liberar" '{"motivo":"justificado","justificacion":"Precio comparado con tres cotizaciones"}'
 done
 aceptados=$(curl -fsS "$API/asignaciones" | jq '[.[] | select(.estado == "aceptada")] | length')
 [ "$aceptados" = 4 ] || echo "Ojo: quedaron $aceptados de 4 contratos aceptados; revisa las alertas." >&2

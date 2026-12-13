@@ -5,6 +5,7 @@ import tools.jackson.databind.ObjectMapper;
 import com.hackcroma.ai.AiModule;
 import com.hackcroma.ai.domain.ChatMessage;
 import com.hackcroma.ai.domain.ChatModel;
+import com.hackcroma.ai.domain.RedactorPii;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-/** Adaptador de salida al chat de DeepInfra (API compatible con OpenAI). */
+/** Adaptador de salida al chat de DeepInfra (API compatible con OpenAI). Lo personal se tapa justo antes de enviar. */
 @Component
 @AiModule
 class DeepInfraChatModel implements ChatModel {
@@ -38,7 +39,7 @@ class DeepInfraChatModel implements ChatModel {
         try {
             respuesta = client.post()
                     .uri("/chat/completions")
-                    .body(new Request(props.chatModel(), messages, false, props.maxTokens(), props.temperature()))
+                    .body(new Request(props.chatModel(), RedactorPii.redactar(messages), false, props.maxTokens(), props.temperature()))
                     .retrieve()
                     .body(Completion.class);
         } catch (RestClientException e) {
@@ -56,7 +57,7 @@ class DeepInfraChatModel implements ChatModel {
         props.requireKey();
         client.post()
                 .uri("/chat/completions")
-                .body(new Request(props.chatModel(), messages, true, props.maxTokens(), props.temperature()))
+                .body(new Request(props.chatModel(), RedactorPii.redactar(messages), true, props.maxTokens(), props.temperature()))
                 .exchange((request, response) -> {
                     if (!response.getStatusCode().is2xxSuccessful()) {
                         throw new IllegalStateException("DeepInfra respondió " + response.getStatusCode());

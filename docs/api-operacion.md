@@ -72,3 +72,7 @@ Con `CROMA_API_KEY` en el `.env` del back (nunca en la web), la API consulta en 
 ## Pruebas de carga
 
 `make carga` lanza 500 asignaciones, 50 a la vez, contra un rubro donde caben 100. Comprueba que entren exactamente 100, que el tope nunca se pase y que la auditoría siga íntegra. Deja datos, así que no se corre sobre la base de la demo.
+
+## Prueba de propiedades
+
+`FuzzCuadreTest` corre 1.000 operaciones al azar en la suite normal y 10.000 con `mvn test -Dtest=FuzzCuadreTest -Dfuzz.n=10000`. Invariantes y resultados: [blindaje.md](blindaje.md).

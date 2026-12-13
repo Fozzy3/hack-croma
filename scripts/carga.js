@@ -52,7 +52,7 @@ export function setup() {
   }, 'actor').json();
   // SECOP no conoce a este proveedor inventado: lo aprueba el revisor.
   for (const a of http.get(`${API}/alertas`).json().filter((x) => x.proveedorId === proveedor.id && x.estado === 'abierta')) {
-    enviar(`/alertas/${a.id}/liberar`, { justificacion: 'Prueba de carga' }, 'revisor');
+    enviar(`/alertas/${a.id}/liberar`, { motivo: 'justificado', justificacion: 'Prueba de carga' }, 'revisor');
   }
   proveedor.estado = http.get(`${API}/proveedores`).json().find((x) => x.id === proveedor.id).estado;
   if (!id || proveedor.estado !== 'aprobado') exec.test.abort(`no se pudo preparar: rubro ${id}, ${JSON.stringify(proveedor)}`);

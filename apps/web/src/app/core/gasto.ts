@@ -46,6 +46,18 @@ export interface Alerta {
   estado: 'abierta' | 'liberada' | 'confirmada';
   justificacion: string | null;
   creadaEn: string;
+  /** Por qué la decidió el revisor; null si sigue abierta o se cerró en cascada. */
+  motivo?: string | null;
+}
+
+/** Calibración humana de una regla: precisión = confirmadas / (confirmadas + descartadas). */
+export interface PrecisionRegla {
+  tipo: string;
+  confirmadas: number;
+  descartadas: number;
+  abiertas: number;
+  precision: number | null;
+  motivos: Record<string, number>;
 }
 
 export interface Factura {
@@ -94,6 +106,7 @@ export class Gasto {
   readonly proveedores = signal<Proveedor[]>([]);
   readonly politica = signal<Politica | null>(null);
   readonly alertas = signal<Alerta[]>([]);
+  readonly precision = signal<PrecisionRegla[]>([]);
   readonly facturas = signal<Factura[]>([]);
   readonly llamadas = signal<Llamada[]>([]);
 
@@ -107,6 +120,10 @@ export class Gasto {
 
   async cargarAlertas(): Promise<void> {
     this.alertas.set(await this.api.get<Alerta[]>('/alertas'));
+  }
+
+  async cargarPrecision(): Promise<void> {
+    this.precision.set(await this.api.get<PrecisionRegla[]>('/alertas/precision'));
   }
 
   async cargarFacturas(): Promise<void> {

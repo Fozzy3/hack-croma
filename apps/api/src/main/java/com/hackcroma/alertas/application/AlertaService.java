@@ -1,11 +1,15 @@
 package com.hackcroma.alertas.application;
 
 import com.hackcroma.alertas.domain.Alerta;
+import com.hackcroma.alertas.domain.MotivoResolucion;
+import com.hackcroma.alertas.domain.PrecisionRegla;
 import com.hackcroma.cupo.application.CupoService;
 import com.hackcroma.shared.Movimientos;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -42,7 +46,38 @@ public class AlertaService {
                 rs.getObject("asignacion_id", Long.class), rs.getObject("factura_id", Long.class), rs.getString("sobre"),
                 rs.getString("evidencia"), rs.getString("estado"), rs.getString("justificacion"),
                 instante(rs.getObject("creada_en", OffsetDateTime.class)),
-                instante(rs.getObject("resuelta_en", OffsetDateTime.class))));
+                instante(rs.getObject("resuelta_en", OffsetDateTime.class)), rs.getString("motivo")));
+    }
+
+    /**
+     * La calibración humana por regla: cuántas confirmó y cuántas descartó una persona. Las cerradas en cascada o
+     * por rechazo automático no tienen motivo y no cuentan.
+     */
+    public List<PrecisionRegla> precision() {
+        Map<String, Map<String, Long>> motivos = new LinkedHashMap<>();
+        jdbc.query("SELECT tipo, motivo, count(*) AS n FROM alerta WHERE motivo IS NOT NULL GROUP BY tipo, motivo ORDER BY tipo, n DESC, motivo",
+                rs -> {
+                    motivos.computeIfAbsent(rs.getString("tipo"), t -> new LinkedHashMap<>()).put(rs.getString("motivo"), rs.getLong("n"));
+                });
+        return jdbc.query("""
+                SELECT tipo,
+                       count(*) FILTER (WHERE estado = 'confirmada' AND motivo IS NOT NULL) AS confirmadas,
+                       count(*) FILTER (WHERE estado = 'liberada' AND motivo IS NOT NULL) AS descartadas,
+                       count(*) FILTER (WHERE estado = 'abierta') AS abiertas
+                FROM alerta GROUP BY tipo ORDER BY tipo
+                """, (rs, n) -> {
+                    long confirmadas = rs.getLong("confirmadas");
+                    long descartadas = rs.getLong("descartadas");
+                    Double precision = confirmadas + descartadas == 0 ? null : (double) confirmadas / (confirmadas + descartadas);
+                    return new PrecisionRegla(rs.getString("tipo"), confirmadas, descartadas, rs.getLong("abiertas"), precision,
+                            motivos.getOrDefault(rs.getString("tipo"), Map.of()));
+                });
+    }
+
+    /** Sin motivo explícito: queda como «otro». La API siempre lo pide; esto es para quien llama desde el código. */
+    @Transactional
+    public void resolver(long id, boolean liberar, String justificacion, String rol) {
+        resolver(id, liberar, MotivoResolucion.OTRO.codigo(), justificacion, rol);
     }
 
     /**
@@ -50,10 +85,11 @@ public class AlertaService {
      * proveedor, la asignación o la factura y cierra sus demás alertas.
      */
     @Transactional
-    public void resolver(long id, boolean liberar, String justificacion, String rol) {
+    public void resolver(long id, boolean liberar, String motivo, String justificacion, String rol) {
         if (!"revisor".equals(rol)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo el revisor resuelve alertas");
         }
+        MotivoResolucion porQue = MotivoResolucion.leer(motivo, liberar);
         movimientos.bloquear();
         String razon = Movimientos.texto(justificacion, "la justificación");
         Alerta alerta = listarUna(id);
@@ -64,6 +100,8 @@ public class AlertaService {
         jdbc.update("UPDATE alerta SET estado = ?, justificacion = ?, resuelta_en = now() WHERE estado = 'abierta' AND "
                         + (liberar ? "id = ?" : sobre + "_id = ?"),
                 liberar ? "liberada" : "confirmada", razon, liberar ? id : entidad);
+        // El motivo es de esta alerta: las demás que cerró la confirmación no las decidió una persona una a una.
+        jdbc.update("UPDATE alerta SET motivo = ? WHERE id = ?", porQue.codigo(), id);
         boolean quedan = jdbc.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM alerta WHERE estado = 'abierta' AND " + sobre + "_id = ?)", Boolean.class, entidad);
         if (!liberar) {
@@ -72,8 +110,8 @@ public class AlertaService {
         } else if (!quedan && sobre.equals("proveedor")) {
             jdbc.update("UPDATE proveedor SET estado = 'aprobado' WHERE id = ?", entidad);
         }
-        movimientos.sellar(rol, "alerta #%d %s | %s #%d | motivo: %s"
-                .formatted(id, liberar ? "liberada" : "confirmada", sobre, entidad, razon));
+        movimientos.sellar(rol, "alerta #%d %s | %s #%d | motivo: %s | %s"
+                .formatted(id, liberar ? "liberada" : "confirmada", sobre, entidad, porQue.codigo(), razon));
         if (liberar && !quedan && sobre.equals("asignacion")) {
             cupo.aceptarRevisada(entidad, rol);
         }
@@ -83,7 +121,7 @@ public class AlertaService {
         return jdbc.query("SELECT * FROM alerta WHERE id = ? AND estado = 'abierta'",
                 (rs, n) -> new Alerta(id, rs.getString("tipo"), rs.getObject("proveedor_id", Long.class),
                         rs.getObject("asignacion_id", Long.class), rs.getObject("factura_id", Long.class), null, null, "abierta",
-                        null, null, null), id)
+                        null, null, null, null), id)
                 .stream().findFirst().orElseThrow(() -> new IllegalArgumentException("no hay una alerta abierta con ese id"));
     }
 

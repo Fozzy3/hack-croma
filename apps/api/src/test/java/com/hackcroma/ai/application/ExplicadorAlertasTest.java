@@ -25,7 +25,7 @@ class ExplicadorAlertasTest {
             }
         };
         Alerta alerta = new Alerta(1, "sobreprecio", null, 7L, null, "Agua, Marta Ejemplo", "30 % sobre la referencia.",
-                "abierta", null, null, null);
+                "abierta", null, null, null, null);
 
         assertThat(new ExplicadorAlertas(modelo).explicar(alerta))
                 .isEqualTo("Tipo: sobreprecio\nEvidencia: 30 % sobre la referencia.");

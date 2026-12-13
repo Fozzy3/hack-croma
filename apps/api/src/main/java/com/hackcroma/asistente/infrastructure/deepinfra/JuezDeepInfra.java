@@ -2,6 +2,7 @@ package com.hackcroma.asistente.infrastructure.deepinfra;
 
 import com.hackcroma.ai.AiModule;
 import com.hackcroma.ai.domain.ChatMessage;
+import com.hackcroma.ai.domain.RedactorPii;
 import com.hackcroma.ai.infrastructure.deepinfra.DeepInfraProperties;
 import com.hackcroma.asistente.domain.Eslabon;
 import com.hackcroma.asistente.domain.Veredicto;
@@ -62,7 +63,7 @@ public class JuezDeepInfra implements Eslabon {
     @Override
     public Veredicto evaluar(String texto) {
         Completion r = cliente.post().uri("/chat/completions")
-                .body(new Request(modelo, List.of(ChatMessage.system(INSTRUCCION), ChatMessage.user(texto)), 3, 0.0))
+                .body(new Request(modelo, List.of(ChatMessage.system(INSTRUCCION), ChatMessage.user(RedactorPii.redactar(texto))), 3, 0.0))
                 .retrieve()
                 .body(Completion.class);
         if (r == null || r.choices() == null || r.choices().isEmpty()) {

@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, KeyValuePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 
 import { apiError, rol } from '../../core/api';
@@ -38,9 +38,21 @@ const TIPOS: Record<string, string | undefined> = {
   urgencia_sin_justificacion_reforzada: 'Fase 3 de la urgencia sin justificación reforzada',
 };
 
+/** Los motivos que acepta la API, según la decisión. */
+const MOTIVOS: Record<string, string> = {
+  riesgo_confirmado: 'Riesgo confirmado',
+  sin_soporte: 'Sin soporte que lo explique',
+  falso_positivo: 'Falso positivo de la regla',
+  justificado: 'Justificado por el contexto',
+  dato_erroneo: 'Dato de entrada erróneo',
+  otro: 'Otro',
+};
+const AL_CONFIRMAR = ['riesgo_confirmado', 'sin_soporte', 'otro'];
+const AL_LIBERAR = ['falso_positivo', 'justificado', 'dato_erroneo', 'otro'];
+
 @Component({
   selector: 'app-alertas-page',
-  imports: [DatePipe, ReportesCiudadanos],
+  imports: [DatePipe, KeyValuePipe, ReportesCiudadanos],
   templateUrl: './alertas-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -49,6 +61,9 @@ export class AlertasPage implements OnInit {
   private readonly ventana = viewChild.required<ElementRef<HTMLDialogElement>>('ventana');
 
   readonly tipos = TIPOS;
+  readonly motivos = MOTIVOS;
+  readonly precision = this.gasto.precision;
+  readonly motivosDe = (liberar: boolean): string[] => (liberar ? AL_LIBERAR : AL_CONFIRMAR);
   readonly rol = rol;
   readonly abiertas = computed(() => this.gasto.alertas().filter((a) => a.estado === 'abierta'));
   readonly resueltas = computed(() => this.gasto.alertas().filter((a) => a.estado !== 'abierta'));
@@ -67,12 +82,17 @@ export class AlertasPage implements OnInit {
 
   async cargar(): Promise<void> {
     try {
-      await this.gasto.cargarAlertas();
+      await Promise.all([this.gasto.cargarAlertas(), this.gasto.cargarPrecision()]);
       this.cargado.set(true);
       this.errorCarga.set('');
     } catch (err) {
       this.errorCarga.set(`No se pudieron leer las alertas: ${apiError(err)}.`);
     }
+  }
+
+  /** 0,75 → «75 %»; sin decisiones todavía, «—». */
+  porcentaje(valor: number | null): string {
+    return valor === null ? '—' : `${Math.round(valor * 100)} %`;
   }
 
   /** Lo que pasa con cada decisión, para decirlo antes de tomarla. */

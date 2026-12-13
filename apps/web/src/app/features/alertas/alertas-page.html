@@ -47,6 +47,37 @@
   </section>
 
   <app-reportes-ciudadanos />
+  @if (precision().length) {
+    <section class="card" aria-labelledby="t-precision">
+      <div class="card-head"><h2 id="t-precision">Precisión de cada regla</h2></div>
+      <p class="muted">Calibración humana: de las alertas que el revisor decidió, cuántas confirmó. Una regla con precisión baja
+        frena pagos sin razón y hay que ajustarla. No cuentan las cerradas en cascada.</p>
+      <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-precision">
+        <table>
+          <thead>
+            <tr><th scope="col">Regla</th><th scope="col" class="num">Confirmadas</th><th scope="col" class="num">Descartadas</th>
+              <th scope="col" class="num">Abiertas</th><th scope="col" class="num">Precisión</th><th scope="col">Motivos</th></tr>
+          </thead>
+          <tbody>
+            @for (p of precision(); track p.tipo) {
+              <tr>
+                <td>{{ tipos[p.tipo] ?? p.tipo }}</td>
+                <td class="num">{{ p.confirmadas }}</td>
+                <td class="num">{{ p.descartadas }}</td>
+                <td class="num">{{ p.abiertas }}</td>
+                <td class="num">{{ porcentaje(p.precision) }}</td>
+                <td>
+                  @for (m of p.motivos | keyvalue; track m.key) {
+                    <small>{{ motivos[m.key] ?? m.key }}: {{ m.value }}</small>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
 
   @if (resueltas().length) {
     <section class="card" aria-labelledby="t-resueltas">
@@ -58,7 +89,7 @@
             @for (a of resueltas(); track a.id) {
               <tr>
                 <td>{{ tipos[a.tipo] ?? a.tipo }}<small>{{ a.sobre }}</small></td>
-                <td>{{ a.estado === 'liberada' ? 'Liberada' : 'Rechazada' }}<small>{{ a.justificacion }}</small></td>
+                <td>{{ a.estado === 'liberada' ? 'Liberada' : 'Rechazada' }}@if (a.motivo) {<small>{{ motivos[a.motivo] ?? a.motivo }}</small>}<small>{{ a.justificacion }}</small></td>
                 <td class="motivos">{{ a.evidencia }}</td>
               </tr>
             }
@@ -78,6 +109,14 @@
       <p>{{ d.alerta.evidencia }}</p>
       <p>{{ efecto(d.alerta, d.liberar) }}</p>
     }
+    <label>Motivo
+      <select name="motivo" required>
+        <option value="" selected disabled>Elige uno</option>
+        @for (m of motivosDe(decision()?.liberar ?? true); track m) {
+          <option [value]="m">{{ motivos[m] }}</option>
+        }
+      </select>
+    </label>
     <label>Justificación <input name="justificacion" required maxlength="300" autocomplete="off"></label>
     <div role="alert">
       @if (error(); as mensaje) {
