@@ -1,6 +1,10 @@
 # KUPO · Sigue el rastro · Entrega para el siguiente agente
 
-## V4 · Entrega recomendada
+## V4 HQ · Entrega recomendada
+
+Usa redes/entregables/video-final/kupo-v4-hq.mp4 con kupo-v4.srt. Conserva el audio de V4 y los 3594 cuadros. Tras reconstruir V4, ejecuta python -X utf8 calidad.py para exportar desde los originales a Full HD BT.709 con Lanczos y CRF 14. La V4 estándar pesa menos.
+
+## V4 · Versión compacta
 
 Usa **redes/entregables/video-final/kupo-v4.mp4** y **kupo-v4.srt**. La V4 conserva las pantallas y la mezcla de V3. El aviso de 01:06 a 01:13 dice solo «Llamada simulada». Desde 01:53 vuelve la toma 095026 del pasillo. A 01:55,70 comienza un fundido de 20 cuadros hacia el humo y la Mona Lisa. Para regenerar, sigue los pasos de V3 y sustituye el último comando por `python -X utf8 v3.py --v4`. Requiere la toma original en crudo y trabajo/humo.mp4.
 
