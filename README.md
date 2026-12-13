@@ -217,6 +217,13 @@ No se publica en GitHub Pages: con el repositorio privado, Pages exige un plan d
 
 [La llamada](docs/llamada.md) · [Ciudadanía](docs/ciudadania.md) · [Cómo se paga hoy](docs/como-se-paga.md) · [Datos](docs/datos.md) · [Extensión sobre SECOP](apps/extension/README.md) · [Bot de Telegram](apps/telegram/README.md) · [Radar ciudadano](docs/radar-ciudadano.md) · [Quién hace qué y dónde](docs/tres-w.md) · [MCP para agentes](apps/mcp/README.md) · [Despliegue](despliegue/README.md)
 
+## Equipo
+
+| Quién | Dónde |
+|---|---|
+| Juan Felipe Rodríguez Galindo | [juferoga.pro](https://juferoga.pro) · [GitHub](https://github.com/Juferoga) · [LinkedIn](https://www.linkedin.com/in/juferoga) |
+| Carlos Mora | [carlosmora.page](https://carlosmora.page) · [GitHub](https://github.com/Fozzy3) |
+
 ## Seguridad y licencia
 
 Para reportar una vulnerabilidad, mira [SECURITY.md](SECURITY.md). Las conexiones con la plataforma usan TLS 1.3 con intercambio de llaves poscuántico (ML-KEM-768 híbrido con X25519).

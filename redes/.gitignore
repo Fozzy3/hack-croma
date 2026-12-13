@@ -1,0 +1,12 @@
+# Originales pesados: se quedan en la máquina, no en git (GitHub no acepta archivos de más de 100 MB).
+editables/material/_crudo/
+editables/material/videos/originales/
+*.mov
+*.MOV
+# Los videos finales pesados se publican aparte; aquí solo van los livianos (menos de 20 MB).
+# HyperFrames: dependencias y salidas temporales.
+node_modules/
+editables/videos/**/.hyperframes/
+editables/videos/**/renders/
+# Fotos del evento: los originales llevan GPS en el EXIF. Solo se suben las de web/ (2048 px, sin EXIF).
+editables/material/fotos/evento/*.jpg

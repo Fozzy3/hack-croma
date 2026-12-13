@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es-CO" data-resolution="portrait"
+  data-composition-variables='[{"id":"contexto","type":"string","label":"Rótulo","default":"Llamada recreada · simulación"},{"id":"respuesta","type":"string","label":"Respuesta de la familia","default":"No me llegó"},{"id":"pregunta","type":"string","label":"Pregunta de KUPO","default":"¿Recibió el kit?"},{"id":"cierre","type":"string","label":"Cierre","default":"Una familia puede cambiar el resultado"}]'>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <title>La familia tiene la última palabra · KUPO</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        --negro: #0e0e0e;
+        --papel: #f5f5f2;
+        --lapislazuli: #8db4d9;
+        --ultramar: #1f3a6b;
+        --cinabrio: #a4332b;
+        --sans: "IBM Plex Sans", sans-serif;
+        --serif: "IBM Plex Serif", serif;
+        --mono: "JetBrains Mono", monospace;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("assets/fonts/ibm-plex-sans-400.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("assets/fonts/ibm-plex-sans-600.woff2") format("woff2");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "IBM Plex Serif";
+        src: url("assets/fonts/ibm-plex-serif-400-italic.woff2") format("woff2");
+        font-style: italic;
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body, #root { width: 1080px; height: 1920px; overflow: hidden; }
+      #root {
+        position: relative; isolation: isolate;
+        font: 400 44px/1.16 var(--sans); color: var(--negro);
+        background: var(--papel);
+      }
+      .clip { position: absolute; inset: 0; }
+      .grid {
+        position: absolute; inset: 0; pointer-events: none;
+        background-image: linear-gradient(90deg, currentColor 1px, transparent 1px),
+                          linear-gradient(currentColor 1px, transparent 1px);
+        background-size: 96px 96px; background-position: 32px 16px;
+        opacity: .09;
+      }
+      .label { font: 400 44px/1.2 var(--mono); }
+      .title { font: 600 100px/1.02 var(--sans); letter-spacing: -.045em; text-wrap: balance; }
+      .italic { font: italic 400 112px/1.06 var(--serif); letter-spacing: -.045em; }
+      .rule { border-top: 3px solid currentColor; padding-top: 20px; }
+      .brand { display: flex; justify-content: center; align-items: center; gap: 22px; font: 600 144px/1 var(--sans); letter-spacing: -.05em; }
+      .brand svg { width: 156px; height: 156px; flex: none; }
+      .url { margin-top: 20px; font: 600 72px/1.1 var(--sans); letter-spacing: -.025em; }
+      .end-content { position: absolute; inset: 0; margin: auto; width: 840px; height: fit-content; text-align: center; }
+      .end-content .title { font-size: 108px; }
+      .end-signature { margin-top: 108px; border-top: 3px solid currentColor; padding-top: 66px; }
+      #root { color: var(--papel); background: var(--negro); }
+      .mast, .opening, .rewind, .receipt, .call-title, .wave, .decision {
+        position: absolute; left: 120px; width: 840px;
+      }
+      .mast { top: 260px; }
+      .opening { top: 646px; text-align: center; }
+      .opening h1 { font-size: 120px; margin-top: 38px; }
+      .quote-mark { width: 146px; height: 96px; color: var(--lapislazuli); }
+      .rewind { top: 1380px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+      .rewind svg { width: 68px; color: var(--lapislazuli); }
+      .receipt {
+        top: 480px; padding: 76px 52px 100px; color: var(--negro); background: var(--papel); border-radius: 2px;
+      }
+      .receipt::after { content: ""; position: absolute; inset: auto 0 -9px; height: 18px; background: radial-gradient(circle at 12px 18px, transparent 9px, var(--papel) 10px) 0 0/24px 18px repeat-x; }
+      .receipt header { border-bottom: 3px solid var(--negro); padding-bottom: 62px; }
+      .receipt h2 { margin-top: 36px; font-size: 112px; }
+      .receipt .families { font-size: 64px; margin-top: 20px; }
+      .families b { font: 400 68px/1 var(--mono); }
+      .row { display: flex; align-items: center; justify-content: space-between; padding: 50px 0; border-bottom: 2px dashed var(--negro); font-size: 62px; }
+      .result { display: inline-flex; gap: 18px; align-items: center; font-size: 52px; }
+      .check { display: grid; width: 68px; height: 68px; place-items: center; background: var(--lapislazuli); font: 600 48px/1 var(--sans); }
+      .call-title { top: 374px; }
+      .wave { top: 714px; height: 226px; display: flex; align-items: center; justify-content: space-between; }
+      .wave::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 2px solid var(--lapislazuli); }
+      .wave i { width: 19px; height: var(--amplitud); background: var(--lapislazuli); border-radius: 4px; }
+      .bubble { width: max-content; max-width: 840px; padding: 20px 36px 26px; border-radius: 3px; position: absolute; background: var(--burbuja); color: var(--negro); }
+      .bubble::after { content: ""; position: absolute; bottom: -20px; border-top: 22px solid var(--burbuja); }
+      .question { --burbuja: var(--papel); top: 968px; left: 120px; font-size: 78px; }
+      .question::after { left: 0; border-right: 30px solid transparent; }
+      .answer { --burbuja: var(--lapislazuli); top: 1148px; right: 120px; font-size: 98px; }
+      .answer::after { right: 0; border-left: 30px solid transparent; }
+      .decision { top: 1372px; }
+      .pay { display: grid; }
+      .pay span { grid-area: 1 / 1; padding: 12px 28px; font: 600 76px/1.1 var(--sans); border: 3px solid currentColor; }
+      .pay .stopped { background: var(--cinabrio); color: var(--papel); border-color: var(--cinabrio); }
+      .supervisor { margin-top: 24px; display: flex; align-items: center; gap: 20px; font-size: 52px; }
+      .supervisor svg { width: 52px; height: 52px; }
+      #placa { color: var(--negro); background: var(--papel); }
+    </style>
+  </head>
+  <body>
+    <main id="root" class="clip" data-composition-id="familia" data-start="0" data-duration="17" data-width="1080" data-height="1920" data-fps="30">
+      <div class="grid" aria-hidden="true"></div>
+      <!-- Textos. La respuesta de apertura y la de la llamada comparten una variable. -->
+      <section id="contexto" class="clip" data-start="0" data-duration="14.4" data-track-index="1" data-track-kind="graphics">
+        <p class="label mast rule" data-var-text="contexto">Llamada recreada · simulación</p>
+      </section>
+      <section id="gancho" class="clip" data-start="0" data-duration="2" data-track-index="0" data-track-kind="graphics">
+        <div class="opening">
+          <svg class="quote-mark" aria-hidden="true" viewBox="0 0 79 52" fill="currentColor">
+            <path d="M0 52V30L17 0h14L20 25h11v27zm43 0V30L60 0h14L63 25h11v27z"/>
+          </svg>
+          <h1 class="italic" data-var-text="respuesta">No me llegó</h1>
+        </div>
+        <p class="rewind label">
+          <svg aria-hidden="true" viewBox="0 0 64 36" fill="currentColor"><path d="M2 18 30 1v34zm30 0L61 1v34z"/></svg>
+          Retrocedemos
+        </p>
+      </section>
+      <section id="operacion" class="clip" data-start="2" data-duration="3.6" data-track-index="0" data-track-kind="graphics">
+        <article class="receipt">
+          <header>
+            <p class="label">Operación</p>
+            <h2 class="title">Kit de agua</h2>
+            <p class="families"><b>200</b> familias</p>
+          </header>
+          <div class="row">Factura <span class="result"><b class="check">✓</b> en regla</span></div>
+          <div class="row">Recibido <span class="result"><b class="check">✓</b> en regla</span></div>
+        </article>
+      </section>
+      <section id="llamada" class="clip" data-start="5.6" data-duration="8.8" data-track-index="0" data-track-kind="graphics">
+        <h2 class="title call-title">Antes de pagar,<br>KUPO llama<br>a las familias</h2>
+        <div class="wave" aria-hidden="true">
+          <i style="--amplitud: 14%"></i>
+          <i style="--amplitud: 24%"></i>
+          <i style="--amplitud: 47%"></i>
+          <i style="--amplitud: 71%"></i>
+          <i style="--amplitud: 35%"></i>
+          <i style="--amplitud: 57%"></i>
+          <i style="--amplitud: 91%"></i>
+          <i style="--amplitud: 68%"></i>
+          <i style="--amplitud: 37%"></i>
+          <i style="--amplitud: 22%"></i>
+          <i style="--amplitud: 59%"></i>
+          <i style="--amplitud: 82%"></i>
+          <i style="--amplitud: 49%"></i>
+          <i style="--amplitud: 26%"></i>
+          <i style="--amplitud: 64%"></i>
+          <i style="--amplitud: 87%"></i>
+          <i style="--amplitud: 50%"></i>
+          <i style="--amplitud: 33%"></i>
+          <i style="--amplitud: 18%"></i>
+        </div>
+        <p class="bubble question" data-var-text="pregunta">¿Recibió el kit?</p>
+        <p class="bubble answer italic" data-var-text="respuesta">No me llegó</p>
+        <div class="decision">
+          <div class="pay"><span class="pending">Pagar</span><span class="stopped">Pago frenado</span></div>
+          <p class="supervisor">
+            <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="16" cy="9" r="6"/><path d="M4 30v-3a12 12 0 0 1 24 0v3"/>
+            </svg>
+            Decide el supervisor
+          </p>
+        </div>
+      </section>
+      <section id="placa" class="clip" data-start="14.4" data-duration="2.6" data-track-index="0" data-track-kind="graphics">
+        <div class="grid" aria-hidden="true"></div>
+        <div class="end-content">
+          <p class="title" data-var-text="cierre">Una familia puede cambiar el resultado</p>
+          <div class="end-signature">
+            <div class="brand">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/>
+              </svg>
+              KUPO
+            </div>
+            <p class="url">kupo.lumak.co</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(".rewind", { x: 44, opacity: 0 }, { x: 0, opacity: 1, duration: .33, ease: "power4.out" }, 1.05);
+      tl.fromTo(".receipt", { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: .36, ease: "power4.out" }, 2);
+      tl.fromTo(".result", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: .26, stagger: .62 }, 2.92);
+      tl.to(".receipt", { y: -28, opacity: 0, duration: .22, ease: "power3.in" }, 5.38);
+
+      // Dos intervenciones y un silencio. Cada barra parte de su altura escrita en el HTML.
+      tl.fromTo(".wave i", { scaleY: .44 }, {
+        scaleY: 1, duration: .23, stagger: .025, repeat: 3, yoyo: true, ease: "sine.inOut"
+      }, 6.24);
+      tl.fromTo(".question", { x: -12, opacity: 0 }, { x: 0, opacity: 1, duration: .33, ease: "power3.out" }, 7.05);
+      tl.fromTo(".pending", { opacity: 0 }, { opacity: 1, duration: .22 }, 8.4);
+      tl.fromTo(".answer", { x: 18, opacity: 0 }, { x: 0, opacity: 1, duration: .28, ease: "power3.out" }, 9.5);
+      tl.to(".wave i", { scaleY: .13, duration: .4, stagger: .009 }, 9.64);
+      tl.set(".pending", { opacity: 0 }, 10.78);
+      tl.fromTo(".stopped", { opacity: 0 }, { opacity: 1, duration: .12 }, 10.78);
+      tl.fromTo(".supervisor", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .32, ease: "power3.out" }, 11.34);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["familia"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
