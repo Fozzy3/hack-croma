@@ -33,7 +33,7 @@ cédula normalizada = solo dígitos, sin ceros a la izquierda       («CC 1.020.
 
 - Las cédulas posibles son pocas (unos 10⁹). Quien tenga la sal recorre todas en minutos y vuelve del seudónimo a la cédula. **Si la sal se filtra, todos los seudónimos quedan expuestos.**
 - Un actor que conozca la sal y una cédula puede saber si ese hogar está en la base.
-- Con pocas entregas por vereda, los conteos de una zona pequeña podrían señalar a un hogar. No aplicamos un mínimo por celda.
+- Con pocas entregas por vereda, los conteos de una zona pequeña podrían señalar a un hogar. Lo público aplica k-anonimato: un conteo de 1 a 4 sale como «<5» (`KAnonimato`). Reduce el riesgo, no lo elimina.
 
 **Qué sí se mitiga:**
 
