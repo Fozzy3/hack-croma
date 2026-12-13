@@ -175,14 +175,34 @@ Se recorta en este orden: la escena 6, el bigote de la 3 y el avión de la 5. No
 - [ ] Video exportado y visto completo en otro celular, con y sin sonido.
 - [ ] Publicado antes de las 9:00 a. m. del domingo. El cierre es a las 9:50.
 
-## Publicación (LinkedIn o X)
+## Publicación
 
-> Después del sismo, el 89 % del valor contratado en SECOP II fue sin concurso. Los problemas se descubren cuando la plata ya salió.
->
-> En el GovTech Hackathon 2026 hicimos KUPO: revisa proveedor, cupo y factura antes de pagar. Y llama a la gente para preguntar si la ayuda llegó.
->
-> [video] · [enlace]
->
-> Gracias a @Croma y @Colombia Tech.
+[Ver en LinkedIn](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o), 13 de diciembre de 2026:
 
-Antes de publicar, buscar las cuentas oficiales y etiquetarlas. Son obligatorias.
+> Buscamos un municipio para poner a prueba KUPO.
+>
+> ¿Qué pasaría si una alcaldía pudiera verificar el gasto de una emergencia antes de pagarlo?
+>
+> Eso es lo que hace KUPO: ayuda a controlar el presupuesto disponible, verificar proveedores y facturas, y comprobar que las ayudas realmente lleguen a sus destinatarios.
+>
+> Desarrollamos KUPO durante el GovTech Hackathon 2026 y ahora queremos llevarlo a un escenario real: un piloto de tres meses con un municipio.
+>
+> ¿Por qué probarlo?
+>
+> Bajo costo: funciona en una sola máquina por menos de 60 USD al mes.
+>
+> Software libre: licencia GPL, sin dependencia tecnológica obligatoria del equipo desarrollador.
+>
+> Transparencia: consulta información de SECOP II y publica los contratos en el estándar abierto OCDS.
+>
+> Pero no queremos venderlo como una solución terminada. El piloto también permitirá conectar los registros de beneficiarios, validar consultas a la DIAN con facturas reales y ajustar las reglas de control junto con la entidad.
+>
+> Buscamos una alcaldía dispuesta a probar, validar y construir con nosotros una herramienta que ayude a gestionar mejor los recursos durante una emergencia.
+>
+> Si trabajas en una alcaldía, en gestión del riesgo o en cooperación, nos gustaría conversar contigo. Y si conoces a alguien que pueda estar interesado, ¡compártele esta publicación!
+>
+> 🔗 https://kupo.lumak.co
+>
+> Con Croma y Colombia Tech.
+>
+> #GovTech #GestiónDelRiesgo #SoftwareLibre #Transparencia #InnovaciónPública

@@ -2,7 +2,7 @@
 
 **Ningún peso de la emergencia avanza si no cumple las reglas.** KUPO reúne el gasto de entidades, ONG y cooperantes, y revisa proveedores, topes y facturas **antes** de asignar y **antes** de pagar.
 
-[Probar la demo](https://kupo.lumak.co/demo?rd=%2Finicio) · [Rutas](#rutas) · [Arquitectura](#arquitectura) · [Diseño](#diseño) · [El reto](https://hack.usecroma.com/retos/gasto-de-la-emergencia) · [Reglas completas](docs/requerimientos.md) · [Marco legal](docs/legal.md) · [Datos personales](https://kupo.lumak.co/privacidad)
+[Probar la demo](https://kupo.lumak.co/demo?rd=%2Finicio) · [Rutas](#rutas) · [Arquitectura](#arquitectura) · [Diseño](#diseño) · [Publicación](#publicación) · [El reto](https://hack.usecroma.com/retos/gasto-de-la-emergencia) · [Reglas completas](docs/requerimientos.md) · [Marco legal](docs/legal.md) · [Datos personales](https://kupo.lumak.co/privacidad)
 
 ## Recorrido del jurado en 2 minutos
 
@@ -14,7 +14,7 @@ Entra a [la demo](https://kupo.lumak.co/demo?rd=%2Finicio): no pide cuenta, los 
 | **Solución técnica** (25 %) | El cupo es un porcentaje de un total que cambia: se recalcula con cada compromiso y un rubro que queda por encima de su tope bloquea lo nuevo | **Presupuesto**: retira el compromiso del cooperante y mira el rubro excedido, luego mueve puntos de la reserva · **Facturas**: sube un PDF y la IA lo lee · **Poner a prueba → Máquina del tiempo**: las reglas sobre 1.320 contratos reales de SECOP II |
 | **Innovación** (20 %) | Valida antes, no después, y llega a la última milla que un formulario de «recibido» no ve | **Contratos**: abre la factura IN-412 (recibido en regla) y llama a los beneficiarios · contesta «no me llegó» y el pago se frena · **Entregas de ayuda**: el QR con que la comunidad confirma |
 | **Viabilidad** (15 %) | Complementa a SECOP, cumple la Ley 1581, deja cada cambio auditable y se puede operar | **Auditoría**: verifica la cadena · [Datos personales](https://kupo.lumak.co/privacidad) y [términos](https://kupo.lumak.co/terminos) · con Google se ven los datos reales, y solo escribe quien tiene un cargo asignado · [despliegue por GitHub Actions](despliegue/README.md) |
-| **Pitch** (10 %) | El ciclo completo con datos: proveedor validado, rubro con tope, asignación, factura, recibido y la alerta cuando algo no cuadra | El video de 90 s y la publicación · o el **Tour de la demo** |
+| **Pitch** (10 %) | El ciclo completo con datos: proveedor validado, rubro con tope, asignación, factura, recibido y la alerta cuando algo no cuadra | El video de 90 s y [la publicación](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o) · o el **Tour de la demo** |
 
 ![Un contrato de botiquines con factura y recibido en regla, pero con el pago frenado: una familia dijo que no le llegó nada](docs/img/pago-frenado.png)
 
@@ -84,7 +84,39 @@ En la app, *Poner a prueba* corre cinco fraudes contra las reglas reales y desha
 | **Solución técnica** (25 %) | El cupo de arriba, y [las pruebas](#qué-tan-probado-está) |
 | **Innovación** (20 %) | [Se le pregunta a la familia antes de pagar](docs/llamada.md), con una cantidad que se compara con la factura. Si no le llegó, [la misma llamada le explica la petición, la veeduría y la tutela y le deja un borrador](docs/ciudadania.md). También: [fases que endurecen las reglas](docs/requerimientos.md#fases-de-la-urgencia-la-urgencia-que-se-vence) a medida que la urgencia pasa |
 | **Viabilidad** (15 %) | Complementa a SECOP, no lo reemplaza. El marco legal dice [de qué norma sale cada regla](docs/legal.md#de-la-norma-a-la-regla) y qué es lectura nuestra |
-| **Pitch** (10 %) | La [demo](https://kupo.lumak.co/demo) trae un recorrido guiado por todo el ciclo |
+| **Pitch** (10 %) | La [demo](https://kupo.lumak.co/demo) trae un recorrido guiado por todo el ciclo. [La publicación](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o) busca un municipio para el piloto |
+
+## Publicación
+
+[Ver en LinkedIn](https://es.linkedin.com/posts/carlos-mora027_govtech-gesti%C3%B3ndelriesgo-softwarelibre-activity-7537919602111082496-oV0o), 13 de diciembre de 2026:
+
+> Buscamos un municipio para poner a prueba KUPO.
+>
+> ¿Qué pasaría si una alcaldía pudiera verificar el gasto de una emergencia antes de pagarlo?
+>
+> Eso es lo que hace KUPO: ayuda a controlar el presupuesto disponible, verificar proveedores y facturas, y comprobar que las ayudas realmente lleguen a sus destinatarios.
+>
+> Desarrollamos KUPO durante el GovTech Hackathon 2026 y ahora queremos llevarlo a un escenario real: un piloto de tres meses con un municipio.
+>
+> ¿Por qué probarlo?
+>
+> Bajo costo: funciona en una sola máquina por menos de 60 USD al mes.
+>
+> Software libre: licencia GPL, sin dependencia tecnológica obligatoria del equipo desarrollador.
+>
+> Transparencia: consulta información de SECOP II y publica los contratos en el estándar abierto OCDS.
+>
+> Pero no queremos venderlo como una solución terminada. El piloto también permitirá conectar los registros de beneficiarios, validar consultas a la DIAN con facturas reales y ajustar las reglas de control junto con la entidad.
+>
+> Buscamos una alcaldía dispuesta a probar, validar y construir con nosotros una herramienta que ayude a gestionar mejor los recursos durante una emergencia.
+>
+> Si trabajas en una alcaldía, en gestión del riesgo o en cooperación, nos gustaría conversar contigo. Y si conoces a alguien que pueda estar interesado, ¡compártele esta publicación!
+>
+> 🔗 https://kupo.lumak.co
+>
+> Con Croma y Colombia Tech.
+>
+> #GovTech #GestiónDelRiesgo #SoftwareLibre #Transparencia #InnovaciónPública
 
 ## Rutas
 
