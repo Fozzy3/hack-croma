@@ -24,6 +24,26 @@ Las rutas de trabajo son `~/govtech/data` (Parquet y logs) y `/var/tmp/govtech_c
 | Armar core (DuckDB → Postgres, con intercambio de tablas) | `construir_core.py [tabla ...]` |
 | Vistas mart (sentencia por sentencia) | `sql.py ../sql/20_mart.sql` |
 
+## Actualización incremental
+
+`scripts/actualizar.py` trae de datos.gov.co solo lo que cambió en SECOP II desde la última corrida, lo transforma con las mismas reglas de `construir_core.py` (anonimización incluida) y reemplaza esas filas en la nube por llave, en una transacción por tabla. Después refresca las vistas materializadas de `mart`.
+
+| Dataset | Se filtra por |
+|---|---|
+| Contratos | `ultima_actualizacion` |
+| Procesos | `fecha_de_ultima_publicaci` |
+| Facturas y plan de pagos | `:updated_at` |
+
+SECOP republica los contratos y los procesos enteros cada día, así que en ellos `:updated_at` no sirve. Cada corrida vuelve a pedir un día de más; como el reemplazo es por llave, repetir filas no duplica nada.
+
+La primera corrida, el 12 de diciembre de 2026, trajo 1.672 contratos, 1.313 procesos, 204 mil facturas y 186 mil pagos. El reemplazo tardó menos de un minuto por tabla y el refresco de las vistas unos 15 minutos, la mayor parte en `v_precio_atipico`.
+
+Con cron, cada 6 horas y sin que dos corridas se crucen:
+
+```
+15 */6 * * * cd $HOME/govtech && flock -n data/logs/actualizar.lock python3 scripts/actualizar.py >> data/logs/actualizar.log 2>&1
+```
+
 ## Datos personales
 
 `raw`, la copia fiel, se queda local en Parquet. A la nube solo sube `core` anonimizado ([legal.md](../docs/legal.md)):
