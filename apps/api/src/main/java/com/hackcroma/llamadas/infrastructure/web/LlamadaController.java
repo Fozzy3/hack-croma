@@ -2,7 +2,6 @@ package com.hackcroma.llamadas.infrastructure.web;
 
 import com.hackcroma.llamadas.application.LlamadaService;
 import com.hackcroma.llamadas.domain.Llamada;
-import com.hackcroma.shared.modo.ModoDatos;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,19 +19,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class LlamadaController {
 
     private final LlamadaService llamadas;
-    private final ModoDatos modo;
 
-    public LlamadaController(LlamadaService llamadas, ModoDatos modo) {
+    public LlamadaController(LlamadaService llamadas) {
         this.llamadas = llamadas;
-        this.modo = modo;
     }
 
     @PostMapping("/facturas/{id}/llamadas")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void lanzar(@PathVariable long id, @RequestHeader("X-Rol") String rol,
                        @RequestBody(required = false) Ronda ronda) {
-        // Cuatro de las cinco respuestas son simuladas (LlamadaService): con datos reales serían familias inventadas.
-        modo.soloEnDemo("la llamada con respuestas simuladas de las familias");
         llamadas.lanzar(id, ronda == null ? null : new LlamadaService.Atributo(ronda.atributoTipo(), ronda.atributo()), rol);
     }
 
@@ -54,7 +49,7 @@ public class LlamadaController {
     }
 
     /**
-     * Responde el celular de la demo, sin identificar a la persona. Con beneficiarios reales
+     * Responde quien contesta en el navegador, sin identificar a la persona. Con un proveedor de voz
      * esto lo debe avisar el proveedor de voz desde su servidor, con firma.
      */
     @PostMapping("/llamadas/{id}/respuesta")

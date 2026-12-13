@@ -12,6 +12,7 @@ import com.hackcroma.reputacion.application.ReputacionService;
 import com.hackcroma.shared.Huella;
 import com.hackcroma.shared.Movimientos;
 import com.hackcroma.shared.Parecido;
+import com.hackcroma.shared.modo.ModoDatos;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Además, si el mismo teléfono es el contacto de varias familias, alerta (posibles beneficiarios fantasma):
  * se compara el HMAC del número, que no se guarda.
  *
+ * Con datos reales no hay respuestas simuladas: suena una sola llamada, por toda la factura, y la contesta una persona.
+ *
  * ponytail: cuatro respuestas simuladas y una en vivo, para la demo; la factura se reparte por igual entre las
  * cinco familias. Con la lista real de la entidad, cada familia con lo que le tocaba y su teléfono, todas en
  * vivo, elegidas por el sorteo y con un mínimo de respuestas.
@@ -38,7 +41,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class LlamadaService {
 
     private static final int SIMULADAS = 4;
-    private static final int FAMILIAS = SIMULADAS + 1;
     /** Unidades que no dicen nada de cómo se ve lo entregado: con ellas se pregunta solo la cantidad. */
     private static final Set<String> SIN_ATRIBUTO = Set.of("unidad", "unidades", "und", "un", "contrato", "servicio",
             "global", "item", "dia", "dias", "hora", "horas", "mes");
@@ -59,6 +61,8 @@ public class LlamadaService {
     private final int tolerancia;
     private final TelefonoSeudonimo telefonos;
     private final int umbralFamilias;
+    /** Cero con datos reales: no se inventa lo que dijo una familia. */
+    private final int simuladas;
 
     /** Cada respuesta mueve la reputación del proveedor (y su cupo). */
     @org.springframework.beans.factory.annotation.Autowired
@@ -69,7 +73,8 @@ public class LlamadaService {
                           @Value("${llamadas.agente:}") String agente,
                           @Value("${llamadas.verifica.tolerancia:10}") int tolerancia,
                           @Value("${llamadas.telefono.sal:solo-para-desarrollo-cambiar}") String sal,
-                          @Value("${llamadas.telefono.umbral-familias:3}") int umbralFamilias) {
+                          @Value("${llamadas.telefono.umbral-familias:3}") int umbralFamilias,
+                          ModoDatos modo) {
         this.jdbc = jdbc;
         this.movimientos = movimientos;
         this.facturas = facturas;
@@ -86,6 +91,7 @@ public class LlamadaService {
         }
         this.telefonos = new TelefonoSeudonimo(sal);
         this.umbralFamilias = umbralFamilias;
+        this.simuladas = modo.real() ? 0 : SIMULADAS;
     }
 
     /** Lo que dice la factura sobre el atributo, si el supervisor lo indica al llamar. */
@@ -121,7 +127,7 @@ public class LlamadaService {
         Muestreo.Entrega riesgo = sorteos.riesgo(facturaId);
         boolean discrepancias = riesgo.peso() - 1 - (riesgo.riesgos().contains(PesoRiesgo.MONTO) ? 1 : 0) >= SENALES_DISCREPANCIAS;
 
-        for (int i = 1; i <= SIMULADAS; i++) {
+        for (int i = 1; i <= simuladas; i++) {
             long cantidad = discrepancias && i == 3 ? esperado.cantidad() / 2 : esperado.cantidad();
             String dicho = discrepancias && i == 4 && esperado.conAtributo() ? "otra" : esperado.atributo();
             String telefono = discrepancias && i >= 2 ? "+573009%06d".formatted(facturaId % 1_000_000)
@@ -129,16 +135,16 @@ public class LlamadaService {
             long id = insertar(facturaId, true, i, esperado, telefonos.huella(telefono), rol);
             registrar(id, new Llamada.Reporte(null, cantidad, dicho));
         }
-        insertar(facturaId, false, FAMILIAS, esperado, null, rol);
+        insertar(facturaId, false, simuladas + 1, esperado, null, rol);
         movimientos.sellar(rol, "llamadas a beneficiarios | factura #%d | %d simuladas y 1 en vivo | se pregunta %s"
-                .formatted(facturaId, SIMULADAS, esperado.conAtributo() ? "cantidad y " + esperado.atributoTipo() : "cantidad"));
+                .formatted(facturaId, simuladas, esperado.conAtributo() ? "cantidad y " + esperado.atributoTipo() : "cantidad"));
         jdbc.queryForList("SELECT DISTINCT telefono_hmac FROM llamada WHERE factura_id = ? AND telefono_hmac IS NOT NULL",
                 String.class, facturaId).forEach(h -> revisarTelefono(h, facturaId, rol));
     }
 
     /** Lo que le toca a cada familia de la ronda. */
-    private static Cotejo.Esperado esperado(long cantidad, String unidad, Atributo atributo) {
-        long porFamilia = Math.max(1, (cantidad + FAMILIAS - 1) / FAMILIAS);
+    private Cotejo.Esperado esperado(long cantidad, String unidad, Atributo atributo) {
+        long porFamilia = Math.max(1, (cantidad + simuladas) / (simuladas + 1));
         if (atributo != null && atributo.valor() != null && !atributo.valor().isBlank()) {
             String tipo = atributo.tipo() == null || atributo.tipo().isBlank() ? "marca" : Movimientos.texto(atributo.tipo(), "el tipo de atributo");
             return new Cotejo.Esperado(porFamilia, tipo, Movimientos.texto(atributo.valor(), "el atributo"));

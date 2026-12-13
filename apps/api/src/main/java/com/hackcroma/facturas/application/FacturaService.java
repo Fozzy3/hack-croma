@@ -141,7 +141,7 @@ public class FacturaService {
     public Factura pagar(long id, String rol) {
         // Antes del bloqueo, como al registrar. El endoso o el reclamo pueden llegar después de registrada la factura.
         Factura antes = registrada(id);
-        radianAntesDePagar(antes.cufe(), contrato(antes.asignacionId()).nit());
+        boolean sinDian = radianAntesDePagar(antes, contrato(antes.asignacionId()).nit());
         movimientos.bloquear();
         Factura f = registrada(id);
         if (entregaFantasma(id)) {
@@ -156,7 +156,8 @@ public class FacturaService {
         // Un contrato ya asignado se honra aunque su rubro pase del tope (C5); queda dicho en la auditoría.
         long rubro = contrato(f.asignacionId()).rubroId();
         long excedente = cupo.cuadre().rubros().stream().filter(r -> r.id() == rubro).findFirst().orElseThrow().excedente();
-        movimientos.sellar(rol, "factura #%d pagada | asignación #%d | total %d%s".formatted(id, f.asignacionId(), f.total(),
+        movimientos.sellar(rol, "factura #%d pagada | asignación #%d | total %d%s%s".formatted(id, f.asignacionId(), f.total(),
+                sinDian ? " | sin verificar en la DIAN, la aprobó el supervisor" : "",
                 excedente > 0 ? " | rubro #%d excedido en %d".formatted(rubro, excedente) : ""));
         return buscar(id);
     }
@@ -172,19 +173,28 @@ public class FacturaService {
                                AND l.factura_id = ?)""", Boolean.class, facturaId));
     }
 
-    /** Frena el pago si RADIAN tiene un endoso (037) o un reclamo (031), o si la DIAN no responde: sin verificar no se paga. */
-    private void radianAntesDePagar(String cufe, String nit) {
-        VerificadorDian.Consulta c = dian.consultar(cufe, nit);
+    /**
+     * Frena el pago si RADIAN tiene un endoso (037) o un reclamo (031), o si la DIAN no responde. Si tampoco respondió al
+     * registrarla y el supervisor liberó esa alerta con su motivo, el pago sigue: devuelve true y queda dicho en la auditoría.
+     */
+    private boolean radianAntesDePagar(Factura f, String nit) {
+        VerificadorDian.Consulta c = dian.consultar(f.cufe(), nit);
         if (c.endosada()) {
             throw new ReglaIncumplida("F8", mensaje("F8"), 0);
         }
         if (c.reclamada()) {
             throw new ReglaIncumplida("F9", mensaje("F9"), 0);
         }
+        if (c.estado() == VerificadorDian.Estado.SIN_RESPUESTA && jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM alerta WHERE factura_id = ? AND tipo = 'dian_sin_verificar'
+                               AND estado = 'liberada')""", Boolean.class, f.id())) {
+            return true;
+        }
         if (c.estado() != VerificadorDian.Estado.VALIDA) {
             throw new ReglaIncumplida("F5", "Pago frenado: la DIAN %s. Intente de nuevo.".formatted(
                     c.estado() == VerificadorDian.Estado.SIN_RESPUESTA ? "no respondió" : "ya no la reporta como válida"), 0);
         }
+        return false;
     }
 
     public List<Factura> listar() {

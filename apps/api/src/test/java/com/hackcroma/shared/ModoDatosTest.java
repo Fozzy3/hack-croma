@@ -65,7 +65,7 @@ class ModoDatosTest extends BaseDePrueba {
     private MockMvc mvc(ModoDatos modo) {
         return MockMvcBuilders.standaloneSetup(
                         new BeneficiariosController(beneficiarios, demo, json, modo),
-                        new LlamadaController(llamadas, modo),
+                        new LlamadaController(llamadas),
                         new ProveedorController(proveedores, modo),
                         new ColusionController(colusion, modo),
                         new ModoController(modo, new com.hackcroma.shared.modo.CargosReales(""), new StaticListableBeanFactory().getBeanProvider(AnalisisDb.class),
@@ -94,8 +94,6 @@ class ModoDatosTest extends BaseDePrueba {
         mvc.perform(get("/modo")).andExpect(status().isOk()).andExpect(jsonPath("$.modo").value("real"))
                 .andExpect(jsonPath("$.fuente").value("SECOP II y RUES (datos abiertos)"));
         mvc.perform(post("/beneficiarios/demo").header("X-Rol", "coordinador"))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("solo_en_demo"));
-        mvc.perform(post("/facturas/1/llamadas").header("X-Rol", "supervisor"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("solo_en_demo"));
         mvc.perform(post("/proveedores").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON).content(EMPRESA_FICTICIA))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("solo_en_demo"));
