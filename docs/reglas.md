@@ -67,7 +67,7 @@ También en orden, y el intento queda guardado como `bloqueada`.
 | F4 | Confirma el recibido el mismo cargo que pidió el contrato | `recibido_sin_separacion` |
 | F8, F9 | El endoso o el reclamo apareció después de registrar: se consulta de nuevo antes de pagar | `factura_endosada`, `factura_con_reclamo` |
 | F5 | La DIAN no responde al pagar o ya no da la factura como válida | `pago_con_pendientes` |
-| F10 | Alguna entrega del proveedor tiene abierta una alerta `entrega_fantasma` | `entrega_fantasma` |
+| F10 | La entrega de esta factura tiene abierta una alerta `entrega_fantasma` | `entrega_fantasma` |
 | F5 | Queda algún pendiente: alerta abierta, recibido incompleto o llamada sin hacer o sin contestar | `pago_con_pendientes` |
 
 La llamada es el último paso: solo se puede hacer con el recibido completo y sin alertas abiertas.
@@ -134,7 +134,7 @@ Cualquiera abierta la pone en rojo y frena el pago (F5).
 | `atributo_distinto` | Recibió otra marca, tamaño o presentación |
 | `telefono_compartido` | El mismo teléfono es el contacto de tres familias o más |
 | `sin_respuesta` | Se cerró la ronda con familias sin contestar |
-| `entrega_fantasma` | Tres personas o más dicen que no llegó y la factura ya tiene recibido. Frena **todos** los pagos del proveedor (F10) |
+| `entrega_fantasma` | Tres personas o más dicen que no llegó y la factura ya tiene recibido. Retiene el pago de esa factura (F10) y es prioritaria en la bandeja del supervisor |
 
 ### De la comunidad
 

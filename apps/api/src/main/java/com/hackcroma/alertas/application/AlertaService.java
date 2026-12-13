@@ -41,7 +41,7 @@ public class AlertaService {
                 LEFT JOIN asignacion a ON a.id = l.asignacion_id
                 LEFT JOIN factura f ON f.id = l.factura_id
                 LEFT JOIN asignacion af ON af.id = f.asignacion_id
-                ORDER BY l.id DESC LIMIT 500
+                ORDER BY (l.estado = 'abierta' AND l.tipo = 'entrega_fantasma') DESC, l.id DESC LIMIT 500
                 """, (rs, n) -> new Alerta(rs.getLong("id"), rs.getString("tipo"), rs.getObject("proveedor_id", Long.class),
                 rs.getObject("asignacion_id", Long.class), rs.getObject("factura_id", Long.class), rs.getString("sobre"),
                 rs.getString("evidencia"), rs.getString("estado"), rs.getString("justificacion"),

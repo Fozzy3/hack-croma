@@ -2,7 +2,19 @@
 
 **Ningún peso de la emergencia avanza si no cumple las reglas.** KUPO reúne el gasto de entidades, ONG y cooperantes, y revisa proveedores, topes y facturas **antes** de asignar y **antes** de pagar.
 
-[Probar la demo](https://kupo.lumak.co/demo) · [Rutas](#rutas) · [Arquitectura](#arquitectura) · [Diseño](#diseño) · [El reto](https://hack.usecroma.com/retos/gasto-de-la-emergencia) · [Reglas completas](docs/requerimientos.md) · [Marco legal](docs/legal.md) · [Datos personales](https://kupo.lumak.co/privacidad)
+[Probar la demo](https://kupo.lumak.co/demo?rd=%2Finicio) · [Rutas](#rutas) · [Arquitectura](#arquitectura) · [Diseño](#diseño) · [El reto](https://hack.usecroma.com/retos/gasto-de-la-emergencia) · [Reglas completas](docs/requerimientos.md) · [Marco legal](docs/legal.md) · [Datos personales](https://kupo.lumak.co/privacidad)
+
+## Recorrido del jurado en 2 minutos
+
+Entra a [la demo](https://kupo.lumak.co/demo?rd=%2Finicio): no pide cuenta, los datos son ficticios y el **Tour de la demo** (en el menú) recorre todo en 15 pasos. El rol se cambia arriba, en «Actúas como».
+
+| Criterio (peso) | Qué comprobar | Dónde hacer clic |
+|---|---|---|
+| **Impacto público** (30 %) | Que un sobrecosto, un proveedor atípico o una factura duplicada se frenan antes de girar, y que el cuadre se ve al instante | **Inicio**: la métrica del reto arriba (% del gasto con proveedor validado, rubro, factura y recibido) · **Presupuesto**: cuadre por rubro · **Facturas**: carga dos veces `factura-tanques.xml` (la segunda se bloquea por CUFE repetido) · **Proveedores**: los dos en revisión, con el dato que los frenó |
+| **Solución técnica** (25 %) | El cupo es un porcentaje de un total que cambia: se recalcula con cada compromiso y un rubro que queda por encima de su tope bloquea lo nuevo | **Presupuesto**: retira el compromiso del cooperante y mira el rubro excedido, luego mueve puntos de la reserva · **Facturas**: sube un PDF y la IA lo lee · **Poner a prueba → Máquina del tiempo**: las reglas sobre 1.320 contratos reales de SECOP II |
+| **Innovación** (20 %) | Valida antes, no después, y llega a la última milla que un formulario de «recibido» no ve | **Contratos**: abre la factura IN-412 (recibido en regla) y llama a los beneficiarios · contesta «no me llegó» y el pago se frena · **Entregas de ayuda**: el QR con que la comunidad confirma |
+| **Viabilidad** (15 %) | Complementa a SECOP, cumple la Ley 1581, deja cada cambio auditable y se puede operar | **Auditoría**: verifica la cadena · [Datos personales](https://kupo.lumak.co/privacidad) y [términos](https://kupo.lumak.co/terminos) · con Google se ven los datos reales en solo lectura · [despliegue por GitHub Actions](despliegue/README.md) |
+| **Pitch** (10 %) | El ciclo completo con datos: proveedor validado, rubro con tope, asignación, factura, recibido y la alerta cuando algo no cuadra | El video de 90 s y la publicación · o el **Tour de la demo** |
 
 ![Un contrato de botiquines con factura y recibido en regla, pero con el pago frenado: una familia dijo que no le llegó nada](docs/img/pago-frenado.png)
 

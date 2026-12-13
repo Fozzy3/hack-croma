@@ -47,7 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
  *   opcional que se limpia de EXIF y GPS ({@link Foto}). Cada respuesta se sella en la cadena, solo su huella.</li>
  *   <li>Si {@code umbral} personas distintas dicen «no llegó» (por el QR o por la veeduría del municipio) sobre una
  *   entrega cuya factura tiene recibido, se abre la alerta roja {@code entrega_fantasma} sobre esa factura. La regla
- *   F10 de FacturaService frena entonces los pagos del proveedor hasta que un supervisor la resuelva.</li>
+ *   F10 de FacturaService retiene el pago de esa factura, y la alerta va primero en la bandeja del supervisor.</li>
  * </ol>
  *
  * Quien responde queda como HMAC con la misma llave y la misma forma de la veeduría ({@code canal:huella}): la misma
@@ -312,8 +312,8 @@ public class RadarService {
 
     private long alertar(long factura, long asignacion, String municipio, int personas, int porQr, int porVeeduria) {
         String evidencia = ("La comunidad reporta que la entrega no llegó: %d personas distintas (%d por el QR de la orden de "
-                + "entrega, %d por la veeduría ciudadana de %s), y la factura ya tiene recibido. Los pagos del proveedor quedan "
-                + "retenidos (F10) hasta que un supervisor lo resuelva. Reporte ciudadano, sin verificar.")
+                + "entrega, %d por la veeduría ciudadana de %s), y la factura ya tiene recibido. El pago de esta factura queda "
+                + "retenido (F10) y la alerta es prioritaria para el supervisor. Reporte ciudadano, sin verificar.")
                 .formatted(personas, porQr, porVeeduria, municipio);
         long alerta = jdbc.queryForObject("INSERT INTO alerta (tipo, factura_id, evidencia) VALUES (?, ?, ?) RETURNING id",
                 Long.class, TIPO_ALERTA, factura, evidencia);

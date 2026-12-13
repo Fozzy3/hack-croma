@@ -1,14 +1,14 @@
 # Radar ciudadano contra entregas fantasma
 
-La factura dice «recibido», pero en la vereda nadie vio los tanques. La comunidad es la única que sabe si la ayuda llegó. Cada orden de entrega lleva un QR; quien lo escanea responde «llegó», «no llegó» o «llegó incompleto», con una foto opcional. Si tres personas distintas dicen que no llegó una entrega que ya tiene recibido, se abre una alerta roja y **los pagos de ese proveedor se frenan (F10)** hasta que un supervisor la resuelva.
+La factura dice «recibido», pero en la vereda nadie vio los tanques. La comunidad es la única que sabe si la ayuda llegó. Cada orden de entrega lleva un QR; quien lo escanea responde «llegó», «no llegó» o «llegó incompleto», con una foto opcional. Si tres personas distintas dicen que no llegó una entrega que ya tiene recibido, se abre una alerta roja **prioritaria** para el supervisor y **el pago de esa factura se retiene (F10)** hasta que la resuelva. Los demás pagos del proveedor siguen: tres reportes sin verificar no bastan para congelar a una empresa.
 
 ## Flujo
 
 1. El funcionario abre el contrato y toca «QR para la comunidad»: sale una hoja para imprimir con el QR y cómo responder. La hoja dice qué se entrega y dónde, no el proveedor ni el valor.
 2. La comunidad (la junta, quien recibe) escanea el QR. Abre `https://<dominio>/confirmar/<token>`, sin sesión ni menú, o el bot con `t.me/<bot>?start=<token>`.
 3. Elige la respuesta y, si quiere, una foto. La respuesta se sella en la cadena, solo con su huella.
-4. Con `RADAR_UMBRAL` (3) personas distintas que dicen «no llegó» sobre una entrega cuya factura tiene recibido, se abre la alerta `entrega_fantasma` sobre esa factura. Desde ese momento `POST /facturas/{id}/pagar` responde 409 con la regla **F10** para **cualquier** factura del mismo proveedor, no solo esa.
-5. El supervisor la resuelve en `/alertas` como cualquier otra. Al liberarla, F10 deja de frenar. Si la confirma sobre una factura que ya estaba pagada, la factura no pasa a «rechazada» (el dinero ya salió y su valor no se libera para volver a facturar); queda en la cadena y en el expediente.
+4. Con `RADAR_UMBRAL` (3) personas distintas que dicen «no llegó» sobre una entrega cuya factura tiene recibido, se abre la alerta `entrega_fantasma` sobre esa factura. Desde ese momento `POST /facturas/{id}/pagar` responde 409 con la regla **F10** para **esa** factura, y la alerta sale primero en la bandeja del supervisor. Las demás facturas del proveedor se pagan si cumplen lo de siempre.
+5. El supervisor la resuelve en `/alertas` como cualquier otra. Al liberarla, F10 deja de retener esa factura. Si la confirma sobre una factura que ya estaba pagada, la factura no pasa a «rechazada» (el dinero ya salió y su valor no se libera para volver a facturar); queda en la cadena y en el expediente.
 
 ## Qué cuenta como «no llegó»
 

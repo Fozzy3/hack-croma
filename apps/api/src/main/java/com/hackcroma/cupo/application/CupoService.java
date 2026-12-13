@@ -2,6 +2,7 @@ package com.hackcroma.cupo.application;
 
 import com.hackcroma.colusion.application.ColusionService;
 import com.hackcroma.colusion.domain.Colusion;
+import com.hackcroma.cupo.domain.MetricaReto;
 import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.CompraDuplicada;
 import com.hackcroma.cupo.domain.Cuadre;
@@ -13,6 +14,7 @@ import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.reputacion.application.ReputacionService;
 import com.hackcroma.shared.Movimientos;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -378,6 +380,29 @@ public class CupoService {
     }
 
     @Transactional(readOnly = true)
+    /** Se calcula en cada consulta: «tiempo para saber cuánto se ha ejecutado» = inmediato, con cada registro. */
+    public MetricaReto metricaReto() {
+        return jdbc.queryForObject("""
+                WITH f AS (
+                    SELECT f.total, f.estado,
+                           p.estado = 'aprobado' AND a.rubro_id IS NOT NULL
+                             AND COALESCE((SELECT sum(r.cantidad) FROM recibido r WHERE r.factura_id = f.id), 0) >= f.cantidad AS soportes
+                    FROM factura f
+                    JOIN asignacion a ON a.id = f.asignacion_id AND a.estado = 'aceptada'
+                    JOIN proveedor p ON p.id = a.proveedor_id
+                    WHERE f.estado IN ('registrada', 'pagada'))
+                SELECT COALESCE(sum(total) FILTER (WHERE soportes), 0)::bigint AS con,
+                       COALESCE(sum(total), 0)::bigint AS facturado,
+                       COALESCE(sum(total) FILTER (WHERE estado = 'pagada'), 0)::bigint AS pagado,
+                       COALESCE(sum(total) FILTER (WHERE estado = 'pagada' AND soportes), 0)::bigint AS pagado_con
+                FROM f""", (rs, n) -> {
+            long facturado = rs.getLong("facturado");
+            long con = rs.getLong("con");
+            return new MetricaReto(facturado == 0 ? null : Math.round(1000.0 * con / facturado) / 10.0,
+                    con, facturado, rs.getLong("pagado"), rs.getLong("pagado_con"), Instant.now());
+        });
+    }
+
     public Cuadre cuadre() {
         // Una sola sentencia: total, porcentajes y asignado salen del mismo instante.
         long[] total = {0};

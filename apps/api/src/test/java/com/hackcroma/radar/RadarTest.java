@@ -138,7 +138,7 @@ class RadarTest extends BaseDePrueba {
     }
 
     @Test
-    void tresNoLlegoAbrenLaAlertaYFrenanLosPagosDelProveedor() {
+    void tresNoLlegoAbrenUnaAlertaPrioritariaYRetienenSoloEsaFactura() {
         long otroContrato = asignar(proveedor, 100, M).id();
         Factura otra = facturas.registrar(new SolicitudFactura(otroContrato, "999000001", "F-2", cufe(2), DIA, 10, M, null, null), ROL);
         String token = token(contrato);
@@ -158,14 +158,18 @@ class RadarTest extends BaseDePrueba {
         assertThat(abiertas.getFirst().evidencia()).contains("3 personas distintas", "F10");
         assertThat(facturas.buscar(factura.id()).nivel()).isEqualTo("rojo");
 
-        // El siguiente pago del mismo proveedor, en otro contrato, queda retenido.
-        assertThatThrownBy(() -> facturas.pagar(otra.id(), ROL))
+        // El pago de esa factura queda retenido; el de otro contrato del mismo proveedor no lo frena F10.
+        assertThatThrownBy(() -> facturas.pagar(factura.id(), ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("F10"));
+        assertThatThrownBy(() -> facturas.pagar(otra.id(), ROL))
+                .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isNotEqualTo("F10"));
+        // Y va primero en la bandeja del supervisor.
+        assertThat(alertas.listar().getFirst().tipo()).isEqualTo("entrega_fantasma");
         assertThat(ledger.verify().valid()).isTrue();
 
-        // El supervisor la resuelve: F10 ya no frena (quedan los pendientes de siempre).
+        // El supervisor la resuelve: F10 ya no frena esa factura (quedan los pendientes de siempre).
         alertas.resolver(abiertas.getFirst().id(), true, "falso_positivo", "Fuimos a la vereda y el agua sí llegó", "supervisor");
-        assertThatThrownBy(() -> facturas.pagar(otra.id(), ROL))
+        assertThatThrownBy(() -> facturas.pagar(factura.id(), ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isNotEqualTo("F10"));
         // Y no se vuelve a abrir sola con la misma entrega.
         radar.responder(token, "no_llego", "web", "10.0.0.5", null, "10.0.0.5");
