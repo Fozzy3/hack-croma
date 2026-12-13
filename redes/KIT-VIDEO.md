@@ -11,6 +11,7 @@ Todo lo que hace falta para armar el video de entrega de KUPO, en un solo lugar.
 
 ## Por dónde empezar
 
+0. **Versión con lo nuevo, en 2 minutos:** [`editables/guion-2-minutos.md`](editables/guion-2-minutos.md). Parte del plan B y suma los cinco fraudes, las rutas ciudadanas y la portada.
 1. **Guion:** [`../docs/guion-video.md`](../docs/guion-video.md). Ocho escenas en 88 s, personajes, escenografía, cómo grabar, tomas del sistema, edición y textos obligatorios en pantalla. Lo que se recorta si falta tiempo está al final.
 2. **Tablero:** [`../docs/video/tablero.jpg`](../docs/video/tablero.jpg), las ocho escenas en una imagen.
 3. **Referencias animadas:** [`../docs/video/referencia-1/referencia.mp4`](../docs/video/referencia-1/referencia.mp4) (89 s, casi todo en la app) y [`../docs/video/referencia-2/referencia.mp4`](../docs/video/referencia-2/referencia.mp4) (2 min, la sátira). Traen `.srt` y su `animar.py`. **Si no alcanza el tiempo para grabar, la referencia 1 ya es un video entregable.**
