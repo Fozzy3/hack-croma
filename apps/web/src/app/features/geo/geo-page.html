@@ -35,7 +35,7 @@
     </button>
   </div>
   @if (cobertura.enMapa() || tresw.enMapa()) {
-    <ul class="signos" aria-label="Signos del mapa">
+    <ul class="signos" tabindex="0" aria-label="Signos del mapa">
       @if (cobertura.enMapa()) {
         @for (e of ordenEstados; track e) {
           <li><span class="signo" [class.claro]="e === 'sin_dato' || e === 'equilibrada'" [style.background]="estados[e].color" aria-hidden="true">{{ estados[e].signo }}</span>{{ estados[e].nombre }}</li>
