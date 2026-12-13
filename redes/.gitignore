@@ -10,3 +10,8 @@ editables/videos/**/.hyperframes/
 editables/videos/**/renders/
 # Fotos del evento: los originales llevan GPS en el EXIF. Solo se suben las de web/ (2048 px, sin EXIF).
 editables/material/fotos/evento/*.jpg
+# Plan B: cuadros de revisión y temporales de HyperFrames (los MP4 finales sí van, cada uno pesa menos de 50 MB).
+editables/plan-b/video/_cuadros/
+editables/plan-b/video/kupo-plan-b/.hyperframes/
+editables/plan-b/video/kupo-plan-b/renders/
+editables/plan-b/**/__pycache__/

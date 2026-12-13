@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Portada (miniatura) del video plan B, 1920 × 1080. Render: scripts/render-imagenes.sh -->
+<html lang="es-CO"><head><meta charset="utf-8"><link rel="stylesheet" href="estilo.css">
+<style>
+  .lienzo { width: 1920px; height: 1080px; }
+  .foto { background-image: url("assets/claustro-patio.jpg"); }
+  .velo { background: linear-gradient(90deg, rgba(14,14,14,.92) 0%, rgba(14,14,14,.75) 50%, rgba(14,14,14,.35) 100%); }
+  .izq { position: absolute; left: 110px; top: 120px; width: 860px; }
+  .izq .titular { font-size: 150px; margin-top: 30px; }
+  .marca { font-size: 96px; gap: 24px; } .marca svg { width: 96px; height: 96px; }
+  .ventana { left: 1010px; width: 820px; top: 300px; transform: rotate(-2deg); }
+  .abajo { position: absolute; left: 110px; bottom: 90px; }
+  .url { font-size: 56px; margin-top: 18px; }
+  .aviso { position: absolute; right: 90px; top: 220px; }
+</style></head>
+<body><div class="lienzo"><div class="foto"></div><div class="velo"></div>
+  <div class="izq"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="titular">Valida antes, <em>no después.</em></p></div>
+  <p class="aviso">Empresas y datos ficticios</p>
+  <div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div>
+    <div class="recorte" data-img="assets/pantallas/16-pago-frenado.webp" data-region="530,1990,1100,320" data-marco="545,2140,1080,100"></div></div>
+  <div class="abajo"><p class="etiqueta">GovTech Hackathon 2026 · Reto Reconstrucción</p><p class="url">kupo.lumak.co</p></div>
+</div><script src="comun.js"></script></body></html>

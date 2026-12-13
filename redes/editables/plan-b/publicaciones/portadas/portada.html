@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Portadas (miniaturas) de los videos, una plantilla para todas.
+     portada.html?v=<video>&f=<formato>
+     videos:   plan-b, plan-b-vertical, mantel, familia, gioconda   (textos e imágenes en VIDEOS, abajo)
+     formatos: horizontal (cualquier 16:9 o 1200 × 627) y vertical (1080 × 1350 o 1080 × 1920, con el texto en el recuadro central de 1080 × 1350).
+     El tamaño real lo pone la ventana de Chrome (scripts/render-imagenes.sh). -->
+<html lang="es-CO"><head><meta charset="utf-8"><link rel="stylesheet" href="../estilo.css">
+<style>
+  @font-face { font-family: "IBM Plex Sans"; src: url("../assets/fonts/ibm-plex-sans-600.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("../assets/fonts/ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "IBM Plex Serif"; src: url("../assets/fonts/ibm-plex-serif-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  html, body { width: 100vw; height: 100vh; }
+  .lienzo { width: 100vw; height: 100vh; }
+  .foto { background-image: var(--fondo); }
+  .velo.h { background: linear-gradient(90deg, rgba(14,14,14,.94) 0%, rgba(14,14,14,.8) 48%, rgba(14,14,14,.4) 100%); }
+  .velo.v { background: linear-gradient(180deg, rgba(14,14,14,.55) 0%, rgba(14,14,14,.88) 30%, rgba(14,14,14,.88) 75%, rgba(14,14,14,.55) 100%); }
+  .caja { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+  /* diseño horizontal: 1920 × 1080 */
+  .h .caja { width: 1920px; height: 1080px; }
+  .h .texto { position: absolute; left: 110px; top: 110px; width: 900px; }
+  .h .titular { font-size: 150px; margin-top: 40px; }
+  .h .marca { font-size: 92px; } .h .marca svg { width: 92px; height: 92px; }
+  .h .kicker { position: absolute; left: 110px; bottom: 100px; }
+  .h .visual { position: absolute; left: 1000px; top: 160px; width: 840px; height: 760px; }
+  /* diseño vertical: 1080 × 1350 */
+  .v .caja { width: 1080px; height: 1350px; }
+  .v .texto { position: absolute; left: 80px; right: 80px; top: 70px; }
+  .v .titular { font-size: 118px; margin-top: 34px; }
+  .v .marca { font-size: 80px; } .v .marca svg { width: 80px; height: 80px; }
+  .v .kicker { position: absolute; left: 80px; bottom: 60px; }
+  .v .visual { position: absolute; left: 80px; right: 80px; top: 500px; height: 560px; }
+  .v .visual .ventana { top: 40px; transform: rotate(-1.5deg); }
+  .kicker .etiqueta { font-size: 30px; }
+  .kicker .url { font-size: 52px; margin-top: 14px; }
+  .visual .ventana { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) rotate(-1.5deg); }
+  .visual .telefono { left: 50%; top: 0; height: 100%; aspect-ratio: 840 / 1494; transform: translateX(-50%); }
+  .visual .arco { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 3 / 4; transform: translateX(-50%); border-radius: 999px 999px 0 0; overflow: hidden; border: 12px solid var(--ocre); background: center / cover no-repeat var(--img); }
+  .visual .burbuja { right: 0; bottom: 8%; font-size: 52px; }
+  .v .visual .burbuja { right: -10px; bottom: 30px; }
+</style></head>
+<body><div class="lienzo" id="lienzo"><div class="foto"></div><div class="velo"></div>
+  <div class="caja" id="caja">
+    <div class="texto"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="titular" id="titulo"></p></div>
+    <div class="visual" id="visual"></div>
+    <div class="kicker"><p class="etiqueta" id="kicker"></p><p class="url">kupo.lumak.co</p></div>
+  </div>
+</div>
+<script>
+const P = "../assets/";
+// Textos cortos (máximo 6 palabras) e imagen de cada video. Solo capturas reales o el Claustro sin personas.
+const VIDEOS = {
+  "plan-b":          { titulo: "Valida antes, <em>no después.</em>", kicker: "GovTech Hackathon 2026 · video", fondo: "claustro-patio.jpg",
+                       visual: { tipo: "captura", img: "16-pago-frenado", region: "530,1990,1100,320", marco: "545,2140,1080,100" } },
+  "plan-b-vertical": { titulo: "Validar <em>antes de pagar.</em>", kicker: "GovTech Hackathon 2026", fondo: "claustro-patio.jpg",
+                       visual: { tipo: "captura", img: "04-contrato-bloqueado", region: "2000,1600,840,330", marco: "2040,1640,760,100" } },
+  "mantel":          { titulo: "El tope <em>que se encoge.</em>", kicker: "KUPO · el cupo de la emergencia", fondo: "claustro-arco.jpg",
+                       visual: { tipo: "captura", img: "02-cupo", region: "540,820,1400,520", marco: "550,845,1380,190" } },
+  "familia":         { titulo: "La familia tiene <em>la última palabra.</em>", kicker: "KUPO · llamada simulada", fondo: "claustro-patio.jpg",
+                       visual: { tipo: "telefono", img: "15-respuesta", burbuja: "No me llegó" } },
+  "gioconda":        { titulo: "La Gioconda <em>pide el recibo.</em>", kicker: "KUPO · valida antes de pagar", fondo: "claustro-arco.jpg",
+                       visual: { tipo: "arco", img: "gioconda.jpg" } },
+};
+const q = new URLSearchParams(location.search);
+const v = VIDEOS[q.get("v") || "plan-b"];
+const W = innerWidth, H = innerHeight;
+const vertical = (q.get("f") || (H > W ? "vertical" : "horizontal")) === "vertical";
+const lienzo = document.getElementById("lienzo"), caja = document.getElementById("caja");
+lienzo.classList.add(vertical ? "v" : "h");
+lienzo.querySelector(".velo").classList.add(vertical ? "v" : "h");
+lienzo.style.setProperty("--fondo", `url("${P}${v.fondo}")`);
+document.getElementById("titulo").innerHTML = v.titulo;
+document.getElementById("kicker").textContent = v.kicker;
+const [dw, dh] = vertical ? [1080, 1350] : [1920, 1080];
+const s = Math.min(W / dw, H / dh);
+caja.style.transform = `translate(${-dw * s / 2}px, ${-dh * s / 2}px) scale(${s})`;
+const vis = document.getElementById("visual");
+if (v.visual.tipo === "captura") {
+  vis.innerHTML = `<div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div>
+    <div class="recorte" data-img="${P}pantallas/${v.visual.img}.webp" data-region="${v.visual.region}" data-marco="${v.visual.marco}"></div></div>
+    <p class="aviso" style="position:absolute;right:0;top:-10px">Empresas y datos ficticios</p>`;
+} else if (v.visual.tipo === "telefono") {
+  vis.innerHTML = `<div class="telefono"><img src="${P}pantallas/${v.visual.img}.webp" alt=""></div>
+    <p class="burbuja respuesta"><b>Familia</b>${v.visual.burbuja}</p>`;
+} else {
+  vis.innerHTML = `<div class="arco" style="--img:url('${P}${v.visual.img}')"></div>`;
+}
+</script>
+<script>
+// recortes (igual que ../comun.js, pero midiendo dentro de la caja escalada)
+for (const el of document.querySelectorAll(".recorte")) {
+  const [x, y, w, h] = el.dataset.region.split(",").map(Number);
+  const ancho = el.offsetWidth, k = ancho / w;
+  el.style.height = Math.round(h * k) + "px";
+  el.style.backgroundImage = `url("${el.dataset.img}")`;
+  el.style.backgroundSize = `${2880 * k}px ${2500 * k}px`;
+  el.style.backgroundPosition = `${-x * k}px ${-y * k}px`;
+  const [mx, my, mw, mh] = el.dataset.marco.split(",").map(Number);
+  const m = document.createElement("div"); m.className = "marco";
+  Object.assign(m.style, { left: (mx - x) * k - 8 + "px", top: (my - y) * k - 8 + "px", width: mw * k + 16 + "px", height: mh * k + 16 + "px" });
+  el.appendChild(m);
+}
+</script></body></html>

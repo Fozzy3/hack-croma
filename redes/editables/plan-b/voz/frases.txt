@@ -1,0 +1,17 @@
+Después del sismo se firmaron mil doscientos quince contratos.
+El ochenta y nueve por ciento del valor fue sin concurso.
+Y los problemas se descubren cuando la plata ya salió.
+Kupo hace lo contrario: valida antes de pagar.
+Cada rubro tiene un tope. Si un contrato no cabe, se bloquea.
+Llega una donación, alguien la verifica y el tope sube.
+Una empresa recién creada, con la dirección de otra, queda en revisión.
+Una factura repetida se bloquea, aunque le cambien el número.
+Y antes de pagar, Kupo llama a la familia para preguntar si la ayuda llegó.
+Si dice que no, el pago se frena. Y decide una persona.
+Todo queda encadenado en la auditoría: si alguien cambia algo, se nota.
+Kupo arranca con un piloto en un municipio.
+Corre en una sola máquina por menos de sesenta dólares al mes.
+Es software libre y publica en el estándar de contratación abierta.
+Y se conecta con el Siif y con el sistema Sigob, por la plataforma de interoperabilidad del Estado.
+Complementa a Secop, no lo reemplaza.
+Kupo valida antes, no después.

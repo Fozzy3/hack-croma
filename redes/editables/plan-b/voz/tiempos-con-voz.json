@@ -1,0 +1,90 @@
+{
+  "duracion": 87.8,
+  "frases": [
+    {
+      "wav": "001.wav",
+      "inicio": 0.267,
+      "dur": 4.76
+    },
+    {
+      "wav": "002.wav",
+      "inicio": 5.667,
+      "dur": 4.13
+    },
+    {
+      "wav": "003.wav",
+      "inicio": 10.433,
+      "dur": 4.04
+    },
+    {
+      "wav": "004.wav",
+      "inicio": 15.133,
+      "dur": 3.48
+    },
+    {
+      "wav": "005.wav",
+      "inicio": 19.267,
+      "dur": 4.4
+    },
+    {
+      "wav": "006.wav",
+      "inicio": 24.3,
+      "dur": 4.08
+    },
+    {
+      "wav": "007.wav",
+      "inicio": 29.033,
+      "dur": 5.24
+    },
+    {
+      "wav": "008.wav",
+      "inicio": 34.933,
+      "dur": 4.56
+    },
+    {
+      "wav": "009.wav",
+      "inicio": 40.133,
+      "dur": 5.4
+    },
+    {
+      "wav": "010.wav",
+      "inicio": 46.2,
+      "dur": 3.92
+    },
+    {
+      "wav": "011.wav",
+      "inicio": 50.767,
+      "dur": 5.24
+    },
+    {
+      "wav": "012.wav",
+      "inicio": 56.667,
+      "dur": 3.24
+    },
+    {
+      "wav": "013.wav",
+      "inicio": 60.533,
+      "dur": 4.56
+    },
+    {
+      "wav": "014.wav",
+      "inicio": 65.767,
+      "dur": 5.04
+    },
+    {
+      "wav": "015.wav",
+      "inicio": 71.433,
+      "dur": 6.5
+    },
+    {
+      "wav": "016.wav",
+      "inicio": 78.6,
+      "dur": 2.84
+    },
+    {
+      "wav": "017.wav",
+      "inicio": 82.067,
+      "dur": 2.32
+    }
+  ]
+}

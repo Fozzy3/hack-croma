@@ -1,0 +1,305 @@
+<!doctype html>
+<!-- Generado por video/construir.py desde video/escenas.json (sin-voz). No se edita a mano: cambia escenas.json y vuelve a correr. -->
+<html lang="es-CO" data-resolution="landscape">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>KUPO plan B · sin voz</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+:root {
+  --tinta: #0E0E0E; --papel: #F5F5F2; --cinabrio: #B3321F; --ultramar: #1F3A6B; --ocre: #E0B35A;
+  --sans: "IBM Plex Sans", sans-serif; --serif: "IBM Plex Serif", serif; --mono: "JetBrains Mono", monospace;
+}
+@font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/ibm-plex-sans-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "IBM Plex Serif"; src: url("assets/fonts/ibm-plex-serif-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+@font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { width: 1920px; height: 1080px; overflow: hidden; background: var(--tinta); }
+#root { position: relative; isolation: isolate; font: 400 40px/1.2 var(--sans); color: var(--papel); }
+.clip { position: absolute; inset: 0; }
+.fondo { position: absolute; inset: 0; background: var(--tinta); }
+.grid { position: absolute; inset: 0; pointer-events: none; opacity: .07;
+  background-image: linear-gradient(90deg, var(--papel) 1px, transparent 1px), linear-gradient(var(--papel) 1px, transparent 1px);
+  background-size: 96px 96px; background-position: 32px 16px; }
+video.clip { object-fit: cover; width: 100%; height: 100%; z-index: 0; }
+.escena { z-index: 2; }
+.velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,14,14,.55), rgba(14,14,14,.82)); }
+.capitulo { position: absolute; left: 120px; top: 34px; font: 400 28px/1 var(--mono); color: var(--ocre); letter-spacing: .02em; }
+.avisos { position: absolute; right: 120px; top: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; z-index: 5; }
+.aviso { font: 400 24px/1 var(--mono); padding: 10px 16px; background: var(--papel); color: var(--tinta); border-left: 8px solid var(--cinabrio); white-space: nowrap; }
+.aviso.oscuro { background: var(--tinta); color: var(--papel); border-left-color: var(--ocre); }
+.ventana { position: absolute; left: 160px; top: 88px; width: 1600px; height: 744px; background: var(--papel); border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.barra { height: 44px; background: #E6E6E1; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: #555; font: 400 22px/1 var(--mono); }
+.barra i { width: 13px; height: 13px; border-radius: 50%; background: #C9C9C3; }
+.barra span { margin-left: 16px; }
+.vista { position: absolute; left: 0; top: 44px; width: 1600px; height: 700px; overflow: hidden; background: var(--papel); }
+.toma { position: absolute; inset: 0; opacity: 0; background: var(--papel); }
+.capa { position: absolute; left: 0; top: 0; width: 2880px; height: 2500px; transform-origin: 0 0; }
+.capa img { position: absolute; left: 0; top: 0; width: 2880px; height: 2500px; }
+.marca { position: absolute; border: 10px solid var(--cinabrio); border-radius: 8px; opacity: 0; }
+.tel { background: var(--tinta); }
+.telefono { position: absolute; left: 220px; top: 20px; width: 371px; height: 660px; border: 14px solid #1d1d1b; border-radius: 46px; overflow: hidden; background: var(--papel); box-shadow: 0 0 0 2px #3a3a37; }
+.telefono img { width: 100%; height: 100%; object-fit: cover; }
+.burbujas { position: absolute; left: 700px; top: 120px; width: 820px; display: flex; flex-direction: column; gap: 28px; }
+.burbuja { max-width: 100%; padding: 22px 30px 26px; background: var(--papel); color: var(--tinta); border-radius: 6px; font: 400 40px/1.25 var(--sans); opacity: 0; }
+.burbuja b { display: block; font: 400 24px/1 var(--mono); color: var(--ultramar); margin-bottom: 12px; }
+.burbuja.respuesta { background: var(--ocre); align-self: flex-end; font: italic 400 58px/1.15 var(--serif); }
+.burbuja.respuesta b { color: var(--tinta); font-style: normal; }
+.centro { position: absolute; left: 120px; right: 120px; top: 250px; text-align: center; }
+.grande { font: 600 300px/0.95 var(--sans); letter-spacing: -.05em; color: var(--papel); }
+.grande.rojo { color: var(--ocre); }
+.bajo { margin-top: 18px; font: italic 400 72px/1.1 var(--serif); color: var(--papel); }
+.cifra { position: absolute; inset: 0; opacity: 0; }
+.titular { font: 600 96px/1.05 var(--sans); letter-spacing: -.04em; text-wrap: balance; }
+.titular em { font: italic 400 1.04em/1 var(--serif); color: var(--ocre); }
+.marcakupo { display: inline-flex; align-items: center; gap: 26px; font: 600 150px/1 var(--sans); letter-spacing: -.05em; }
+.marcakupo svg { width: 150px; height: 150px; color: var(--ocre); }
+.papel { background: var(--papel); color: var(--tinta); }
+.papel .capitulo { color: var(--cinabrio); }
+.filas { position: absolute; left: 120px; right: 120px; top: 150px; }
+.fila { display: grid; grid-template-columns: 300px 1fr; align-items: baseline; gap: 30px; padding: 34px 0; border-top: 3px solid var(--tinta); opacity: 0; }
+.fila b { font: 400 30px/1 var(--mono); color: var(--cinabrio); text-transform: uppercase; letter-spacing: .04em; }
+.fila span { font: 600 58px/1.1 var(--sans); letter-spacing: -.03em; }
+.ch { position: absolute; right: 120px; top: 28px; display: flex; align-items: center; gap: 22px; font: 400 24px/1 var(--mono); color: #555; opacity: 0; }
+.ch img { height: 72px; width: auto; }
+.firma { margin-top: 40px; font: 400 30px/1.4 var(--mono); color: var(--papel); opacity: .85; }
+.url { margin-top: 26px; font: 600 72px/1 var(--sans); color: var(--ocre); letter-spacing: -.02em; }
+#subtitulos { z-index: 10; pointer-events: none; }
+.sub { position: absolute; left: 160px; right: 160px; top: 884px; text-align: center; opacity: 0; }
+.sub span { display: inline; font: 600 64px/1.22 var(--sans); letter-spacing: -.02em; color: var(--papel); background: rgba(14,14,14,.88);
+  padding: 4px 22px 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+</style>
+  </head>
+  <body>
+    <main id="root" class="clip" data-composition-id="kupo-plan-b" data-start="0" data-duration="85.2" data-width="1920" data-height="1080" data-fps="30">
+      <video id="v-cifras" class="clip" src="assets/clips/patio.mp4" muted playsinline data-start="0.0" data-duration="9.2" data-media-start="0" data-track-index="0"></video>
+<video id="v-problema" class="clip" src="assets/clips/arco.mp4" muted playsinline data-start="9.2" data-duration="4.4" data-media-start="0" data-track-index="0"></video>
+<video id="v-cierre" class="clip" src="assets/clips/patio.mp4" muted playsinline data-start="75.4" data-duration="9.8" data-media-start="1" data-track-index="0"></video>
+      <section id="cifras" class="escena clip" data-start="0.0" data-duration="9.2" data-track-index="1" data-track-kind="graphics"><div class="velo"></div><div id="cifras-c0" class="cifra"><div class="centro"><p class="grande">1.215</p><p class="bajo">contratos firmados después del sismo</p></div></div><div id="cifras-c1" class="cifra"><div class="centro"><p class="grande rojo">89 %</p><p class="bajo">del valor, sin concurso</p></div></div><div class="avisos"><p class="aviso">SECOP II, consulta del 12 de diciembre de 2026</p></div></section>
+<section id="problema" class="escena clip" data-start="9.2" data-duration="4.4" data-track-index="1" data-track-kind="graphics"><div class="velo"></div><div class="centro" style="top:360px"><p id="problema-t" class="titular">Los problemas se descubren <em>cuando la plata ya salió.</em></p></div></section>
+<section id="giro" class="escena clip" data-start="13.6" data-duration="4.0" data-track-index="1" data-track-kind="graphics"><div class="fondo"></div><div class="grid"></div><div class="centro" style="top:300px"><p id="giro-m" class="marcakupo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg>KUPO</p><p id="giro-t" class="titular" style="margin-top:48px">Valida <em>antes</em> de pagar.</p></div></section>
+<section id="cupo" class="escena clip" data-start="17.6" data-duration="10.6" data-track-index="1" data-track-kind="graphics"><div class="fondo"></div><div class="grid"></div><p class="capitulo">I · Del rubro y su tope</p><div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div><div class="vista"><div id="cupo-t0" class="toma"><div id="cupo-t0-c" class="capa"><img src="assets/pantallas/02-cupo.webp" alt=""><div id="cupo-t0-m" class="marca" style="left:526px;top:826px;width:1448px;height:228px"></div></div></div><div id="cupo-t1" class="toma"><div id="cupo-t1-c" class="capa"><img src="assets/pantallas/04-contrato-bloqueado.webp" alt=""><div id="cupo-t1-m" class="marca" style="left:2026px;top:1626px;width:788px;height:348px"></div></div></div><div id="cupo-t2" class="toma"><div id="cupo-t2-c" class="capa"><img src="assets/pantallas/05-donacion.webp" alt=""><div id="cupo-t2-m" class="marca" style="left:926px;top:1046px;width:1008px;height:228px"></div></div></div><div id="cupo-t3" class="toma"><div id="cupo-t3-c" class="capa"><img src="assets/pantallas/06-tope-sube.webp" alt=""><div id="cupo-t3-m" class="marca" style="left:526px;top:826px;width:1448px;height:228px"></div></div></div></div></div><div class="avisos"><p class="aviso">Empresas y datos ficticios</p></div></section>
+<section id="proveedor" class="escena clip" data-start="28.2" data-duration="5.4" data-track-index="1" data-track-kind="graphics"><div class="fondo"></div><div class="grid"></div><p class="capitulo">II · Del proveedor</p><div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div><div class="vista"><div id="proveedor-t0" class="toma"><div id="proveedor-t0-c" class="capa"><img src="assets/pantallas/07-proveedores.webp" alt=""><div id="proveedor-t0-m" class="marca" style="left:536px;top:1046px;width:1448px;height:318px"></div></div></div></div></div><div class="avisos"><p class="aviso">Empresas y datos ficticios</p></div></section>
+<section id="factura" class="escena clip" data-start="33.6" data-duration="5.2" data-track-index="1" data-track-kind="graphics"><div class="fondo"></div><div class="grid"></div><p class="capitulo">III · De la factura que volvió</p><div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div><div class="vista"><div id="factura-t0" class="toma"><div id="factura-t0-c" class="capa"><img src="assets/pantallas/08-factura-repetida.webp" alt=""><div id="factura-t0-m" class="marca" style="left:536px;top:616px;width:1448px;height:228px"></div></div></div><div id="factura-t1" class="toma"><div id="factura-t1-c" class="capa"><img src="assets/pantallas/08-factura-repetida.webp" alt=""><div id="factura-t1-m" class="marca" style="left:1996px;top:1936px;width:808px;height:168px"></div></div></div></div></div><div class="avisos"><p class="aviso">Empresas y datos ficticios</p><p class="aviso">Verificación DIAN simulada</p></div></section>
+<section id="llamada" class="escena clip" data-start="38.8" data-duration="12.4" data-track-index="1" data-track-kind="graphics"><div class="fondo"></div><div class="grid"></div><p class="capitulo">IV · De la llamada</p><div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div><div class="vista"><div id="llamada-t0" class="toma"><div id="llamada-t0-c" class="capa"><img src="assets/pantallas/10-falta-llamar.webp" alt=""><div id="llamada-t0-m" class="marca" style="left:1546px;top:1986px;width:428px;height:118px"></div></div></div><div id="llamada-t1" class="toma tel"><div class="grid"></div><div class="telefono"><img src="assets/pantallas/13-lucia-habla.webp" alt=""></div><div class="burbujas"><p id="llamada-t1-b0" class="burbuja"><b>KUPO</b>Nos informan que en Pereira ya entregaron tanques de agua. ¿Usted recibió lo suyo?</p></div></div><div id="llamada-t2" class="toma tel"><div class="grid"></div><div class="telefono"><img src="assets/pantallas/15-respuesta.webp" alt=""></div><div class="burbujas"><p id="llamada-t2-b0" class="burbuja"><b>KUPO</b>¿Usted recibió lo suyo?</p><p id="llamada-t2-b1" class="burbuja respuesta"><b>Marta</b>No. No me ha llegado nada.</p></div></div><div id="llamada-t3" class="toma"><div id="llamada-t3-c" class="capa"><img src="assets/pantallas/16-pago-frenado.webp" alt=""><div id="llamada-t3-m" class="marca" style="left:531px;top:2126px;width:1128px;height:128px"></div></div></div><div id="llamada-t4" class="toma"><div id="llamada-t4-c" class="capa"><img src="assets/pantallas/17-decide-una-persona.webp" alt=""><div id="llamada-t4-m" class="marca" style="left:916px;top:1066px;width:1048px;height:168px"></div></div></div></div></div><div class="avisos"><p class="aviso">Empresas y datos ficticios</p><p class="aviso">Llamada simulada</p></div></section>
+<section id="auditoria" class="escena clip" data-start="51.2" data-duration="5.4" data-track-index="1" data-track-kind="graphics"><div class="fondo"></div><div class="grid"></div><p class="capitulo">V · De la cadena</p><div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div><div class="vista"><div id="auditoria-t0" class="toma"><div id="auditoria-t0-c" class="capa"><img src="assets/pantallas/18-auditoria.webp" alt=""><div id="auditoria-t0-m" class="marca" style="left:526px;top:506px;width:588px;height:128px"></div></div></div><div id="auditoria-t1" class="toma"><div id="auditoria-t1-c" class="capa"><img src="assets/pantallas/19-auditoria-alterada.webp" alt=""><div id="auditoria-t1-m" class="marca" style="left:526px;top:506px;width:628px;height:128px"></div></div></div></div></div><div class="avisos"><p class="aviso">Empresas y datos ficticios</p></div></section>
+<section id="viabilidad" class="escena clip papel" data-start="56.6" data-duration="18.8" data-track-index="1" data-track-kind="graphics"><p class="capitulo">VI · De cómo se pone a andar</p><div class="filas"><div id="viabilidad-f0" class="fila"><b>Piloto</b><span>Un municipio, tres meses</span></div><div id="viabilidad-f1" class="fila"><b>Costo</b><span>Menos de 60 USD al mes, en una sola máquina</span></div><div id="viabilidad-f2" class="fila"><b>Abierto</b><span>Software libre (GPL) y datos en OCDS 1.1</span></div><div id="viabilidad-f3" class="fila"><b>Conecta</b><span>SIIF y SIGOB por la plataforma de interoperabilidad (X-Road)</span></div></div><p id="viabilidad-ch" class="ch">Análisis de contratos en <img src="assets/logos/clickhouse-logo-black.svg" alt="ClickHouse"></p></section>
+<section id="cierre" class="escena clip" data-start="75.4" data-duration="9.8" data-track-index="1" data-track-kind="graphics"><div class="velo"></div><div id="cierre-a" class="centro" style="top:380px"><p class="titular">Complementa a SECOP,<br><em>no lo reemplaza.</em></p></div><div id="cierre-b" class="centro" style="top:200px;opacity:0"><p class="marcakupo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg>KUPO</p><p class="titular" style="margin-top:36px">Valida antes, <em>no después.</em></p><p class="url">kupo.lumak.co</p><p class="firma">Juan Felipe Rodríguez Galindo · Carlos Mora<br>GovTech Hackathon 2026<br>Reto Reconstrucción · PNUD · SIGOB</p></div><div class="avisos"><p class="aviso">Complementa a SECOP, no lo reemplaza</p></div></section>
+      <section id="subtitulos" class="clip" data-start="0" data-duration="85.2" data-track-index="2" data-track-kind="captions">
+        <p id="s0" class="sub"><span>Después del sismo se</span></p>
+<p id="s1" class="sub"><span>firmaron 1.215 contratos.</span></p>
+<p id="s2" class="sub"><span>El 89 % del</span></p>
+<p id="s3" class="sub"><span>valor fue sin concurso.</span></p>
+<p id="s4" class="sub"><span>Y los problemas se</span></p>
+<p id="s5" class="sub"><span>descubren cuando la plata</span></p>
+<p id="s6" class="sub"><span>ya salió.</span></p>
+<p id="s7" class="sub"><span>KUPO hace lo contrario:</span></p>
+<p id="s8" class="sub"><span>valida antes de pagar.</span></p>
+<p id="s9" class="sub"><span>Cada rubro tiene un</span></p>
+<p id="s10" class="sub"><span>tope. Si un contrato</span></p>
+<p id="s11" class="sub"><span>no cabe,</span></p>
+<p id="s12" class="sub"><span>se bloquea.</span></p>
+<p id="s13" class="sub"><span>Llega una donación,</span></p>
+<p id="s14" class="sub"><span>alguien la verifica y</span></p>
+<p id="s15" class="sub"><span>el tope sube.</span></p>
+<p id="s16" class="sub"><span>Una empresa recién creada,</span></p>
+<p id="s17" class="sub"><span>con la dirección de</span></p>
+<p id="s18" class="sub"><span>otra, queda en revisión.</span></p>
+<p id="s19" class="sub"><span>Una factura repetida se</span></p>
+<p id="s20" class="sub"><span>bloquea, aunque le cambien</span></p>
+<p id="s21" class="sub"><span>el número.</span></p>
+<p id="s22" class="sub"><span>Y antes de pagar,</span></p>
+<p id="s23" class="sub"><span>KUPO llama a la</span></p>
+<p id="s24" class="sub"><span>familia para preguntar si</span></p>
+<p id="s25" class="sub"><span>la ayuda llegó.</span></p>
+<p id="s26" class="sub"><span>Si dice que no,</span></p>
+<p id="s27" class="sub"><span>el pago se frena.</span></p>
+<p id="s28" class="sub"><span>Y decide una persona.</span></p>
+<p id="s29" class="sub"><span>Todo queda encadenado en</span></p>
+<p id="s30" class="sub"><span>la auditoría:</span></p>
+<p id="s31" class="sub"><span>si alguien cambia algo,</span></p>
+<p id="s32" class="sub"><span>se nota.</span></p>
+<p id="s33" class="sub"><span>KUPO arranca con un</span></p>
+<p id="s34" class="sub"><span>piloto en un municipio.</span></p>
+<p id="s35" class="sub"><span>Corre en una sola</span></p>
+<p id="s36" class="sub"><span>máquina por menos de</span></p>
+<p id="s37" class="sub"><span>60 USD al mes.</span></p>
+<p id="s38" class="sub"><span>Es software libre y</span></p>
+<p id="s39" class="sub"><span>publica en el estándar</span></p>
+<p id="s40" class="sub"><span>de contratación abierta.</span></p>
+<p id="s41" class="sub"><span>Y se conecta con</span></p>
+<p id="s42" class="sub"><span>el SIIF y con</span></p>
+<p id="s43" class="sub"><span>SIGOB, por la plataforma</span></p>
+<p id="s44" class="sub"><span>de interoperabilidad del Estado.</span></p>
+<p id="s45" class="sub"><span>Complementa a SECOP,</span></p>
+<p id="s46" class="sub"><span>no lo reemplaza.</span></p>
+<p id="s47" class="sub"><span>KUPO valida antes,</span></p>
+<p id="s48" class="sub"><span>no después.</span></p>
+      </section>
+    </main>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#cifras-c0", {opacity: 0}, {opacity: 1, duration: .35}, 0.0);
+      tl.fromTo("#cifras-c0 .grande", {y: 40, scale: .96}, {y: 0, scale: 1, duration: .8, ease: "power3.out"}, 0.0);
+      tl.to("#cifras-c0", {opacity: 0, duration: .25}, 4.333);
+      tl.fromTo("#cifras-c1", {opacity: 0}, {opacity: 1, duration: .35}, 4.6);
+      tl.fromTo("#cifras-c1 .grande", {y: 40, scale: .96}, {y: 0, scale: 1, duration: .8, ease: "power3.out"}, 4.6);
+      tl.fromTo("#problema-t", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: .6, ease: "power3.out"}, 9.3);
+      tl.fromTo("#giro-m", {opacity: 0, scale: .9}, {opacity: 1, scale: 1, duration: .5, ease: "back.out(1.6)"}, 13.7);
+      tl.fromTo("#giro-t", {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: .5, ease: "power3.out"}, 14.2);
+      tl.fromTo("#cupo-t0-c", {x: -125.8, y: -248.4, scale: 0.5645}, {x: -577.8, y: -638.9, scale: 1.1111, duration: 1.54, ease: "power2.inOut"}, 17.7);
+      tl.fromTo("#cupo-t0-m", {opacity: 0}, {opacity: 1, duration: .25}, 19.233);
+      tl.fromTo("#cupo-t0", {opacity: 0}, {opacity: 1, duration: .25}, 17.6);
+      tl.fromTo("#cupo-t1-c", {x: -1580.0, y: -1500.0, scale: 1.0}, {x: -3050.0, y: -2545.5, scale: 1.5909, duration: 1.54, ease: "power2.inOut"}, 20.5);
+      tl.fromTo("#cupo-t1-m", {opacity: 0}, {opacity: 1, duration: .25}, 22.033);
+      tl.fromTo("#cupo-t1", {opacity: 0}, {opacity: 1, duration: .25}, 20.4);
+      tl.fromTo("#cupo-t2-c", {x: -327.8, y: -637.8, scale: 0.7778}, {x: -753.1, y: -984.4, scale: 1.0938, duration: 1.38, ease: "power2.inOut"}, 23.3);
+      tl.fromTo("#cupo-t2-m", {opacity: 0}, {opacity: 1, duration: .25}, 24.667);
+      tl.fromTo("#cupo-t2", {opacity: 0}, {opacity: 1, duration: .25}, 23.2);
+      tl.fromTo("#cupo-t3-c", {x: -125.8, y: -248.4, scale: 0.5645}, {x: -577.8, y: -494.4, scale: 1.1111, duration: 1.38, ease: "power2.inOut"}, 25.8);
+      tl.fromTo("#cupo-t3-m", {opacity: 0}, {opacity: 1, duration: .25}, 27.167);
+      tl.fromTo("#cupo-t3", {opacity: 0}, {opacity: 1, duration: .25}, 25.7);
+      tl.fromTo("#proveedor-t0-c", {x: 124.7, y: -123.5, scale: 0.4118}, {x: -600.0, y: -983.3, scale: 1.1111, duration: 1.60, ease: "power2.inOut"}, 28.3);
+      tl.fromTo("#proveedor-t0-m", {opacity: 0}, {opacity: 1, duration: .25}, 29.9);
+      tl.fromTo("#proveedor-t0", {opacity: 0}, {opacity: 1, duration: .25}, 28.2);
+      tl.fromTo("#factura-t0-c", {x: -83.1, y: -161.5, scale: 0.5385}, {x: -600.0, y: -450.0, scale: 1.1111, duration: 1.58, ease: "power2.inOut"}, 33.7);
+      tl.fromTo("#factura-t0-m", {opacity: 0}, {opacity: 1, duration: .25}, 35.267);
+      tl.fromTo("#factura-t0", {opacity: 0}, {opacity: 1, duration: .25}, 33.6);
+      tl.fromTo("#factura-t1-c", {x: -969.4, y: -1011.1, scale: 0.7778}, {x: -3882.9, y: -3591.5, scale: 1.9512, duration: 1.28, ease: "power2.inOut"}, 36.567);
+      tl.fromTo("#factura-t1-m", {opacity: 0}, {opacity: 1, duration: .25}, 37.867);
+      tl.fromTo("#factura-t1", {opacity: 0}, {opacity: 1, duration: .25}, 36.467);
+      tl.fromTo("#llamada-t0-c", {x: -293.3, y: -916.7, scale: 0.6667}, {x: -600.0, y: -2005.6, scale: 1.1111, duration: 1.39, ease: "power2.inOut"}, 38.9);
+      tl.fromTo("#llamada-t0-m", {opacity: 0}, {opacity: 1, duration: .25}, 40.3);
+      tl.fromTo("#llamada-t0", {opacity: 0}, {opacity: 1, duration: .25}, 38.8);
+      tl.fromTo("#llamada-t1-b0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: .35, ease: "power3.out"}, 42.133);
+      tl.fromTo("#llamada-t1", {opacity: 0}, {opacity: 1, duration: .25}, 41.333);
+      tl.fromTo("#llamada-t2-b0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: .35, ease: "power3.out"}, 45.0);
+      tl.fromTo("#llamada-t2-b1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: .35, ease: "power3.out"}, 45.767);
+      tl.fromTo("#llamada-t2", {opacity: 0}, {opacity: 1, duration: .25}, 44.8);
+      tl.fromTo("#llamada-t3-c", {x: -293.3, y: -983.3, scale: 0.6667}, {x: -588.9, y: -2038.9, scale: 1.1111, duration: 1.12, ease: "power2.inOut"}, 47.467);
+      tl.fromTo("#llamada-t3-m", {opacity: 0}, {opacity: 1, duration: .25}, 48.6);
+      tl.fromTo("#llamada-t3", {opacity: 0}, {opacity: 1, duration: .25}, 47.367);
+      tl.fromTo("#llamada-t4-c", {x: -122.7, y: -445.5, scale: 0.6364}, {x: -1000.0, y: -1200.0, scale: 1.25, duration: 0.99, ease: "power2.inOut"}, 49.5);
+      tl.fromTo("#llamada-t4-m", {opacity: 0}, {opacity: 1, duration: .25}, 50.5);
+      tl.fromTo("#llamada-t4", {opacity: 0}, {opacity: 1, duration: .25}, 49.4);
+      tl.fromTo("#auditoria-t0-c", {x: -20.0, y: -150.0, scale: 0.5}, {x: -600.0, y: -238.9, scale: 1.1111, duration: 1.60, ease: "power2.inOut"}, 51.3);
+      tl.fromTo("#auditoria-t0-m", {opacity: 0}, {opacity: 1, duration: .25}, 52.9);
+      tl.fromTo("#auditoria-t0", {opacity: 0}, {opacity: 1, duration: .25}, 51.2);
+      tl.fromTo("#auditoria-t1-c", {x: -20.0, y: -150.0, scale: 0.5}, {x: -600.0, y: -238.9, scale: 1.1111, duration: 1.34, ease: "power2.inOut"}, 54.267);
+      tl.fromTo("#auditoria-t1-m", {opacity: 0}, {opacity: 1, duration: .25}, 55.6);
+      tl.fromTo("#auditoria-t1", {opacity: 0}, {opacity: 1, duration: .25}, 54.167);
+      tl.fromTo("#viabilidad-f0", {opacity: 0, x: -30}, {opacity: 1, x: 0, duration: .45, ease: "power3.out"}, 56.7);
+      tl.fromTo("#viabilidad-f1", {opacity: 0, x: -30}, {opacity: 1, x: 0, duration: .45, ease: "power3.out"}, 60.7);
+      tl.fromTo("#viabilidad-f2", {opacity: 0, x: -30}, {opacity: 1, x: 0, duration: .45, ease: "power3.out"}, 65.3);
+      tl.fromTo("#viabilidad-f3", {opacity: 0, x: -30}, {opacity: 1, x: 0, duration: .45, ease: "power3.out"}, 69.9);
+      tl.fromTo("#viabilidad-ch", {opacity: 0}, {opacity: 1, duration: .4}, 57.2);
+      tl.fromTo("#cierre-a", {opacity: 0}, {opacity: 1, duration: .4}, 75.467);
+      tl.to("#cierre-a", {opacity: 0, duration: .3}, 78.5);
+      tl.fromTo("#cierre-b", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: .5, ease: "power3.out"}, 78.867);
+      tl.fromTo("#s0", {opacity: 0}, {opacity: 1, duration: .08}, 0.133);
+      tl.to("#s0", {opacity: 0, duration: .06}, 2.0);
+      tl.fromTo("#s1", {opacity: 0}, {opacity: 1, duration: .08}, 2.067);
+      tl.to("#s1", {opacity: 0, duration: .06}, 4.4);
+      tl.fromTo("#s2", {opacity: 0}, {opacity: 1, duration: .08}, 4.733);
+      tl.to("#s2", {opacity: 0, duration: .06}, 6.067);
+      tl.fromTo("#s3", {opacity: 0}, {opacity: 1, duration: .08}, 6.133);
+      tl.to("#s3", {opacity: 0, duration: .06}, 8.967);
+      tl.fromTo("#s4", {opacity: 0}, {opacity: 1, duration: .08}, 9.333);
+      tl.to("#s4", {opacity: 0, duration: .06}, 10.7);
+      tl.fromTo("#s5", {opacity: 0}, {opacity: 1, duration: .08}, 10.767);
+      tl.to("#s5", {opacity: 0, duration: .06}, 12.667);
+      tl.fromTo("#s6", {opacity: 0}, {opacity: 1, duration: .08}, 12.733);
+      tl.to("#s6", {opacity: 0, duration: .06}, 13.4);
+      tl.fromTo("#s7", {opacity: 0}, {opacity: 1, duration: .08}, 13.733);
+      tl.to("#s7", {opacity: 0, duration: .06}, 15.567);
+      tl.fromTo("#s8", {opacity: 0}, {opacity: 1, duration: .08}, 15.633);
+      tl.to("#s8", {opacity: 0, duration: .06}, 17.4);
+      tl.fromTo("#s9", {opacity: 0}, {opacity: 1, duration: .08}, 17.733);
+      tl.to("#s9", {opacity: 0, duration: .06}, 19.433);
+      tl.fromTo("#s10", {opacity: 0}, {opacity: 1, duration: .08}, 19.5);
+      tl.to("#s10", {opacity: 0, duration: .06}, 21.233);
+      tl.fromTo("#s11", {opacity: 0}, {opacity: 1, duration: .08}, 21.3);
+      tl.to("#s11", {opacity: 0, duration: .06}, 21.967);
+      tl.fromTo("#s12", {opacity: 0}, {opacity: 1, duration: .08}, 22.033);
+      tl.to("#s12", {opacity: 0, duration: .06}, 23.0);
+      tl.fromTo("#s13", {opacity: 0}, {opacity: 1, duration: .08}, 23.333);
+      tl.to("#s13", {opacity: 0, duration: .06}, 24.967);
+      tl.fromTo("#s14", {opacity: 0}, {opacity: 1, duration: .08}, 25.033);
+      tl.to("#s14", {opacity: 0, duration: .06}, 26.833);
+      tl.fromTo("#s15", {opacity: 0}, {opacity: 1, duration: .08}, 26.9);
+      tl.to("#s15", {opacity: 0, duration: .06}, 27.967);
+      tl.fromTo("#s16", {opacity: 0}, {opacity: 1, duration: .08}, 28.333);
+      tl.to("#s16", {opacity: 0, duration: .06}, 30.2);
+      tl.fromTo("#s17", {opacity: 0}, {opacity: 1, duration: .08}, 30.267);
+      tl.to("#s17", {opacity: 0, duration: .06}, 31.6);
+      tl.fromTo("#s18", {opacity: 0}, {opacity: 1, duration: .08}, 31.667);
+      tl.to("#s18", {opacity: 0, duration: .06}, 33.367);
+      tl.fromTo("#s19", {opacity: 0}, {opacity: 1, duration: .08}, 33.733);
+      tl.to("#s19", {opacity: 0, duration: .06}, 35.6);
+      tl.fromTo("#s20", {opacity: 0}, {opacity: 1, duration: .08}, 35.667);
+      tl.to("#s20", {opacity: 0, duration: .06}, 37.767);
+      tl.fromTo("#s21", {opacity: 0}, {opacity: 1, duration: .08}, 37.833);
+      tl.to("#s21", {opacity: 0, duration: .06}, 38.6);
+      tl.fromTo("#s22", {opacity: 0}, {opacity: 1, duration: .08}, 38.933);
+      tl.to("#s22", {opacity: 0, duration: .06}, 40.233);
+      tl.fromTo("#s23", {opacity: 0}, {opacity: 1, duration: .08}, 40.3);
+      tl.to("#s23", {opacity: 0, duration: .06}, 41.4);
+      tl.fromTo("#s24", {opacity: 0}, {opacity: 1, duration: .08}, 41.467);
+      tl.to("#s24", {opacity: 0, duration: .06}, 43.4);
+      tl.fromTo("#s25", {opacity: 0}, {opacity: 1, duration: .08}, 43.467);
+      tl.to("#s25", {opacity: 0, duration: .06}, 44.567);
+      tl.fromTo("#s26", {opacity: 0}, {opacity: 1, duration: .08}, 44.933);
+      tl.to("#s26", {opacity: 0, duration: .06}, 46.6);
+      tl.fromTo("#s27", {opacity: 0}, {opacity: 1, duration: .08}, 46.667);
+      tl.to("#s27", {opacity: 0, duration: .06}, 48.567);
+      tl.fromTo("#s28", {opacity: 0}, {opacity: 1, duration: .08}, 48.633);
+      tl.to("#s28", {opacity: 0, duration: .06}, 50.967);
+      tl.fromTo("#s29", {opacity: 0}, {opacity: 1, duration: .08}, 51.333);
+      tl.to("#s29", {opacity: 0, duration: .06}, 53.067);
+      tl.fromTo("#s30", {opacity: 0}, {opacity: 1, duration: .08}, 53.133);
+      tl.to("#s30", {opacity: 0, duration: .06}, 54.067);
+      tl.fromTo("#s31", {opacity: 0}, {opacity: 1, duration: .08}, 54.133);
+      tl.to("#s31", {opacity: 0, duration: .06}, 55.8);
+      tl.fromTo("#s32", {opacity: 0}, {opacity: 1, duration: .08}, 55.867);
+      tl.to("#s32", {opacity: 0, duration: .06}, 56.4);
+      tl.fromTo("#s33", {opacity: 0}, {opacity: 1, duration: .08}, 56.733);
+      tl.to("#s33", {opacity: 0, duration: .06}, 58.367);
+      tl.fromTo("#s34", {opacity: 0}, {opacity: 1, duration: .08}, 58.433);
+      tl.to("#s34", {opacity: 0, duration: .06}, 60.4);
+      tl.fromTo("#s35", {opacity: 0}, {opacity: 1, duration: .08}, 60.733);
+      tl.to("#s35", {opacity: 0, duration: .06}, 62.133);
+      tl.fromTo("#s36", {opacity: 0}, {opacity: 1, duration: .08}, 62.2);
+      tl.to("#s36", {opacity: 0, duration: .06}, 63.8);
+      tl.fromTo("#s37", {opacity: 0}, {opacity: 1, duration: .08}, 63.867);
+      tl.to("#s37", {opacity: 0, duration: .06}, 65.0);
+      tl.fromTo("#s38", {opacity: 0}, {opacity: 1, duration: .08}, 65.367);
+      tl.to("#s38", {opacity: 0, duration: .06}, 66.533);
+      tl.fromTo("#s39", {opacity: 0}, {opacity: 1, duration: .08}, 66.6);
+      tl.to("#s39", {opacity: 0, duration: .06}, 68.0);
+      tl.fromTo("#s40", {opacity: 0}, {opacity: 1, duration: .08}, 68.067);
+      tl.to("#s40", {opacity: 0, duration: .06}, 69.6);
+      tl.fromTo("#s41", {opacity: 0}, {opacity: 1, duration: .08}, 69.933);
+      tl.to("#s41", {opacity: 0, duration: .06}, 70.867);
+      tl.fromTo("#s42", {opacity: 0}, {opacity: 1, duration: .08}, 70.933);
+      tl.to("#s42", {opacity: 0, duration: .06}, 71.7);
+      tl.fromTo("#s43", {opacity: 0}, {opacity: 1, duration: .08}, 71.767);
+      tl.to("#s43", {opacity: 0, duration: .06}, 73.2);
+      tl.fromTo("#s44", {opacity: 0}, {opacity: 1, duration: .08}, 73.267);
+      tl.to("#s44", {opacity: 0, duration: .06}, 75.2);
+      tl.fromTo("#s45", {opacity: 0}, {opacity: 1, duration: .08}, 75.567);
+      tl.to("#s45", {opacity: 0, duration: .06}, 77.2);
+      tl.fromTo("#s46", {opacity: 0}, {opacity: 1, duration: .08}, 77.267);
+      tl.to("#s46", {opacity: 0, duration: .06}, 78.6);
+      tl.fromTo("#s47", {opacity: 0}, {opacity: 1, duration: .08}, 78.933);
+      tl.to("#s47", {opacity: 0, duration: .06}, 80.8);
+      tl.fromTo("#s48", {opacity: 0}, {opacity: 1, duration: .08}, 80.867);
+      tl.to("#s48", {opacity: 0, duration: .06}, 82.0);
+      tl.set({}, {}, 85.2);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["kupo-plan-b"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

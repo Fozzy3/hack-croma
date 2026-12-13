@@ -1,0 +1,102 @@
+{
+  "_ayuda": "Fuente única del video plan B. Cada línea tiene el texto en pantalla (subtítulo), el número de frase de voz/frases.txt que la dice y su duración sin voz. 'v': false la saca del corte vertical. Las tomas de pantalla usan coordenadas en píxeles de la captura original (2880 × 2500 en escritorio, 840 × 1494 en el teléfono): [x, y, ancho, alto]. 'en' es la fracción de la escena en que entra la toma. Después de editar: python3 video/construir.py --todas",
+  "colores": {"tinta": "#0E0E0E", "papel": "#F5F5F2", "cinabrio": "#B3321F", "ultramar": "#1F3A6B", "ocre": "#E0B35A"},
+  "cola": 3.0,
+  "escala_vertical": 0.86,
+  "escenas": [
+    {
+      "id": "cifras", "tipo": "cifras", "clip": {"src": "assets/clips/patio.mp4", "desde": 0},
+      "aviso": "SECOP II, consulta del 12 de diciembre de 2026",
+      "lineas": [
+        {"voz": 1, "dur": 4.6, "texto": "Después del sismo se firmaron 1.215 contratos.", "grande": "1.215", "bajo": "contratos firmados después del sismo"},
+        {"voz": 2, "dur": 4.6, "texto": "El 89 % del valor fue sin concurso.", "grande": "89 %", "bajo": "del valor, sin concurso"}
+      ]
+    },
+    {
+      "id": "problema", "tipo": "titulo", "clip": {"src": "assets/clips/arco.mp4", "desde": 0},
+      "lineas": [
+        {"voz": 3, "dur": 4.4, "v": false, "texto": "Y los problemas se descubren cuando la plata ya salió.", "html": "Los problemas se descubren <em>cuando la plata ya salió.</em>"}
+      ]
+    },
+    {
+      "id": "giro", "tipo": "marca",
+      "lineas": [
+        {"voz": 4, "dur": 4.0, "texto": "KUPO hace lo contrario: valida antes de pagar.", "html": "Valida <em>antes</em> de pagar."}
+      ]
+    },
+    {
+      "id": "cupo", "tipo": "pantalla", "capitulo": "I · Del rubro y su tope",
+      "lineas": [
+        {"voz": 5, "dur": 5.6, "texto": "Cada rubro tiene un tope. Si un contrato no cabe, se bloquea."},
+        {"voz": 6, "dur": 5.0, "v": false, "texto": "Llega una donación, alguien la verifica y el tope sube."}
+      ],
+      "tomas": [
+        {"img": "02-cupo", "linea": 0, "en": 0.0, "inicio": [440, 440, 2400, 1240], "foco": [520, 740, 1440, 300], "marca": [540, 840, 1420, 200], "foco_v": [520, 740, 1000, 600]},
+        {"img": "04-contrato-bloqueado", "linea": 0, "en": 0.5, "inicio": [1900, 1500, 960, 700], "foco": [2010, 1600, 820, 440], "marca": [2040, 1640, 760, 320], "foco_v": [2010, 1560, 820, 560]},
+        {"img": "05-donacion", "linea": 1, "en": 0.0, "inicio": [900, 820, 1100, 900], "foco": [920, 900, 1000, 640], "marca": [940, 1060, 980, 200], "foco_v": [920, 880, 1000, 760]},
+        {"img": "06-tope-sube", "linea": 1, "en": 0.5, "inicio": [440, 440, 2400, 1240], "foco": [520, 500, 1440, 520], "marca": [540, 840, 1420, 200], "foco_v": [520, 480, 1000, 600]}
+      ]
+    },
+    {
+      "id": "proveedor", "tipo": "pantalla", "capitulo": "II · Del proveedor",
+      "lineas": [
+        {"voz": 7, "dur": 5.4, "texto": "Una empresa recién creada, con la dirección de otra, queda en revisión."}
+      ],
+      "tomas": [
+        {"img": "07-proveedores", "linea": 0, "en": 0.0, "inicio": [440, 300, 2400, 1700], "foco": [540, 1040, 1440, 320], "marca": [550, 1060, 1420, 290], "foco_v": [540, 1020, 1000, 640]}
+      ]
+    },
+    {
+      "id": "factura", "tipo": "pantalla", "capitulo": "III · De la factura que volvió",
+      "aviso": "Verificación DIAN simulada",
+      "lineas": [
+        {"voz": 8, "dur": 5.2, "texto": "Una factura repetida se bloquea, aunque le cambien el número."}
+      ],
+      "tomas": [
+        {"img": "08-factura-repetida", "linea": 0, "en": 0.0, "inicio": [440, 300, 2400, 1300], "foco": [540, 600, 1440, 240], "marca": [550, 630, 1420, 200], "foco_v": [540, 600, 1000, 560]},
+        {"img": "08-factura-repetida", "linea": 0, "en": 0.55, "inicio": [1700, 1300, 1150, 900], "foco": [1990, 1940, 820, 160], "marca": [2010, 1950, 780, 140], "foco_v": [1880, 1760, 1000, 440]}
+      ]
+    },
+    {
+      "id": "llamada", "tipo": "pantalla", "capitulo": "IV · De la llamada",
+      "aviso": "Llamada simulada",
+      "lineas": [
+        {"voz": 9, "dur": 6.0, "texto": "Y antes de pagar, KUPO llama a la familia para preguntar si la ayuda llegó."},
+        {"voz": 10, "dur": 6.4, "texto": "Si dice que no, el pago se frena. Y decide una persona."}
+      ],
+      "tomas": [
+        {"img": "10-falta-llamar", "linea": 0, "en": 0.0, "inicio": [440, 1400, 2400, 1000], "foco": [540, 1990, 1440, 260], "marca": [1560, 2000, 400, 90], "foco_v": [1000, 1900, 1000, 500]},
+        {"img": "13-lucia-habla", "tel": true, "linea": 0, "en": 0.42, "burbujas": [{"en": 0.1, "quien": "KUPO", "texto": "Nos informan que en Pereira ya entregaron tanques de agua. ¿Usted recibió lo suyo?"}]},
+        {"img": "15-respuesta", "tel": true, "linea": 1, "en": 0.0, "burbujas": [{"en": 0.0, "quien": "KUPO", "texto": "¿Usted recibió lo suyo?"}, {"en": 0.12, "quien": "Marta", "texto": "No. No me ha llegado nada.", "respuesta": true}]},
+        {"img": "16-pago-frenado", "linea": 1, "en": 0.4, "inicio": [440, 1500, 2400, 1000], "foco": [530, 1990, 1440, 320], "marca": [545, 2140, 1100, 100], "foco_v": [530, 1960, 1000, 520]},
+        {"img": "17-decide-una-persona", "linea": 1, "en": 0.72, "inicio": [700, 700, 1500, 1100], "foco": [920, 960, 1040, 560], "marca": [930, 1080, 1020, 140], "foco_v": [920, 900, 1040, 700]}
+      ]
+    },
+    {
+      "id": "auditoria", "tipo": "pantalla", "capitulo": "V · De la cadena",
+      "lineas": [
+        {"voz": 11, "dur": 5.4, "texto": "Todo queda encadenado en la auditoría: si alguien cambia algo, se nota."}
+      ],
+      "tomas": [
+        {"img": "18-auditoria", "linea": 0, "en": 0.0, "inicio": [440, 300, 2400, 1400], "foco": [540, 320, 1440, 420], "marca": [540, 520, 560, 100], "foco_v": [540, 320, 1000, 700]},
+        {"img": "19-auditoria-alterada", "linea": 0, "en": 0.55, "inicio": [440, 300, 2400, 1400], "foco": [540, 320, 1440, 420], "marca": [540, 520, 600, 100], "foco_v": [540, 320, 1000, 700]}
+      ]
+    },
+    {
+      "id": "viabilidad", "tipo": "lista", "capitulo": "VI · De cómo se pone a andar",
+      "lineas": [
+        {"voz": 12, "dur": 4.0, "v": false, "texto": "KUPO arranca con un piloto en un municipio.", "fila": ["Piloto", "Un municipio, tres meses"]},
+        {"voz": 13, "dur": 4.6, "texto": "Corre en una sola máquina por menos de 60 USD al mes.", "fila": ["Costo", "Menos de 60 USD al mes, en una sola máquina"]},
+        {"voz": 14, "dur": 4.6, "texto": "Es software libre y publica en el estándar de contratación abierta.", "fila": ["Abierto", "Software libre (GPL) y datos en OCDS 1.1"]},
+        {"voz": 15, "dur": 5.6, "v": false, "texto": "Y se conecta con el SIIF y con SIGOB, por la plataforma de interoperabilidad del Estado.", "fila": ["Conecta", "SIIF y SIGOB por la plataforma de interoperabilidad (X-Road)"]}
+      ]
+    },
+    {
+      "id": "cierre", "tipo": "cierre", "clip": {"src": "assets/clips/patio.mp4", "desde": 1},
+      "lineas": [
+        {"voz": 16, "dur": 3.4, "texto": "Complementa a SECOP, no lo reemplaza."},
+        {"voz": 17, "dur": 3.4, "texto": "KUPO valida antes, no después."}
+      ]
+    }
+  ]
+}

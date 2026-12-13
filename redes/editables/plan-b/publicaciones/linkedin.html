@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Imagen para LinkedIn, 1080 × 1350. Render: scripts/render-imagenes.sh -->
+<html lang="es-CO"><head><meta charset="utf-8"><link rel="stylesheet" href="estilo.css">
+<style>
+  .lienzo { width: 1080px; height: 1350px; }
+  .arriba { position: absolute; left: 80px; right: 80px; top: 80px; }
+  .arriba .titular { margin-top: 28px; font-size: 84px; }
+  .ventana { left: 80px; right: 80px; top: 470px; }
+  .datos { position: absolute; left: 80px; right: 80px; top: 960px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; border-top: 3px solid var(--papel); padding-top: 28px; }
+  .datos b { display: block; font: 600 96px/1 var(--sans); letter-spacing: -.05em; }
+  .datos b.ocre { color: var(--ocre); }
+  .datos span { font: 400 28px/1.25 var(--sans); }
+  .fuente { position: absolute; left: 80px; top: 1180px; font: 400 20px/1 var(--mono); opacity: .7; }
+  .abajo { position: absolute; left: 80px; right: 80px; bottom: 64px; display: flex; justify-content: space-between; align-items: center; }
+  .aviso { position: absolute; right: 80px; top: 430px; }
+  .nota { position: absolute; left: 80px; right: 80px; top: 800px; font-size: 36px; }
+  .nota b { color: var(--ocre); font-weight: 600; }
+</style></head>
+<body><div class="lienzo"><div class="grid"></div>
+  <div class="arriba">
+    <p class="etiqueta">GovTech Hackathon 2026 · Reto Reconstrucción</p>
+    <p class="titular">La familia dice que no le llegó. <em>El pago se frena.</em></p>
+  </div>
+  <p class="aviso">Empresas y datos ficticios</p>
+  <div class="ventana"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div>
+    <div class="recorte" data-img="assets/pantallas/16-pago-frenado.webp" data-region="530,1990,1100,320" data-marco="545,2140,1080,100"></div></div>
+  <p class="cuerpo nota">Factura y recibido en regla. Antes de pagar, KUPO llamó a las familias: una dijo que no recibió. <b>Decide una persona.</b></p>
+  <div class="datos">
+    <div><b>1.215</b><span>contratos firmados después del sismo</span></div>
+    <div><b class="ocre">89 %</b><span>del valor, sin concurso</span></div>
+  </div>
+  <p class="fuente">SECOP II, consulta del 12 de diciembre de 2026</p>
+  <div class="abajo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url">kupo.lumak.co</p></div>
+</div><script src="comun.js"></script></body></html>

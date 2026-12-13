@@ -1,0 +1,52 @@
+1
+00:00:00,150 --> 00:00:03,817
+Después del sismo se firmaron 1.215 contratos.
+
+2
+00:00:04,117 --> 00:00:07,784
+El 89 % del valor fue sin concurso.
+
+3
+00:00:08,050 --> 00:00:11,183
+KUPO hace lo contrario: valida antes de pagar.
+
+4
+00:00:11,517 --> 00:00:16,017
+Cada rubro tiene un tope. Si un contrato no cabe, se bloquea.
+
+5
+00:00:16,317 --> 00:00:20,650
+Una empresa recién creada, con la dirección de otra, queda en revisión.
+
+6
+00:00:20,950 --> 00:00:25,117
+Una factura repetida se bloquea, aunque le cambien el número.
+
+7
+00:00:25,450 --> 00:00:30,317
+Y antes de pagar, KUPO llama a la familia para preguntar si la ayuda llegó.
+
+8
+00:00:30,583 --> 00:00:35,783
+Si dice que no, el pago se frena. Y decide una persona.
+
+9
+00:00:36,083 --> 00:00:40,416
+Todo queda encadenado en la auditoría: si alguien cambia algo, se nota.
+
+10
+00:00:40,750 --> 00:00:44,417
+Corre en una sola máquina por menos de 60 USD al mes.
+
+11
+00:00:44,683 --> 00:00:48,350
+Es software libre y publica en el estándar de contratación abierta.
+
+12
+00:00:48,650 --> 00:00:51,283
+Complementa a SECOP, no lo reemplaza.
+
+13
+00:00:51,583 --> 00:00:54,216
+KUPO valida antes, no después.
+

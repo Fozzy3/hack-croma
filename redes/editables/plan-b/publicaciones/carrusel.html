@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Carrusel de 6 láminas, 1080 × 1350 cada una. Se renderiza una por una con ?n=1 … ?n=6 (scripts/render-imagenes.sh). -->
+<html lang="es-CO"><head><meta charset="utf-8"><link rel="stylesheet" href="estilo.css">
+<style>
+  .lienzo { width: 1080px; height: 1350px; display: none; }
+  html:not([data-n]) .lienzo[data-l="1"], html[data-n="1"] .lienzo[data-l="1"], html[data-n="2"] .lienzo[data-l="2"], html[data-n="3"] .lienzo[data-l="3"],
+  html[data-n="4"] .lienzo[data-l="4"], html[data-n="5"] .lienzo[data-l="5"], html[data-n="6"] .lienzo[data-l="6"] { display: block; }
+  .cab { position: absolute; left: 80px; right: 80px; top: 72px; display: flex; justify-content: space-between; align-items: baseline; }
+  .num { font: 400 26px/1 var(--mono); color: var(--papel); opacity: .6; }
+  .txt { position: absolute; left: 80px; right: 80px; top: 150px; }
+  .txt .titular { font-size: 80px; }
+  .txt .cuerpo { margin-top: 28px; }
+  .ventana { left: 80px; right: 80px; }
+  .aviso { position: absolute; right: 80px; }
+  .pieKupo { position: absolute; left: 80px; right: 80px; bottom: 60px; display: flex; justify-content: space-between; align-items: center; }
+  .pieKupo .marca { font-size: 40px; } .pieKupo .marca svg { width: 40px; height: 40px; }
+  .pieKupo .url { font-size: 30px; }
+  .papel { background: var(--papel); color: var(--tinta); }
+  .papel .etiqueta { color: var(--cinabrio); } .papel .num { color: var(--tinta); }
+  .papel .cuerpo { color: var(--tinta); }
+  .filas { position: absolute; left: 80px; right: 80px; top: 290px; }
+  .fila { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: baseline; padding: 24px 0; border-top: 3px solid var(--tinta); }
+  .fila b { font: 400 26px/1 var(--mono); color: var(--cinabrio); text-transform: uppercase; }
+  .fila span { font: 600 42px/1.12 var(--sans); letter-spacing: -.03em; }
+  .foto { background-image: url("assets/claustro-patio.jpg"); }
+  .lienzo[data-l="6"] .marca svg { width: 120px; height: 120px; }
+</style></head>
+<body>
+<!-- 1. Portada -->
+<div class="lienzo" data-l="1"><div class="foto"></div><div class="velo"></div>
+  <div class="cab"><p class="etiqueta">GovTech Hackathon 2026 · Reto Reconstrucción</p><p class="num">1/6</p></div>
+  <div class="txt" style="top:230px">
+    <p class="cifra">1.215</p><p class="cuerpo" style="font-size:44px;margin-top:10px">contratos firmados después del sismo</p>
+    <p class="cifra ocre" style="margin-top:60px">89 %</p><p class="cuerpo" style="font-size:44px;margin-top:10px">del valor, sin concurso</p>
+    <p class="titular" style="margin-top:90px;font-size:72px">¿Y si se validara <em>antes de pagar?</em></p>
+  </div>
+  <p class="pie" style="position:absolute;left:80px;bottom:150px">SECOP II, consulta del 12 de diciembre de 2026</p>
+  <div class="pieKupo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url">Desliza →</p></div>
+</div>
+<!-- 2. Cupo -->
+<div class="lienzo" data-l="2"><div class="grid"></div>
+  <div class="cab"><p class="etiqueta">I · Del rubro y su tope</p><p class="num">2/6</p></div>
+  <div class="txt"><p class="titular">Cada rubro tiene un tope. <em>Si no cabe, se bloquea.</em></p>
+    <p class="cuerpo">Agua tiene $ 20 millones libres. Un contrato de $ 55 millones no pasa: KUPO dice cuánto falta.</p></div>
+  <p class="aviso" style="top:640px">Empresas y datos ficticios</p>
+  <div class="ventana" style="top:690px"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div>
+    <div class="recorte" data-img="assets/pantallas/04-contrato-bloqueado.webp" data-region="2000,1600,840,330" data-marco="2040,1640,760,100"></div></div>
+  <div class="pieKupo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url">kupo.lumak.co</p></div>
+</div>
+<!-- 3. Proveedor y factura -->
+<div class="lienzo" data-l="3"><div class="grid"></div>
+  <div class="cab"><p class="etiqueta">II · Del proveedor y la factura</p><p class="num">3/6</p></div>
+  <div class="txt"><p class="titular">Empresa nueva, factura repetida: <em>en revisión.</em></p></div>
+  <p class="aviso" style="top:440px">Empresas y datos ficticios</p>
+  <div class="ventana" style="top:490px"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div>
+    <div class="recorte" data-img="assets/pantallas/07-proveedores.webp" data-region="540,1040,1440,330" data-marco="550,1060,1420,290"></div></div>
+  <div class="ventana" style="top:880px"><div class="barra"><i></i><i></i><i></i><span>kupo.lumak.co</span></div>
+    <div class="recorte" data-img="assets/pantallas/08-factura-repetida.webp" data-region="540,600,1440,260" data-marco="550,630,1420,200"></div></div>
+  <div class="pieKupo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url">kupo.lumak.co</p></div>
+</div>
+<!-- 4. La llamada -->
+<div class="lienzo" data-l="4"><div class="grid"></div>
+  <div class="cab"><p class="etiqueta">III · De la llamada</p><p class="num">4/6</p></div>
+  <div class="txt"><p class="titular">Antes de pagar, <em>KUPO llama a la familia.</em></p></div>
+  <p class="aviso" style="top:420px">Llamada simulada</p>
+  <div class="telefono" style="left:80px;top:480px;width:380px;height:676px"><img src="assets/pantallas/15-respuesta.webp" alt=""></div>
+  <p class="burbuja" style="left:500px;right:80px;top:540px"><b>KUPO</b>Nos informan que en Pereira ya entregaron tanques de agua. ¿Usted recibió lo suyo?</p>
+  <p class="burbuja respuesta" style="left:560px;right:80px;top:820px"><b>Marta</b>No. No me ha llegado nada.</p>
+  <p class="cuerpo" style="position:absolute;left:500px;right:80px;top:1030px;font-size:34px">El pago se frena. <b style="color:var(--ocre)">Decide una persona.</b></p>
+  <div class="pieKupo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url">kupo.lumak.co</p></div>
+</div>
+<!-- 5. Viabilidad -->
+<div class="lienzo papel" data-l="5">
+  <div class="cab"><p class="etiqueta">IV · De cómo se pone a andar</p><p class="num">5/6</p></div>
+  <div class="txt"><p class="titular" style="font-size:72px">Listo para <em style="color:var(--cinabrio)">un piloto.</em></p></div>
+  <div class="filas">
+    <div class="fila"><b>Piloto</b><span>Un municipio con emergencia declarada, tres meses</span></div>
+    <div class="fila"><b>Costo</b><span>Menos de 60 USD al mes, en una sola máquina</span></div>
+    <div class="fila"><b>Abierto</b><span>Software libre (GPL) y contratos en OCDS 1.1</span></div>
+    <div class="fila"><b>Conecta</b><span>Lee SECOP II hoy. SIIF y SIGOB, por la plataforma de interoperabilidad</span></div>
+    <div class="fila"><b>Auditoría</b><span>Cada cambio queda encadenado: si alguien lo altera, se nota</span></div>
+  </div>
+  <div class="pieKupo"><p class="marca" style="color:var(--tinta)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url" style="color:var(--cinabrio)">kupo.lumak.co</p></div>
+</div>
+<!-- 6. Cierre -->
+<div class="lienzo" data-l="6"><div class="foto"></div><div class="velo"></div>
+  <div class="cab"><p class="etiqueta">GovTech Hackathon 2026</p><p class="num">6/6</p></div>
+  <div class="txt" style="top:360px;text-align:center">
+    <p class="marca" style="font-size:120px;gap:26px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p>
+    <p class="titular" style="margin-top:40px">Valida antes, <em>no después.</em></p>
+    <p class="url" style="margin-top:44px;font-size:60px">kupo.lumak.co</p>
+    <p class="cuerpo" style="margin-top:28px;font-size:32px">Demo sin cuenta, con datos ficticios</p>
+    <p class="pie" style="margin-top:70px">Juan Felipe Rodríguez Galindo · Carlos Mora<br>Reto Reconstrucción · PNUD · SIGOB</p>
+  </div>
+  <p class="aviso" style="left:50%;transform:translateX(-50%);right:auto;bottom:70px;position:absolute">Complementa a SECOP, no lo reemplaza</p>
+</div>
+<script src="comun.js"></script></body></html>
