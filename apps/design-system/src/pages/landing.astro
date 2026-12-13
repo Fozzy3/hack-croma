@@ -35,6 +35,18 @@ const funzioni = [
   { titolo: 'Preguntar antes de pagar', testo: 'Un asistente de voz le pregunta al beneficiario si recibió. Si dice que no, el pago se frena. En la demo, la llamada es simulada.' },
 ];
 const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const destinatari = [
+  { chi: 'Quien coordina la emergencia', testo: 'El ordenador del gasto, el consejo de gestión del riesgo o quien administra el fondo. Ve el cuadre por rubro al instante y reasigna con un motivo.' },
+  { chi: 'Quienes ponen el dinero', testo: 'Entidades públicas, ONG y cooperantes. Cada una registra su compromiso con respaldo en el mismo cupo, y nadie queda por fuera.' },
+  { chi: 'Quienes controlan', testo: 'Supervisores, revisores y órganos de control. Reciben alertas con su dato, deciden con una justificación y todo queda auditado.' },
+  { chi: 'La gente que recibe la ayuda', testo: 'Antes de pagar se le pregunta si la ayuda llegó. Su respuesta puede frenar el pago.' },
+];
+const differenze = [
+  { titolo: 'Valida antes, no después', testo: 'Un tablero muestra lo que ya se gastó. Aquí la regla impide asignar o pagar por fuera de lo acordado.' },
+  { titolo: 'El tope se mueve con el dinero', testo: 'El cupo es un porcentaje de lo comprometido y se recalcula con cada compromiso; lo que ya se contrató se respeta.' },
+  { titolo: 'Le pregunta a quien recibe', testo: 'Una llamada a la beneficiaria antes del giro. Si dice que no le llegó, el pago se frena y decide una persona.' },
+  { titolo: 'Nada se mueve sin rastro', testo: 'Cada movimiento queda sellado en una cadena de registros. Si alguien edita uno viejo, se ve en qué bloque.' },
+];
 const titolo = { piano: ['Ningún', 'peso', 'avanza'], corsivo: ['si', 'no', 'cumple', 'las', 'reglas.'] };
 
 // Banners candidatos (se elige con ?banner= o con el selector)
@@ -73,9 +85,10 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
           <span>Cupo</span>
         </a>
         <nav class="barra__nav" aria-label="Secciones">
-          <a href="#caso">El caso</a>
-          <a href="#como">Cómo funciona</a>
-          <a href="#partida">Partida doble</a>
+          <a href="#problema">Problemática</a>
+          <a href="#para-quien">Para quién</a>
+          <a href="#como">Solución</a>
+          <a href="#diferencia">Diferencial</a>
         </nav>
         <a class="btn" href={APP}>Ver el tablero</a>
       </div>
@@ -115,16 +128,16 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
           </p>
           <div class="eroe__azioni intro" style="--d: 1.4s">
             <a class="btn" href={APP}>Ver el tablero <span aria-hidden="true">→</span></a>
-            <a class="btn out" href="#como">Cómo funciona</a>
+            <a class="btn out" href="#problema">Por qué existe</a>
           </div>
         </div>
         <p class="eroe__nota eyebrow">{banners.map((b) => <span data-nota={b.id}>{b.nota}</span>)}</p>
       </section>
 
-      <!-- II · Cifras -->
-      <section class="wrap blocco" aria-labelledby="cifre-t">
+      <!-- I · La problemática -->
+      <section class="wrap blocco" id="problema" aria-labelledby="cifre-t">
         <div class="testa" data-sfuma>
-          <p class="eyebrow">II · La emergencia en datos abiertos</p>
+          <p class="eyebrow">I · La problemática</p>
           <h2 id="cifre-t" class="h2">El gasto existe. <em class="s">Falta cruzarlo.</em></h2>
         </div>
         <dl class="celdas cifre segno">
@@ -139,11 +152,11 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
         <p class="fonte">Fuente: datos.gov.co, contratos del sismo en SECOP II filtrados por texto. Consulta del 12 de diciembre de 2026.</p>
       </section>
 
-      <!-- III · El caso -->
+      <!-- I · La problemática: el caso -->
       <section class="wrap blocco caso" id="caso">
         <div class="caso__n" aria-hidden="true">40</div>
         <div class="caso__t" data-sfuma>
-          <p class="eyebrow">III · El caso</p>
+          <p class="eyebrow">I · La problemática · El caso</p>
           <h2 class="h2">Cuarenta carrotanques, <em class="s">recibidos a satisfacción.</em></h2>
           <p class="lead">
             Se compraron para llevar agua a La Guajira. Costaron más de 54 % por encima del mercado y no se usaron para lo
@@ -157,11 +170,28 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
         </div>
       </section>
 
-      <!-- IV · Cómo funciona -->
+      <!-- II · Para quién -->
+      <section class="wrap blocco" id="para-quien" aria-labelledby="quien-t">
+        <div class="testa" data-sfuma>
+          <p class="eyebrow">II · Para quién</p>
+          <h2 id="quien-t" class="h2">Para quien responde <em class="s">por cada peso.</em></h2>
+        </div>
+        <ul class="celdas funzioni destinatari segno">
+          {destinatari.map((d, i) => (
+            <li class="funzione" data-entra>
+              <span class="funzione__n">{romano[i]}</span>
+              <h3>{d.chi}</h3>
+              <p class="muted">{d.testo}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- III · La solución -->
       <section class="blocco come su-nero" id="como" aria-labelledby="come-t">
         <div class="wrap">
           <div class="testa" data-sfuma>
-            <p class="eyebrow">IV · Cómo funciona</p>
+            <p class="eyebrow">III · La solución</p>
             <h2 id="come-t" class="h2">El tope se mueve <em class="s">con el dinero.</em></h2>
             <p class="come__nota">Tope del rubro = porcentaje × presupuesto comprometido. Una asignación pasa solo si cabe. Agua tiene el 30 %.</p>
           </div>
@@ -207,11 +237,11 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
         </div>
       </section>
 
-      <!-- V · Qué hace -->
+      <!-- III · La solución: qué valida -->
       <section class="wrap blocco" aria-labelledby="funz-t">
         <div class="testa testa--riga" data-sfuma>
           <div>
-            <p class="eyebrow">V · Qué valida</p>
+            <p class="eyebrow">III · La solución · Qué valida</p>
             <h2 id="funz-t" class="h2">Seis puertas <em class="s">antes del giro.</em></h2>
           </div>
           <figure class="arco testa__arco" aria-hidden="true">
@@ -229,7 +259,24 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
         </ul>
       </section>
 
-      <!-- VI · Partida doble -->
+      <!-- IV · El punto diferenciador -->
+      <section class="wrap blocco" id="diferencia" aria-labelledby="dif-t">
+        <div class="testa" data-sfuma>
+          <p class="eyebrow">IV · El punto diferenciador</p>
+          <h2 id="dif-t" class="h2">Un tablero mira atrás. <em class="s">Esto actúa antes.</em></h2>
+        </div>
+        <ul class="celdas funzioni destinatari segno">
+          {differenze.map((d, i) => (
+            <li class="funzione" data-entra>
+              <span class="funzione__n">{romano[i]}</span>
+              <h3>{d.titolo}</h3>
+              <p class="muted">{d.testo}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- IV · El punto diferenciador: partida doble -->
       <section class="partida su-nero" id="partida">
         <div class="wrap partida__in">
           <figure class="partida__quadro">
@@ -239,7 +286,7 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
             <figcaption class="eyebrow">{pacioli.titulo} · {pacioli.autor}, {pacioli.anio}</figcaption>
           </figure>
           <div class="partida__t" data-sfuma>
-            <p class="eyebrow">VI · MCDXCIV</p>
+            <p class="eyebrow">IV · El punto diferenciador · MCDXCIV</p>
             <h2 class="h2">Cada movimiento, <em class="s">con su contrapartida.</em></h2>
             <p class="lead">En 1494, en Venecia, Luca Pacioli publicó la partida doble: nada se mueve sin dejar rastro en dos lugares.</p>
             <p>
@@ -465,6 +512,9 @@ const rubriFlusso = ['Agua', 'Vivienda', 'Salud', 'Vías', 'Albergue'];
   .funzione h3 { font-size: 22px; letter-spacing: -0.02em; }
   @media (max-width: 960px) { .funzioni { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .funzioni { grid-template-columns: 1fr; } }
+  .destinatari { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .destinatari { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .destinatari { grid-template-columns: 1fr; } }
   .testa__arco { width: 140px; aspect-ratio: 3 / 4; flex: none; }
   @media (max-width: 600px) { .testa__arco { display: none; } }
 
