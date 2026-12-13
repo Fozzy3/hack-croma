@@ -339,3 +339,21 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Agente atacante:** sus corridas se guardan en la base real, rotuladas como simulacro en el panel.
 - [ ] **Texto de la alerta de SECOP:** las facturas reales muestran "ya se cobró en SECOP". Es cierto, pero el texto dice "en otro contrato" cuando es el mismo.
 - [ ] **⚠️ Cualquiera que entre con Google puede escribir en la base con datos reales**, porque el rol se elige en pantalla.
+
+## 30. En vivo por WebSocket (`/vivo`) y sincronización silenciosa de los datos reales
+
+- [x] **Comprobado en local contra la bodega:**
+  - La carga real completa bajó de unos 25 minutos a **154 s**, gracias a `mart.mv_direccion_proveedor`.
+  - Durante la carga, 212 bloques sellados se convirtieron en solo 38 mensajes por WebSocket, como mucho uno por área cada segundo.
+  - El handshake da 403 con un Origin ajeno y 101 con uno permitido.
+  - Los simulacros no emiten nada.
+  - `--nuevos` no duplica: una segunda pasada dice "sin novedades".
+- [ ] **Navegador:** no se vieron en un navegador el punto de estado ni los refrescos silenciosos, ni cómo se pausa la conexión con la pestaña oculta y vuelve al mostrarla.
+- [ ] **Docker:** no se probaron en Docker el ciclo del servicio `real` cada `SYNC_MINUTOS`, el camino con `API_TOKEN` ni un `docker compose` completo con oauth2-proxy real. Caddy sí se probó, con un servidor de autenticación de prueba.
+- [ ] **⚠️ La bodega debe tener `mart.mv_direccion_proveedor`** y hay que refrescarla cada vez que se recarga `dim_proveedor`. Si falta, falla la verificación de proveedores.
+- [ ] **Una sola instancia de la API:** los avisos viven en memoria. Con varias copias de la API, cada una solo avisa de lo suyo. En un reinicio se pierden mensajes, pero el navegador refresca al reconectar.
+- [ ] **Área por texto del sello:** el área de cada aviso sale del texto del sello. Un `sellar(...)` nuevo o con otro texto cae en "cadena", y entonces solo se refresca la auditoría.
+- [ ] **Límite por IP:** se permiten 8 conexiones por IP. En el wifi del evento, con muchas pestañas, podría quedarse corto. Se ajusta con `app.vivo.por-ip`.
+- [ ] **Límites de `--nuevos`:**
+  - No sube los compromisos, así que los contratos nuevos que no caben quedan bloqueados.
+  - Omite los contratos con un tipo de gasto nuevo o con proveedor que no está en el RUES.
