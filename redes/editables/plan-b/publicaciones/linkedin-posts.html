@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- LinkedIn, 1080 × 1350. ?n=1 datos, ?n=2 portada del piloto, ?n=3 cierre del piloto. Render: scripts/armar-linkedin.sh -->
+<html lang="es-CO"><head><meta charset="utf-8"><link rel="stylesheet" href="estilo.css">
+<style>
+  .lienzo { width: 1080px; height: 1350px; display: none; }
+  html[data-n="1"] .lienzo[data-l="1"], html[data-n="2"] .lienzo[data-l="2"], html[data-n="3"] .lienzo[data-l="3"] { display: block; }
+  .cab { position: absolute; left: 80px; right: 80px; top: 72px; display: flex; justify-content: space-between; align-items: baseline; }
+  .num { font: 400 26px/1 var(--mono); opacity: .6; }
+  .txt { position: absolute; left: 80px; right: 80px; top: 136px; }
+  .contratos { position: absolute; left: 80px; top: 440px; width: 920px; display: grid; grid-template-columns: repeat(55, 1fr); gap: 4px; }
+  .contratos i { aspect-ratio: 1; background: #3d3d3a; }
+  .contratos i.r { background: var(--ocre); }
+  .clave { position: absolute; left: 80px; top: 864px; display: flex; gap: 48px; font: 400 26px/1 var(--sans); }
+  .clave i { display: inline-block; width: 20px; height: 20px; margin-right: 12px; background: #3d3d3a; }
+  .clave i.r { background: var(--ocre); }
+  .datos { position: absolute; left: 80px; right: 80px; top: 932px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; border-top: 3px solid var(--papel); padding-top: 26px; }
+  .datos b { display: block; font: 600 50px/1.2 var(--sans); white-space: nowrap; letter-spacing: -.04em; }
+  .datos b.ocre { color: var(--ocre); }
+  .datos span { font: 400 28px/1.25 var(--sans); }
+  .pieKupo { position: absolute; left: 80px; right: 80px; bottom: 60px; display: flex; justify-content: space-between; align-items: center; }
+  .pieKupo .marca { font-size: 40px; } .pieKupo .marca svg { width: 40px; height: 40px; }
+  .pieKupo .url { font-size: 30px; }
+  .foto { background-image: url("assets/claustro-patio.jpg"); }
+</style></head>
+<body>
+<div class="lienzo" data-l="1">
+  <div class="cab"><p class="etiqueta">SECOP II · contratos del sismo</p></div>
+  <div class="txt"><p class="titular" style="font-size:80px">121 de 1.320 contratos habrían quedado <em>en revisión.</em></p></div>
+  <div class="contratos" id="contratos"></div>
+  <p class="clave"><span><i class="r"></i>En revisión antes de pagar</span><span><i></i>Siguen su curso</span></p>
+  <div class="datos">
+    <div><b class="ocre">$253.614 millones</b><span>suman esos 121 contratos</span></div>
+    <div><b>$17.579 millones</b><span>ya pagados, en 12 de ellos</span></div>
+  </div>
+  <p class="cuerpo" style="position:absolute;left:80px;right:80px;top:1104px;font-size:28px">En revisión no es una acusación: una persona lo mira antes.</p>
+  <p class="pie" style="position:absolute;left:80px;top:1164px;font-size:20px">SECOP II, corte del 13 de diciembre de 2026. Cada cuadro es un contrato.</p>
+  <div class="pieKupo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url">kupo.lumak.co</p></div>
+</div>
+<div class="lienzo" data-l="2"><div class="foto"></div><div class="velo"></div>
+  <div class="cab"><p class="etiqueta">Piloto de KUPO</p><p class="num">1/6</p></div>
+  <div class="txt" style="top:440px"><p class="titular" style="font-size:124px">Buscamos un municipio <em>para un piloto.</em></p>
+    <p class="cuerpo" style="margin-top:44px;font-size:42px">Tres meses para revisar el gasto de una emergencia antes de pagarlo.</p></div>
+  <div class="pieKupo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="url">Desliza →</p></div>
+</div>
+<div class="lienzo" data-l="3"><div class="foto"></div><div class="velo"></div>
+  <div class="cab"><p class="etiqueta">Piloto de KUPO</p><p class="num">6/6</p></div>
+  <div class="txt" style="top:380px"><p class="titular" style="font-size:112px">¿Trabajas en una alcaldía? <em>Escríbenos.</em></p>
+    <p class="cuerpo" style="margin-top:44px;font-size:42px">También si estás en gestión del riesgo o en cooperación.</p>
+    <p class="url" style="margin-top:64px;font-size:60px">kupo.lumak.co</p>
+    <p class="pie" style="margin-top:64px">Juan Felipe Rodríguez Galindo · Carlos Mora<br>GovTech Hackathon 2026 · Reto Reconstrucción</p></div>
+  <div class="pieKupo"><p class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M8 21v-6M12 21v-9M16 21v-4"/></svg> KUPO</p><p class="aviso">Complementa a SECOP, no lo reemplaza</p></div>
+</div>
+<script>
+  document.getElementById("contratos").innerHTML = Array.from({ length: 1320 }, (_, k) => k < 121 ? '<i class="r"></i>' : "<i></i>").join("");
+</script>
+<script src="comun.js"></script></body></html>
