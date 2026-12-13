@@ -6,6 +6,13 @@ De [Dollar Shave Club](https://www.youtube.com/watch?v=ZUG9qYTJMsI) sale la cami
 
 ![Tablero con las ocho escenas](video/tablero.jpg)
 
+**Animaciones de referencia**, con personajes en pixel art, subtítulos y las pantallas reales de la aplicación. Sus tiempos y textos son propios: no siguen la tabla de abajo.
+
+- [`video/referencia-2/referencia.mp4`](video/referencia-2/referencia.mp4) (2 minutos): la sátira. Una estatua explica el tope, Pacioli el motor de reglas, La escuela de Atenas las fuentes de datos, La ciudad ideal la arquitectura ([imagen](video/referencia-2/arquitectura.png)) y el Hombre de Vitruvio los canales: web y Telegram hoy; extensión y WhatsApp, en camino.
+- [`video/referencia-1/referencia.mp4`](video/referencia-1/referencia.mp4) (89 segundos): la primera, casi toda en la aplicación.
+
+Para cambiar una se edita su `animar.py` y se corre `python3 animar.py`.
+
 ## Personajes
 
 | Quién | Cómo es |

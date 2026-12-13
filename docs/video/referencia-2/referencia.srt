@@ -1,0 +1,195 @@
+1
+00:00:00,435 --> 00:00:02,783
+Funcionario: Agua para ochenta familias. Listo, pago.
+
+2
+00:00:03,739 --> 00:00:05,913
+Croma: Quieto ahí. ¿Y sí les llegó?
+
+3
+00:00:06,348 --> 00:00:08,696
+Croma: Después del sismo se firmaron 1.215 contratos.
+
+4
+00:00:08,870 --> 00:00:10,783
+Croma: El 89 % de la plata, sin concurso.
+
+5
+00:00:10,957 --> 00:00:12,348
+Funcionario: Es que había afán.
+
+6
+00:00:12,696 --> 00:00:14,957
+Croma: El afán no es un documento de soporte.
+
+7
+00:00:15,478 --> 00:00:18,261
+Croma: Datos abiertos de SECOP, municipio por municipio.
+
+8
+00:00:18,957 --> 00:00:20,696
+Funcionario: ¿Y si corremos el tope un poquito?
+
+9
+00:00:21,217 --> 00:00:22,609
+Estatua: Yo no me muevo.
+
+10
+00:00:23,043 --> 00:00:24,435
+Estatua: El tope tampoco.
+
+11
+00:00:25,391 --> 00:00:26,957
+Funcionario: ¿Y para cincuenta familias más?
+
+12
+00:00:27,304 --> 00:00:29,304
+Croma: No alcanza el cupo. Contrato bloqueado.
+
+13
+00:00:29,739 --> 00:00:32,000
+Croma: Llega una donación, alguien la verifica
+
+14
+00:00:32,087 --> 00:00:34,087
+Croma: y el tope sube.
+
+15
+00:00:35,043 --> 00:00:37,130
+Estatua: Ah, con soporte sí me muevo.
+
+16
+00:00:37,739 --> 00:00:39,652
+Proveedor: Buenas. Empresa muy seria.
+
+17
+00:00:39,826 --> 00:00:41,739
+Proveedor: Diez contratos de experiencia.
+
+18
+00:00:42,174 --> 00:00:44,348
+Croma: En SECOP aparecen cero. A revisión.
+
+19
+00:00:44,870 --> 00:00:46,348
+Proveedor: Pero el bigote sí es mío.
+
+20
+00:00:47,130 --> 00:00:48,957
+Croma: También queda en revisión.
+
+21
+00:00:49,478 --> 00:00:51,391
+Funcionario: Esta factura. Y esta otra.
+
+22
+00:00:51,826 --> 00:00:53,043
+Croma: Es la misma.
+
+23
+00:00:54,435 --> 00:00:56,348
+Croma: Mismo CUFE. Bloqueada.
+
+24
+00:00:56,783 --> 00:00:58,435
+Funcionario: ¿Y quién revisa todo eso?
+
+25
+00:00:58,783 --> 00:01:00,696
+Pacioli: Un motor de reglas, conectado por API.
+
+26
+00:01:00,957 --> 00:01:03,652
+Pacioli: Llevo quinientos años pidiendo que cuadren las cuentas.
+
+27
+00:01:04,200 --> 00:01:05,700
+Funcionario: ¿Y con qué datos?
+
+28
+00:01:06,000 --> 00:01:08,400
+Platón: SECOP, SIIF, Tienda Virtual, UNGRD…
+
+29
+00:01:08,600 --> 00:01:11,000
+Aristóteles: Veinte conjuntos de datos abiertos, cruzados.
+
+30
+00:01:11,400 --> 00:01:13,200
+Funcionario: ¿Arquitectura renacentista?
+
+31
+00:01:13,600 --> 00:01:14,700
+Croma: Hexagonal.
+
+32
+00:01:15,200 --> 00:01:18,400
+Croma: Spring Boot, Postgres, ClickHouse e IA, todo por API.
+
+33
+00:01:18,850 --> 00:01:20,433
+Funcionario: ¿Y usted por qué tiene cuatro brazos?
+
+34
+00:01:20,767 --> 00:01:22,517
+Vitruviano: Un motor, cuatro puertas.
+
+35
+00:01:22,767 --> 00:01:24,600
+Vitruviano: La web y Telegram, hoy.
+
+36
+00:01:24,850 --> 00:01:26,933
+Vitruviano: La extensión y WhatsApp, en camino.
+
+37
+00:01:27,267 --> 00:01:28,850
+Funcionario: ¿Y si pregunto por las cuatro?
+
+38
+00:01:29,183 --> 00:01:31,100
+Vitruviano: Le digo que no cuatro veces.
+
+39
+00:01:31,706 --> 00:01:34,433
+Croma: La IA explica cada freno. No decide.
+
+40
+00:01:34,888 --> 00:01:36,342
+Funcionario: Papeles en regla. ¿Ahora sí?
+
+41
+00:01:36,524 --> 00:01:37,979
+Croma: Falta preguntarle a la gente.
+
+42
+00:01:40,524 --> 00:01:43,252
+Lucía: Nos informan que ya entregaron el agua en Pereira.
+
+43
+00:01:43,342 --> 00:01:44,797
+Lucía: ¿Usted recibió lo suyo?
+
+44
+00:01:45,342 --> 00:01:47,070
+Marta: No. No me ha llegado nada.
+
+45
+00:01:48,529 --> 00:01:51,307
+Croma: El pago se frena. Y decide una persona.
+
+46
+00:01:51,677 --> 00:01:53,252
+Funcionario: ¿Y si cambio un detallito?
+
+47
+00:01:53,992 --> 00:01:56,400
+Croma: Usamos blockchain: si alguien cambia algo, se nota.
+
+48
+00:01:57,048 --> 00:01:57,974
+Croma: hack-croma.
+
+49
+00:01:58,066 --> 00:01:59,640
+Croma: Valida antes, no después.
