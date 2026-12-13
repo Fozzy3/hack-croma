@@ -235,13 +235,13 @@ class Comandos(Base):
         self.assertIsNone(json.loads(self.preguntas()[-1]["cuerpo"])["conversacion"])
 
     def test_rol(self):
-        self.mandar(OTRO, "/rol revisor")
+        self.mandar(OTRO, "/rol supervisor")
         self.mandar(OTRO, "hola")
-        self.assertEqual(json.loads(self.preguntas()[-1]["cuerpo"])["rol"], "revisor")
+        self.assertEqual(json.loads(self.preguntas()[-1]["cuerpo"])["rol"], "supervisor")
         self.mandar(OTRO, "/rol jefe")
         self.assertIn("/rol coordinador", self.enviados()[-1])
         self.mandar(OTRO, "hola")
-        self.assertEqual(json.loads(self.preguntas()[-1]["cuerpo"])["rol"], "revisor")
+        self.assertEqual(json.loads(self.preguntas()[-1]["cuerpo"])["rol"], "supervisor")
 
     def test_ayuda(self):
         self.mandar(OTRO, "/ayuda")
@@ -286,9 +286,9 @@ class Robustez(Base):
         with self.assertLogs("telegram", level="DEBUG") as cap:
             self.srv.fallos_api = 1
             self.mandar(REAL, "pregunta secreta sobre agua")
-            self.mandar(OTRO, "/rol revisor")
+            self.mandar(OTRO, "/rol supervisor")
         todo = "\n".join(cap.output)
-        for prohibido in ("secreta", TOKEN, "secreto", "revisor"):
+        for prohibido in ("secreta", TOKEN, "secreto", "supervisor"):
             self.assertNotIn(prohibido, todo)
 
 

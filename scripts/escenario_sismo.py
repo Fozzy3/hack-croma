@@ -171,7 +171,7 @@ def main():
                           "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
                           "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto,
                           "justificacion": JUSTIFICACION}
-                codigo, r = api.post("/asignaciones", cuerpo, "actor")
+                codigo, r = api.post("/asignaciones", cuerpo, "ordenador")
                 print(f"  {acto}: {codigo} {r.get('codigo') if isinstance(r, dict) else ''} {r.get('error', '') if isinstance(r, dict) else ''} {r.get('estado', '') if isinstance(r, dict) else ''}")
         return
     hoy = date.today().isoformat()
@@ -187,7 +187,7 @@ def main():
         codigo, cuerpo = api.post("/actores", {"nombre": x["nombre"], "tipo": "publico"}, "coordinador")
         x["id"] = anota("actor", codigo, cuerpo)["id"]
         codigo, cuerpo = api.post("/compromisos", {"actorId": x["id"], "valor": x["total"],
-                                                   "respaldo": f"Contratado en SECOP por el sismo: {x['n']} contratos (datos abiertos)"}, "actor")
+                                                   "respaldo": f"Contratado en SECOP por el sismo: {x['n']} contratos (datos abiertos)"}, "ordenador")
         comp = anota("compromiso", codigo, cuerpo)["id"]
         anota("verificación", *api.post(f"/compromisos/{comp}/verificar", {}, "coordinador"))
     for r in rubros:
@@ -199,7 +199,7 @@ def main():
         anota("proveedor", *api.post("/proveedores", {
             "nit": nit, "razonSocial": pr["nombre"], "fechaCreacion": pr.get("fecha_matricula") or "2000-01-01",
             "ciiu": pr.get("ciiu") or "0000", "direccion": (pr.get("direccion") or "Sin dirección en el RUES")[:200],
-            "contratosPrevios": max(0, int(pr.get("n_contratos") or 1) - 1), "beneficiarios": True, "antecedentes": False}, "actor"))
+            "contratosPrevios": max(0, int(pr.get("n_contratos") or 1) - 1), "beneficiarios": True, "antecedentes": False}, "ordenador"))
     ids_prov = {p["nit"]: p["id"] for p in api.get("/proveedores")}
 
     for x in actores:
@@ -214,7 +214,7 @@ def main():
                 "actorId": x["id"], "rubroId": ids_rubro[rubro_de(c["unspsc"])], "proveedorId": prov,
                 "municipio": municipio, "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
                 "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": f"{c['sistema']} {c['id_contrato']}",
-                "justificacion": JUSTIFICACION}, "actor"))
+                "justificacion": JUSTIFICACION}, "ordenador"))
 
     print("Resultado:")
     for clave, n in sorted(resumen.items()):

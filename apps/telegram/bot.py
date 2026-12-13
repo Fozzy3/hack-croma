@@ -22,7 +22,7 @@ from collections import deque
 
 log = logging.getLogger("telegram")
 
-ROLES = ("coordinador", "actor", "revisor")
+ROLES = ("coordinador", "ordenador", "supervisor", "tesorero")
 MAX_TEXTO = 1000
 MAX_AUDIO = 2 * 1024 * 1024
 MAX_MP3 = 10 * 1024 * 1024  # el audio de la rendición de cuentas; Telegram acepta hasta 50 MB
@@ -415,7 +415,7 @@ AYUDA = (
     "/reportar: cuéntanos si la ayuda no llegó a tu vereda (veeduría ciudadana, abierta a todos)\n"
     "/resumen municipio, departamento: rendición de cuentas del municipio, en texto y audio, con su huella\n"
     "/nueva: empieza una conversación nueva\n"
-    "/rol coordinador|actor|revisor: cambia el rol con el que pregunto\n"
+    "/rol coordinador|ordenador|supervisor|tesorero: cambia el rol con el que pregunto\n"
     "/start: qué soy y qué datos ves\n"
     "/ayuda: esta ayuda"
 )
@@ -518,7 +518,7 @@ def _recibo_qr(r, municipio):
     texto = (
         f"✅ Gracias. Recibimos tu respuesta {r.get('ticket')}: {NOMBRES_QR.get(r.get('respuesta'), r.get('respuesta'))}."
         + (" Con foto." if r.get("foto") else "")
-        + "\n\nSi varias personas dicen que no llegó, un revisor lo mira antes de que se le pague al proveedor. "
+        + "\n\nSi varias personas dicen que no llegó, el supervisor lo mira antes de que se le pague al proveedor. "
         "Es una respuesta ciudadana, sin verificar: no es una acusación."
     )
     return texto + _orientacion({"tipo": r.get("respuesta"), "municipio": municipio})
@@ -685,7 +685,7 @@ class Bot:
                 self.enviar(chat, f"Ahora pregunto como {arg}.")
             else:
                 actual = self.estado.leer(clave).get("rol") or "coordinador"
-                self.enviar(chat, f"Tu rol es {actual}. Usa /rol coordinador, /rol actor o /rol revisor.")
+                self.enviar(chat, f"Tu rol es {actual}. Usa /rol coordinador, /rol ordenador, /rol supervisor o /rol tesorero.")
         elif cmd in ("ayuda", "help"):
             self.enviar(chat, AYUDA)
         else:
