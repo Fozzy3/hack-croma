@@ -104,6 +104,40 @@
 	}
 
 	handle {
+		# Prueba A/B de la portada: A es inicio.html (Juan Felipe) y B es inicio-b.html (Carlos).
+		# A quien llega por primera vez le toca una al azar (primer dígito del UUID de la petición: 0-7 es B)
+		# y la cookie kupo_ab se la mantiene 30 días. ?v=a o ?v=b la fija a mano; /portada-b muestra la B.
+		@ab_fija_a {
+			path /
+			query v=a
+		}
+		@ab_fija_b {
+			path /
+			query v=b
+		}
+		@ab_nueva_a {
+			path /
+			not query v=*
+			not header Cookie *kupo_ab=*
+			expression `{http.request.uuid}.matches('^[89a-f]')`
+		}
+		@ab_nueva_b {
+			path /
+			not query v=*
+			not header Cookie *kupo_ab=*
+			expression `{http.request.uuid}.matches('^[0-7]')`
+		}
+		header @ab_fija_a +Set-Cookie "kupo_ab=a; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax"
+		header @ab_nueva_a +Set-Cookie "kupo_ab=a; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax"
+		header @ab_fija_b +Set-Cookie "kupo_ab=b; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax"
+		header @ab_nueva_b +Set-Cookie "kupo_ab=b; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax"
+		@raiz path /
+		header @raiz Vary Cookie
+		@portada_b {
+			path / /portada-b
+			expression `{path} == '/portada-b' || {query.v} == 'b' || ({query.v} != 'a' && ({http.request.cookie.kupo_ab} == 'b' || ({http.request.cookie.kupo_ab} != 'a' && {http.request.uuid}.matches('^[0-7]'))))`
+		}
+		rewrite @portada_b /inicio-b.html
 		@inicio path /
 		rewrite @inicio /inicio.html
 		@ingresar path /ingresar
