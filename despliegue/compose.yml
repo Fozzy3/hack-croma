@@ -44,8 +44,6 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: jdbc:postgresql://db:5432/${DEMO_DB:-hack_demo}
-      # La demo es pública: sin esto, cualquiera podría marcar a cualquier teléfono con nuestra cuenta.
-      LLAMADAS_REALES: "false"
       CORS_ORIGINS: https://${DOMINIO}
       SERVER_ERROR_INCLUDE_STACKTRACE: never
     mem_limit: 768m

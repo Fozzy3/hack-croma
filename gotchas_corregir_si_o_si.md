@@ -22,15 +22,8 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Hash de la cédula del representante:** en http fuera de localhost no existe `crypto.subtle`, así que el navegador manda el número normalizado y el back calcula el hash. En producción (https) no aplica, pero hay que comprobarlo.
 - [ ] **Huella de movimientos:** la tabla `comparacion_colusion` no está en `Movimientos.huella()`. La integridad depende del hash de evidencia que va sellado en la cadena.
 
-## 3. Llamada real (ElevenLabs con Twilio) y sorteo
+## 3. Sorteo de las llamadas
 
-- [ ] **Nunca se hizo una llamada real.** Para hacerla:
-  - [ ] Comprar un número en Twilio y habilitar Colombia en Geo permissions. Con cuenta de prueba solo se puede llamar a números verificados.
-  - [ ] Importar el número en ElevenLabs.
-  - [ ] Crear un agente telefónico sin la herramienta `registrar_respuesta` y con el campo `respuesta` en Data collection.
-  - [ ] Poner en el `.env`: `LLAMADAS_REALES=true`, `ELEVENLABS_API_KEY`, `ELEVENLABS_PHONE_NUMBER_ID` y `ELEVENLABS_PHONE_AGENT_ID`. El paso a paso está en `docs/llamada.md`.
-- [ ] **⚠️ Quién puede llamar:** en la demo pública las llamadas reales quedan apagadas en `despliegue/compose.yml`. En la API real entra cualquier cuenta de Google y el rol se elige en la página, así que cualquiera podría marcar a cualquier teléfono. Limitarlo antes de poner `LLAMADAS_REALES=true`.
-- [ ] **Webhook:** la firma `ElevenLabs-Signature` se implementó a partir del SDK de Python, sin probarla contra ElevenLabs. Si `API_TOKEN` está puesto o el webhook queda detrás del login del despliegue, los filtros lo bloquean. Mientras tanto, la consulta periódica (polling) funciona.
 - [ ] **Semilla del sorteo:** la genera y guarda el servidor hasta la revelación. No hay una fuente pública de azar (drand), así que hay que confiar en el servidor.
 - [ ] **Migración:** se renombró de `V2026121203` a `V12_2`. Si alguna base ya la tenía aplicada con el nombre viejo, Flyway va a reclamar. Las bases de prueba se crearon de cero.
 
@@ -45,7 +38,7 @@ Estado al 12 de diciembre de 2026, noche.
 
 - [ ] **Proveedores con matrícula del RUES:** `core.dim_proveedor` tiene matrícula en 144.402 de 269.714 empresas. Los demás no tienen fecha.
 - [ ] **Hechos del corte del sismo:** procesos, facturas y pagos en la bodega todavía son el corte desde el 10 de agosto de 2026. El histórico completo depende de la descarga de contratos de SECOP II que sigue en curso en Pavilion.
-- [ ] **⚠️ Despliegue:** hack.lumak.co corre una versión vieja (faltan `/cupo/fase`, `/llamadas/reales` y `/analisis/contrafactual`). Además pide usuario y contraseña del navegador (401) en todas las páginas, también en la demo: quitarlo o darle la clave al jurado.
+- [ ] **⚠️ Despliegue:** hack.lumak.co corre una versión vieja (faltan `/cupo/fase` y `/analisis/contrafactual`). Además pide usuario y contraseña del navegador (401) en todas las páginas, también en la demo: quitarlo o darle la clave al jurado.
 
 ## 6. Veeduría ciudadana por Telegram
 
@@ -108,8 +101,7 @@ Estado al 12 de diciembre de 2026, noche.
 
 ## 10. Llamada que verifica, sorteo por riesgo y teléfono compartido
 
-- [ ] **ElevenLabs y Twilio:** no se hizo ninguna llamada real con el flujo nuevo. Falta comprobar:
-  - [ ] Que Data collection entregue `cantidad` como número.
+- [ ] **ElevenLabs en el navegador:** no se probó con el flujo nuevo. Falta comprobar:
   - [ ] Que `registrar_respuesta` reciba `cantidad` y `atributo` desde el SDK del navegador.
   - [ ] Que el agente acepte `atributo = "ninguno"` y siga el prompt nuevo sin sugerirle cifras al beneficiario.
 - [ ] **Voz en el celular:** la pregunta de "¿cuántas…?" con Web Speech no se probó en un celular real.

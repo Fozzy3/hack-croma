@@ -2,67 +2,38 @@ package com.hackcroma.llamadas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import com.hackcroma.BaseDePrueba;
-import com.hackcroma.alertas.application.AlertaService;
-import com.hackcroma.alertas.domain.Alerta;
 import com.hackcroma.blockchain.application.LedgerService;
-import com.hackcroma.blockchain.domain.Block;
 import com.hackcroma.facturas.application.FacturaService;
 import com.hackcroma.facturas.domain.SolicitudFactura;
-import com.hackcroma.facturas.domain.SolicitudRecibido;
-import com.hackcroma.llamadas.application.LlamadaRealService;
-import com.hackcroma.llamadas.application.LlamadaService;
 import com.hackcroma.llamadas.application.SorteoService;
-import com.hackcroma.llamadas.domain.LlamadaReal;
 import com.hackcroma.llamadas.domain.Muestreo;
 import com.hackcroma.llamadas.domain.Sorteo;
-import com.hackcroma.llamadas.domain.Telefonia;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Nadie escoge a quién llamar y la respuesta no la manda el navegador. */
+/** Nadie escoge a quién llamar: el sorteo se compromete antes y cualquiera lo recalcula. */
 class VerificacionTest extends BaseDePrueba {
 
     private static final LocalDate DIA = LocalDate.of(2026, 8, 20);
-    private static final String TELEFONO = "+573001234567";
 
     @Autowired
     private SorteoService sorteos;
 
     @Autowired
-    private LlamadaRealService reales;
-
-    @Autowired
-    private LlamadaService llamadas;
-
-    @Autowired
     private FacturaService facturas;
-
-    @Autowired
-    private AlertaService alertas;
 
     @Autowired
     private LedgerService ledger;
 
-    @MockitoBean
-    private Telefonia telefonia;
-
     @BeforeEach
     void limpiar() {
         jdbc.update("DELETE FROM sorteo");
-        when(telefonia.activa()).thenReturn(true);
     }
 
     @Test
@@ -96,69 +67,6 @@ class VerificacionTest extends BaseDePrueba {
         sorteos.revelar(id, "revisor");
         jdbc.update("UPDATE sorteo SET semilla = ?", Muestreo.semilla());
         assertThat(sorteos.buscar(id).verificado()).isFalse();
-    }
-
-    @Test
-    void laRespuestaDelTelefonoContestaLaRondaYSellaSoloElHash() {
-        long factura = registrar(1);
-        facturas.recibir(factura, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 10"), "actor");
-        llamadas.lanzar(factura, ROL);
-        long enVivo = llamadas.entrante().orElseThrow().id();
-        when(telefonia.llamar(eq(TELEFONO), anyMap())).thenReturn(new Telefonia.Inicio("conv_1", "CA1"));
-
-        LlamadaReal r = reales.llamar("+57 300 123 4567", enVivo, "Marta", ROL);
-        assertThat(r.telefonoFinal()).isEqualTo("67");
-        assertThat(r.estado()).isEqualTo("en_curso");
-        verify(telefonia).llamar(TELEFONO, Map.of("nombre", "Marta", "item", "Agua en bloque", "municipio", "Pereira, Risaralda",
-                "unidad", "unidades", "atributo", "ninguno"));
-        assertThatThrownBy(() -> reales.llamar(TELEFONO, enVivo, null, ROL)).as("ya está sonando")
-                .isInstanceOf(IllegalArgumentException.class);
-
-        when(telefonia.consultar("conv_1")).thenReturn(Telefonia.Resultado.enCurso());
-        assertThat(reales.consultar(r.id()).estado()).isEqualTo("en_curso");
-        String texto = "agente: ¿Recibió el agua?\nbeneficiario: No.\n";
-        when(telefonia.consultar("conv_1")).thenReturn(new Telefonia.Resultado("terminada", "no", "analisis", texto,
-                1765551600L, 42));
-        LlamadaReal fin = reales.consultar(r.id());
-
-        assertThat(fin.respuesta()).isEqualTo("no");
-        assertThat(fin.transcripcionSha256()).isEqualTo(Muestreo.sha256(texto));
-        assertThat(fin.duracionSeg()).isEqualTo(42);
-        assertThat(llamadas.listar()).filteredOn(l -> l.id() == enVivo).singleElement()
-                .satisfies(l -> assertThat(l.respuesta()).isEqualTo("no"));
-        assertThat(alertas.listar()).extracting(Alerta::tipo).contains("beneficiario_no_recibio");
-        List<String> bloques = ledger.chain().stream().map(Block::content).toList();
-        assertThat(bloques).anySatisfy(b -> assertThat(b).contains("llamada real #" + r.id() + " terminada",
-                "respuesta no", Muestreo.sha256(texto), "termina en 67"));
-        assertThat(bloques).noneSatisfy(b -> assertThat(b).containsAnyOf("3001234567", "Marta", "nunca"));
-        assertThat(ledger.verify().valid()).isTrue();
-
-        reales.consultar(r.id());   // ya terminó: no vuelve a preguntar ni a sellar
-        verify(telefonia, org.mockito.Mockito.times(2)).consultar("conv_1");
-    }
-
-    @Test
-    void sinRespuestaClaraLaRondaSigueAbiertaYElWebhookFirmadoTambienCierra() {
-        when(telefonia.llamar(eq(TELEFONO), anyMap())).thenReturn(new Telefonia.Inicio("conv_2", "CA2"));
-        LlamadaReal r = reales.llamar(TELEFONO, null, null, ROL);
-        when(telefonia.aviso("{}", "mala")).thenReturn(Optional.empty());
-        assertThat(reales.avisar("{}", "mala")).isFalse();
-        when(telefonia.aviso("{}", "buena")).thenReturn(Optional.of(new Telefonia.Aviso("conv_2",
-                new Telefonia.Resultado("terminada", "sin_confirmar", "sin_dato", "agente: hola\n", null, 5))));
-        assertThat(reales.avisar("{}", "buena")).isTrue();
-        assertThat(reales.buscar(r.id())).satisfies(f -> {
-            assertThat(f.estado()).isEqualTo("terminada");
-            assertThat(f.respuesta()).isEqualTo("sin_confirmar");
-        });
-        assertThat(reales.avisar("{}", "buena")).as("repetido no sella otra vez").isTrue();
-        assertThat(ledger.chain()).filteredOn(b -> b.content().contains("llamada real #" + r.id() + " terminada")).hasSize(1);
-    }
-
-    @Test
-    void elTelefonoSeValidaYApagadaNoMarca() {
-        assertThatThrownBy(() -> reales.llamar("3001234567", null, null, ROL)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> reales.llamar("+57abc", null, null, ROL)).isInstanceOf(IllegalArgumentException.class);
-        verify(telefonia, never()).llamar(org.mockito.ArgumentMatchers.anyString(), anyMap());
     }
 
     private long registrar(int n) {

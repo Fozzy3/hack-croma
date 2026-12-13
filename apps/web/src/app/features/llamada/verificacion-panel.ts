@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
 import { Api, apiError } from '../../core/api';
 
@@ -35,18 +35,8 @@ interface Sorteo {
   verificado: boolean;
 }
 
-interface LlamadaReal {
-  id: number;
-  telefonoFinal: string;
-  estado: 'en_curso' | 'terminada' | 'fallida';
-  respuesta: string | null;
-  transcripcionSha256: string | null;
-  duracionSeg: number | null;
-}
-
 /**
- * En breve: la prueba del sorteo de a quién llamar y la llamada telefónica real.
- * La selección y la respuesta las decide el back; aquí solo se muestran.
+ * La prueba del sorteo de a quién llamar. La selección la decide el back; aquí solo se muestra.
  */
 @Component({
   selector: 'app-verificacion-panel',
@@ -56,11 +46,10 @@ interface LlamadaReal {
     code { word-break: break-all; font-size: var(--t-small); }
     ul { margin: .25rem 0; padding-left: 1.2rem; }
     .row { display: flex; gap: .5rem; flex-wrap: wrap; }
-    form { display: grid; gap: .5rem; }
   `,
   template: `
     <details>
-      <summary>Quién recibe la llamada y llamada real</summary>
+      <summary>Quién recibe la llamada</summary>
       <h2 class="small">Sorteo verificable</h2>
       <p class="small muted">{{ regla() }}. La semilla se compromete en la cadena antes de saber a quién toca.</p>
       @if (sorteo(); as s) {
@@ -96,37 +85,17 @@ interface LlamadaReal {
           }
         }
       </div>
-
-      <h2 class="small">Llamada telefónica real</h2>
-      @if (activa()) {
-        <form (submit)="llamar($event)">
-          <label class="small">Teléfono con indicativo <input name="telefono" required placeholder="+573001234567" autocomplete="off"></label>
-          <label class="small">Llamada en vivo de la ronda (opcional) <input name="llamadaId" inputmode="numeric" autocomplete="off"></label>
-          <button [disabled]="ocupado()">Llamar de verdad</button>
-        </form>
-      } @else {
-        <p class="small muted">Apagada: se prende con LLAMADAS_REALES y las llaves de ElevenLabs (docs/llamada.md).</p>
-      }
-      @if (real(); as r) {
-        <p class="small" role="status">Llamada #{{ r.id }} al ··{{ r.telefonoFinal }}: {{ r.estado }}
-          @if (r.respuesta) { · respuesta {{ r.respuesta }} }
-          @if (r.transcripcionSha256) { · transcripción <code>{{ r.transcripcionSha256 }}</code> sellada }
-        </p>
-      }
       @if (error(); as e) { <p class="notice bad small">{{ e }}</p> }
     </details>
   `,
 })
-export class VerificacionPanel implements OnInit, OnDestroy {
+export class VerificacionPanel implements OnInit {
   private readonly api = inject(Api);
 
   readonly regla = signal('');
   readonly sorteo = signal<Sorteo | null>(null);
-  readonly activa = signal(false);
-  readonly real = signal<LlamadaReal | null>(null);
   readonly ocupado = signal(false);
   readonly error = signal('');
-  private reloj = 0;
 
   ngOnInit(): void {
     void this.cargar();
@@ -136,19 +105,11 @@ export class VerificacionPanel implements OnInit, OnDestroy {
     return Math.min(100, porcentaje * peso);
   }
 
-  ngOnDestroy(): void {
-    clearTimeout(this.reloj);
-  }
-
   private async cargar(): Promise<void> {
     try {
-      const [s, r] = await Promise.all([
-        this.api.get<{ regla: string; sorteos: Sorteo[] }>('/llamadas/sorteos'),
-        this.api.get<{ activa: boolean; llamadas: LlamadaReal[] }>('/llamadas/reales'),
-      ]);
+      const s = await this.api.get<{ regla: string; sorteos: Sorteo[] }>('/llamadas/sorteos');
       this.regla.set(s.regla);
       this.sorteo.set(s.sorteos[0] ?? null);
-      this.activa.set(r.activa);
     } catch (err) {
       this.error.set(apiError(err));
     }
@@ -160,31 +121,6 @@ export class VerificacionPanel implements OnInit, OnDestroy {
 
   revelar(id: number): Promise<void> {
     return this.hacer(async () => this.sorteo.set(await this.api.post<Sorteo>(`/llamadas/sorteos/${id}/revelar`, {})));
-  }
-
-  llamar(evento: Event): Promise<void> {
-    evento.preventDefault();
-    const datos = new FormData(evento.currentTarget as HTMLFormElement);
-    const llamadaId = Number(datos.get('llamadaId')) || null;
-    return this.hacer(async () => {
-      this.real.set(await this.api.post<LlamadaReal>('/llamadas/reales', { telefono: String(datos.get('telefono')), llamadaId }));
-      this.seguir();
-    });
-  }
-
-  /** Mientras siga en curso, pregunta cada 3 s: el back consulta a ElevenLabs. */
-  private seguir(): void {
-    clearTimeout(this.reloj);
-    const r = this.real();
-    if (!r || r.estado !== 'en_curso') return;
-    this.reloj = window.setTimeout(async () => {
-      try {
-        this.real.set(await this.api.get<LlamadaReal>(`/llamadas/reales/${r.id}`));
-      } catch (err) {
-        this.error.set(apiError(err));
-      }
-      this.seguir();
-    }, 3000);
   }
 
   private async hacer(accion: () => Promise<void>): Promise<void> {

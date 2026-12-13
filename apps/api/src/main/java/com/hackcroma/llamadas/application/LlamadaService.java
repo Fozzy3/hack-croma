@@ -222,14 +222,6 @@ public class LlamadaService {
         }
     }
 
-    /** Se llama al marcar de verdad: del número queda solo el HMAC, y se revisa si otras familias lo comparten. */
-    void registrarTelefono(long llamadaId, String telefono, String rol) {
-        String huella = telefonos.huella(telefono);
-        long factura = jdbc.queryForObject("UPDATE llamada SET telefono_hmac = ? WHERE id = ? RETURNING factura_id",
-                Long.class, huella, llamadaId);
-        revisarTelefono(huella, factura, rol);
-    }
-
     /**
      * El mismo teléfono como contacto de `umbralFamilias` o más familias: alerta en la factura, una sola vez por
      * teléfono. La evidencia lleva el comienzo de la huella, no el número.

@@ -163,15 +163,6 @@ croma:
 llamadas:
   elevenlabs: ${LLAMADAS_ELEVENLABS:false}
   agente: ${ELEVENLABS_AGENT_ID:}
-  # Llamada telefónica real (ElevenLabs + número de Twilio importado). Apagada: la demo sigue igual.
-  reales:
-    activas: ${LLAMADAS_REALES:false}
-    api-key: ${ELEVENLABS_API_KEY:}
-    numero: ${ELEVENLABS_PHONE_NUMBER_ID:}
-    # Agente para teléfono: sin la herramienta de cliente y con el dato «respuesta». Vacío = el de la web.
-    agente: ${ELEVENLABS_PHONE_AGENT_ID:${ELEVENLABS_AGENT_ID:}}
-    secreto-webhook: ${ELEVENLABS_WEBHOOK_SECRET:}
-    url: ${ELEVENLABS_BASE_URL:https://api.elevenlabs.io}
   # A quién se llama: toda entrega desde el monto + el porcentaje del resto, por sorteo verificable.
   muestreo:
     monto-siempre: ${LLAMADAS_MONTO_SIEMPRE:50000000}

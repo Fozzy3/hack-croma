@@ -28,7 +28,7 @@ En `/llamada`, **Respuestas frente a la factura** muestra por ronda la pregunta,
 
 ## Mismo teléfono, varias familias
 
-Si el mismo teléfono es el contacto de `LLAMADAS_UMBRAL_FAMILIAS` (3) familias o más, se abre la alerta `telefono_compartido` en la factura: puede haber beneficiarios repetidos o inexistentes. El número **no se guarda**: se compara el HMAC-SHA256 del número normalizado (solo dígitos, con 57 si es un celular de 10 dígitos) con la llave `LLAMADAS_SAL_TELEFONO`, que no está en la base. La evidencia lleva los primeros 12 caracteres de la huella. Las huellas llegan de la llamada telefónica real (`POST /llamadas/reales` con `llamadaId`) y, en la demo, de los teléfonos ficticios de las familias simuladas. La llave de desarrollo es pública: en despliegue, `openssl rand -hex 32`. Cambiarla hace que las huellas viejas no se comparen con las nuevas.
+Si el mismo teléfono es el contacto de `LLAMADAS_UMBRAL_FAMILIAS` (3) familias o más, se abre la alerta `telefono_compartido` en la factura: puede haber beneficiarios repetidos o inexistentes. El número **no se guarda**: se compara el HMAC-SHA256 del número normalizado (solo dígitos, con 57 si es un celular de 10 dígitos) con la llave `LLAMADAS_SAL_TELEFONO`, que no está en la base. La evidencia lleva los primeros 12 caracteres de la huella. En la demo las huellas salen de los teléfonos ficticios de las familias simuladas. La llave de desarrollo es pública: en despliegue, `openssl rand -hex 32`. Cambiarla hace que las huellas viejas no se comparen con las nuevas.
 
 ## Los dos modos
 
@@ -79,37 +79,6 @@ Nunca pidas cédula, claves, dirección ni datos bancarios. Nunca prometas ayuda
 fechas, ni acuses a nadie. Si cuenta un problema o una emergencia, lamenta la situación y di
 que debe comunicarse con su alcaldía. No hables de otros temas.
 ```
-
-## Llamada telefónica real
-
-Apagada por defecto: sin llaves, la demo sigue igual. Prendida, ElevenLabs marca a un teléfono de verdad con el número de Twilio importado y **la respuesta llega desde su servidor**, no desde el navegador.
-
-| Paso | Endpoint | Rol (`X-Rol`) |
-|---|---|---|
-| Marcar | `POST /llamadas/reales` con `{"telefono": "+573001234567", "llamadaId": 12, "nombre": "Marta"}` | coordinador |
-| Ver estado | `GET /llamadas/reales/{id}`: si sigue en curso, le pregunta a ElevenLabs | cualquiera |
-| Lista y si está prendida | `GET /llamadas/reales` | cualquiera |
-| Aviso de ElevenLabs | `POST /llamadas/reales/webhook`, con la firma `ElevenLabs-Signature` | nadie: lo valida el HMAC |
-
-`llamadaId` y `nombre` son opcionales. Con `llamadaId`, la llamada contesta la llamada en vivo de esa ronda: si trae la cantidad o una respuesta clara, queda como si el beneficiario hubiera respondido, comparada con la factura y con sus alertas. Si no trae ninguna (`sin_confirmar`), la ronda sigue abierta y decide el revisor leyendo la transcripción.
-
-A la cadena va: los dos últimos dígitos del teléfono, el id de la conversación, la respuesta, el SHA-256 de la transcripción, la hora de inicio y la duración. El número completo y el nombre no se guardan; la transcripción queda en la base, que sí se puede borrar.
-
-**Por debajo:** `POST https://api.elevenlabs.io/v1/convai/twilio/outbound-call` (`agent_id`, `agent_phone_number_id`, `to_number`, variables `nombre`, `item`, `municipio`, `unidad` y `atributo` —el tipo, o `ninguno`—; nunca la cantidad esperada), y el resultado por `GET /v1/convai/conversations/{id}` o el webhook post-llamada. La respuesta sale del dato que recoge el agente; no la deducimos del texto, porque un «sí» puede ser «sí, soy yo».
-
-### Configurarla, una sola vez
-
-1. **Twilio:** crear la cuenta y comprar un número con voz. En cuenta de prueba solo llama a números verificados en *Verified Caller IDs*, y para Colombia hay que habilitar el país en *Voice → Settings → Geo permissions*.
-2. **ElevenLabs → Agents → Phone Numbers → Import number → From Twilio:** número, *Account SID* y *Auth Token*. Copiar el id del número.
-3. **Un agente para teléfono** (puede ser copia del de la web): sin la herramienta `registrar_respuesta`, que es del navegador. En **Analysis → Data collection** agregar tres datos:
-   - `cantidad`, de tipo **número**: «Cuántas unidades confirmó la persona que llegaron a su hogar. 0 si dijo que no llegó nada. Vacío si no lo confirmó o no sabe».
-   - `atributo`, de tipo texto: «Lo que confirmó la persona sobre la marca, color, tamaño o presentación de lo que llegó, con sus palabras. Vacío si no lo dijo».
-   - `respuesta`, de tipo texto: «no_sabe si la persona dijo que no sabe cuántas llegaron; si no, vacío». (Sigue aceptando si, no o incompleto, como antes).
-
-   Cambiar el paso 5 de las instrucciones por «Cuando lo confirme, agradece». La cantidad manda: si llega, se compara con la factura y la respuesta sale de ahí. Con `llamadaId` el teléfono queda como HMAC en la llamada de la ronda para ver si lo comparten varias familias.
-4. **Llave:** *Settings → API keys*, con permiso de ElevenLabs Agents.
-5. **Webhook (opcional):** *Agents → Settings → Post-call webhook* a `https://api.<DOMINIO>/llamadas/reales/webhook` y copiar el secreto. Sin él, la API consulta la conversación cada vez que se pide el estado. Ojo: con `API_TOKEN` o el inicio de sesión de despliegue el webhook no pasa; queda la consulta.
-6. En el `.env`: `LLAMADAS_REALES=true`, `ELEVENLABS_API_KEY`, `ELEVENLABS_PHONE_NUMBER_ID`, `ELEVENLABS_PHONE_AGENT_ID` (vacío = `ELEVENLABS_AGENT_ID`) y, si hay webhook, `ELEVENLABS_WEBHOOK_SECRET`. Reiniciar la API.
 
 ## A quién se llama: sorteo verificable
 
@@ -163,10 +132,10 @@ En Telegram, el recibo de `/reportar` para «no llegó», «incompleto» o «cob
 
 ## Límites
 
-- **La ronda de la demo es una simulación.** Las cuatro respuestas simuladas siguen; la llamada real necesita la lista de beneficiarios de la entidad, con permiso para llamarlos, y con lo que le tocaba a cada familia (aquí se reparte la factura por igual).
+- **La ronda de la demo es una simulación.** Las cuatro respuestas simuladas siguen; llamar de verdad necesita la lista de beneficiarios de la entidad, con permiso para llamarlos, y con lo que le tocaba a cada familia (aquí se reparte la factura por igual).
 - La familia es un código por ronda (`F12-3`). Con la lista real, el código de la entidad: así una misma familia en dos facturas cuenta una vez para el teléfono compartido.
 - Lo reportado y el veredicto no entran a la huella de estado de la auditoría: van en el texto sellado de cada respuesta («reportó 6 de 10 | entrega_incompleta»). Cambiarlos en la base no rompe la cadena, pero ya no coincide con lo sellado.
 - El repositorio es público: no poner nombres ni teléfonos reales. El nombre ficticio no se guarda ni va a la auditoría, pero en modo prod sí viaja a ElevenLabs.
-- En la llamada del navegador la respuesta la envía el propio navegador y alguien podría falsificarla. En la llamada real la trae el servidor de ElevenLabs (consulta con la llave o webhook firmado).
+- En la llamada del navegador la respuesta la envía el propio navegador y alguien podría falsificarla.
 - Chrome puede mandar el audio a Google para transcribirlo.
 - Sin llamada no se paga. Si nadie contesta, el revisor decide con una justificación.

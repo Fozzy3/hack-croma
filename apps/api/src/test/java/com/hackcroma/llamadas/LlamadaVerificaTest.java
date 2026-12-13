@@ -1,46 +1,32 @@
 package com.hackcroma.llamadas;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import com.hackcroma.BaseDePrueba;
 import com.hackcroma.alertas.application.AlertaService;
 import com.hackcroma.alertas.domain.Alerta;
 import com.hackcroma.blockchain.application.LedgerService;
-import com.hackcroma.blockchain.domain.Block;
 import com.hackcroma.facturas.application.FacturaService;
 import com.hackcroma.facturas.domain.SolicitudFactura;
 import com.hackcroma.facturas.domain.SolicitudRecibido;
-import com.hackcroma.llamadas.application.LlamadaRealService;
 import com.hackcroma.llamadas.application.LlamadaService;
 import com.hackcroma.llamadas.application.SorteoService;
 import com.hackcroma.llamadas.domain.Llamada;
 import com.hackcroma.llamadas.domain.Muestreo;
 import com.hackcroma.llamadas.domain.Sorteo;
-import com.hackcroma.llamadas.domain.Telefonia;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** La llamada que verifica: pregunta hechos, los compara con la factura, pondera el sorteo y ve teléfonos repetidos. */
 class LlamadaVerificaTest extends BaseDePrueba {
 
     private static final LocalDate DIA = LocalDate.of(2026, 8, 20);
-    private static final String TELEFONO = "+573001234567";
 
     @Autowired
     private LlamadaService llamadas;
-
-    @Autowired
-    private LlamadaRealService reales;
 
     @Autowired
     private SorteoService sorteos;
@@ -54,13 +40,9 @@ class LlamadaVerificaTest extends BaseDePrueba {
     @Autowired
     private LedgerService ledger;
 
-    @MockitoBean
-    private Telefonia telefonia;
-
     @BeforeEach
     void limpiar() {
         jdbc.update("DELETE FROM sorteo");
-        when(telefonia.activa()).thenReturn(true);
     }
 
     @Test
@@ -136,53 +118,6 @@ class LlamadaVerificaTest extends BaseDePrueba {
                 .containsExactlyInAnyOrder("entrega_incompleta", "telefono_compartido", "posible_x", "posible_x");
         assertThat(alertas.listar()).filteredOn(a -> a.tipo().equals("telefono_compartido")).singleElement()
                 .satisfies(a -> assertThat(a.evidencia()).contains("3 familias").doesNotContain("3009"));
-    }
-
-    @Test
-    void elMismoTelefonoEnTresFamiliasAlertaYNoSeGuardaElNumero() {
-        when(telefonia.llamar(eq(TELEFONO), anyMap())).thenReturn(new Telefonia.Inicio("c1", "A"),
-                new Telefonia.Inicio("c2", "B"), new Telefonia.Inicio("c3", "C"));
-        for (int n = 1; n <= 3; n++) {
-            long factura = recibida(n);
-            llamadas.lanzar(factura, ROL);
-            reales.llamar(TELEFONO, llamadas.entrante().orElseThrow().id(), null, ROL);
-            if (n < 3) {
-                assertThat(alertas.listar()).isEmpty();
-                llamadas.responder(llamadas.entrante().orElseThrow().id(), new Llamada.Reporte(null, 2L, null));
-            }
-        }
-        assertThat(alertas.listar()).singleElement().satisfies(a -> {
-            assertThat(a.tipo()).isEqualTo("telefono_compartido");
-            assertThat(a.evidencia()).contains("3 familias", "F1-5", "F2-5", "F3-5");
-        });
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM llamada WHERE telefono_hmac IS NOT NULL AND NOT simulada",
-                Integer.class)).isEqualTo(3);
-        String todo = jdbc.queryForObject("""
-                SELECT string_agg(t::text, ' ') FROM (SELECT l::text AS t FROM llamada l UNION ALL SELECT r::text FROM llamada_real r
-                UNION ALL SELECT a.evidencia FROM alerta a) x""", String.class);
-        assertThat(todo).doesNotContain("3001234567");
-        assertThat(ledger.chain()).extracting(Block::content).noneSatisfy(b -> assertThat(b).contains("3001234567"));
-    }
-
-    @Test
-    void laRespuestaDelTelefonoRealTraeLaCantidadYSeCompara() {
-        long factura = recibida(1);
-        llamadas.lanzar(factura, ROL);
-        long enVivo = llamadas.entrante().orElseThrow().id();
-        when(telefonia.llamar(eq(TELEFONO), anyMap())).thenReturn(new Telefonia.Inicio("conv_9", "CA9"));
-        reales.llamar(TELEFONO, enVivo, null, ROL);
-        verify(telefonia).llamar(eq(TELEFONO), eq(Map.of("nombre", "la persona beneficiaria", "item", "Agua en bloque",
-                "municipio", "Pereira, Risaralda", "unidad", "unidades", "atributo", "ninguno")));
-
-        when(telefonia.consultar(anyString())).thenReturn(new Telefonia.Resultado("terminada", "sin_confirmar", "analisis",
-                "agente: ¿cuántas?\nbeneficiario: una\n", null, 30, 1L, null));
-        long real = reales.listar().getFirst().id();
-        assertThat(reales.consultar(real).cantidadReportada()).isEqualTo(1);
-        assertThat(enVivo()).satisfies(l -> {
-            assertThat(l.respuesta()).isEqualTo("incompleto");
-            assertThat(l.veredicto()).isEqualTo("entrega_incompleta");
-        });
-        assertThat(alertas.listar()).extracting(Alerta::tipo).containsExactly("entrega_incompleta");
     }
 
     @Test
