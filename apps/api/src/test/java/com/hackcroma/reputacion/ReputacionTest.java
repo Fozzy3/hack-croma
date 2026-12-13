@@ -102,7 +102,7 @@ class ReputacionTest extends BaseDePrueba {
         // Por la API: 409 con la regla y el mensaje de la comunidad.
         MockMvc mvc = MockMvcBuilders.standaloneSetup(cupoController, reputacionController)
                 .setControllerAdvice(new ApiErrorHandler()).build();
-        mvc.perform(post("/asignaciones").header("X-Rol", "actor").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/asignaciones").header("X-Rol", "ordenador").contentType(MediaType.APPLICATION_JSON).content("""
                         {"actorId":%d,"rubroId":%d,"proveedorId":%d,"municipio":"Pereira, Risaralda","item":"Agua en bloque",
                          "unidad":"unidad","cantidad":9,"precioUnitario":1000000,"acto":"Resolución 2"}""".formatted(estado, agua, proveedor)))
                 .andExpect(status().isConflict())
@@ -152,11 +152,11 @@ class ReputacionTest extends BaseDePrueba {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM alerta WHERE tipo = 'reputacion_critica' AND proveedor_id = ?",
                 Integer.class, proveedor)).isEqualTo(1);
         assertThat(asignar(proveedor, 1, M).regla()).isEqualTo("P3");
-        assertThat(reputacion.mensaje(proveedor)).contains("hasta que el revisor lo rehabilite");
+        assertThat(reputacion.mensaje(proveedor)).contains("hasta que el supervisor lo rehabilite");
 
-        assertThatThrownBy(() -> reputacion.rehabilitar("999000001", "Revisé las entregas", "actor"))
+        assertThatThrownBy(() -> reputacion.rehabilitar("999000001", "Revisé las entregas", "ordenador"))
                 .isInstanceOf(ResponseStatusException.class);
-        Informe informe = reputacion.rehabilitar("999000001", "Revisé las entregas con la alcaldía", "revisor");
+        Informe informe = reputacion.rehabilitar("999000001", "Revisé las entregas con la alcaldía", "supervisor");
         assertThat(informe.puntaje()).isEqualTo(50);
         assertThat(informe.maximo()).as("la mitad del contrato más grande").isEqualTo(5 * M);
         assertThat(asignar(proveedor, 5, M).regla()).isNull();
@@ -184,7 +184,7 @@ class ReputacionTest extends BaseDePrueba {
         long contrato = asignar(proveedor, 10, M).id();
         long id = facturas.registrar(new SolicitudFactura(contrato, "999000001", "F-" + n, "%096x".formatted(n),
                 DIA.plusMonths(n), 10, M, null, null), ROL).id();
-        facturas.recibir(id, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión " + n), "actor");
+        facturas.recibir(id, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión " + n), "supervisor");
         return id;
     }
 

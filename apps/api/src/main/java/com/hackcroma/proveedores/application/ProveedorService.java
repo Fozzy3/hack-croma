@@ -99,7 +99,7 @@ public class ProveedorService {
         return listar().stream().filter(p -> p.id() == id).findFirst().orElseThrow();
     }
 
-    /** Null si nadie respondió: entonces decide el revisor, nunca se da por bueno. */
+    /** Null si nadie respondió: entonces decide el supervisor, nunca se da por bueno. */
     private Verificacion verificar(String nit) {
         try {
             RegistroProveedores fuente = registro.getIfAvailable();

@@ -118,17 +118,17 @@ class CupoTest extends BaseDePrueba {
     @Test
     void unCompromisoSinVerificarNoMueveLosTopes() {
         long donante = cupo.crearActor("Donante", "privado", ROL);
-        long id = cupo.comprometer(donante, 2_000 * M, "x", "actor");
+        long id = cupo.comprometer(donante, 2_000 * M, "x", "ordenador");
         assertThat(rubro().tope()).isEqualTo(300 * M);
         assertThat(cupo.asignar(solicitud(donante, 1), ROL).regla()).isEqualTo("C2");
 
-        assertThatThrownBy(() -> cupo.verificar(id, "actor")).isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> cupo.verificar(id, "ordenador")).isInstanceOf(ResponseStatusException.class);
         cupo.verificar(id, ROL);
         assertThat(rubro().tope()).isEqualTo(900 * M);
         assertThatThrownBy(() -> cupo.verificar(id, ROL)).isInstanceOf(IllegalArgumentException.class);
 
-        long pendiente = cupo.comprometer(donante, 5 * M, "y", "actor");
-        cupo.retirar(pendiente, null, "Se registró por error", "actor");
+        long pendiente = cupo.comprometer(donante, 5 * M, "y", "ordenador");
+        cupo.retirar(pendiente, null, "Se registró por error", "ordenador");
         assertThat(cupo.cuadre().total()).isEqualTo(3_000 * M);
     }
 

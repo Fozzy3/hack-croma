@@ -61,7 +61,7 @@ class FacturaTest extends BaseDePrueba {
         assertThat(f.estado()).isEqualTo("registrada");
         assertThat(f.pendientes()).hasSize(1);
         assertThat(f.pendientes().getFirst().motivo()).contains("recibido");
-        assertThat(f.pendientes().getFirst().responsable()).contains("coordinador");
+        assertThat(f.pendientes().getFirst().responsable()).isEqualTo("supervisor");
         assertThatThrownBy(() -> facturas.pagar(f.id(), ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("F5"));
     }
@@ -69,9 +69,9 @@ class FacturaTest extends BaseDePrueba {
     @Test
     void elFlujoCompletoLlegaAlCuadre() {
         Factura f = registrar("F-1", 1, DIA, 40);
-        facturas.recibir(f.id(), recibido(30), "actor");
+        facturas.recibir(f.id(), recibido(30), "supervisor");
         assertThat(buscarFactura(f.id()).pendientes()).as("recibido parcial").hasSize(1);
-        facturas.recibir(f.id(), recibido(10), "actor");
+        facturas.recibir(f.id(), recibido(10), "supervisor");
         llamar(f.id());
         assertThat(facturas.pagar(f.id(), ROL).estado()).isEqualTo("pagada");
 
@@ -89,7 +89,7 @@ class FacturaTest extends BaseDePrueba {
         Factura f = registrar("F-1", 1, DIA, 40);
         assertThatThrownBy(() -> facturas.recibir(f.id(), recibido(40), ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("F4"));
-        assertThatThrownBy(() -> facturas.recibir(f.id(), recibido(41), "actor")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> facturas.recibir(f.id(), recibido(41), "supervisor")).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -131,7 +131,7 @@ class FacturaTest extends BaseDePrueba {
     @Test
     void unEndosoQueLlegaDespuesFrenaElPago() {
         Factura f = registrar("F-1", 1, DIA, 40);
-        facturas.recibir(f.id(), recibido(40), "actor");
+        facturas.recibir(f.id(), recibido(40), "supervisor");
         llamar(f.id());
         // El proveedor vendió la factura (factoring) después de registrarla.
         doReturn(new VerificadorDian.Consulta(VerificadorDian.Estado.VALIDA, Set.of("030", "037"), false))
@@ -162,7 +162,7 @@ class FacturaTest extends BaseDePrueba {
             assertThat(a.tipo()).isEqualTo("cobrada_en_secop");
             assertThat(a.evidencia()).contains("CO1.PCCNTR.0000001", "simulado");
         });
-        facturas.recibir(f.id(), recibido(1), "actor");
+        facturas.recibir(f.id(), recibido(1), "supervisor");
         assertThatThrownBy(() -> facturas.pagar(f.id(), ROL)).isInstanceOf(ReglaIncumplida.class);
     }
 
@@ -189,11 +189,11 @@ class FacturaTest extends BaseDePrueba {
     void unaPosibleDuplicadaRetieneElPagoHastaQueElRevisorLaLibere() {
         registrar("F-1", 1, DIA, 20);
         Factura parecida = registrar("F-2", 2, DIA.plusDays(7), 20);
-        facturas.recibir(parecida.id(), recibido(20), "actor");
-        assertThat(buscarFactura(parecida.id()).pendientes().getFirst().responsable()).contains("revisor");
+        facturas.recibir(parecida.id(), recibido(20), "supervisor");
+        assertThat(buscarFactura(parecida.id()).pendientes().getFirst().responsable()).contains("supervisor");
         assertThatThrownBy(() -> facturas.pagar(parecida.id(), ROL)).isInstanceOf(ReglaIncumplida.class);
 
-        alertas.resolver(abiertas().getFirst().id(), true, "Son dos entregas con remisión distinta", "revisor");
+        alertas.resolver(abiertas().getFirst().id(), true, "Son dos entregas con remisión distinta", "supervisor");
         llamar(parecida.id());
         assertThat(facturas.pagar(parecida.id(), ROL).estado()).isEqualTo("pagada");
         registrar("F-3", 3, DIA.plusDays(15), 20);
@@ -215,7 +215,7 @@ class FacturaTest extends BaseDePrueba {
     void unaAlertaConfirmadaRechazaLaFacturaYLiberaSuValor() {
         registrar("F-1", 1, DIA, 50);
         Factura parecida = registrar("F-2", 2, DIA, 50);
-        alertas.resolver(abiertas().getFirst().id(), false, "Es la misma entrega", "revisor");
+        alertas.resolver(abiertas().getFirst().id(), false, "Es la misma entrega", "supervisor");
         assertThat(buscarFactura(parecida.id()).estado()).isEqualTo("rechazada");
         assertThat(registrar("F-3", 3, DIA.plusMonths(1), 50).estado()).isEqualTo("registrada");
         assertThat(registrar("F-4", 2, DIA.plusMonths(2), 1).regla()).as("su CUFE no vuelve a entrar").isEqualTo("F1");
@@ -248,7 +248,7 @@ class FacturaTest extends BaseDePrueba {
     void unContratoFacturadoNoSeAnulaHastaRechazarLaFactura() {
         Factura f = registrar("F-1", 1, LocalDate.of(2019, 1, 1), 10);
         assertThatThrownBy(() -> cupo.anular(contrato, "x", ROL)).isInstanceOf(IllegalArgumentException.class);
-        alertas.resolver(abiertas().getFirst().id(), false, "No es de la emergencia", "revisor");
+        alertas.resolver(abiertas().getFirst().id(), false, "No es de la emergencia", "supervisor");
         assertThat(buscarFactura(f.id()).estado()).isEqualTo("rechazada");
         cupo.anular(contrato, "El proveedor no cumple", ROL);
         assertThat(cupo.cuadre().rubros().getFirst().asignado()).isZero();

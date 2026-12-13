@@ -82,11 +82,11 @@ class ExpedienteTest extends BaseDePrueba {
         assertThat(repetida.regla()).isEqualTo("F1");
         Alerta alerta = alertas.listar().stream().filter(a -> a.tipo().equals("cobrada_en_secop")).findFirst().orElseThrow();
         // La decisión llega por HTTP con el correo de la sesión, y la justificación trae datos personales a propósito.
-        mvc.perform(post("/alertas/%d/liberar".formatted(alerta.id())).header("X-Rol", "revisor").header("Remote-User", CORREO)
+        mvc.perform(post("/alertas/%d/liberar".formatted(alerta.id())).header("X-Rol", "supervisor").header("Remote-User", CORREO)
                 .contentType("application/json").content("""
                         {"motivo":"justificado","justificacion":"Hablé con la señora de C.C. %s al celular %s: es otro contrato"}"""
                         .formatted(CEDULA, CELULAR))).andExpect(status().isNoContent());
-        facturas.recibir(f.id(), new SolicitudRecibido("Persona que recibe", DIA, 10, "Acta 1"), "actor");
+        facturas.recibir(f.id(), new SolicitudRecibido("Persona que recibe", DIA, 10, "Acta 1"), "supervisor");
         llamadas.lanzar(f.id(), ROL);
         llamadas.responder(llamadas.entrante().orElseThrow().id(), "si");
 
@@ -159,13 +159,13 @@ class ExpedienteTest extends BaseDePrueba {
     void soloElRevisorOElCoordinadorLoExportan() throws Exception {
         asignar(proveedor, 1, 2 * M);   // sobreprecio: abre una alerta
         long id = alertas.listar().getFirst().id();
-        mvc.perform(get("/alertas/%d/expediente.json".formatted(id)).header("X-Rol", "actor")).andExpect(status().isForbidden());
+        mvc.perform(get("/alertas/%d/expediente.json".formatted(id)).header("X-Rol", "ordenador")).andExpect(status().isForbidden());
         mvc.perform(get("/alertas/%d/expediente.json".formatted(id))).andExpect(status().isForbidden());
-        mvc.perform(get("/alertas/999999/expediente.json").header("X-Rol", "revisor")).andExpect(status().isNotFound());
+        mvc.perform(get("/alertas/999999/expediente.json").header("X-Rol", "supervisor")).andExpect(status().isNotFound());
     }
 
     private String exportar(long id) throws Exception {
-        return mvc.perform(get("/alertas/%d/expediente.json".formatted(id)).header("X-Rol", "revisor"))
+        return mvc.perform(get("/alertas/%d/expediente.json".formatted(id)).header("X-Rol", "supervisor"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 

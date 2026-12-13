@@ -113,7 +113,7 @@ class DenunciaTest extends BaseDePrueba {
         long contrato = asignar(proveedor, 10, M).id();
         long id = facturas.registrar(new SolicitudFactura(contrato, "999000001", "F-1", "%096x".formatted(1),
                 DIA.plusMonths(1), 10, M, null, null), ROL).id();
-        facturas.recibir(id, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 1"), "actor");
+        facturas.recibir(id, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 1"), "supervisor");
         return id;
     }
 }

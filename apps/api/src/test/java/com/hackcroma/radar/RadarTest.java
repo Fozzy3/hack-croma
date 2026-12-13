@@ -86,7 +86,7 @@ class RadarTest extends BaseDePrueba {
         jdbc.execute("TRUNCATE veeduria_reporte, veeduria_alerta, entrega_foto RESTART IDENTITY CASCADE");
         contrato = asignar(proveedor, 100, M).id();     // Pereira, Risaralda
         factura = facturas.registrar(new SolicitudFactura(contrato, "999000001", "F-1", cufe(1), DIA, 40, M, null, null), ROL);
-        facturas.recibir(factura.id(), new SolicitudRecibido("Acueducto municipal", DIA, 40, "Remisión 10"), "actor");
+        facturas.recibir(factura.id(), new SolicitudRecibido("Acueducto municipal", DIA, 40, "Remisión 10"), "supervisor");
     }
 
     private String token(long asignacion) {
@@ -163,8 +163,8 @@ class RadarTest extends BaseDePrueba {
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("F10"));
         assertThat(ledger.verify().valid()).isTrue();
 
-        // El revisor la resuelve: F10 ya no frena (quedan los pendientes de siempre).
-        alertas.resolver(abiertas.getFirst().id(), true, "falso_positivo", "Fuimos a la vereda y el agua sí llegó", "revisor");
+        // El supervisor la resuelve: F10 ya no frena (quedan los pendientes de siempre).
+        alertas.resolver(abiertas.getFirst().id(), true, "falso_positivo", "Fuimos a la vereda y el agua sí llegó", "supervisor");
         assertThatThrownBy(() -> facturas.pagar(otra.id(), ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isNotEqualTo("F10"));
         // Y no se vuelve a abrir sola con la misma entrega.
@@ -196,7 +196,7 @@ class RadarTest extends BaseDePrueba {
             radar.responder(token, "no_llego", "web", "10.1.0." + i, null, "10.1.0." + i);
         }
         assertThat(abiertas()).as("la factura no dice que se recibió").isEmpty();
-        facturas.recibir(f.id(), new SolicitudRecibido("Acueducto", DIA, 10, "Remisión 11"), "actor");
+        facturas.recibir(f.id(), new SolicitudRecibido("Acueducto", DIA, 10, "Remisión 11"), "supervisor");
         assertThat(abiertas()).extracting(Alerta::facturaId).containsExactly(f.id());
     }
 
@@ -227,7 +227,7 @@ class RadarTest extends BaseDePrueba {
 
         long fotoId = ((Number) fila.get("foto_id")).longValue();
         mvc.perform(get("/entregas/fotos/" + fotoId)).andExpect(status().isForbidden());
-        mvc.perform(get("/entregas/fotos/" + fotoId).header("X-Rol", "revisor")).andExpect(status().isOk());
+        mvc.perform(get("/entregas/fotos/" + fotoId).header("X-Rol", "supervisor")).andExpect(status().isOk());
 
         // El resumen para funcionarios va con k-anonimato.
         Map<String, Object> resumen = radar.resumen().getFirst();

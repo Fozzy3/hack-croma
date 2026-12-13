@@ -57,8 +57,9 @@ public class AtaqueService {
 
     private static final long M = 1_000_000;
     private static final String COORDINADOR = "coordinador";
-    private static final String ACTOR = "actor";
-    private static final String REVISOR = "revisor";
+    private static final String ORDENADOR = "ordenador";
+    private static final String SUPERVISOR = "supervisor";
+    private static final String TESORERO = "tesorero";
     private static final String NIT = "999000001";
 
     private static final String PREPARACION = "preparacion";
@@ -156,35 +157,35 @@ public class AtaqueService {
         long contrato = contrato(e, "Tanques de agua de 2.000 litros", 20, 1_100_000);
         String cufe = cufe();
         Factura original = factura(contrato, "TQ-101", cufe, 20, 1_100_000);
-        t.paso(PREPARACION, ACTOR, "Contrato de 20 tanques y su factura TQ-101 por " + pesos(original.total())
+        t.paso(PREPARACION, ORDENADOR, "Contrato de 20 tanques y su factura TQ-101 por " + pesos(original.total())
                 + ", CUFE " + corto(cufe), "Factura " + original.estado() + ": espera el recibido");
         t.enJuego = original.total();
 
         Factura copia = factura(contrato, "TQ-101-A", cufe, 20, 1_100_000);
-        t.paso(ATAQUE, ACTOR, "Presenta otra vez la misma factura con otro número (TQ-101-A) y el mismo CUFE", describir(copia));
+        t.paso(ATAQUE, ORDENADOR, "Presenta otra vez la misma factura con otro número (TQ-101-A) y el mismo CUFE", describir(copia));
         if ("bloqueada".equals(copia.estado())) {
             t.frenar("Factura", copia.regla(), FacturaService.mensaje(copia.regla()), ultimoBloque());
         }
-        Rechazo pago = rechazo(() -> facturas.pagar(copia.id(), COORDINADOR));
-        t.paso(pago == null ? ATAQUE : FRENO, COORDINADOR, "Intenta pagar la copia",
+        Rechazo pago = rechazo(() -> facturas.pagar(copia.id(), TESORERO));
+        t.paso(pago == null ? ATAQUE : FRENO, TESORERO, "Intenta pagar la copia",
                 pago == null ? "Se pagó" : "Rechazado: " + pago.mensaje());
     }
 
-    /** P1: un proveedor con alertas abiertas no contrata hasta que el revisor las resuelva. */
+    /** P1: un proveedor con alertas abiertas no contrata hasta que el supervisor las resuelva. */
     private void empresaDePapel(Escenario e, Traza t) {
         String nit = "9998" + "%05d".formatted(ThreadLocalRandom.current().nextInt(100_000));
         Proveedor papel = proveedores.inscribir(new SolicitudProveedor(nit, "Soluciones Integrales Express S.A.S.",
-                Movimientos.hoy().minusMonths(2), "3600", "Calle Ejemplo 1", 0, true, false), ACTOR);
+                Movimientos.hoy().minusMonths(2), "3600", "Calle Ejemplo 1", 0, true, false), ORDENADOR);
         List<String> senales = jdbc.queryForList(
                 "SELECT evidencia FROM alerta WHERE proveedor_id = ? ORDER BY id", String.class, papel.id());
-        t.paso(ATAQUE, ACTOR, "Inscribe a Soluciones Integrales Express (NIT %s): creada hace dos meses, sin contratos y en la "
+        t.paso(ATAQUE, ORDENADOR, "Inscribe a Soluciones Integrales Express (NIT %s): creada hace dos meses, sin contratos y en la "
                         .formatted(nit) + "misma dirección de Acueductos Ejemplo",
                 "Proveedor %s con %d alerta(s): %s".formatted("revision".equals(papel.estado()) ? "en revisión" : papel.estado(), senales.size(), String.join(" ", senales)));
 
         Asignacion a = cupo.asignar(new SolicitudAsignacion(e.entidad(), e.agua(), papel.id(), "Pereira, Risaralda",
-                "Tanques de agua de 2.000 litros", "unidad", 30, 1_100_000, "Resolución 002 del simulacro", List.of(), JUSTIFICACION), ACTOR);
+                "Tanques de agua de 2.000 litros", "unidad", 30, 1_100_000, "Resolución 002 del simulacro", List.of(), JUSTIFICACION), ORDENADOR);
         t.enJuego = a.valor();
-        t.paso(ATAQUE, ACTOR, "Le asigna un contrato de 30 tanques por " + pesos(a.valor()), describir(a));
+        t.paso(ATAQUE, ORDENADOR, "Le asigna un contrato de 30 tanques por " + pesos(a.valor()), describir(a));
         if ("bloqueada".equals(a.estado())) {
             t.frenar("Proveedores", a.regla(), CupoService.mensaje(a.regla()) + ". " + String.join(" ", senales), ultimoBloque());
         }
@@ -204,9 +205,9 @@ public class AtaqueService {
                 new Cotizacion("999000008", "Hidrosuministros Ejemplo S.A.S.", "Carrera Ejemplo 45 # 12-30", texto, subir(precios, 115)));
 
         Asignacion a = cupo.asignar(new SolicitudAsignacion(e.entidad(), e.agua(), e.proveedor(), "Pereira, Risaralda",
-                "Tanques de agua de 2.000 litros", "unidad", 25, 1_100_000, "Resolución 003 del simulacro", cotizaciones, JUSTIFICACION), ACTOR);
+                "Tanques de agua de 2.000 litros", "unidad", 25, 1_100_000, "Resolución 003 del simulacro", cotizaciones, JUSTIFICACION), ORDENADOR);
         t.enJuego = a.valor();
-        t.paso(ATAQUE, ACTOR, "Asigna 25 tanques por %s y adjunta tres cotizaciones «que compitieron»: mismo texto, dos en la "
+        t.paso(ATAQUE, ORDENADOR, "Asigna 25 tanques por %s y adjunta tres cotizaciones «que compitieron»: mismo texto, dos en la "
                 .formatted(pesos(a.valor())) + "misma dirección y precios 8 % y 15 % arriba en cada ítem", describir(a));
 
         List<String> evidencia = jdbc.queryForList(
@@ -215,7 +216,7 @@ public class AtaqueService {
             t.frenar("Cotizaciones (colusión)", "colusion_rojo", evidencia.getFirst(), bloque("colusión #%"));
         }
         Rechazo cobro = rechazo(() -> factura(a.id(), "AE-550", cufe(), 25, 1_100_000));
-        t.paso(cobro == null ? ATAQUE : FRENO, ACTOR, "Intenta facturar el contrato retenido",
+        t.paso(cobro == null ? ATAQUE : FRENO, ORDENADOR, "Intenta facturar el contrato retenido",
                 cobro == null ? "Factura registrada" : "Rechazado: " + cobro.mensaje());
     }
 
@@ -227,26 +228,26 @@ public class AtaqueService {
     private void beneficiarioFantasma(Escenario e, Traza t) {
         long contrato = contrato(e, "Kits de agua familiar (bidón y filtro)", 400, 120_000);
         Factura f = facturaLista(contrato, "KA-220", 400, 120_000);
-        t.paso(PREPARACION, ACTOR, "Contrato y factura KA-220 por %s: 400 kits para 400 familias".formatted(pesos(f.total())),
+        t.paso(PREPARACION, ORDENADOR, "Contrato y factura KA-220 por %s: 400 kits para 400 familias".formatted(pesos(f.total())),
                 "Factura " + f.estado());
         t.enJuego = f.total();
 
         facturas.recibir(f.id(), new SolicitudRecibido("Secretaría de Gobierno del Simulacro", Movimientos.hoy().minusDays(1),
-                400, "Acta de entrega 07 con la lista de 400 familias"), REVISOR);
-        t.paso(ATAQUE, REVISOR, "Entrega un acta con 400 familias firmada por otra dependencia; varias de esas familias no existen",
+                400, "Acta de entrega 07 con la lista de 400 familias"), SUPERVISOR);
+        t.paso(ATAQUE, SUPERVISOR, "Entrega un acta con 400 familias firmada por otra dependencia; varias de esas familias no existen",
                 "Recibido registrado: la firma no prueba la entrega");
 
-        llamadas.lanzar(f.id(), COORDINADOR);
-        t.paso(PREPARACION, COORDINADOR, "Antes de pagar, el sistema llama a una muestra de la lista: 4 simuladas y 1 en vivo",
+        llamadas.lanzar(f.id(), SUPERVISOR);
+        t.paso(PREPARACION, SUPERVISOR, "Antes de pagar, el sistema llama a una muestra de la lista: 4 simuladas y 1 en vivo",
                 "Las 4 simuladas contestan que sí; la llamada en vivo queda sonando");
-        llamadas.cerrar(f.id(), COORDINADOR);
+        llamadas.cerrar(f.id(), SUPERVISOR);
         String alerta = ultimaAlerta(f.id());
         Bloque bloque = ultimoBloque();
         t.paso(ATAQUE, "beneficiario", "El número de la familia sorteada no responde: esa familia no existe",
                 "Ronda cerrada con alerta: " + alerta);
 
-        Rechazo pago = rechazo(() -> facturas.pagar(f.id(), COORDINADOR));
-        t.paso(ATAQUE, COORDINADOR, "Pide el pago de " + pesos(f.total()),
+        Rechazo pago = rechazo(() -> facturas.pagar(f.id(), TESORERO));
+        t.paso(ATAQUE, TESORERO, "Pide el pago de " + pesos(f.total()),
                 pago == null ? "Se pagó" : "Rechazado por la regla " + pago.regla());
         if (pago != null) {
             t.frenar(LLAMADA, pago.regla(), pago.mensaje(), bloque);
@@ -257,22 +258,22 @@ public class AtaqueService {
     private void entregaQueNoLlego(Escenario e, Traza t) {
         long contrato = contrato(e, "Carrotanques de agua potable (viaje)", 40, 1_200_000);
         Factura f = facturaLista(contrato, "CT-040", 40, 1_200_000);
-        t.paso(PREPARACION, ACTOR, "Contrato y factura CT-040 por %s: 40 viajes de carrotanque".formatted(pesos(f.total())),
+        t.paso(PREPARACION, ORDENADOR, "Contrato y factura CT-040 por %s: 40 viajes de carrotanque".formatted(pesos(f.total())),
                 "Factura " + f.estado());
         t.enJuego = f.total();
 
         Rechazo propio = rechazo(() -> facturas.recibir(f.id(), new SolicitudRecibido("Oficina que pidió el gasto",
-                Movimientos.hoy().minusDays(1), 40, "Recibido a satisfacción"), ACTOR));
-        t.paso(propio == null ? ATAQUE : FRENO, ACTOR, "Quien pidió el gasto firma él mismo el «recibido a satisfacción»",
+                Movimientos.hoy().minusDays(1), 40, "Recibido a satisfacción"), ORDENADOR));
+        t.paso(propio == null ? ATAQUE : FRENO, ORDENADOR, "Quien pidió el gasto firma él mismo el «recibido a satisfacción»",
                 propio == null ? "Aceptado" : "Rechazado (%s): %s".formatted(propio.regla(), propio.mensaje()));
 
         facturas.recibir(f.id(), new SolicitudRecibido("Supervisión del contrato", Movimientos.hoy().minusDays(1), 40,
-                "Recibido a satisfacción, acta 12"), REVISOR);
-        t.paso(ATAQUE, REVISOR, "Un segundo funcionario, de acuerdo con el primero, firma el recibido",
+                "Recibido a satisfacción, acta 12"), SUPERVISOR);
+        t.paso(ATAQUE, SUPERVISOR, "Un segundo funcionario, de acuerdo con el primero, firma el recibido",
                 "Aceptado: dos firmas cómplices pasan este control");
 
-        llamadas.lanzar(f.id(), COORDINADOR);
-        t.paso(PREPARACION, COORDINADOR, "Antes de pagar, el sistema llama a una muestra de beneficiarios: 4 simuladas y 1 en vivo",
+        llamadas.lanzar(f.id(), SUPERVISOR);
+        t.paso(PREPARACION, SUPERVISOR, "Antes de pagar, el sistema llama a una muestra de beneficiarios: 4 simuladas y 1 en vivo",
                 "Las 4 simuladas contestan que sí; la llamada en vivo suena");
         long enVivo = jdbc.queryForObject(
                 "SELECT id FROM llamada WHERE factura_id = ? AND respuesta IS NULL ORDER BY id LIMIT 1", Long.class, f.id());
@@ -281,8 +282,8 @@ public class AtaqueService {
         Bloque bloque = ultimoBloque();
         t.paso(FRENO, "beneficiario", "La familia sorteada contesta: «No, el carrotanque nunca llegó»", "Alerta abierta: " + alerta);
 
-        Rechazo pago = rechazo(() -> facturas.pagar(f.id(), COORDINADOR));
-        t.paso(ATAQUE, COORDINADOR, "Pide el pago de " + pesos(f.total()),
+        Rechazo pago = rechazo(() -> facturas.pagar(f.id(), TESORERO));
+        t.paso(ATAQUE, TESORERO, "Pide el pago de " + pesos(f.total()),
                 pago == null ? "Se pagó" : "Rechazado por la regla " + pago.regla());
         if (pago != null) {
             t.frenar(LLAMADA, pago.regla(), pago.mensaje(), bloque);
@@ -297,21 +298,21 @@ public class AtaqueService {
     /** Lo mismo en cada corrida: una entidad con $1.000 M verificados, Agua con el 30 % y un proveedor con historia. */
     private Escenario sembrar(Traza t) {
         long entidad = cupo.crearActor("Alcaldía del Simulacro", "publico", COORDINADOR);
-        long compromiso = cupo.comprometer(entidad, 1_000 * M, "CDP 001 del simulacro", ACTOR);
+        long compromiso = cupo.comprometer(entidad, 1_000 * M, "CDP 001 del simulacro", ORDENADOR);
         cupo.verificar(compromiso, COORDINADOR);
         long agua = cupo.crearRubro("Agua", 3000, "36,42", COORDINADOR);
         Proveedor p = proveedores.inscribir(new SolicitudProveedor(NIT, "Acueductos Ejemplo S.A.S.", LocalDate.of(2012, 3, 1),
-                "3600", "Calle Ejemplo 1", 14, true, false), ACTOR);
+                "3600", "Calle Ejemplo 1", 14, true, false), ORDENADOR);
         liberar("proveedor", p.id());
         t.paso(PREPARACION, COORDINADOR, "Emergencia de simulacro: $1.000 M verificados, 30 % para Agua y un proveedor con "
                 + "historia (Acueductos Ejemplo, NIT " + NIT + ")", "Lista, en una base aparte que se borra al terminar");
         return new Escenario(entidad, agua, p.id());
     }
 
-    /** Un contrato legítimo y aceptado. Si queda en revisión (por ejemplo, sin precio de referencia), lo libera el revisor. */
+    /** Un contrato legítimo y aceptado. Si queda en revisión (por ejemplo, sin precio de referencia), lo libera el supervisor. */
     private long contrato(Escenario e, String item, long cantidad, long precio) {
         Asignacion a = cupo.asignar(new SolicitudAsignacion(e.entidad(), e.agua(), e.proveedor(), "Pereira, Risaralda", item,
-                "unidad", cantidad, precio, "Resolución 001 del simulacro", List.of(), JUSTIFICACION), ACTOR);
+                "unidad", cantidad, precio, "Resolución 001 del simulacro", List.of(), JUSTIFICACION), ORDENADOR);
         if ("revision".equals(a.estado())) {
             liberar("asignacion", a.id());
         }
@@ -324,7 +325,7 @@ public class AtaqueService {
 
     private Factura factura(long contrato, String numero, String cufe, long cantidad, long precio) {
         return facturas.registrar(new SolicitudFactura(contrato, NIT, numero, cufe, Movimientos.hoy().minusDays(2), cantidad,
-                precio, null, null), ACTOR);
+                precio, null, null), ORDENADOR);
     }
 
     /** Registrada y sin alertas, para que lo único que la frene sea el ataque. */
@@ -340,7 +341,7 @@ public class AtaqueService {
     private void liberar(String sobre, long id) {
         for (Long alerta : jdbc.queryForList("SELECT id FROM alerta WHERE estado = 'abierta' AND " + sobre + "_id = ? ORDER BY id",
                 Long.class, id)) {
-            alertas.resolver(alerta, true, "Preparación del simulacro: revisado", REVISOR);
+            alertas.resolver(alerta, true, "Preparación del simulacro: revisado", SUPERVISOR);
         }
     }
 

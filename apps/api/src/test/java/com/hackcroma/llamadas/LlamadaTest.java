@@ -42,7 +42,7 @@ class LlamadaTest extends BaseDePrueba {
     @BeforeEach
     void facturaRecibida() {
         factura = registrar(1);
-        facturas.recibir(factura, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 10"), "actor");
+        facturas.recibir(factura, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 10"), "supervisor");
     }
 
     @Test
@@ -51,7 +51,7 @@ class LlamadaTest extends BaseDePrueba {
         assertThat(f.nivel()).isEqualTo("amarillo");
         assertThat(f.pendientes()).singleElement().satisfies(p -> {
             assertThat(p.motivo()).contains("llamar a los beneficiarios");
-            assertThat(p.responsable()).isEqualTo("coordinador");
+            assertThat(p.responsable()).isEqualTo("supervisor");
         });
         assertThatThrownBy(() -> facturas.pagar(factura, ROL))
                 .isInstanceOfSatisfying(ReglaIncumplida.class, e -> assertThat(e.regla()).isEqualTo("F5"));
@@ -70,7 +70,7 @@ class LlamadaTest extends BaseDePrueba {
         assertThatThrownBy(() -> facturas.pagar(factura, ROL)).isInstanceOf(ReglaIncumplida.class);
         assertThatThrownBy(() -> llamadas.responder(id, "si")).isInstanceOf(IllegalArgumentException.class);
 
-        alertas.resolver(alerta.id(), true, "Se verificó la entrega en sitio", "revisor");
+        alertas.resolver(alerta.id(), true, "Se verificó la entrega en sitio", "supervisor");
         assertThat(facturas.pagar(factura, ROL).estado()).isEqualTo("pagada");
         assertThat(ledger.verify().valid()).isTrue();
     }
@@ -117,7 +117,7 @@ class LlamadaTest extends BaseDePrueba {
         assertThat(alerta.facturaId()).isEqualTo(factura);
         assertThatThrownBy(() -> facturas.pagar(factura, ROL)).isInstanceOf(ReglaIncumplida.class);
 
-        alertas.resolver(alerta.id(), true, "Recibió el hogar vecino; se verificó en sitio", "revisor");
+        alertas.resolver(alerta.id(), true, "Recibió el hogar vecino; se verificó en sitio", "supervisor");
         assertThat(facturas.pagar(factura, ROL).estado()).isEqualTo("pagada");
     }
 
@@ -128,7 +128,7 @@ class LlamadaTest extends BaseDePrueba {
         assertThat(alertas.listar()).isEmpty();
 
         long otra = registrar(2);
-        facturas.recibir(otra, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 11"), "actor");
+        facturas.recibir(otra, new SolicitudRecibido("Acueducto municipal", DIA, 10, "Remisión 11"), "supervisor");
         llamadas.lanzar(otra, ROL);
         llamadas.responder(llamadas.entrante().orElseThrow().id(), "incompleto");
         assertThat(alertas.listar()).extracting(Alerta::facturaId).containsExactly(otra);

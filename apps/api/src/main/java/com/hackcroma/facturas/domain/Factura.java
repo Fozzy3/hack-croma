@@ -13,11 +13,14 @@ public record Factura(long id, long asignacionId, String numero, String cufe, Lo
                       long precioUnitario, long total, String estado, String regla, long faltante, long recibida,
                       List<Pendiente> pendientes, String dian, String secop) {
 
+    /** Con esto empieza el motivo de un pendiente que frena: el responsable no basta, el supervisor también llama y recibe. */
+    public static final String ALERTA = "Alerta: ";
+
     /** Rojo: bloqueada, rechazada o con una alerta abierta. Amarillo: falta el recibido, llamar a los beneficiarios o que contesten. Verde: lista para pagar o pagada. */
     @JsonProperty
     public String nivel() {
         if (estado.equals("bloqueada") || estado.equals("rechazada")
-                || pendientes.stream().anyMatch(p -> p.responsable().equals("revisor"))) {
+                || pendientes.stream().anyMatch(p -> p.motivo().startsWith(ALERTA))) {
             return "rojo";
         }
         return pendientes.isEmpty() ? "verde" : "amarillo";

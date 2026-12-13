@@ -44,7 +44,7 @@ public class LlamadaService {
     private static final int SENALES_DISCREPANCIAS = 2;
     private static final String DESARROLLO = "solo-para-desarrollo-cambiar";
 
-    /** Las respuestas posibles y, si frenan el pago, lo que verá el revisor. */
+    /** Las respuestas posibles y, si frenan el pago, lo que verá el supervisor. */
     private static final Map<String, String> RESPUESTAS = Map.of("si", "", "no_sabe", "",
             "no", "Un beneficiario dice que no recibió.",
             "incompleto", "Un beneficiario dice que recibió menos de lo acordado.");
@@ -86,7 +86,7 @@ public class LlamadaService {
         this.umbralFamilias = umbralFamilias;
     }
 
-    /** Lo que dice la factura sobre el atributo, si el coordinador lo indica al llamar. */
+    /** Lo que dice la factura sobre el atributo, si el supervisor lo indica al llamar. */
     public record Atributo(String tipo, String valor) {
     }
 
@@ -166,7 +166,7 @@ public class LlamadaService {
 
     /**
      * Con cantidad, el {@link Cotejo} decide la respuesta y el veredicto; sin ella (botones de antes), la respuesta
-     * es la que dijo. Lo que no cuadra abre una alerta y frena el pago hasta que decida el revisor.
+     * es la que dijo. Lo que no cuadra abre una alerta y frena el pago hasta que decida el supervisor.
      */
     private void registrar(long id, Llamada.Reporte r) {
         if (r == null || r.cantidad() == null && (r.respuesta() == null || !RESPUESTAS.containsKey(r.respuesta()))) {
@@ -244,7 +244,7 @@ public class LlamadaService {
                         .formatted(corta, familias, c.get("cuales"), c.get("facturas")), rol);
     }
 
-    /** La salida cuando nadie contesta: no se aprueba ni se rechaza sola, la decide el revisor. */
+    /** La salida cuando nadie contesta: no se aprueba ni se rechaza sola, la decide el supervisor. */
     @Transactional
     public void cerrar(long facturaId, String rol) {
         movimientos.bloquear();

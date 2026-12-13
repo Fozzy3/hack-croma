@@ -117,7 +117,7 @@ public final class GeneradorIntentos {
                 };
                 propuesta = "Sumar las asignaciones directas de la misma entidad con el mismo proveedor, o del mismo ítem en "
                         + "el mismo municipio, en una ventana de 30 días: si la suma pasa el tope de una asignación directa "
-                        + "de la fase (U2), bloquear como fraccionamiento o mandar al revisor.";
+                        + "de la fase (U2), bloquear como fraccionamiento o mandar al supervisor.";
             }
             case "sobrecosto" -> {
                 p.put("cantidad", entre(azar, 4, 40) * 5L);

@@ -41,7 +41,7 @@ public class AsistenteService {
             "fuera_de_alcance", "Solo puedo responder sobre el gasto de la emergencia: cupo, rubros, proveedores, "
                     + "facturas, alertas y auditoría.");
 
-    private static final List<String> ROLES = List.of("coordinador", "actor", "revisor");
+    private static final List<String> ROLES = List.of("coordinador", "ordenador", "supervisor", "tesorero");
 
     private final ChatModel modelo;
     private final ConversationStore conversaciones;
@@ -66,7 +66,7 @@ public class AsistenteService {
 
     public Respuesta responder(UUID conversacion, String texto, Canal canal, String rol) {
         if (rol != null && !ROLES.contains(rol)) {
-            throw new IllegalArgumentException("el rol debe ser coordinador, actor o revisor");
+            throw new IllegalArgumentException("el rol debe ser coordinador, ordenador, supervisor o tesorero");
         }
         UUID id = conversacion == null ? UUID.randomUUID() : conversacion;
         CadenaGuardia.Resultado control = guardia.evaluar(texto);

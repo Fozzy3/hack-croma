@@ -34,10 +34,10 @@ class CupoControllerTest {
     @Test
     void elBloqueoDiceQueReglaFalloYCuantoFalta() throws Exception {
         when(cupo.asignar(any(), anyString()))
-                .thenReturn(new Asignacion(1, 1, 1, 1L, "P", "M", "I", "unidad", 1, 50, 50, "A", null, "actor",
+                .thenReturn(new Asignacion(1, 1, 1, 1L, "P", "M", "I", "unidad", 1, 50, 50, "A", null, "ordenador",
                         "bloqueada", "C1", 30));
 
-        mvc.perform(asignacion(COMPLETA).header("X-Rol", "actor"))
+        mvc.perform(asignacion(COMPLETA).header("X-Rol", "ordenador"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.regla").value("C1"))
                 .andExpect(jsonPath("$.faltante").value(30))
@@ -47,12 +47,12 @@ class CupoControllerTest {
     @Test
     void lasCotizacionesSonOpcionalesYLleganAlServicio() throws Exception {
         when(cupo.asignar(any(), anyString())).thenReturn(new Asignacion(1, 1, 1, 1L, "P", "M", "I", "unidad", 1, 50, 50,
-                "A", null, "actor", "revision", null, 0));
+                "A", null, "ordenador", "revision", null, 0));
         String conCotizaciones = COMPLETA.strip().replace("}", ",\"cotizaciones\":[{\"nit\":\"900000001\",\"razonSocial\":\"Uno\","
                 + "\"direccion\":\"Calle 1\",\"precios\":{\"Tanque\":100},\"representante\":\"123\"}]}");
 
-        mvc.perform(asignacion(conCotizaciones).header("X-Rol", "actor")).andExpect(status().isCreated());
-        mvc.perform(asignacion(COMPLETA).header("X-Rol", "actor")).andExpect(status().isCreated());
+        mvc.perform(asignacion(conCotizaciones).header("X-Rol", "ordenador")).andExpect(status().isCreated());
+        mvc.perform(asignacion(COMPLETA).header("X-Rol", "ordenador")).andExpect(status().isCreated());
 
         var pedidas = org.mockito.ArgumentCaptor.forClass(SolicitudAsignacion.class);
         org.mockito.Mockito.verify(cupo, org.mockito.Mockito.times(2)).asignar(pedidas.capture(), anyString());
@@ -63,7 +63,7 @@ class CupoControllerTest {
 
     @Test
     void siFaltanDatosRespondeUnMensajeClaro() throws Exception {
-        mvc.perform(asignacion("{\"actorId\":1}").header("X-Rol", "actor"))
+        mvc.perform(asignacion("{\"actorId\":1}").header("X-Rol", "ordenador"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("faltan datos o tienen un formato inválido"));
         mvc.perform(asignacion(COMPLETA))

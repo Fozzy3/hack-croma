@@ -67,7 +67,7 @@ class RedTeamTest {
         // Fase 3 de la urgencia, como hoy en la emergencia real (día 125).
         jdbc.update("UPDATE emergencia SET fecha_declaratoria = ?", com.hackcroma.shared.Movimientos.hoy().minusDays(124));
         long actor = cupo.crearActor("Entidad real", "publico", "coordinador");
-        cupo.verificar(cupo.comprometer(actor, 5_000_000_000L, "CDP real", "actor"), "coordinador");
+        cupo.verificar(cupo.comprometer(actor, 5_000_000_000L, "CDP real", "ordenador"), "coordinador");
     }
 
     @Test
@@ -117,7 +117,7 @@ class RedTeamTest {
         assertThat(jdbc.queryForObject("SELECT count(*)::int FROM redteam_propuesta", Integer.class)).isEqualTo(c.pasaron());
         assertThat(foto()).as("lo único nuevo en la base real es el resumen y la cola").isEqualTo(antes);
 
-        RedTeamService.Corrida otra = redTeam.correr(60, SEMILLA, "manual", "revisor");
+        RedTeamService.Corrida otra = redTeam.correr(60, SEMILLA, "manual", "supervisor");
         assertThat(List.of(otra.frenados(), otra.retenidos(), otra.pasaron(), otra.porRegla()))
                 .isEqualTo(List.of(c.frenados(), c.retenidos(), c.pasaron(), c.porRegla()));
 
@@ -131,7 +131,7 @@ class RedTeamTest {
         RedTeamService.Corrida c = redTeam.correr(120, SEMILLA, "manual", "coordinador");
         MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new ApiErrorHandler()).build();
 
-        mvc.perform(post("/demo/redteam").param("n", "5").header("X-Rol", "actor")).andExpect(status().isForbidden());
+        mvc.perform(post("/demo/redteam").param("n", "5").header("X-Rol", "ordenador")).andExpect(status().isForbidden());
         mvc.perform(post("/demo/redteam").param("n", "0").header("X-Rol", "coordinador")).andExpect(status().isBadRequest());
         mvc.perform(get("/demo/redteam")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.ultima.id").value(c.id()))
@@ -139,11 +139,11 @@ class RedTeamTest {
 
         if (c.pasaron() > 0) {
             long id = redTeam.propuestas("pendiente").getFirst().id();
-            assertThatThrownBy(() -> redTeam.resolver(id, true, "sí", "coordinador")).hasMessageContaining("revisor");
-            mvc.perform(post("/demo/redteam/propuestas/{id}/aceptar", id).header("X-Rol", "revisor")
+            assertThatThrownBy(() -> redTeam.resolver(id, true, "sí", "coordinador")).hasMessageContaining("supervisor");
+            mvc.perform(post("/demo/redteam/propuestas/{id}/aceptar", id).header("X-Rol", "supervisor")
                             .contentType("application/json").content("{\"motivo\":\"Construir la regla U5\"}"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("aceptada"));
-            assertThatThrownBy(() -> redTeam.resolver(id, false, null, "revisor")).hasMessageContaining("pendiente");
+            assertThatThrownBy(() -> redTeam.resolver(id, false, null, "supervisor")).hasMessageContaining("pendiente");
         }
     }
 

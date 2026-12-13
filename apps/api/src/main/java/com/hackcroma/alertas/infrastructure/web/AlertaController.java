@@ -39,7 +39,7 @@ public class AlertaController {
         return alertas.listar();
     }
 
-    /** Precisión de cada regla según lo que decidió el revisor: confirmadas / (confirmadas + descartadas). */
+    /** Precisión de cada regla según lo que decidió el supervisor: confirmadas / (confirmadas + descartadas). */
     @GetMapping("/precision")
     public List<PrecisionRegla> precision() {
         return alertas.precision();
@@ -70,7 +70,7 @@ public class AlertaController {
     /**
      * Expediente para la Contraloría, de una alerta abierta o resuelta: hechos, partes, evidencia, línea de tiempo,
      * cadena de custodia y normativa, con el SHA-256 de su contenido. Sin datos de personas naturales.
-     * Lo exporta el revisor o el coordinador (`X-Rol`); RolesConfig solo mira los POST, por eso se revisa aquí.
+     * Lo exporta el supervisor o el coordinador (`X-Rol`); RolesConfig solo mira los POST, por eso se revisa aquí.
      */
     @GetMapping(value = "/{id}/expediente.json", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ExpedienteService.Expediente> expedienteJson(@PathVariable long id,

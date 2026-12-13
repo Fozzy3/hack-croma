@@ -77,7 +77,7 @@ public record Fase(int numero, String nombre, long dia, LocalDate declaratoria, 
             requisitos.add("Justificación obligatoria: por qué no da espera a la modalidad ordinaria.");
         }
         if (reforzada > 0) {
-            requisitos.add("Justificación reforzada de " + reforzada + " caracteres o más; si no, la asignación pasa por el revisor.");
+            requisitos.add("Justificación reforzada de " + reforzada + " caracteres o más; si no, la asignación pasa por el supervisor.");
         }
         String nombre = switch (numero) {
             case 1 -> "Fase 1: respuesta inmediata";
@@ -108,12 +108,12 @@ public record Fase(int numero, String nombre, long dia, LocalDate declaratoria, 
         if (reforzadaMinimo > 0 && texto.length() < reforzadaMinimo) {
             return new Evaluacion(null, 0, "U4: día %d de la emergencia (%s). La justificación tiene %d caracteres y la fase pide %d o más; "
                     .formatted(dia, nombre, texto.length(), reforzadaMinimo)
-                    + "pasa por el revisor antes de usar cupo (" + NORMA + ").");
+                    + "pasa por el supervisor antes de usar cupo (" + NORMA + ").");
         }
         return new Evaluacion(null, 0, null);
     }
 
-    /** `regla` bloquea; `revision` (sin regla) manda la asignación al revisor con esa evidencia. */
+    /** `regla` bloquea; `revision` (sin regla) manda la asignación al supervisor con esa evidencia. */
     public record Evaluacion(String regla, long faltante, String revision) {
     }
 

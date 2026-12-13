@@ -16,14 +16,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * El agente atacante (red team autónomo). Lanzar una ráfaga lo puede quien coordina o quien revisa; las propuestas las
- * resuelve el revisor. Todo corre en simulacros que se revierten; aquí solo se lee lo que quedó después del rollback:
+ * resuelve el supervisor. Todo corre en simulacros que se revierten; aquí solo se lee lo que quedó después del rollback:
  * el resumen de cada corrida y la cola de reglas propuestas. Se apaga con MODULE_DEMO=false.
  */
 @RestController
 @DemoModule
 public class RedTeamController {
 
-    private static final List<String> LANZAN = List.of("coordinador", "revisor");
+    private static final List<String> LANZAN = List.of("coordinador", "supervisor");
 
     private final RedTeamService redTeam;
 
@@ -37,7 +37,7 @@ public class RedTeamController {
     public RedTeamService.Corrida lanzar(@RequestParam(defaultValue = "50") int n, @RequestParam(required = false) Long semilla,
                                          @RequestHeader(value = "X-Rol", required = false) String rol) {
         if (rol == null || !LANZAN.contains(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "al agente atacante lo lanza el rol coordinador o revisor");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "al agente atacante lo lanza el rol coordinador o supervisor");
         }
         return redTeam.lanzar(n, semilla, "manual", rol);
     }

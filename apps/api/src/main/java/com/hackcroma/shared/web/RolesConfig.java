@@ -12,13 +12,13 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Qué puede hacer cada rol. En la demo el rol se elige en la página (`X-Rol`) y no autentica; en producción
+ * Qué puede hacer cada cargo: quien contrata no confirma lo recibido ni gira (docs/legal.md, «Los cargos»). En la demo el rol se elige en la página (`X-Rol`) y no autentica; en producción
  * saldrá del inicio de sesión de la entidad y esta tabla no cambia. Lo que no está aquí lo hace cualquier rol.
  */
 @Configuration
 public class RolesConfig implements WebMvcConfigurer {
 
-    private static final List<String> ROLES = List.of("coordinador", "actor", "revisor");
+    private static final List<String> ROLES = List.of("coordinador", "ordenador", "supervisor", "tesorero");
 
     private static final Map<String, List<String>> PERMISOS = Map.ofEntries(
             Map.entry("/actores", List.of("coordinador")),
@@ -26,20 +26,20 @@ public class RolesConfig implements WebMvcConfigurer {
             Map.entry("/rubros/mover-puntos", List.of("coordinador")),
             Map.entry("/proveedores/politica", List.of("coordinador")),
             Map.entry("/compromisos/*/verificar", List.of("coordinador")),
-            Map.entry("/facturas/*/llamadas", List.of("coordinador")),
-            Map.entry("/facturas/*/llamadas/cerrar", List.of("coordinador")),
-            Map.entry("/facturas/*/pagar", List.of("coordinador")),
-            Map.entry("/facturas/*/recibido", List.of("coordinador", "revisor")),
-            Map.entry("/compromisos", List.of("actor")),
-            Map.entry("/compromisos/*/retirar", List.of("actor")),
-            Map.entry("/proveedores", List.of("actor")),
-            Map.entry("/asignaciones", List.of("actor")),
-            Map.entry("/asignaciones/*/anular", List.of("actor")),
-            Map.entry("/facturas", List.of("actor")),
-            Map.entry("/alertas/*/*", List.of("revisor")),
-            Map.entry("/cadena/sellos", List.of("coordinador", "revisor")),
-            Map.entry("/demo/redteam", List.of("coordinador", "revisor")),
-            Map.entry("/demo/redteam/propuestas/*/*", List.of("revisor")));
+            Map.entry("/facturas/*/llamadas", List.of("supervisor")),
+            Map.entry("/facturas/*/llamadas/cerrar", List.of("supervisor")),
+            Map.entry("/facturas/*/pagar", List.of("tesorero")),
+            Map.entry("/facturas/*/recibido", List.of("supervisor")),
+            Map.entry("/compromisos", List.of("ordenador")),
+            Map.entry("/compromisos/*/retirar", List.of("ordenador")),
+            Map.entry("/proveedores", List.of("ordenador")),
+            Map.entry("/asignaciones", List.of("ordenador")),
+            Map.entry("/asignaciones/*/anular", List.of("ordenador")),
+            Map.entry("/facturas", List.of("ordenador")),
+            Map.entry("/alertas/*/*", List.of("supervisor")),
+            Map.entry("/cadena/sellos", List.of("coordinador", "supervisor")),
+            Map.entry("/demo/redteam", List.of("coordinador", "supervisor")),
+            Map.entry("/demo/redteam/propuestas/*/*", List.of("supervisor")));
 
     @Override
     public void addInterceptors(InterceptorRegistry registro) {

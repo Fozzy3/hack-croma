@@ -22,7 +22,7 @@ public class Movimientos implements EstadoActual {
     public static final long VALOR_MAXIMO = 100_000_000_000_000L;
 
     /** Los únicos que existen. Sin esto, «Coordinador» pasaría por alguien distinto de «coordinador». */
-    private static final List<String> ROLES = List.of("coordinador", "actor", "revisor");
+    private static final List<String> ROLES = List.of("coordinador", "ordenador", "supervisor", "tesorero");
 
     private static final int TEXTO_MAXIMO = 500;
 
@@ -41,7 +41,7 @@ public class Movimientos implements EstadoActual {
     /** Siempre después del último cambio: el bloque guarda cómo quedaron los datos. */
     public void sellar(String rol, String detalle) {
         if (!ROLES.contains(rol)) {
-            throw new IllegalArgumentException("el rol debe ser coordinador, actor o revisor");
+            throw new IllegalArgumentException("el rol debe ser coordinador, ordenador, supervisor o tesorero");
         }
         String quien = Identidad.actual().map(correo -> " | quien " + correo).orElse("");
         ledger.append(detalle + " | rol " + rol + quien + " | estado " + huella());

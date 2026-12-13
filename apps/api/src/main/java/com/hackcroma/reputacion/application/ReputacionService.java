@@ -104,11 +104,11 @@ public class ReputacionService {
         }
     }
 
-    /** El revisor devuelve a 50 a un proveedor en estado crítico: vuelve a contratar, con la mitad del cupo. */
+    /** El supervisor devuelve a 50 a un proveedor en estado crítico: vuelve a contratar, con la mitad del cupo. */
     @Transactional
     public Informe rehabilitar(String nit, String motivo, String rol) {
-        if (!"revisor".equals(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo el revisor rehabilita a un proveedor");
+        if (!"supervisor".equals(rol)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo el supervisor rehabilita a un proveedor");
         }
         String razon = Movimientos.texto(motivo, "el motivo");
         movimientos.bloquear();
@@ -118,13 +118,13 @@ public class ReputacionService {
             throw new IllegalArgumentException("el proveedor no está en estado crítico (reputación %d)".formatted(actual));
         }
         registrar(id, "revisor", "rehabilitacion", null, null, Reputacion.CRITICA - actual,
-                "Rehabilitado por el revisor: " + razon, rol);
+                "Rehabilitado por el supervisor: " + razon, rol);
         return informe(nit);
     }
 
     /**
      * Guarda el evento y, si el puntaje cambió, lo sella. Al caer por debajo de 50 abre una alerta sobre el
-     * proveedor para el revisor (solo si hay un rol: los reportes ciudadanos no tienen quién la firme).
+     * proveedor para el supervisor (solo si hay un rol: los reportes ciudadanos no tienen quién la firme).
      */
     private void registrar(long proveedor, String origen, String tipo, Long llamada, Long reporte, int delta,
                            String detalle, String rol) {
@@ -154,7 +154,7 @@ public class ReputacionService {
         }
         if (rol != null && Reputacion.critica(despues) && !Reputacion.critica(antes)) {
             movimientos.alertar("proveedor", proveedor, "reputacion_critica",
-                    "La comunidad reportó problemas en sus entregas: su reputación cayó de %d a %d. No recibe contratos hasta que el revisor lo rehabilite."
+                    "La comunidad reportó problemas en sus entregas: su reputación cayó de %d a %d. No recibe contratos hasta que el supervisor lo rehabilite."
                             .formatted(antes, despues), rol);
         }
     }
@@ -215,7 +215,7 @@ public class ReputacionService {
                 : "su cupo máximo para el próximo contrato bajó de %s a %s".formatted(pesos(l.base()),
                         pesos(l.maximo() == null ? l.base() : l.maximo()));
         if (Reputacion.critica(l.puntaje())) {
-            cupo += "; no recibe contratos hasta que el revisor lo rehabilite";
+            cupo += "; no recibe contratos hasta que el supervisor lo rehabilite";
         }
         return "La comunidad reportó %s de este proveedor (reputación %d/100): %s.".formatted(que, l.puntaje(), cupo);
     }

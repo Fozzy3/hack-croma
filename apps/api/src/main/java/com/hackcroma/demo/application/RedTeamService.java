@@ -281,10 +281,10 @@ public class RedTeamService {
                 instante(rs.getObject("resuelta_en", OffsetDateTime.class))), estado, estado);
     }
 
-    /** Solo el revisor decide si la regla propuesta se acepta (para construirla) o se descarta. */
+    /** Solo el supervisor decide si la regla propuesta se acepta (para construirla) o se descarta. */
     public Propuesta resolver(long id, boolean aceptar, String motivo, String rol) {
-        if (!"revisor".equals(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo el revisor resuelve las propuestas del agente atacante");
+        if (!"supervisor".equals(rol)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "solo el supervisor resuelve las propuestas del agente atacante");
         }
         String razon = motivo == null || motivo.isBlank() ? null : Movimientos.texto(motivo, "el motivo");
         int filas = jdbc.update("""

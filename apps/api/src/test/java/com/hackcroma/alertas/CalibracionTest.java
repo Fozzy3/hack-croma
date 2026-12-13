@@ -41,12 +41,12 @@ class CalibracionTest extends BaseDePrueba {
         for (String cuerpo : List.of("{\"justificacion\":\"Sin motivo\"}",
                 "{\"motivo\":\"inventado\",\"justificacion\":\"x\"}",
                 "{\"motivo\":\"riesgo_confirmado\",\"justificacion\":\"Confirmar no es liberar\"}")) {
-            mvc.perform(post("/alertas/{id}/liberar", alerta).header("X-Rol", "revisor").contentType("application/json")
+            mvc.perform(post("/alertas/{id}/liberar", alerta).header("X-Rol", "supervisor").contentType("application/json")
                     .content(cuerpo)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("datos_invalidos"));
         }
         assertThat(abiertas()).as("nada cambió").hasSize(1);
 
-        mvc.perform(post("/alertas/{id}/liberar", alerta).header("X-Rol", "revisor").contentType("application/json")
+        mvc.perform(post("/alertas/{id}/liberar", alerta).header("X-Rol", "supervisor").contentType("application/json")
                 .content("{\"motivo\":\"falso_positivo\",\"justificacion\":\"Es un edificio de oficinas\"}"))
                 .andExpect(status().isNoContent());
         assertThat(alertas.listar().getFirst().motivo()).isEqualTo("falso_positivo");
@@ -67,10 +67,10 @@ class CalibracionTest extends BaseDePrueba {
                 4, false, false), ROL);
         assertThat(abiertas()).extracting(Alerta::tipo).containsExactlyInAnyOrder("direccion_repetida", "sin_beneficiarios");
         long repetida = abiertas().stream().filter(a -> a.tipo().equals("direccion_repetida")).findFirst().orElseThrow().id();
-        alertas.resolver(repetida, false, "riesgo_confirmado", "Es la misma empresa con otro NIT", "revisor");
+        alertas.resolver(repetida, false, "riesgo_confirmado", "Es la misma empresa con otro NIT", "supervisor");
 
         proveedores.inscribir(solicitud("999000004", "Calle 1"), ROL);
-        alertas.resolver(abiertas().getFirst().id(), true, "justificado", "Centro empresarial", "revisor");
+        alertas.resolver(abiertas().getFirst().id(), true, "justificado", "Centro empresarial", "supervisor");
         proveedores.inscribir(solicitud("999000005", "Calle 1"), ROL);
 
         PrecisionRegla direccion = regla("direccion_repetida");

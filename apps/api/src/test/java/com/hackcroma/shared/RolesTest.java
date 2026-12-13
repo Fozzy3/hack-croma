@@ -12,7 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-/** Cada paso lo hace un rol: quien pide el gasto no lo paga ni confirma que llegó. */
+/** Cada paso lo hace un cargo: quien contrata no confirma que llegó ni gira (docs/legal.md, «Los cargos»). */
 class RolesTest extends BaseDePrueba {
 
     @Autowired
@@ -21,9 +21,12 @@ class RolesTest extends BaseDePrueba {
     @Test
     void cadaRolSoloHaceLoSuyo() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        String[][] prohibidos = {{"actor", "/facturas/1/pagar"}, {"actor", "/facturas/1/recibido"}, {"actor", "/rubros"},
-                {"actor", "/rubros/mover-puntos"}, {"actor", "/proveedores/politica"}, {"revisor", "/asignaciones"},
-                {"coordinador", "/asignaciones"}, {"coordinador", "/facturas"}, {"coordinador", "/alertas/1/liberar"}};
+        String[][] prohibidos = {{"ordenador", "/facturas/1/pagar"}, {"ordenador", "/facturas/1/recibido"}, {"ordenador", "/rubros"},
+                {"ordenador", "/rubros/mover-puntos"}, {"ordenador", "/proveedores/politica"}, {"supervisor", "/asignaciones"},
+                {"coordinador", "/asignaciones"}, {"coordinador", "/facturas"}, {"coordinador", "/alertas/1/liberar"},
+                {"coordinador", "/facturas/1/pagar"}, {"coordinador", "/facturas/1/recibido"}, {"coordinador", "/facturas/1/llamadas"},
+                {"supervisor", "/facturas/1/pagar"}, {"tesorero", "/facturas/1/recibido"}, {"tesorero", "/asignaciones"},
+                {"tesorero", "/alertas/1/liberar"}, {"tesorero", "/facturas/1/llamadas"}};
         for (String[] caso : prohibidos) {
             mvc.perform(post(caso[1]).header("X-Rol", caso[0]).contentType("application/json").content("{}"))
                     .andExpect(status().isForbidden()).andExpect(jsonPath("$.codigo").value("sin_permiso"));
@@ -32,6 +35,6 @@ class RolesTest extends BaseDePrueba {
                 .content("{\"nombre\":\"Salud\",\"porcentajePb\":100}")).andExpect(status().isCreated());
         mvc.perform(post("/rubros").contentType("application/json").content("{}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/rubros/cualquiera").header("X-Rol", "actor")).andExpect(status().isNotFound());
+        mvc.perform(get("/rubros/cualquiera").header("X-Rol", "ordenador")).andExpect(status().isNotFound());
     }
 }

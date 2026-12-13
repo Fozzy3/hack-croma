@@ -71,7 +71,7 @@ class AsistenteControllerTest {
 
     private static String pregunta(String conversacion, String texto, String canal) {
         return """
-                {"conversacion": %s, "texto": "%s", "canal": "%s", "rol": "revisor"}"""
+                {"conversacion": %s, "texto": "%s", "canal": "%s", "rol": "supervisor"}"""
                 .formatted(conversacion == null ? "null" : "\"" + conversacion + "\"", texto, canal);
     }
 
@@ -89,7 +89,7 @@ class AsistenteControllerTest {
 
         assertThat(cuerpo).contains("\"conversacion\":\"");
         String sistema = prompts.getFirst().getFirst().content();
-        assertThat(sistema).contains("RUBROS: Agua", Canal.VOZ.instruccion, "rol revisor", "No tengo ese dato");
+        assertThat(sistema).contains("RUBROS: Agua", Canal.VOZ.instruccion, "rol supervisor", "No tengo ese dato");
         assertThat(prompts.getFirst().getLast().content()).isEqualTo("¿Cuánto cupo le queda a agua?");
     }
 
@@ -103,7 +103,7 @@ class AsistenteControllerTest {
                 .andExpect(status().isOk());
 
         assertThat(prompts.get(0).getFirst().content()).contains("rol coordinador");
-        assertThat(prompts.get(1).getFirst().content()).contains("rol revisor").doesNotContain("rol coordinador");
+        assertThat(prompts.get(1).getFirst().content()).contains("rol supervisor").doesNotContain("rol coordinador");
     }
 
     @Test

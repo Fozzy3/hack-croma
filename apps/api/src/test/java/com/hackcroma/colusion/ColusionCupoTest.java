@@ -56,8 +56,8 @@ class ColusionCupoTest extends BaseDePrueba {
                         && b.contains(c.huella()));
         assertThat(ledger.verify().valid()).isTrue();
 
-        alertas.resolver(alerta.id(), true, "Cotizaciones revisadas: formato de la entidad", "revisor");
-        assertThat(rubroAsignado()).as("el revisor la libera y pasa al cupo").isEqualTo(10 * M);
+        alertas.resolver(alerta.id(), true, "Cotizaciones revisadas: formato de la entidad", "supervisor");
+        assertThat(rubroAsignado()).as("el supervisor la libera y pasa al cupo").isEqualTo(10 * M);
     }
 
     @Test
@@ -69,7 +69,7 @@ class ColusionCupoTest extends BaseDePrueba {
         Alerta alerta = abierta("colusion_amarillo");
         assertThat(colusiones.deAsignacion(a.id()).orElseThrow().nivel()).isEqualTo("amarillo");
 
-        alertas.resolver(alerta.id(), true, "Comparten edificio de oficinas", "revisor");
+        alertas.resolver(alerta.id(), true, "Comparten edificio de oficinas", "supervisor");
         assertThat(rubroAsignado()).as("liberar no la cuenta dos veces").isEqualTo(10 * M);
         assertThat(ledger.verify().valid()).isTrue();
     }

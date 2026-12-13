@@ -86,11 +86,11 @@ class FasesUrgenciaTest extends BaseDePrueba {
     void enLaFase3UnaAsignacionRealVaAlRevisorSinJustificacionReforzada() {
         jdbc.update("UPDATE emergencia SET fecha_declaratoria = ?", Movimientos.hoy().minusDays(239));
 
-        Asignacion sin = cupo.asignar(solicitud(50, null), "actor");
+        Asignacion sin = cupo.asignar(solicitud(50, null), "ordenador");
         assertThat(sin.regla()).isEqualTo("U3");
-        Asignacion corta = cupo.asignar(solicitud(50, "Agua para albergues"), "actor");
+        Asignacion corta = cupo.asignar(solicitud(50, "Agua para albergues"), "ordenador");
         assertThat(corta.estado()).isEqualTo("revision");
-        Asignacion reforzada = cupo.asignar(solicitud(50, REFORZADA), "actor");
+        Asignacion reforzada = cupo.asignar(solicitud(50, REFORZADA), "ordenador");
         assertThat(reforzada.estado()).isEqualTo("aceptada");
 
         Map<String, Object> guardada = jdbc.queryForMap("SELECT fase, dia_emergencia, justificacion FROM asignacion WHERE id = ?",
@@ -105,10 +105,10 @@ class FasesUrgenciaTest extends BaseDePrueba {
 
     @Test
     void unaPeticionNormalNoPuedeFecharHaciaAtras() {
-        assertThatThrownBy(() -> cupo.asignar(solicitud(10, null), "actor", LocalDate.of(2026, 8, 12)))
+        assertThatThrownBy(() -> cupo.asignar(solicitud(10, null), "ordenador", LocalDate.of(2026, 8, 12)))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM asignacion", Long.class)).isZero();
-        assertThat(cupo.asignar(solicitud(10, null), "actor", Movimientos.hoy()).estado()).isEqualTo("aceptada");
+        assertThat(cupo.asignar(solicitud(10, null), "ordenador", Movimientos.hoy()).estado()).isEqualTo("aceptada");
     }
 
     private SolicitudAsignacion solicitud(long millones, String justificacion) {

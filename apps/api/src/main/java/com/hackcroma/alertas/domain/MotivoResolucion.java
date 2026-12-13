@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
- * Por qué el revisor decidió una alerta. Junto con la justificación (texto libre) es la calibración humana:
+ * Por qué el supervisor decidió una alerta. Junto con la justificación (texto libre) es la calibración humana:
  * de aquí sale la precisión de cada regla. Cada motivo vale al confirmar, al descartar o en los dos.
  */
 public enum MotivoResolucion {
