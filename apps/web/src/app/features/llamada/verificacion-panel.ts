@@ -45,7 +45,7 @@ interface LlamadaReal {
 }
 
 /**
- * Golpe 3, en breve: la prueba del sorteo de a quién llamar y la llamada telefónica real.
+ * En breve: la prueba del sorteo de a quién llamar y la llamada telefónica real.
  * La selección y la respuesta las decide el back; aquí solo se muestran.
  */
 @Component({

@@ -39,6 +39,7 @@ public enum CodigoError {
     URGENCIA_VENCIDA(409, "U1: la declaratoria no cubre contratación directa en esa fecha (Ley 1523 de 2012, art. 66)"),
     TOPE_DE_LA_FASE(409, "U2: supera el tope de una asignación directa en esta fase de la urgencia"),
     FALTA_JUSTIFICACION(409, "U3: desde la fase 2 de la urgencia la asignación directa necesita justificación"),
+    REPUTACION_DEL_PROVEEDOR(409, "P3: la comunidad reportó problemas y el cupo máximo del proveedor bajó"),
     FACTURA_DUPLICADA(409, "F1: el CUFE ya está registrado"),
     FACTURA_SUPERA_CONTRATO(409, "F2: la factura supera lo que queda del contrato"),
     NIT_NO_COINCIDE(409, "F3: el NIT de la factura no es el del proveedor del contrato"),

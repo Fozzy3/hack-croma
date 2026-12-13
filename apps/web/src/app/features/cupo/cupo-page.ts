@@ -16,6 +16,7 @@ import { ColusionResultado } from '../colusion/colusion-resultado';
 import { CotizacionesEditor } from '../colusion/cotizaciones-editor';
 import { PrecioGeografico } from './precio-geografico';
 import { PrecioReferencia, Asignacion, Compromiso, Cupo, Fase, Rubro, Simulacion } from './cupo.service';
+import { LimiteReputacion } from './limite-reputacion';
 
 type Dialogo =
   | { tipo: 'actor' }
@@ -30,6 +31,8 @@ interface Bloqueo {
   faltante: number;
   rubro: Rubro;
   actorId: number;
+  /** El texto del back; P3 dice qué reportó la comunidad y cuánto bajó el cupo. */
+  mensaje?: string;
 }
 
 const UNIDADES = ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global'];
@@ -50,7 +53,7 @@ function sumarDias(fecha: string, dias: number): string {
 
 @Component({
   selector: 'app-cupo-page',
-  imports: [ColusionResultado, CotizacionesEditor, Paginador, PrecioGeografico, RouterLink],
+  imports: [ColusionResultado, CotizacionesEditor, LimiteReputacion, Paginador, PrecioGeografico, RouterLink],
   templateUrl: './cupo-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -200,6 +203,7 @@ export class CupoPage implements OnInit {
     switch (a.regla) {
       case 'P1': return 'El proveedor no está aprobado';
       case 'P2': return `Supera en ${pesos(a.faltante)} el máximo del proveedor`;
+      case 'P3': return `Supera en ${pesos(a.faltante)} el cupo que le dejó la comunidad al proveedor`;
       case 'C1': return `Le faltaban ${pesos(a.faltante)} al rubro`;
       case 'C2': return `Le faltaban ${pesos(a.faltante)} al actor`;
       case 'U1': return 'La declaratoria ya no cubría la contratación directa';
@@ -271,10 +275,10 @@ export class CupoPage implements OnInit {
         `Asignación ${nueva.id} aceptada por ${pesos(nueva.valor)}. A ${rubro.nombre} le quedan ${pesos(this.rubro(rubro.id)?.disponible ?? 0)}.`,
       );
     } catch (err) {
-      const { regla, faltante } = (err as { error?: { regla?: string; faltante?: number } }).error ?? {};
+      const { regla, faltante, error: mensaje } = (err as { error?: { regla?: string; faltante?: number; error?: string } }).error ?? {};
       if (regla) {
         await this.cargar();
-        this.bloqueo.set({ regla, faltante: faltante ?? 0, rubro, actorId });
+        this.bloqueo.set({ regla, faltante: faltante ?? 0, rubro, actorId, mensaje });
       } else {
         this.errorAsignar.set(`No se asignó: ${apiError(err)}.`);
       }

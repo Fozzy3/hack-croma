@@ -7,6 +7,7 @@ import com.hackcroma.llamadas.domain.Llamada;
 import com.hackcroma.llamadas.domain.Muestreo;
 import com.hackcroma.llamadas.domain.PesoRiesgo;
 import com.hackcroma.llamadas.domain.TelefonoSeudonimo;
+import com.hackcroma.reputacion.application.ReputacionService;
 import com.hackcroma.shared.Movimientos;
 import com.hackcroma.shared.Parecido;
 import java.util.List;
@@ -56,6 +57,10 @@ public class LlamadaService {
     private final int tolerancia;
     private final TelefonoSeudonimo telefonos;
     private final int umbralFamilias;
+
+    /** Cada respuesta mueve la reputación del proveedor (y su cupo). */
+    @org.springframework.beans.factory.annotation.Autowired
+    private ReputacionService reputacion;
 
     public LlamadaService(JdbcTemplate jdbc, Movimientos movimientos, FacturaService facturas, SorteoService sorteos,
                           @Value("${llamadas.elevenlabs:false}") boolean elevenlabs,
@@ -195,6 +200,7 @@ public class LlamadaService {
                        veredicto = ? WHERE id = ?""", respuesta, r.cantidad(), atributo, cotejo == null ? null : cotejo.veredicto(), id);
         movimientos.sellar(rol, "llamada #%d | factura #%d | respuesta %s%s".formatted(id, factura, respuesta,
                 cotejo == null ? "" : " | reportó %d de %d | %s".formatted(r.cantidad(), esperada, cotejo.veredicto())));
+        reputacion.alResponder(id, rol);
 
         String item = (String) l.get("item");
         if (cotejo == null) {

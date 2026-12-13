@@ -5,6 +5,7 @@ import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.Cuadre;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
+import com.hackcroma.reputacion.application.ReputacionService;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,10 @@ public class CupoController {
     private static final String ROL = "X-Rol";
 
     private final CupoService cupo;
+
+    /** El texto de P3. Por campo, para no cambiar el constructor (las pruebas lo arman a mano). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ReputacionService reputacion;
 
     public CupoController(CupoService cupo) {
         this.cupo = cupo;
@@ -98,7 +103,9 @@ public class CupoController {
         if (a.regla() == null) {
             return a;
         }
-        throw new ReglaIncumplida(a.regla(), CupoService.mensaje(a.regla()), a.faltante());
+        // P3 dice qué reportó la comunidad y cuánto bajó el cupo; las demás, su texto de siempre.
+        throw new ReglaIncumplida(a.regla(), "P3".equals(a.regla()) && reputacion != null ? reputacion.mensaje(a.proveedorId())
+                : CupoService.mensaje(a.regla()), a.faltante());
     }
 
     public record NuevoActor(String nombre, String tipo) {

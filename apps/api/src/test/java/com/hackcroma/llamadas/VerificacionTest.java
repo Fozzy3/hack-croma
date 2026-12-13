@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Golpe 3: nadie escoge a quién llamar y la respuesta no la manda el navegador. */
+/** Nadie escoge a quién llamar y la respuesta no la manda el navegador. */
 class VerificacionTest extends BaseDePrueba {
 
     private static final LocalDate DIA = LocalDate.of(2026, 8, 20);

@@ -10,6 +10,7 @@ import com.hackcroma.cupo.domain.PreciosReferencia.Referencia;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
 import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
+import com.hackcroma.reputacion.application.ReputacionService;
 import com.hackcroma.shared.Movimientos;
 import com.hackcroma.shared.Parecido;
 import java.time.LocalDate;
@@ -39,6 +40,10 @@ public class CupoService {
     private final ObjectProvider<PreciosReferencia> precios;
     private final ColusionService colusiones;
     private final FasesUrgencia fases;
+
+    /** P3. Por campo, para no tocar el constructor que otros cambian. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private ReputacionService reputacion;
 
     public CupoService(JdbcTemplate jdbc, Movimientos movimientos, ObjectProvider<PreciosReferencia> precios,
                        ColusionService colusiones, FasesUrgencia fases) {
@@ -326,6 +331,7 @@ public class CupoService {
         return switch (regla) {
             case "P1" -> "El proveedor no está aprobado";
             case "P2" -> "El proveedor supera su monto máximo";
+            case "P3" -> "La comunidad reportó problemas en las entregas de este proveedor: su cupo máximo bajó";
             case "C2" -> "El actor no tiene saldo suficiente en lo que comprometió";
             case "U1", "U2", "U3" -> Fase.mensaje(regla);
             default -> "El rubro no tiene cupo suficiente";
@@ -349,6 +355,11 @@ public class CupoService {
             if (asignado + valor > maximo) {
                 return new Fallo("P2", asignado + valor - maximo);
             }
+        }
+        // P3: lo que contestan las familias y reportan los vecinos recorta el máximo del próximo contrato.
+        Long porReputacion = reputacion.maximoSiguiente(proveedorId);
+        if (porReputacion != null && valor > porReputacion) {
+            return new Fallo("P3", valor - porReputacion);
         }
         long saldoActor = saldoActor(actorId);
         if (valor > saldoActor) {

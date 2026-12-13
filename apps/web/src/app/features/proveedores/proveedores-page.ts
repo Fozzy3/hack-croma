@@ -6,12 +6,14 @@ import { apiError } from '../../core/api';
 import { campos, hoy } from '../../core/formulario';
 import { Gasto, Proveedor } from '../../core/gasto';
 import { aPesos, pesos } from '../../core/pesos';
+import { ReputacionProveedor } from './reputacion';
+import { VozComunidad } from './voz-comunidad';
 
 const ESTADOS = { aprobado: 'Aprobado', revision: 'En revisión', rechazado: 'Rechazado' };
 
 @Component({
   selector: 'app-proveedores-page',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, ReputacionProveedor, VozComunidad],
   templateUrl: './proveedores-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -31,6 +33,8 @@ export class ProveedoresPage implements OnInit {
   readonly error = signal('');
   readonly inscrito = signal<Proveedor | null>(null);
   readonly errorPolitica = signal('');
+  /** El proveedor cuya curva de reputación se muestra. */
+  readonly verReputacion = signal<Proveedor | null>(null);
 
   readonly resumen = computed(() => {
     const enRevision = this.proveedores().filter((p) => p.estado === 'revision').length;

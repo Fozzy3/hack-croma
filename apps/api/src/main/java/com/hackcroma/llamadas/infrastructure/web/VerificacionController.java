@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Golpe 3: el sorteo verificable de a quién llamar y la llamada telefónica real. Ver docs/llamada.md.
+ * El sorteo verificable de a quién llamar y la llamada telefónica real. Ver docs/llamada.md.
  * Como en RolesConfig, `X-Rol` no autentica: dice quién queda en la auditoría.
  */
 @RestController

@@ -2,6 +2,7 @@ package com.hackcroma.veeduria.application;
 
 import com.hackcroma.analisis.application.AnalisisService;
 import com.hackcroma.blockchain.application.LedgerService;
+import com.hackcroma.reputacion.application.ReputacionService;
 import com.hackcroma.shared.Movimientos;
 import com.hackcroma.veeduria.VeeduriaModule;
 import com.hackcroma.veeduria.domain.Saneador;
@@ -67,6 +68,10 @@ public class VeeduriaService {
     private final TransactionTemplate tx;
     private final byte[] secreto;
     private final int limitePorHora;
+
+    /** El reporte baja un poco la reputación de los proveedores del municipio. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private ReputacionService reputacion;
 
     public VeeduriaService(JdbcTemplate jdbc, Municipios municipios, LedgerService ledger, Movimientos movimientos,
                            ObjectProvider<AnalisisService> analisis, ObjectMapper json, PlatformTransactionManager transacciones,
@@ -165,6 +170,9 @@ public class VeeduriaService {
         // Sin texto ni reportante en la cadena: los bloques no se borran (docs/legal.md).
         ledger.append("veeduria reporte #%d | alerta ciudadana #%d %s | %s | huella %s | estado %s"
                 .formatted(reporte, alerta, tipo.codigo(), donde.nombre(), huella, movimientos.huella()));
+        String municipio = TipoReporte.normalizar(donde.municipio());
+        String depto = TipoReporte.normalizar(donde.departamento());
+        reputacion.alReporteCiudadano(reporte, tipo.codigo(), m -> mismoMunicipio(m, municipio, depto));
         Map<String, Object> cuenta = jdbc.queryForMap("""
                 SELECT a.reportes, count(DISTINCT r.reportante) AS vecinos
                 FROM veeduria_alerta a JOIN veeduria_reporte r ON r.alerta_id = a.id

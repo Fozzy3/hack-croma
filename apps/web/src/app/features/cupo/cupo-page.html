@@ -202,6 +202,7 @@
               </label>
               <label>Municipio <input name="municipio" required maxlength="100" autocomplete="off" list="l-municipios"></label>
             </div>
+            <app-limite-reputacion [proveedorId]="borrador()['proveedorId']" [valor]="valorBorrador() || null" />
             <label>Qué se contrata
               <input #item name="item" required maxlength="200" autocomplete="off" list="l-items" (input)="sugerir(item.value)"></label>
             <datalist id="l-municipios">
@@ -289,6 +290,9 @@
                   } @else if (b.regla === 'P2') {
                     <p><strong>Contrato bloqueado.</strong> Supera en {{ pesos(b.faltante) }} el monto máximo del proveedor.
                       El intento quedó en la auditoría.</p>
+                  } @else if (b.regla === 'P3') {
+                    <p><strong>Contrato bloqueado (P3).</strong> {{ b.mensaje }} Faltan {{ pesos(b.faltante) }}.
+                      El intento quedó en la auditoría.</p>
                   } @else if (b.regla === 'C2') {
                     <p><strong>Contrato bloqueado.</strong> A {{ nombreActor(b.actorId) }} le faltan {{ pesos(b.faltante) }}
                       de presupuesto comprometido. El intento quedó en la auditoría.</p>
@@ -298,7 +302,7 @@
                     <button type="button" class="ghost" (click)="abrir({ tipo: 'puntos', destinoId: b.rubro.id })">
                       Mover puntos a {{ b.rubro.nombre }}</button>
                   }
-                  @if (b.regla === 'P1' || b.regla === 'P2') {
+                  @if (b.regla === 'P1' || b.regla === 'P2' || b.regla === 'P3') {
                     <a routerLink="/proveedores">Ver proveedores</a>
                   } @else if (b.regla.startsWith('U')) {
                   } @else {
