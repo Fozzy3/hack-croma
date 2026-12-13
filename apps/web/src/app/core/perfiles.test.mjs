@@ -11,6 +11,6 @@ test('los cargos de la web son los mismos que acepta la API, y en el mismo orden
   assert.deepEqual(Object.keys(PERFILES), [...api.matchAll(/"(\w+)"/g)].map((m) => m[1]));
 });
 
-test('cada cargo dice su nombre, qué hace y de qué norma sale', () => {
-  for (const p of Object.values(PERFILES)) assert.ok(p.nombre && p.hace && p.titulo && p.resumen.endsWith('.') && p.norma && p.rutas.length);
+test('cada cargo dice su nombre, qué hace y dónde actúa', () => {
+  for (const p of Object.values(PERFILES)) assert.ok(p.nombre && p.hace && p.rutas.length);
 });

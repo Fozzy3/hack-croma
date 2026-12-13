@@ -10,7 +10,9 @@ export async function esperarElemento(selector: string, vigente: () => boolean, 
 
 export const quieto = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Lo lleva al centro de la pantalla, sin animar si la persona pidió menos movimiento. */
+/** Si no se ve completo, lo lleva al centro de la pantalla, sin animar si la persona pidió menos movimiento. */
 export function mostrar(el: HTMLElement): void {
+  const r = el.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= innerHeight) return;
   el.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
 }

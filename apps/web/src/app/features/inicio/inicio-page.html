@@ -1,14 +1,24 @@
 <header class="cabeza">
   <div>
     <h1>Del presupuesto a la familia</h1>
-    <p class="lead">{{ h.pasos() ? 'Elige un contrato y mira en qué va, paso a paso.' : 'Sigue los pasos en orden o entra directo a lo que necesitas.' }}</p>
   </div>
-  @if (h.pasos()) { <app-elegir-contrato /> }
+  @if (contrato(); as x) {
+    <div class="seguir" data-tour="seguir">
+      <label>Sigue un contrato
+        <select #s (change)="elegido.set(+s.value)">
+          @for (o of contratos(); track o.c.id) {
+            <option [value]="o.c.id" [selected]="o.c.id === x.c.id">{{ o.c.item }} · {{ o.c.municipio }}</option>
+          }
+        </select>
+      </label>
+      <a class="abrir" [routerLink]="['/contrato', x.c.id]">Abrir</a>
+    </div>
+  }
 </header>
 
 <ol class="proceso">
   @for (e of proceso; track e.nombre; let i = $index) {
-    <li class="etapa" [class.hecha]="h.pasos()?.[i]?.estado === 'hecho'">
+    <li class="etapa" [attr.data-tour]="i === 0 ? 'etapas' : null" [class.hecha]="etapas()?.[i]?.estado === 'hecho'">
       <ng-container [ngTemplateOutlet]="etapa" [ngTemplateOutletContext]="{ $implicit: e, i }" />
     </li>
   }
@@ -22,21 +32,21 @@
 
 <ng-template #etapa let-e let-i="i">
   <div class="etapa__titulo">
-    @if (i !== undefined) { <app-marca-paso [numero]="i + 1" [estado]="h.pasos()?.[i]?.estado" /> }
+    @if (i !== undefined) { <app-marca-paso [numero]="i + 1" [estado]="etapas()?.[i]?.estado" /> }
     <div>
       <h2>{{ e.nombre }}</h2>
       <p>{{ e.frase }}</p>
     </div>
   </div>
   <div class="bloque">
-  @if (h.pasos()?.[i]; as p) {
+  @if (etapas()?.[i]; as p) {
     <p class="va {{ p.estado }}">
       <span>{{ p.texto }}</span>
-      @if (p.estado !== 'falta') { <a [routerLink]="p.ruta">{{ p.estado === 'hecho' ? 'Ver en' : 'Resolver en' }} {{ nombre(p.ruta) }}</a> }
+      @if (p.estado === 'aqui' || p.estado === 'frenado') { <a [routerLink]="['/contrato', contrato()!.c.id]">{{ p.estado === 'aqui' ? 'Seguir' : 'Revisar' }}</a> }
     </p>
   }
   <div class="modulos">
-    @for (m of e.modulos; track m.ruta) {
+    @for (m of e.pantallas; track m.ruta) {
       <a class="modulo" [routerLink]="m.ruta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

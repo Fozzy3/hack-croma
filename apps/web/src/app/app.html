@@ -6,39 +6,28 @@
 <div class="shell">
   <aside class="side">
     <app-fumo />
-    <p class="brand">
+    <a class="brand" routerLink="/inicio" aria-label="KUPO, inicio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M4 21V11a8 8 0 0 1 16 0v10"/>
         <path d="M8 21v-6M12 21v-9M16 21v-4"/>
       </svg>
       KUPO
-    </p>
+    </a>
 
     <nav class="nav" aria-label="Principal" data-tour="menu">
-      <a routerLink="/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/>
-        </svg>
-        Inicio
-      </a>
-      @for (e of etapas; track e.nombre) {
-        <div class="nav__etapa" role="group" [attr.aria-label]="e.nombre">
-          @for (m of e.modulos; track m.ruta) {
-            <a [routerLink]="m.ruta" routerLinkActive="active" ariaCurrentWhenActive="page" [class.actua]="actua(m.ruta)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path [attr.d]="m.icono"/>
-              </svg>
-              {{ m.nombre }}
-            </a>
-          }
-        </div>
+      @for (m of menu; track m.nombre) {
+        <a [routerLink]="m.pantallas[0].ruta" [class.active]="m === abierto()" [attr.aria-current]="m === abierto() ? 'page' : null" [class.actua]="actua(m)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path [attr.d]="m.pantallas[0].icono"/>
+          </svg>
+          {{ m.nombre }}
+        </a>
       }
     </nav>
 
     <div class="guias">
-      <button type="button" class="guia-boton" (click)="abrirAyuda()">
+      <button type="button" class="guia-boton" data-tour="ayuda" (click)="guia.abrir()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/>
@@ -78,28 +67,14 @@
   </aside>
 
   <main #contenido tabindex="-1">
-    @for (p of [perfil()]; track rol()) {
-      <section class="perfil" aria-live="polite" data-tour="perfil">
-        <p class="perfil__rol">{{ p.nombre }}</p>
-        <div>
-          <p class="perfil__titulo">{{ p.titulo }}</p>
-          <p class="perfil__texto">{{ p.resumen }} <span class="perfil__norma">{{ p.norma }}.</span></p>
-        </div>
-        <nav class="perfil__rutas" aria-label="Lo que hace este rol">
-          @for (r of p.rutas; track r.ruta) {
-            <a [routerLink]="r.ruta">{{ r.nombre }} <span aria-hidden="true">→</span></a>
-          }
-        </nav>
-      </section>
-    }
-    <app-hilo />
+    <app-hermanas />
     <router-outlet />
   </main>
-  <app-timbre />
   @if (yo()?.demo) {
     <app-tour />
   }
 </div>
 <app-asistente />
+<app-ayuda #guia />
 <app-primeros-pasos />
 }

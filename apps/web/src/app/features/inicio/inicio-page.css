@@ -1,7 +1,11 @@
 .cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; margin: 2.5rem 0 2.5rem; }
-.cabeza app-elegir-contrato { flex: 0 1 24rem; min-width: 0; }
+.seguir { flex: 0 1 28rem; min-width: 0; display: flex; align-items: flex-end; gap: .5rem; }
+.seguir label { flex: 1; min-width: 0; display: grid; gap: .3rem; font-size: var(--t-small); font-weight: 500; }
+.seguir select { min-height: 2.75rem; padding: .45rem .65rem; font-size: .9375rem; font-weight: 400; text-overflow: ellipsis; }
+.abrir { display: grid; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; font-weight: 500; text-decoration: none; color: var(--accent-text); background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); transition: background-color var(--mov-rapido) ease; }
+@media (hover: hover) { .abrir:hover { background: #2a2d30; } }
 .cabeza h1 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); }
-.cabeza .lead { font-size: 1.0625rem; }
 
 .proceso { margin: 0; padding: 0; list-style: none; }
 
@@ -60,7 +64,7 @@
 }
 @media (max-width: 720px) {
   .cabeza { margin: 1.5rem 0 2rem; }
-  .cabeza app-elegir-contrato { flex: 1 1 100%; }
+  .seguir { flex: 1 1 100%; }
   .va { padding-inline: 1.1rem; }
   .modulos { flex-direction: column; }
   .modulo { flex: none; min-height: 0; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 1rem; padding: 1.1rem; }

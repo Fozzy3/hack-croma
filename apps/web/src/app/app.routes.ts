@@ -8,12 +8,22 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {
     path: 'inicio',
-    title: 'KUPO',
+    title: 'Inicio',
     loadComponent: () => import('./features/inicio/inicio-page').then((m) => m.InicioPage),
   },
   {
+    path: 'contratos',
+    title: 'Contratos',
+    loadComponent: () => import('./features/contratos/contratos-page').then((m) => m.ContratosPage),
+  },
+  {
+    path: 'contrato/:id',
+    title: 'Contrato',
+    loadComponent: () => import('./features/contrato/contrato-page').then((m) => m.ContratoPage),
+  },
+  {
     path: 'cupo',
-    title: 'Cupo de la emergencia',
+    title: 'Presupuesto',
     loadComponent: () => import('./features/cupo/cupo-page').then((m) => m.CupoPage),
   },
   {
@@ -23,12 +33,12 @@ export const routes: Routes = [
   },
   {
     path: 'colusion',
-    title: 'Cotizaciones y colusión',
+    title: 'Cotizaciones',
     loadComponent: () => import('./features/colusion/colusion-page').then((m) => m.ColusionPage),
   },
   {
     path: 'facturas',
-    title: 'Facturas y pagos',
+    title: 'Facturas',
     loadComponent: () => import('./features/facturas/facturas-page').then((m) => m.FacturasPage),
   },
   {
@@ -43,7 +53,7 @@ export const routes: Routes = [
   },
   {
     path: 'geo',
-    title: 'Geovisor',
+    title: 'Mapa',
     loadComponent: () => import('./features/geo/geo-page').then((m) => m.GeoPage),
   },
   {
@@ -60,11 +70,6 @@ export const routes: Routes = [
     path: 'observacion',
     title: 'Observación SECOP',
     loadComponent: () => import('./features/observacion/observacion-page').then((m) => m.ObservacionPage),
-  },
-  {
-    path: 'llamada',
-    title: 'Llamada al beneficiario',
-    loadComponent: () => import('./features/llamada/llamada-page').then((m) => m.LlamadaPage),
   },
   {
     path: 'ataca',

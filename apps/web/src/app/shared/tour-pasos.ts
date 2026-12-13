@@ -1,6 +1,6 @@
 import { Api } from '../core/api';
 import { hoy } from '../core/formulario';
-import { Alerta, Factura, Gasto } from '../core/gasto';
+import { Alerta, Factura, Gasto, porLlamar } from '../core/gasto';
 import { pesos } from '../core/pesos';
 import { Asignacion, Cupo, Cuadre } from '../features/cupo/cupo.service';
 import { leerFactura } from '../features/facturas/factura-xml';
@@ -11,13 +11,15 @@ export interface Contexto {
   gasto: Gasto;
   cupo: Cupo;
   factura: number | null;
+  ir: (ruta: string) => void;
 }
 
 export interface Paso {
   id: string;
   titulo: string;
   texto: string;
-  ruta: string;
+  /** Con la factura que se sigue, la de su contrato. */
+  ruta: string | ((c: Contexto) => string);
   rol: string;
   /** Selector del elemento a resaltar. */
   foco?: (c: Contexto) => string;
@@ -30,11 +32,8 @@ export interface Paso {
   descarga?: { href: string; texto: string };
 }
 
-const FALTA_LLAMAR = 'Falta llamar a los beneficiarios';
 const XML_TANQUES = 'demo/factura-tanques.xml';
 
-const soloLlamar = (f: Factura) =>
-  f.estado === 'registrada' && f.pendientes.length === 1 && f.pendientes[0].motivo === FALTA_LLAMAR;
 const sinRecibido = (f: Factura) => f.estado === 'registrada' && f.recibida < f.cantidad && f.nivel !== 'rojo';
 const paraPagar = (f: Factura) => f.estado === 'registrada' && !f.pendientes.length;
 
@@ -44,7 +43,15 @@ async function facturas(c: Contexto): Promise<Factura[]> {
 }
 
 const seguida = async (c: Contexto) => (await facturas(c)).find((f) => f.id === c.factura);
-const enFactura = (c: Contexto) => (c.factura ? `[data-tour="factura-${c.factura}"]` : '[data-tour="facturas"]');
+/** El contrato de la factura que se sigue; sin ella, la lista. */
+const enSuContrato = (c: Contexto) => {
+  const f = c.gasto.facturas().find((x) => x.id === c.factura);
+  return f ? `/contrato/${f.asignacionId}` : '/contratos';
+};
+const enElPaso = (c: Contexto) => (c.factura ? '[data-tour="paso"]' : '[data-tour="contratos"]');
+
+const deTanques = (c: Contexto) => c.cupo.asignaciones()
+  .find((a) => a.estado === 'aceptada' && a.proveedor === 'Acueductos Ejemplo S.A.S.' && a.item.startsWith('Tanques'));
 
 /** Cuánto le toca a cada hogar, según las llamadas simuladas: la que suena no lo trae, para no sugerir la respuesta. */
 async function pista(c: Contexto, facturaId: number): Promise<string> {
@@ -94,7 +101,7 @@ export const PASOS: Paso[] = [
     titulo: 'Bienvenida',
     texto: 'Vas a recorrer el gasto de una emergencia, del presupuesto al pago. Los datos son ficticios, los comparten '
       + 'todos los visitantes y se reinician solos cada 6 horas: prueba sin miedo.',
-    ruta: '/cupo',
+    ruta: '/inicio',
     rol: 'coordinador',
   },
   {
@@ -205,16 +212,16 @@ export const PASOS: Paso[] = [
     titulo: 'Registrar una factura',
     texto: 'Descarga el XML de tanques y cárgalo en el formulario: llena los datos solos. La DIAN está simulada: '
       + 'un CUFE que termina en 0000 no existe y uno en ffff está anulado.',
-    ruta: '/facturas',
+    ruta: (c) => { const a = deTanques(c); return a ? `/contrato/${a.id}` : '/contratos'; },
     rol: 'ordenador',
-    foco: () => '[data-tour="registrar-factura"]',
+    foco: () => '[data-tour="paso"]',
+    preparar: (c) => c.cupo.cargar(),
     descarga: { href: XML_TANQUES, texto: 'Descargar factura-tanques.xml' },
     hacer: async (c) => {
       const ya = (await facturas(c)).find((f) => f.numero === 'EJ-101' && f.estado !== 'bloqueada');
       if (ya) return 'La factura EJ-101 ya está registrada. Sigue al recibido.';
       await c.cupo.cargar();
-      const contrato = c.cupo.asignaciones()
-        .find((a) => a.estado === 'aceptada' && a.proveedor === 'Acueductos Ejemplo S.A.S.' && a.item.startsWith('Tanques'));
+      const contrato = deTanques(c);
       const datos = leerFactura(await (await fetch(XML_TANQUES)).text());
       if (!contrato || !datos) throw new Error('no está el contrato de tanques');
       const f = await c.gasto.enviar<Factura>('/facturas', {
@@ -233,9 +240,9 @@ export const PASOS: Paso[] = [
     titulo: 'Recibido por el supervisor',
     texto: 'Quien contrató no puede confirmar que llegó: lo hace el supervisor del contrato (Ley 1474 de 2011). '
       + 'Como supervisor, toca «Registrar recibido».',
-    ruta: '/facturas',
+    ruta: enSuContrato,
     rol: 'supervisor',
-    foco: enFactura,
+    foco: enElPaso,
     preparar: async (c) => {
       c.factura = (await facturas(c)).find(sinRecibido)?.id ?? null;
     },
@@ -256,25 +263,23 @@ export const PASOS: Paso[] = [
   {
     id: 'llamar',
     titulo: 'Llamar a los beneficiarios',
-    texto: 'Antes de pagar se pregunta a quien debía recibir. Cuatro respuestas son simuladas; la quinta suena aquí: '
-      + 'toca «Contestar aquí» en el aviso de arriba y responde con la voz o con los botones.',
-    ruta: '/facturas',
+    texto: 'Antes de pagar se pregunta a quien debía recibir. Cuatro respuestas son simuladas; '
+      + 'la quinta la das tú, con la voz o con los botones.',
+    ruta: enSuContrato,
     rol: 'supervisor',
-    foco: enFactura,
+    foco: enElPaso,
     preparar: async (c) => {
       const fs = await facturas(c);
       const sonando = new Set(c.gasto.llamadas().filter((l) => l.respuesta === null).map((l) => l.facturaId));
-      c.factura = (fs.find((f) => f.estado === 'registrada' && sonando.has(f.id)) ?? fs.find(soloLlamar))?.id ?? null;
+      c.factura = (fs.find((f) => f.estado === 'registrada' && sonando.has(f.id)) ?? fs.find(porLlamar))?.id ?? null;
     },
     hacer: async (c) => {
-      const f = (await seguida(c)) ?? (await facturas(c)).find(soloLlamar);
-      if (f && c.gasto.llamadas().some((l) => l.facturaId === f.id && l.respuesta === null)) {
-        return `Ya está sonando: toca «Contestar aquí» en el aviso de arriba.${await pista(c, f.id)}`;
-      }
-      if (!f || !soloLlamar(f)) return 'No hay facturas listas para llamar: confirma antes un recibido (paso anterior).';
-      await c.gasto.enviar(`/facturas/${f.id}/llamadas`);
+      const f = (await seguida(c)) ?? (await facturas(c)).find(porLlamar);
+      const sonando = !!f && c.gasto.llamadas().some((l) => l.facturaId === f.id && l.respuesta === null);
+      if (!f || (!sonando && !porLlamar(f))) return 'No hay facturas listas para llamar: confirma antes un recibido (paso anterior).';
       c.factura = f.id;
-      return `Llamando por la factura ${f.numero}. Ya contestaron cuatro; falta una: toca «Contestar aquí» arriba.${await pista(c, f.id)}`;
+      c.ir(enSuContrato(c));
+      return `Toca «Llamar» en el celular.${await pista(c, f.id)}`;
     },
     listo: async (c) => {
       const f = await seguida(c);
@@ -286,9 +291,9 @@ export const PASOS: Paso[] = [
     titulo: 'Pagar',
     texto: 'Sin pendientes, el tesorero registra el pago. Si un beneficiario dijo que no recibió, '
       + 'el pago queda frenado por una alerta para el supervisor.',
-    ruta: '/facturas',
+    ruta: enSuContrato,
     rol: 'tesorero',
-    foco: enFactura,
+    foco: enElPaso,
     preparar: async (c) => {
       const fs = await facturas(c);
       const actual = fs.find((f) => f.id === c.factura);
@@ -318,7 +323,7 @@ export const PASOS: Paso[] = [
   },
   {
     id: 'geo',
-    titulo: 'Geovisor',
+    titulo: 'Mapa',
     texto: 'Los contratos por municipio: cada círculo crece con el valor. El borde punteado marca alertas abiertas.',
     ruta: '/geo',
     rol: 'coordinador',
@@ -341,7 +346,7 @@ export const PASOS: Paso[] = [
     id: 'cierre',
     titulo: 'Eso es todo',
     texto: 'Ya viste el gasto completo, del cupo al pago. Para trabajar con datos reales, sal de la demo y entra con Google.',
-    ruta: '/cupo',
+    ruta: '/inicio',
     rol: 'coordinador',
   },
 ];

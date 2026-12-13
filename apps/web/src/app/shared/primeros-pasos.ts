@@ -1,51 +1,52 @@
 import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { ayuda, cerrarAyuda } from '../core/guia';
 import { yo } from '../core/sesion';
 import { esperarElemento, mostrar } from './resaltar';
 
 interface Marca {
-  selector: string;
+  /** Sin selector, la tarjeta va al centro. */
+  selector?: string;
   titulo: string;
   texto: () => string;
 }
 
 const MARCAS: Marca[] = [
   {
-    selector: '[data-tour="menu"]',
-    titulo: 'Las pantallas',
-    texto: () => 'Van en el orden del gasto: comprar, entregar, pagar y rendir cuentas. «Inicio» dice qué hace cada una. '
-      + 'El punto azul marca las que le tocan a tu rol.',
+    titulo: 'KUPO',
+    texto: () => 'Sigue la plata de una emergencia, del presupuesto a la familia que recibe la ayuda. '
+      + 'Si algo no cuadra, se frena antes de pagar.',
+  },
+  {
+    selector: '[data-tour="etapas"]',
+    titulo: 'Cuatro etapas',
+    texto: () => 'Comprar, entregar, pagar y rendir cuentas. Cada tarjeta abre una pantalla.',
+  },
+  {
+    selector: '[data-tour="seguir"]',
+    titulo: 'Sigue un contrato',
+    texto: () => 'Elígelo y cada etapa dice cómo va. «Abrir» te deja en el paso que le falta: '
+      + 'factura, recibido, llamada y pago se hacen ahí mismo.',
   },
   {
     selector: '[data-tour="rol"]',
     titulo: 'Actúas como',
     texto: () => 'Son los cargos que pide la ley: quien contrata no confirma que llegó ni gira. '
-      + 'Cámbialo aquí para probar cada papel; la auditoría guarda quién hizo qué.',
-  },
-  {
-    selector: '[data-tour="perfil"]',
-    titulo: 'Lo que te toca',
-    texto: () => 'Esta franja dice qué hace tu rol y te lleva a sus pantallas. Cambia cuando cambias de rol.',
+      + 'Al cambiarlo, el punto azul del menú marca lo que le toca.',
   },
   {
     selector: '[data-tour="asistente"]',
     titulo: 'Asistente',
-    texto: () => 'Pregúntale por el gasto, por chat o con la voz: cuánto cupo queda, qué está frenado, por qué.',
+    texto: () => 'Pregúntale por chat o con la voz cuánto cupo queda, qué está frenado y por qué.',
   },
   {
-    selector: '[data-tour="aviso-llamada"]',
-    titulo: 'Aviso de llamada',
-    texto: () => 'Cuando el supervisor llama a los beneficiarios de una factura, sale un aviso arriba. '
-      + '«Contestar aquí» abre el celular del beneficiario.',
-  },
-  {
-    selector: '[data-tour="sesion"]',
-    titulo: 'Tu sesión',
-    texto: () => (yo()?.demo ? 'Estás en la demo: los datos son ficticios y se reinician solos. ' : '')
-      + '«Ayuda» vuelve a mostrar esta guía y «Salir» cierra la sesión.',
+    selector: '[data-tour="ayuda"]',
+    titulo: 'Ayuda',
+    texto: () => 'Explica la pantalla en la que estés y repite esta introducción.'
+      + (yo()?.demo ? ' Estás en la demo: los datos son ficticios y se reinician solos.' : ''),
   },
 ];
 
@@ -57,8 +58,7 @@ interface Caja {
 }
 
 /**
- * «Primeros pasos»: una marca a la vez sobre la interfaz, con el resto atenuado. El aviso de
- * llamada queda por encima del velo: si suena, se ve.
+ * La introducción: una marca a la vez sobre la interfaz, con el resto atenuado.
  */
 @Component({
   selector: 'app-primeros-pasos',
@@ -73,15 +73,12 @@ interface Caja {
       }
       <section #tarjeta class="guia" role="dialog" aria-modal="false" aria-labelledby="guia-titulo" aria-describedby="guia-texto"
                [style.top.px]="sitio().top" [style.left.px]="sitio().left">
-        <p class="guia__progreso">Primeros pasos · {{ i() + 1 }} de {{ marcas.length }}</p>
+        <p class="guia__progreso">Introducción · {{ i() + 1 }} de {{ marcas.length }}</p>
         <div class="guia__barra" role="progressbar" aria-label="Progreso" [attr.aria-valuenow]="i() + 1"
-             aria-valuemin="1" [attr.aria-valuemax]="marcas.length"><span [style.width.%]="(i() + 1) / marcas.length * 100"></span></div>
+             aria-valuemin="1" [attr.aria-valuemax]="marcas.length"><span [style.scale]="(i() + 1) / marcas.length + ' 1'"></span></div>
         <div aria-live="polite">
           <h2 #titulo id="guia-titulo" tabindex="-1">{{ marca().titulo }}</h2>
           <p id="guia-texto">{{ marca().texto() }}</p>
-          @if (falta()) {
-            <p class="guia__nota">Ahora no está sonando nada.</p>
-          }
         </div>
         <div class="row guia__botones">
           <button type="button" class="link" (click)="saltar()">Saltar</button>
@@ -96,6 +93,7 @@ interface Caja {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrimerosPasos {
+  private readonly router = inject(Router);
   private readonly tarjeta = viewChild<ElementRef<HTMLElement>>('tarjeta');
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
 
@@ -105,8 +103,6 @@ export class PrimerosPasos {
   readonly marca = computed(() => MARCAS[this.i()]);
   readonly hueco = signal<Caja | null>(null);
   readonly sitio = signal({ top: 0, left: 0 });
-  /** La marca no está en pantalla (el aviso de llamada solo sale cuando suena). */
-  readonly falta = signal(false);
 
   private elemento: HTMLElement | null = null;
   private vuelta = 0;
@@ -137,14 +133,15 @@ export class PrimerosPasos {
     }
     this.elemento = null;
     this.hueco.set(null);
-    this.falta.set(false);
-    const el = await esperarElemento(MARCAS[i].selector, () => vuelta === this.vuelta, 5);
+    // Las marcas están en la portada y en el menú, que sale en todas las pantallas.
+    if (i === 0 && this.router.url !== '/inicio') await this.router.navigateByUrl('/inicio');
+    const selector = MARCAS[i].selector;
+    const el = selector ? await esperarElemento(selector, () => vuelta === this.vuelta, 5) : null;
     if (vuelta !== this.vuelta) return;
     // Al abrir, el foco pasa a la tarjeta; después se queda en el botón que se tocó.
     if (!this.tarjeta()?.nativeElement.contains(document.activeElement)) {
       this.titulo()?.nativeElement.focus({ preventScroll: true });
     }
-    this.falta.set(!el);
     if (el) {
       this.elemento = el;
       mostrar(el);

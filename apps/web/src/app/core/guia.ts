@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { yo } from './sesion';
 
 /**
- * Las dos guías del app: «Primeros pasos» (la interfaz, una vez por navegador) y el tour del
+ * Las dos guías del app: la introducción (la interfaz, una vez por navegador) y el tour del
  * flujo (solo en la demo). Nunca salen a la vez, y la oferta del tour espera a que termine la otra.
  */
 export const ayuda = signal(false);
@@ -16,7 +16,7 @@ export const tourPedido = signal(0);
 const VISTO = 'hack-primeros-pasos';
 const OFRECIDO = 'hack-tour-ofrecido';
 
-/** Al primer ingreso, primeros pasos; si ya los vio y está en la demo, la oferta del tour. */
+/** Al primer ingreso, la introducción; si ya la vio y está en la demo, la oferta del tour. */
 export function alEntrar(): void {
   if (!localStorage.getItem(VISTO)) {
     ayuda.set(true);

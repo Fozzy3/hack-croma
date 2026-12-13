@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 import { Api, rol } from './core/api';
-import { abrirAyuda, abrirTour, alEntrar } from './core/guia';
-import { ETAPAS } from './core/modulos';
+import { abrirTour, alEntrar } from './core/guia';
+import { MENU, Modulo, moduloDe } from './core/modulos';
 import { PERFILES } from './core/perfiles';
 import { LOCAL, Yo, rutaDeSalida, yo } from './core/sesion';
 import { AsistentePanel } from './features/asistente/asistente-panel';
+import { Ayuda } from './shared/ayuda';
 import { Fumo } from './shared/fumo';
-import { HiloBarra } from './shared/hilo';
+import { Hermanas, rutaAbierta } from './shared/hilo';
 import { PrimerosPasos } from './shared/primeros-pasos';
-import { Timbre } from './shared/timbre';
 import { Tour } from './shared/tour';
 
 /** Portada pública: en local la sirve el sistema de diseño en :4321. */
@@ -19,21 +19,22 @@ const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
 /** Cascarón: navegación entre módulos y el outlet donde se cargan. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo, HiloBarra, AsistentePanel, Timbre, PrimerosPasos, Tour],
+  imports: [RouterOutlet, RouterLink, Fumo, Hermanas, AsistentePanel, Ayuda, PrimerosPasos, Tour],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   readonly cargos = Object.entries(PERFILES);
   readonly rol = rol;
-  readonly etapas = ETAPAS;
+  readonly menu = MENU;
+  private readonly ruta = rutaAbierta();
+  readonly abierto = computed(() => moduloDe(this.ruta()));
   readonly yo = yo;
 
   readonly perfil = computed(() => PERFILES[rol()]);
 
   /** La página del QR de una entrega la abre cualquier vecino desde el celular: no pide sesión ni muestra el menú. */
   readonly publica = location.pathname.startsWith('/confirmar/');
-  readonly abrirAyuda = abrirAyuda;
   readonly abrirTour = abrirTour;
 
   /**
@@ -59,8 +60,8 @@ export class App {
   }
 
   /** Las pantallas donde el rol elegido tiene algo que hacer llevan una marca en el menú. */
-  actua(ruta: string): boolean {
-    return this.perfil().rutas.some((r) => r.ruta === ruta);
+  actua(m: Modulo): boolean {
+    return m.pantallas.some((p) => this.perfil().rutas.includes(p.ruta));
   }
 
   /** Con `<base href="/">` un ancla normal recargaría la portada. */
@@ -75,6 +76,6 @@ export class App {
     const destino = LOCAL ? PORTADA : rutaDeSalida(yo());
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.documentElement.classList.add('saliendo');
-    setTimeout(() => location.assign(destino), quieto ? 0 : 420);
+    setTimeout(() => location.assign(destino), quieto ? 0 : 200);
   }
 }
