@@ -86,6 +86,9 @@ modules:
     enabled: ${MODULE_VEEDURIA:true}
   beneficiarios:
     enabled: ${MODULE_BENEFICIARIOS:true}
+  # «Ataca el sistema» (/demo/ataques): cinco fraudes en un simulacro que se revierte; no toca datos reales.
+  demo:
+    enabled: ${MODULE_DEMO:true}
 
 # ─── Cruce de beneficiarios entre actores ───────────────────────────────────
 # Misma ayuda al mismo hogar de dos actores a esta distancia en días o menos = ayuda_duplicada.

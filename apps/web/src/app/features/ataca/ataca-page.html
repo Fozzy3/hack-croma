@@ -1,0 +1,100 @@
+<section class="hero" aria-labelledby="t-ataca">
+  <div class="hero__texto">
+    <p class="hero__rotulo">Modo ataque</p>
+    <h1 id="t-ataca">Ataca el sistema</h1>
+    <p>Cinco fraudes inspirados en casos reales. Cada intento corre en vivo contra las mismas reglas de la plataforma,
+      en un simulacro aparte que se borra al terminar: no toca los datos ni la auditoría de la emergencia.</p>
+    <button type="button" class="hero__boton" [disabled]="ocupado() || !ataques().length" (click)="correrTodos()">
+      {{ enSerie() ? 'Atacando…' : 'Correr los ' + (ataques().length || 5) }}
+    </button>
+  </div>
+
+  @let m = marcador();
+  <div class="marcador" role="status" aria-live="polite">
+    <div><span class="marcador__cifra">{{ m.intentos }}</span><span class="marcador__rotulo">intentos</span></div>
+    <div><span class="marcador__cifra">{{ m.frenados }}</span><span class="marcador__rotulo">frenados</span></div>
+    <div><span class="marcador__cifra marcador__cifra--intento">{{ pesos(m.enJuego) }}</span><span class="marcador__rotulo">intentaron sacar</span></div>
+    <div class="marcador__clave"><span class="marcador__cifra">{{ pesos(m.girados) }}</span><span class="marcador__rotulo">girados</span></div>
+    @if (m.intentos) {
+      <p class="marcador__frase">{{ m.intentos }} {{ m.intentos === 1 ? 'intento' : 'intentos' }},
+        {{ m.girados === 0 ? '0 pesos girados' : pesos(m.girados) + ' girados' }}.</p>
+    }
+  </div>
+</section>
+
+@if (errorCarga(); as mensaje) {
+  <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
+}
+
+<ol class="ataques">
+  @for (a of ataques(); track a.numero) {
+    @let e = estado(a.numero);
+    @let r = e.resultado;
+    <li class="ataque card" [id]="'ataque-' + a.numero" [class.corriendo]="e.corriendo"
+        [class.frenado]="r?.frenado && !e.corriendo" [class.paso]="r && !r.frenado && !e.corriendo">
+      <header class="ataque__cabeza">
+        <span class="ataque__num" aria-hidden="true">{{ a.numero < 10 ? '0' + a.numero : a.numero }}</span>
+        <div class="grow">
+          <h2>{{ a.titulo }}</h2>
+          <p class="ataque__intento">{{ a.intento }}</p>
+        </div>
+      </header>
+      <p class="ataque__caso small">
+        <span class="badge">Caso real · evidencia {{ a.evidencia }}</span>
+        {{ a.caso }} <a [href]="a.fuente" target="_blank" rel="noopener noreferrer">Fuente</a>
+      </p>
+
+      <button type="button" class="ataque__boton" [disabled]="ocupado()" (click)="intentar(a.numero)">
+        {{ e.corriendo ? 'Intentando…' : r ? 'Intentar otra vez' : 'Intentar robar' }}
+      </button>
+
+      @if (e.error; as error) {
+        <p class="notice bad" role="alert">{{ error }}</p>
+      }
+
+      @if (r) {
+        <ol class="traza" aria-live="polite" [attr.aria-busy]="e.corriendo">
+          @for (p of r.pasos.slice(0, e.visibles); track $index) {
+            <li class="traza__paso traza__paso--{{ p.tipo }}">
+              <span class="traza__tipo">{{ tipos[p.tipo] }} · {{ p.rol }}</span>
+              <span class="traza__accion">{{ p.accion }}</span>
+              <span class="traza__resultado">{{ p.resultado }}</span>
+            </li>
+          }
+        </ol>
+
+        @if (!e.corriendo) {
+          @if (r.frenado) {
+            <div class="llave" role="status">
+              <p class="llave__titulo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+                <span>Frenado por la llave «{{ r.llave }}» · regla {{ r.regla }}</span>
+              </p>
+              <p class="llave__mensaje">{{ r.mensaje }}</p>
+              <dl class="llave__datos">
+                <div><dt>Intentaba sacar</dt><dd>{{ pesos(r.pesosEnJuego) }}</dd></div>
+                <div><dt>Pesos girados</dt><dd class="cero">{{ pesos(r.pesosGirados) }}</dd></div>
+                @if (r.bloque; as b) {
+                  <div class="ancho"><dt>Bloque {{ b.id }} de la cadena del simulacro</dt>
+                    <dd class="mono" [title]="b.contenido">{{ corto(b.hash) }}</dd></div>
+                }
+              </dl>
+              <p class="muted small">{{ r.bloquesSellados }} bloques sellados, cadena
+                {{ r.cadenaIntegra ? 'íntegra' : 'con un error' }}, en {{ r.milisegundos }} ms. El simulacro se borró al
+                terminar; las mismas reglas protegen la emergencia en <a routerLink="/cadena">Auditoría</a>.</p>
+            </div>
+          } @else {
+            <p class="notice bad" role="alert">Este intento no se frenó: {{ pesos(r.pesosGirados) }} girados. Revisa la traza.</p>
+          }
+        }
+      }
+    </li>
+  } @empty {
+    @if (!errorCarga()) {
+      <li class="empty">Cargando ataques…</li>
+    }
+  }
+</ol>

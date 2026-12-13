@@ -51,5 +51,10 @@ export const routes: Routes = [
     title: 'Llamada al beneficiario',
     loadComponent: () => import('./features/llamada/llamada-page').then((m) => m.LlamadaPage),
   },
+  {
+    path: 'ataca',
+    title: 'Ataca el sistema',
+    loadComponent: () => import('./features/ataca/ataca-page').then((m) => m.AtacaPage),
+  },
   { path: '**', redirectTo: 'cupo' },
 ];

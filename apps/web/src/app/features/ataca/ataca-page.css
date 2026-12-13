@@ -1,0 +1,85 @@
+/* Banda en tinta, como el perfil: el modo ataque se nota distinto al resto, con los mismos tokens. */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem;
+  padding: 1.5rem; margin-bottom: 1.25rem; color: #fff; background: var(--ink);
+  border-radius: var(--r-card);
+}
+.hero__rotulo, .marcador__rotulo, .traza__tipo, .llave__datos dt {
+  font: 500 .6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+}
+.hero__rotulo { margin: 0 0 .5rem; color: #e8a49c; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.hero p { color: #c9cdd1; max-width: 42rem; text-wrap: pretty; }
+.hero__boton { color: var(--ink); background: #fff; min-height: 3rem; padding-inline: 1.5rem; }
+.hero__boton:hover:not(:disabled) { background: #e9e9e4 !important; }
+
+.marcador {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; align-content: start;
+  background: #3a3d40; border: 1px solid #3a3d40;
+}
+.marcador > div { display: grid; gap: .15rem; padding: .85rem 1rem; background: var(--ink); }
+.marcador__cifra { font: 600 1.75rem/1.1 var(--mono); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.marcador__cifra--intento { font-size: 1.15rem; color: #e8a49c; }
+.marcador__rotulo { color: #9aa1a8; }
+.marcador__clave .marcador__cifra { color: #8fd1ad; }
+.marcador__frase {
+  grid-column: 1 / -1; margin: 0; padding: .75rem 1rem; background: var(--ink);
+  font-weight: 600; color: #fff !important;
+}
+
+.ataques {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start;
+}
+.ataque { display: grid; gap: .85rem; scroll-margin-top: 1rem; transition: border-color 200ms var(--curva); }
+.ataque + .ataque { margin-top: 0; }
+.ataque.corriendo { border-color: var(--espera); }
+.ataque.frenado { border-color: var(--error); box-shadow: inset 4px 0 0 var(--error); }
+.ataque.paso { border-color: var(--error); }
+.ataque__cabeza { display: flex; gap: .85rem; align-items: flex-start; }
+.ataque__num { font: 600 2rem/1 var(--mono); color: var(--error); letter-spacing: -.04em; }
+.ataque h2 { margin: .15rem 0 .35rem; font: 600 1.125rem/1.2 var(--sans); text-transform: none; letter-spacing: -.01em; }
+.ataque__intento { margin: 0; }
+.ataque__caso { margin: 0; color: var(--muted); }
+.ataque__caso .badge { margin-right: .35rem; }
+.ataque__boton { justify-self: start; }
+
+.traza { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.traza__paso {
+  display: grid; gap: .15rem; padding: .5rem .75rem; border-left: 2px solid var(--line);
+  background: var(--bg); overflow-wrap: anywhere;
+}
+.traza__paso--ataque { border-left-color: var(--espera); }
+.traza__paso--freno { border-left-color: var(--error); background: #f8ebe9; }
+.traza__tipo { color: var(--muted); }
+.traza__paso--freno .traza__tipo { color: var(--error); }
+.traza__accion { font-weight: 500; }
+.traza__resultado { font-size: var(--t-small); color: var(--muted); }
+
+.llave { padding: 1rem; border: 2px solid var(--error); background: #fff; }
+.llave p { margin: 0 0 .6rem; }
+.llave__titulo {
+  display: flex; gap: .5rem; align-items: center; color: var(--error);
+  font: 600 .8125rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+}
+.llave__titulo svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.llave__mensaje { font-weight: 500; overflow-wrap: anywhere; }
+.llave__datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; margin: 0 0 .6rem; }
+.llave__datos dt { color: var(--muted); }
+.llave__datos dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.llave__datos .ancho { grid-column: 1 / -1; }
+.llave__datos .cero { color: var(--ok); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .traza__paso { animation: entra 260ms var(--curva); }
+  .llave { animation: entra 320ms var(--curva); }
+  .ataque.corriendo .ataque__boton { animation: pulse 1s ease-in-out infinite; }
+}
+@keyframes entra { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; }
+  .hero__boton { width: 100%; }
+  .marcador__cifra { font-size: 1.35rem; }
+  .marcador__cifra--intento { font-size: .95rem; }
+}
