@@ -23,3 +23,6 @@ target/
 
 # Python
 __pycache__/
+
+# Documentación compilada (make docs-build)
+/site/

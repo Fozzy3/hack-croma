@@ -21,7 +21,7 @@ Todos los endpoints del back. En local, `http://localhost:8080`; el esquema exac
 
 ### Permisos
 
-Con datos reales, además, el cargo debe ser el del correo de la sesión y quien no tiene cargo solo lee ([cómo funciona](../apps/api/README.md#quién-puede-hacer-qué)).
+Con datos reales, además, el cargo debe ser el del correo de la sesión y quien no tiene cargo solo lee ([cómo funciona](https://github.com/Fozzy3/hack-croma/blob/main/apps/api/README.md#quién-puede-hacer-qué)).
 
 | Cargo | Puede |
 |---|---|
