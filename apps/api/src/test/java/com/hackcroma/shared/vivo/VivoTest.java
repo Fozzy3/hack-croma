@@ -48,15 +48,16 @@ class VivoTest extends BaseDePrueba {
     @Test
     void avisaDespuesDelCommitYJuntaLaRafaga() throws Exception {
         Oyente oyente = conectar("http://localhost:4200");
-        Thread.sleep(600);   // lo que selló el escenario de BaseDePrueba ya salió
-        oyente.recibidos.clear();
+        // Solo cuentan los avisos de la ráfaga: lo que selló el escenario de BaseDePrueba puede llegar tarde
+        // en una máquina lenta (pasó en el CI), así que se filtra por número de bloque y no por tiempo.
+        long antes = jdbc.queryForObject("SELECT coalesce(max(id), 0) FROM ledger_entries", Long.class);
 
         for (int i = 0; i < 20; i++) {
             cupo.crearRubro("Ráfaga " + i, 1, "", ROL);
         }
-        Thread.sleep(900);
+        Thread.sleep(1500);
 
-        List<String> cambios = oyente.cambios();
+        List<String> cambios = oyente.cambios().stream().filter(m -> bloque(m) > antes).toList();
         // 20 bloques del área cupo en menos de un intervalo: uno o dos avisos, nunca veinte.
         assertThat(cambios).isNotEmpty().hasSizeLessThanOrEqualTo(2)
                 .allSatisfy(m -> assertThat(m).contains("\"area\":\"cupo\"").doesNotContain("Ráfaga"));
@@ -117,5 +118,10 @@ class VivoTest extends BaseDePrueba {
         List<String> cambios() {
             return recibidos.stream().filter(m -> m.contains("\"cambio\"")).toList();
         }
+    }
+
+    private static long bloque(String mensaje) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"bloque\":(\\d+)").matcher(mensaje);
+        return m.find() ? Long.parseLong(m.group(1)) : -1;
     }
 }
