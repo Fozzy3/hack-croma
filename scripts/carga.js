@@ -63,6 +63,8 @@ export default function (d) {
   const r = enviar('/asignaciones', {
     actorId: d.actor, rubroId: d.rubro, proveedorId: d.proveedor, municipio: 'Pereira', item: d.item, unidad: d.unidad,
     cantidad: 1, precioUnitario: d.valor, acto: 'Prueba de carga',
+    // Fase 3 de la urgencia: sin 150 caracteres o más, la asignación iría al revisor y no probaría el tope.
+    justificacion: 'Prueba de carga del cupo: '.padEnd(160, 'x'),
   }, 'actor', 'asignar');
   check(r, {
     'aceptada, o bloqueada por el tope': (x) => x.status === 201 || (x.status === 409 && x.json('codigo') === 'tope_excedido'),

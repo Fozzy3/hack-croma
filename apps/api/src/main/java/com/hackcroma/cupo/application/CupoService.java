@@ -4,6 +4,7 @@ import com.hackcroma.colusion.application.ColusionService;
 import com.hackcroma.colusion.domain.Colusion;
 import com.hackcroma.cupo.domain.Asignacion;
 import com.hackcroma.cupo.domain.Cuadre;
+import com.hackcroma.cupo.domain.Fase;
 import com.hackcroma.cupo.domain.PreciosReferencia;
 import com.hackcroma.cupo.domain.PreciosReferencia.Referencia;
 import com.hackcroma.cupo.domain.ReglaIncumplida;
@@ -11,6 +12,7 @@ import com.hackcroma.cupo.domain.Rubro;
 import com.hackcroma.cupo.domain.SolicitudAsignacion;
 import com.hackcroma.shared.Movimientos;
 import com.hackcroma.shared.Parecido;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,13 +38,15 @@ public class CupoService {
     private final Movimientos movimientos;
     private final ObjectProvider<PreciosReferencia> precios;
     private final ColusionService colusiones;
+    private final FasesUrgencia fases;
 
     public CupoService(JdbcTemplate jdbc, Movimientos movimientos, ObjectProvider<PreciosReferencia> precios,
-                       ColusionService colusiones) {
+                       ColusionService colusiones, FasesUrgencia fases) {
         this.jdbc = jdbc;
         this.movimientos = movimientos;
         this.precios = precios;
         this.colusiones = colusiones;
+        this.fases = fases;
     }
 
     @Transactional
@@ -171,6 +175,16 @@ public class CupoService {
     /** No lanza excepción si se bloquea: el intento se guarda y se sella como evidencia. */
     @Transactional
     public Asignacion asignar(SolicitudAsignacion s, String rol) {
+        return asignar(s, rol, null);
+    }
+
+    /**
+     * `fecha` null es hoy. Otra fecha solo la acepta el simulador de fases, que deshace la transacción:
+     * una petición normal no puede fechar hacia atrás una operación real.
+     */
+    @Transactional
+    public Asignacion asignar(SolicitudAsignacion s, String rol, LocalDate fecha) {
+        Fase fase = fases.fase(FasesUrgencia.fechaDeEvaluacion(fecha));
         if ("revisor".equals(rol)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "quien revisa las alertas no pide el gasto");
         }
@@ -208,6 +222,13 @@ public class CupoService {
         Fallo fallo = "aprobado".equals(proveedor.get("estado"))
                 ? evaluar(s.proveedorId(), s.actorId(), rubro, valor)
                 : new Fallo("P1", 0);
+        // La urgencia que se vence (FasesUrgencia): su regla va primero, sin base legal no hay contratación directa.
+        Fase.Evaluacion urgencia = fase.evaluar(valor, s.justificacion());
+        if (urgencia.regla() != null) {
+            fallo = new Fallo(urgencia.regla(), urgencia.faltante());
+        } else if (urgencia.revision() != null) {
+            senales.put("urgencia_sin_justificacion_reforzada", urgencia.revision());
+        }
 
         String ciiu = (String) proveedor.get("ciiu");
         if (!rubro.ciiu().isEmpty() && !List.of(rubro.ciiu().split(",")).contains(ciiu.substring(0, 2))) {
@@ -230,6 +251,7 @@ public class CupoService {
                 municipio, item, unidad, s.cantidad(), s.precioUnitario(), valor,
                 texto(s.acto(), "el acto que justifica el contrato"), referencia == null ? null : referencia.mediana(), texto(rol, "el rol"), estado,
                 fallo == null ? null : fallo.regla(), fallo == null ? 0 : fallo.faltante());
+        fases.registrar(id, fase, s.justificacion());
         movimientos.sellar(rol, "asignación #%d %s | actor #%d | rubro #%d | proveedor #%d | valor %d%s".formatted(id,
                 estado.equals("revision") ? "en revisión" : estado, s.actorId(), s.rubroId(), s.proveedorId(), valor,
                 fallo == null ? "" : " | regla %s | faltan %d".formatted(fallo.regla(), fallo.faltante())));
@@ -305,6 +327,7 @@ public class CupoService {
             case "P1" -> "El proveedor no está aprobado";
             case "P2" -> "El proveedor supera su monto máximo";
             case "C2" -> "El actor no tiene saldo suficiente en lo que comprometió";
+            case "U1", "U2", "U3" -> Fase.mensaje(regla);
             default -> "El rubro no tiene cupo suficiente";
         };
     }

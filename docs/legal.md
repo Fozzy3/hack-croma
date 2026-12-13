@@ -27,7 +27,7 @@ La Sentencia C-394 es del 26 de noviembre. La leímos en las notas de la compila
 |---|---|---|
 | L1 | El municipio debe estar en el Reporte Situacional 054 de la UNGRD. Si no, pide el soporte técnico de la UNGRD. | C-394 y C-366 |
 | L2 | Un contrato por urgencia manifiesta necesita un acto administrativo que justifique por qué es necesario para esta crisis. | C-394, sobre el art. 2 |
-| L3 | La contratación directa del Decreto 1420 vale hasta 12 meses después de la declaratoria de desastre: agosto de 2027. | C-394, sobre el art. 2 |
+| L3 | La contratación directa del Decreto 1420 vale hasta 12 meses después de la declaratoria de desastre: agosto de 2027. El sistema la parte en fases que endurecen las reglas (U1 a U4 en [requerimientos.md](requerimientos.md)); las fases son **(lectura nuestra)**, no están en la norma. | C-394, sobre el art. 2 |
 | L4 | Una adición mayor al 50 % exige acto motivado con soporte técnico y financiero. En interventoría no se permite. | C-394, sobre el art. 3; Ley 80, art. 40 |
 | L5 | Al firmar por urgencia manifiesta, el sistema arma el expediente para el control fiscal, que tiene dos meses para pronunciarse sobre los hechos que la motivaron. No aprueba precios ni pagos. | Ley 80, art. 43 |
 | L6 | No se habilita el pago sin recibido o prueba de que la obligación es exigible. | Decreto 1068 de 2015, art. 2.8.1.7.6, para entidades nacionales; considerandos y art. 9, num. 6 del Decreto 1379, para el Fondo Milagro. Lo aplicamos a todos **(propuesto)**. Los anticipos son la excepción y quedan por fuera del mínimo. |

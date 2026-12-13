@@ -48,10 +48,13 @@ proveedor 999000005 'Obras Nuevas Ejemplo S.A.S.' 2026-09-20 4210 'Calle Ejemplo
 proveedor 999000006 'Suministros Veloces Ejemplo S.A.S.' 2018-04-02 4645 'Calle Ejemplo 6' 10
 proveedores=($(curl -fsS "$API/proveedores" | jq 'sort_by(.id)[].id'))
 
+# Desde el día 91 de la emergencia (fase 3) la asignación directa pide justificación reforzada (150 caracteres o
+# más); sin ella va al revisor. Ver /cupo/fase.
+JUSTIFICACION='Persisten familias damnificadas sin el servicio en el municipio y la modalidad ordinaria tardaría más de un mes; el estudio previo de necesidad y el censo de la UNGRD sustentan la compra.'
 asignar() { # actor rubro proveedor municipio ítem cantidad precio acto
   enviar /asignaciones "$(jq -n --argjson a "$1" --argjson r "$2" --argjson p "$3" --arg m "$4" --arg i "$5" \
-    --argjson c "$6" --argjson u "$7" --arg o "$8" \
-    '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:$m,item:$i,unidad:"unidad",cantidad:$c,precioUnitario:$u,acto:$o}')"
+    --argjson c "$6" --argjson u "$7" --arg o "$8" --arg j "$JUSTIFICACION" \
+    '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:$m,item:$i,unidad:"unidad",cantidad:$c,precioUnitario:$u,acto:$o,justificacion:$j}')"
 }
 # El cooperante no contrata nada: así la demo puede retirar sus $300 M y mostrar un rubro excedido.
 ROL=actor
@@ -74,8 +77,8 @@ contrato() { jq --arg i "$1" '.[] | select(.item == $i and .estado == "aceptada"
 
 # A Agua le quedan $20 M: este pide $60 M y lo bloquea C1. El intento queda en la auditoría.
 bloqueo=$(curl -sS -X POST "$API/asignaciones" -H 'Content-Type: application/json' -H 'X-Rol: actor' \
-  ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} -d "$(jq -n --argjson a "${ids[0]}" --argjson r "${rubros[0]}" --argjson p "${proveedores[0]}" \
-  '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:"Santa Rosa de Cabal, Risaralda",item:"Bolsas de agua potable",unidad:"unidad",cantidad:30000,precioUnitario:2000,acto:"Resolución 233 de 2026"}')")
+  ${API_TOKEN:+-H "X-Api-Token: $API_TOKEN"} -d "$(jq -n --argjson a "${ids[0]}" --argjson r "${rubros[0]}" --argjson p "${proveedores[0]}" --arg j "$JUSTIFICACION" \
+  '{actorId:$a,rubroId:$r,proveedorId:$p,municipio:"Santa Rosa de Cabal, Risaralda",item:"Bolsas de agua potable",unidad:"unidad",cantidad:30000,precioUnitario:2000,acto:"Resolución 233 de 2026",justificacion:$j}')")
 [ "$(jq -r .regla <<< "$bloqueo")" = C1 ] || { echo "el contrato de Agua debía bloquearse por C1: $bloqueo" >&2; exit 1; }
 
 factura() { # contrato nit número cufe cantidad precio

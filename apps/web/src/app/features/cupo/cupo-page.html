@@ -16,6 +16,40 @@
       <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
   }
 
+  @if (fase(); as hoy) {
+    @let f = faseVista() ?? hoy;
+    <section class="card fase-urgencia" [class.vencida]="!f.vigente" aria-labelledby="t-fase" data-tour="fase">
+      <div class="card-head">
+        <h2 id="t-fase">
+          @if (diaVista() !== null) {Vista previa: }
+          Día {{ f.dia }} de la emergencia · {{ f.nombre }}
+        </h2>
+        @if (diaVista() !== null) {
+          <button type="button" class="link" (click)="verHoy()">Volver a hoy (día {{ hoy.dia }})</button>
+        }
+      </div>
+      <p class="muted small">Declaratoria del {{ f.declaratoria }}.
+        @if (f.hasta) {Esta fase va hasta el {{ f.hasta }}.}
+        Contratación directa por desastre: Ley 1523 de 2012, art. 66; las fases y sus topes son una política propuesta.</p>
+      <ul>
+        @for (r of f.requisitos; track $index) {
+          <li>{{ r }}</li>
+        }
+      </ul>
+      <div class="fase-dias">
+        <label>Día de la emergencia (demo)
+          <input type="range" min="1" max="400" [value]="diaVista() ?? hoy.dia"
+                 (change)="verDia(+$any($event.target).value)" aria-describedby="t-fase-ayuda">
+        </label>
+        @for (d of diasEjemplo; track d.dia) {
+          <button type="button" class="ghost" [class.activo]="f.dia === d.dia" (click)="verDia(d.dia)">{{ d.etiqueta }}</button>
+        }
+      </div>
+      <p id="t-fase-ayuda" class="muted small">Mover el día solo cambia esta vista previa. Las asignaciones reales siempre
+        se evalúan con la fecha de hoy.</p>
+    </section>
+  }
+
   <dl class="card strip">
     <div>
       <dt>Presupuesto comprometido</dt>
@@ -138,7 +172,7 @@
           <p class="empty">Para asignar hacen falta un rubro, un actor con presupuesto comprometido y un
             <a routerLink="/proveedores">proveedor inscrito</a>.</p>
         } @else {
-          <form class="campos" (input)="escribir($event)" (submit)="asignar($event)">
+          <form #formulario class="campos" (input)="escribir($event)" (submit)="asignar($event)">
             <div class="par igual">
               <label>Rubro
                 <select name="rubroId" required>
@@ -194,6 +228,22 @@
             <label>Acto que justifica el contrato
               <input name="acto" required maxlength="200" autocomplete="off" placeholder="Resolución 123 de 2026">
             </label>
+            <label>Justificación de la urgencia
+              @if (fase(); as f) {
+                <span class="muted small">
+                  @if (f.reforzadaMinimo) {
+                    · reforzada: {{ largoJustificacion() }} de {{ f.reforzadaMinimo }} caracteres; si no, pasa por el revisor
+                  } @else if (f.exigeJustificacion) {
+                    · obligatoria en esta fase
+                  } @else {
+                    · opcional en la fase 1
+                  }
+                </span>
+              }
+              <textarea name="justificacion" rows="3" maxlength="500"
+                        [required]="fase()?.exigeJustificacion ?? false"
+                        placeholder="Por qué este contrato no da espera a la modalidad ordinaria"></textarea>
+            </label>
             <details class="cotizaciones">
               <summary>Cotizaciones que compitieron (opcional)</summary>
               <p class="ayuda">Se comparan al asignar. En rojo el contrato queda retenido en revisión hasta que decida
@@ -225,7 +275,16 @@
               }
               @if (bloqueo(); as b) {
                 <div class="notice bad">
-                  @if (b.regla === 'P1') {
+                  @if (b.regla === 'U1') {
+                    <p><strong>Contrato bloqueado (U1).</strong> La declaratoria ya no cubre la contratación directa
+                      (Ley 1523 de 2012, art. 66). El intento quedó en la auditoría.</p>
+                  } @else if (b.regla === 'U2') {
+                    <p><strong>Contrato bloqueado (U2).</strong> Supera en {{ pesos(b.faltante) }} el tope de una asignación
+                      directa en esta fase de la urgencia. El intento quedó en la auditoría.</p>
+                  } @else if (b.regla === 'U3') {
+                    <p><strong>Contrato bloqueado (U3).</strong> Desde la fase 2 la asignación directa necesita justificación.
+                      El intento quedó en la auditoría.</p>
+                  } @else if (b.regla === 'P1') {
                     <p><strong>Contrato bloqueado.</strong> El proveedor no está aprobado. El intento quedó en la auditoría.</p>
                   } @else if (b.regla === 'P2') {
                     <p><strong>Contrato bloqueado.</strong> Supera en {{ pesos(b.faltante) }} el monto máximo del proveedor.
@@ -241,6 +300,7 @@
                   }
                   @if (b.regla === 'P1' || b.regla === 'P2') {
                     <a routerLink="/proveedores">Ver proveedores</a>
+                  } @else if (b.regla.startsWith('U')) {
                   } @else {
                     <button type="button" class="ghost" (click)="abrir({ tipo: 'compromiso', actorId: b.actorId })">
                       Registrar compromiso</button>
@@ -248,6 +308,32 @@
                 </div>
               }
             </div>
+            @if (fase()) {
+              <div class="simular-fase">
+                <button type="button" class="ghost" [disabled]="enviando()" (click)="simular(formulario)">
+                  Probar el día {{ diaVista() ?? fase()?.dia }} sin guardar</button>
+                @if (errorSimular(); as mensaje) {
+                  <p class="notice bad">{{ mensaje }}</p>
+                }
+                @if (simulacion(); as sim) {
+                  <div class="notice" [class.ok]="sim.estado === 'aceptada'" [class.bad]="sim.estado === 'bloqueada'" role="status">
+                    <p><strong>Día {{ sim.fase.dia }} ({{ sim.fase.nombre }}):</strong>
+                      @switch (sim.estado) {
+                        @case ('aceptada') { pasaría y usaría cupo. }
+                        @case ('revision') { quedaría en revisión: necesita la firma del revisor. }
+                        @default { se bloquearía por {{ sim.regla }}{{ sim.faltante ? ', faltan ' + pesos(sim.faltante) : '' }}. }
+                      }</p>
+                    @if (sim.mensaje) {
+                      <p class="small">{{ sim.mensaje }}.</p>
+                    }
+                    @for (a of sim.alertas; track $index) {
+                      <p class="small">{{ a.evidencia }}</p>
+                    }
+                    <p class="muted small">Simulación: no se guardó nada.</p>
+                  </div>
+                }
+              </div>
+            }
             <button [disabled]="enviando()">Asignar</button>
           </form>
         }

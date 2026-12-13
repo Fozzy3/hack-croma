@@ -81,6 +81,15 @@ app:
     peso-capital: 0.10
     peso-acceso: 0.25          # Chocó, Amazonas, Vaupés, Guainía, Vichada, Guaviare, San Andrés
     tope: 1.60
+  # La urgencia que se vence (Ley 1523 de 2012, art. 66). Días desde la declaratoria
+  # (emergencia.fecha_declaratoria) en que terminan la fase 1, la 2 y la vigencia de la
+  # contratación directa; porcentaje de la base que puede ir en una sola asignación directa
+  # en cada fase; y caracteres de la justificación reforzada que pide la fase 3. Propuestos.
+  fases:
+    dias: ${FASES_DIAS:15,90,365}
+    porcentajes: ${FASES_PORCENTAJES:100,50,20}
+    base-asignacion-directa: ${FASES_BASE:1500000000}
+    justificacion-reforzada: ${FASES_JUSTIFICACION_REFORZADA:150}
 
 # ─── Módulos ────────────────────────────────────────────────────────────────
 # Cada uno se apaga entero (beans y endpoints) sin tocar código. Las migraciones

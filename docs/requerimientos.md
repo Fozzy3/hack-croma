@@ -62,6 +62,26 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 | Un actor retira $300 M | $900 M | $270 M | $330 M | **Rubro bloqueado:** excedente de $60 M |
 | Pasan 7 puntos de la reserva a agua | $900 M | $333 M | $330 M | Desbloqueado: disponible $3 M |
 
+### Fases de la urgencia: la urgencia que se vence
+
+La contratación directa por desastre vale hasta 12 meses después de la declaratoria (Ley 1523 de 2012, art. 66; Decreto 1420 de 2026 y C-394, regla L3), pero el día 3 no es el mes 8. Se cuenta desde `emergencia.fecha_declaratoria` (10 de agosto de 2026) y las reglas de una asignación directa se endurecen por fase. Fases y umbrales **(propuestos)**, configurables en `app.fases`:
+
+| Fase | Días | Tope de una sola asignación directa | Justificación |
+|---|---|---|---|
+| 1 | 1 a 15 | 100 % de la base ($1.500 M) | Opcional |
+| 2 | 16 a 90 | 50 % ($750 M) | Obligatoria |
+| 3 | 91 a 365 | 20 % ($300 M) | Reforzada: 150 caracteres o más; si no, al revisor |
+| — | Después del 365 | No hay contratación directa | — |
+
+| # | Regla |
+|---|---|
+| U1 | Fuera de los 365 días (o antes de la declaratoria) la asignación directa se bloquea. |
+| U2 | Una asignación directa no pasa del tope de su fase; `faltante` dice por cuánto. |
+| U3 | Desde la fase 2 la asignación sin justificación se bloquea. |
+| U4 | En la fase 3, sin justificación reforzada, la asignación queda en revisión: necesita la firma del revisor (alerta `urgencia_sin_justificacion_reforzada`). |
+
+Las reglas U van antes que las del cupo y el proveedor: sin base legal no hay contratación directa. Cada asignación guarda su fase, su día y su justificación. **Hecho** en `/cupo`: banner con el día y la fase, y una vista previa por día que evalúa la misma asignación sin guardar nada (`GET /cupo/fase?fecha=`, `POST /cupo/simular-fase?dia=` o `?fecha=`). `POST /asignaciones` siempre usa la fecha de hoy: no se puede fechar hacia atrás una operación real.
+
 ## 4. Requerimientos del mínimo
 
 ### R1. Actores y compromisos
@@ -83,7 +103,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Pide actor, rubro, proveedor, municipio, ítem, cantidad y precio unitario.
 - Solo acepta proveedores aprobados, dentro de su monto máximo y de las reglas C1 y C2.
 - Compara el precio **antes de asignar**. Si hay sobreprecio, queda en revisión y no descuenta cupo hasta que se apruebe. **(propuesto)**
-- Si se bloquea, dice qué regla falló y cuánto falta: P1 (proveedor no aprobado), P2 (supera su máximo), C1 o C2.
+- Si se bloquea, dice qué regla falló y cuánto falta: P1 (proveedor no aprobado), P2 (supera su máximo), C1, C2 o U1 a U3 (fase de la urgencia).
 - **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Si se escribe distinto, usa el ítem más parecido (la mitad de las palabras en común y los mismos números) y la alerta dice con cuál se comparó. Sin precio de referencia, o si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
 - **Hecho**. La banda se ajusta por la geografía del municipio: banda ajustada = mediana × factor, con el factor entre 1,00 y 1,60 según la distancia en línea recta al centro logístico más cercano (Bogotá, Medellín, Cali, Barranquilla, Cartagena, Bucaramanga), la distancia a la capital del departamento y si el departamento es de acceso difícil (Chocó, Amazonas, Vaupés, Guainía, Vichada, Guaviare, San Andrés). Cali queda en 1,00 y Bojayá en 1,34. La alerta muestra el desglose: precio base, factor y por qué, banda ajustada y desviación. La misma banda se usa al facturar. Fórmula en `cupo/domain/Geografia`, parámetros en `app.factor-geografico` y `GET /precios/ajustado?item=&unidad=&municipio=&precio=`. Parámetros propuestos, sin calibrar contra fletes reales.
 

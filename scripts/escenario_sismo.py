@@ -23,6 +23,10 @@ from datetime import date
 
 QUIEN = "escenario-sismo@hack.lumak.co"
 ENTIDADES = 5
+# Desde el día 91 de la emergencia (fase 3) la asignación directa pide justificación reforzada; ver /cupo/fase.
+# Los contratos de más del tope de la fase (U2) quedan bloqueados: es lo que muestra el control por fases.
+JUSTIFICACION = ("Contrato de atención del sismo registrado en SECOP II bajo urgencia manifiesta; la entidad lo "
+                 "justificó en su acto administrativo y se carga para el control previo del Fondo con datos abiertos.")
 
 RUBROS = [
     ("Obras y reconstrucción", {"72", "30", "22", "95", "40", "31"}),
@@ -165,7 +169,8 @@ def main():
                 cuerpo = {"actorId": ids_actor[x["nombre"]], "rubroId": ids_rubro[rubro_de(c["unspsc"])],
                           "proveedorId": ids_prov.get(c["doc_proveedor"]), "municipio": municipio,
                           "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
-                          "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto}
+                          "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto,
+                          "justificacion": JUSTIFICACION}
                 codigo, r = api.post("/asignaciones", cuerpo, "actor")
                 print(f"  {acto}: {codigo} {r.get('codigo') if isinstance(r, dict) else ''} {r.get('error', '') if isinstance(r, dict) else ''} {r.get('estado', '') if isinstance(r, dict) else ''}")
         return
@@ -208,7 +213,8 @@ def main():
             anota("asignación", *api.post("/asignaciones", {
                 "actorId": x["id"], "rubroId": ids_rubro[rubro_de(c["unspsc"])], "proveedorId": prov,
                 "municipio": municipio, "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
-                "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": f"{c['sistema']} {c['id_contrato']}"}, "actor"))
+                "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": f"{c['sistema']} {c['id_contrato']}",
+                "justificacion": JUSTIFICACION}, "actor"))
 
     print("Resultado:")
     for clave, n in sorted(resumen.items()):

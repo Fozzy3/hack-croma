@@ -52,6 +52,8 @@ public abstract class BaseDePrueba {
                 TRUNCATE llamada, alerta, recibido, factura, asignacion, proveedor, compromiso, actor, rubro, ledger_entries
                 RESTART IDENTITY CASCADE""");
         jdbc.update("UPDATE emergencia SET fecha_corte = '2999-12-31', maximo_tardio = ?", 100 * M);
+        // Día 3 de la emergencia: las pruebas que no son de fases corren en la fase 1, sin endurecer nada.
+        jdbc.update("UPDATE emergencia SET fecha_declaratoria = ?", com.hackcroma.shared.Movimientos.hoy().minusDays(2));
         when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(new PreciosReferencia.Referencia("Agua", M)));
         when(registro.consultar(anyString())).thenReturn(Optional.of(verificacion(4, 0)));
         estado = cupo.crearActor("Entidad de prueba", "publico", ROL);

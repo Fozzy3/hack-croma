@@ -35,6 +35,7 @@ const TIPOS: Record<string, string | undefined> = {
   entrega_incompleta: 'Una familia reporta menos de lo facturado',
   atributo_distinto: 'Una familia describe algo distinto a lo facturado',
   telefono_compartido: 'El mismo teléfono para varias familias',
+  urgencia_sin_justificacion_reforzada: 'Fase 3 de la urgencia sin justificación reforzada',
 };
 
 @Component({

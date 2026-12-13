@@ -15,7 +15,7 @@ import { Comparacion, Cotizacion } from '../colusion/colusion';
 import { ColusionResultado } from '../colusion/colusion-resultado';
 import { CotizacionesEditor } from '../colusion/cotizaciones-editor';
 import { PrecioGeografico } from './precio-geografico';
-import { PrecioReferencia, Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
+import { PrecioReferencia, Asignacion, Compromiso, Cupo, Fase, Rubro, Simulacion } from './cupo.service';
 
 type Dialogo =
   | { tipo: 'actor' }
@@ -33,6 +33,20 @@ interface Bloqueo {
 }
 
 const UNIDADES = ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global'];
+
+/** Días de ejemplo para la vista previa: el mismo contrato el día 3 y el mes 8 de la emergencia. */
+const DIAS_EJEMPLO = [
+  { dia: 3, etiqueta: 'Día 3' },
+  { dia: 40, etiqueta: 'Día 40' },
+  { dia: 244, etiqueta: 'Mes 8' },
+  { dia: 370, etiqueta: 'Día 370' },
+];
+
+/** AAAA-MM-DD más `dias`, sin zona horaria. */
+function sumarDias(fecha: string, dias: number): string {
+  const [a, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+}
 
 @Component({
   selector: 'app-cupo-page',
@@ -82,6 +96,15 @@ export class CupoPage implements OnInit {
   readonly bloqueo = signal<Bloqueo | null>(null);
   readonly errorAsignar = signal('');
   readonly errorVerificar = signal('');
+
+  /** Fase de la urgencia hoy. La vista previa por día es solo para la demo: no cambia ninguna operación. */
+  readonly fase = this.cupo.fase;
+  readonly diasEjemplo = DIAS_EJEMPLO;
+  readonly diaVista = signal<number | null>(null);
+  readonly faseVista = signal<Fase | null>(null);
+  readonly simulacion = signal<Simulacion | null>(null);
+  readonly errorSimular = signal('');
+  readonly largoJustificacion = computed(() => (this.borrador()['justificacion'] ?? '').trim().length);
 
   readonly dialogo = signal<Dialogo | null>(null);
   readonly errorDialogo = signal('');
@@ -179,6 +202,9 @@ export class CupoPage implements OnInit {
       case 'P2': return `Supera en ${pesos(a.faltante)} el máximo del proveedor`;
       case 'C1': return `Le faltaban ${pesos(a.faltante)} al rubro`;
       case 'C2': return `Le faltaban ${pesos(a.faltante)} al actor`;
+      case 'U1': return 'La declaratoria ya no cubría la contratación directa';
+      case 'U2': return `Superaba en ${pesos(a.faltante)} el tope de la fase de la urgencia`;
+      case 'U3': return 'Le faltaba la justificación que pide la fase de la urgencia';
       default: return null;
     }
   }
@@ -252,6 +278,54 @@ export class CupoPage implements OnInit {
       } else {
         this.errorAsignar.set(`No se asignó: ${apiError(err)}.`);
       }
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+
+  /** Vista previa: la fase de otro día de la emergencia. */
+  async verDia(dia: number): Promise<void> {
+    const hoy = this.fase();
+    if (!hoy || !Number.isInteger(dia)) {
+      return;
+    }
+    this.diaVista.set(dia);
+    this.simulacion.set(null);
+    this.errorSimular.set('');
+    try {
+      this.faseVista.set(await this.cupo.faseDe(sumarDias(hoy.declaratoria, dia - 1)));
+    } catch (err) {
+      this.errorSimular.set(`No se leyó la fase de ese día: ${apiError(err)}.`);
+    }
+  }
+
+  verHoy(): void {
+    this.diaVista.set(null);
+    this.faseVista.set(null);
+    this.simulacion.set(null);
+    this.errorSimular.set('');
+  }
+
+  /** La asignación escrita, evaluada como si se pidiera el día elegido. El back no guarda nada. */
+  async simular(formulario: HTMLFormElement): Promise<void> {
+    const dia = this.diaVista() ?? this.fase()?.dia;
+    const datos = Object.fromEntries(new FormData(formulario)) as Campos;
+    const cantidad = aPesos(datos['cantidad']);
+    const precioUnitario = aPesos(datos['precioUnitario']);
+    this.simulacion.set(null);
+    this.errorSimular.set('');
+    if (!dia || !cantidad || !precioUnitario || !datos['rubroId'] || !datos['actorId'] || !datos['proveedorId']) {
+      this.errorSimular.set('Llena la nueva asignación (rubro, actor, proveedor, cantidad y precio) para probarla ese día.');
+      return;
+    }
+    this.enviando.set(true);
+    try {
+      this.simulacion.set(await this.cupo.simular({
+        ...datos, actorId: Number(datos['actorId']), rubroId: Number(datos['rubroId']),
+        proveedorId: Number(datos['proveedorId']), cantidad, precioUnitario,
+      }, dia));
+    } catch (err) {
+      this.errorSimular.set(`No se pudo simular: ${apiError(err)}.`);
     } finally {
       this.enviando.set(false);
     }

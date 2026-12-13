@@ -441,3 +441,13 @@ details.cotizaciones { border: 1px solid var(--line); border-radius: var(--r-con
 details.cotizaciones summary { cursor: pointer; font-size: var(--t-small); font-weight: 500; }
 details.cotizaciones[open] { display: grid; gap: .65rem; }
 details.cotizaciones[open] summary { margin-bottom: .25rem; }
+
+/* Fase de la urgencia en /cupo (Ley 1523 de 2012, art. 66) */
+.fase-urgencia { border-left: 4px solid var(--dato); }
+.fase-urgencia.vencida { border-left-color: var(--error); }
+.fase-urgencia ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
+.fase-dias { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.fase-dias label { flex: 1 1 14rem; }
+.fase-dias input[type="range"] { width: 100%; }
+.fase-dias .activo { background: var(--hover); font-weight: 600; }
+.simular-fase { display: grid; gap: .5rem; margin: .5rem 0; }
