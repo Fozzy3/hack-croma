@@ -29,13 +29,13 @@ public class ProveedoresWarehouse implements HistorialSecop {
         if (nit.startsWith("999") || !db.configurada()) {
             return Optional.empty();
         }
+        // Las vecinas por dirección vienen ya contadas en mart.mv_direccion_proveedor (datos/sql/22_direccion.sql), con índice
+        // por documento: antes se recorría core.dim_proveedor con una regexp en cada consulta (unos 20 s por empresa).
         // Más de 20 empresas en una dirección es un edificio de oficinas: no dice nada (igual que mart.v_direccion_repetida).
         return db.one("""
                 SELECT COALESCE(p.n_contratos, 0) AS contratos, p.fecha_matricula, COALESCE(p.n_multas, 0) AS multas,
-                       (SELECT count(*) FROM core.dim_proveedor o
-                        WHERE o.documento <> p.documento AND length(regexp_replace(p.direccion, '[^A-Za-z0-9]', '', 'g')) >= 8
-                          AND upper(regexp_replace(o.direccion, '[^A-Za-z0-9]', '', 'g'))
-                            = upper(regexp_replace(p.direccion, '[^A-Za-z0-9]', '', 'g'))) AS misma_direccion,
+                       COALESCE((SELECT d.vecinas FROM mart.mv_direccion_proveedor d WHERE d.documento = p.documento), 0)
+                           AS misma_direccion,
                        (SELECT min(fecha_corte) FROM core.corte WHERE tabla = 'dim_proveedor') AS corte
                 FROM (SELECT CAST(:nit AS text) AS nit) q LEFT JOIN core.dim_proveedor p ON p.documento = q.nit
                 LIMIT 1""", Map.of("nit", nit)).map(f -> {
