@@ -5,6 +5,7 @@ import com.hackcroma.blockchain.domain.EstadoActual;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -28,10 +29,13 @@ public class Movimientos implements EstadoActual {
 
     private final JdbcTemplate jdbc;
     private final LedgerService ledger;
+    private final String llave;
 
-    Movimientos(JdbcTemplate jdbc, LedgerService ledger) {
+    /** La llave es la de las demás huellas (`LLAMADAS_SAL_TELEFONO`): si se cambia, la misma persona da otra huella. */
+    Movimientos(JdbcTemplate jdbc, LedgerService ledger, @Value("${llamadas.telefono.sal:}") String llave) {
         this.jdbc = jdbc;
         this.ledger = ledger;
+        this.llave = llave.isBlank() ? "solo-para-desarrollo-cambiar" : llave;
     }
 
     public void bloquear() {
@@ -43,7 +47,7 @@ public class Movimientos implements EstadoActual {
         if (!ROLES.contains(rol)) {
             throw new IllegalArgumentException("el rol debe ser coordinador, ordenador, supervisor o tesorero");
         }
-        String quien = Identidad.actual().map(correo -> " | quien " + correo).orElse("");
+        String quien = Identidad.actual().map(q -> " | quien " + Identidad.huella(q, llave)).orElse("");
         ledger.append(detalle + " | rol " + rol + quien + " | estado " + huella());
     }
 
