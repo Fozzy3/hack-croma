@@ -1,0 +1,54 @@
+<header class="cabeza">
+  <div>
+    <h1>Del presupuesto a la familia</h1>
+    <p class="lead">{{ h.pasos() ? 'Elige un contrato y mira en qué va, paso a paso.' : 'Sigue los pasos en orden o entra directo a lo que necesitas.' }}</p>
+  </div>
+  @if (h.pasos()) { <app-elegir-contrato /> }
+</header>
+
+<ol class="proceso">
+  @for (e of proceso; track e.nombre; let i = $index) {
+    <li class="etapa" [class.hecha]="h.pasos()?.[i]?.estado === 'hecho'">
+      <ng-container [ngTemplateOutlet]="etapa" [ngTemplateOutletContext]="{ $implicit: e, i }" />
+    </li>
+  }
+</ol>
+
+@for (e of aparte; track e.nombre) {
+  <section class="etapa aparte">
+    <ng-container [ngTemplateOutlet]="etapa" [ngTemplateOutletContext]="{ $implicit: e }" />
+  </section>
+}
+
+<ng-template #etapa let-e let-i="i">
+  <div class="etapa__titulo">
+    @if (i !== undefined) { <app-marca-paso [numero]="i + 1" [estado]="h.pasos()?.[i]?.estado" /> }
+    <div>
+      <h2>{{ e.nombre }}</h2>
+      <p>{{ e.frase }}</p>
+    </div>
+  </div>
+  <div class="bloque">
+  @if (h.pasos()?.[i]; as p) {
+    <p class="va {{ p.estado }}">
+      <span>{{ p.texto }}</span>
+      @if (p.estado !== 'falta') { <a [routerLink]="p.ruta">{{ p.estado === 'hecho' ? 'Ver en' : 'Resolver en' }} {{ nombre(p.ruta) }}</a> }
+    </p>
+  }
+  <div class="modulos">
+    @for (m of e.modulos; track m.ruta) {
+      <a class="modulo" [routerLink]="m.ruta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path [attr.d]="m.icono"/>
+        </svg>
+        <h3>{{ m.nombre }}</h3>
+        <p>{{ m.frase }}</p>
+        @if (mias().has(m.ruta)) {
+          <span class="modulo__rol">Te toca a ti</span>
+        }
+      </a>
+    }
+  </div>
+  </div>
+</ng-template>

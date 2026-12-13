@@ -16,7 +16,7 @@ const MARCAS: Marca[] = [
   {
     selector: '[data-tour="menu"]',
     titulo: 'Las pantallas',
-    texto: () => 'Cupo, proveedores, facturas, alertas, auditoría, geovisor y el celular del beneficiario. '
+    texto: () => 'Van en el orden del gasto: comprar, entregar, pagar y rendir cuentas. «Inicio» dice qué hace cada una. '
       + 'El punto azul marca las que le tocan a tu rol.',
   },
   {

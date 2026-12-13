@@ -3,10 +3,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Api, ROLES, rol } from './core/api';
 import { abrirAyuda, abrirTour, alEntrar } from './core/guia';
+import { ETAPAS } from './core/modulos';
 import { PERFILES } from './core/perfiles';
 import { LOCAL, Yo, rutaDeSalida, yo } from './core/sesion';
 import { AsistentePanel } from './features/asistente/asistente-panel';
 import { Fumo } from './shared/fumo';
+import { HiloBarra } from './shared/hilo';
 import { PrimerosPasos } from './shared/primeros-pasos';
 import { Timbre } from './shared/timbre';
 import { Tour } from './shared/tour';
@@ -17,13 +19,14 @@ const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
 /** Cascarón: navegación entre módulos y el outlet donde se cargan. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo, AsistentePanel, Timbre, PrimerosPasos, Tour],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo, HiloBarra, AsistentePanel, Timbre, PrimerosPasos, Tour],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   readonly roles = ROLES;
   readonly rol = rol;
+  readonly etapas = ETAPAS;
   readonly yo = yo;
 
   readonly perfil = computed(() => PERFILES[rol()]);

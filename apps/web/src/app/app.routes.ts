@@ -5,7 +5,12 @@ import { Routes } from '@angular/router';
  * módulo del front es borrar su carpeta en features/ y su línea de aquí.
  */
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'cupo' },
+  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+  {
+    path: 'inicio',
+    title: 'KUPO',
+    loadComponent: () => import('./features/inicio/inicio-page').then((m) => m.InicioPage),
+  },
   {
     path: 'cupo',
     title: 'Cupo de la emergencia',
@@ -72,5 +77,5 @@ export const routes: Routes = [
     title: '¿Llegó la ayuda?',
     loadComponent: () => import('./features/radar/confirmar-page').then((m) => m.ConfirmarPage),
   },
-  { path: '**', redirectTo: 'cupo' },
+  { path: '**', redirectTo: 'inicio' },
 ];
