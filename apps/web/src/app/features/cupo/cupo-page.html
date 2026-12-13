@@ -37,12 +37,12 @@
 
   <div class="tablero">
     <div>
-      <section class="card" aria-labelledby="t-rubros">
+      <section class="card" aria-labelledby="t-rubros" data-tour="rubros">
         <div class="card-head">
           <h2 id="t-rubros">Rubros</h2>
           <button type="button" class="link" (click)="abrir({ tipo: 'rubro' })">Crear rubro</button>
           @if (c.rubros.length) {
-            <button type="button" class="link" (click)="abrir({ tipo: 'puntos' })">Mover puntos</button>
+            <button type="button" class="link" data-tour="mover-puntos" (click)="abrir({ tipo: 'puntos' })">Mover puntos</button>
           }
         </div>
 
@@ -84,7 +84,7 @@
         </ul>
       </section>
 
-      <section class="card" aria-labelledby="t-intentos">
+      <section class="card" aria-labelledby="t-intentos" data-tour="contratos">
         <div class="card-head"><h2 id="t-intentos">Contratos aceptados y bloqueados</h2></div>
         @if (asignaciones().length) {
           <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="t-intentos">
@@ -131,7 +131,7 @@
     </div>
 
     <div>
-      <section class="card" aria-labelledby="t-asignar">
+      <section class="card" aria-labelledby="t-asignar" data-tour="asignar">
         <div class="card-head"><h2 id="t-asignar">Nueva asignación</h2></div>
 
         @if (!c.rubros.length || !actores().length || !proveedores().length) {

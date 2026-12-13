@@ -1,0 +1,220 @@
+"""Escenario del sismo con datos reales, cargado por la API para que cada paso quede sellado en la auditoría.
+
+Lee los contratos del sismo y los proveedores desde la bodega (módulo analisis, datos abiertos de SECOP y
+RUES, solo empresas) y arma: actores (las entidades que más contrataron), sus compromisos (lo que de verdad
+contrataron), rubros por tipo de gasto (UNSPSC), proveedores (NIT, matrícula, CIIU y dirección del RUES) y
+una asignación por contrato. Las reglas del control previo deciden qué pasa y qué queda en revisión.
+
+Corre dentro de la red de la API, con la base vacía:
+    docker run --rm --network hack_default -v "$PWD/scripts:/s:ro" \
+        -v "$PWD/apps/web/public/municipios.json:/m/municipios.json:ro" python:3.13-alpine \
+        python -I /s/escenario_sismo.py --api http://api:8080
+"""
+import argparse
+import json
+import math
+import sys
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from datetime import date
+
+QUIEN = "escenario-sismo@hack.lumak.co"
+ENTIDADES = 5
+
+RUBROS = [
+    ("Obras y reconstrucción", {"72", "30", "22", "95", "40", "31"}),
+    ("Gestión y servicios profesionales", {"80", "81", "83", "84", "86", "82"}),
+    ("Atención humanitaria", {"93", "50", "90", "53", "52", "56", "48"}),
+    ("Transporte, aseo y logística", {"78", "76", "25", "24"}),
+    ("Equipos, salud y tecnología", {"43", "42", "41", "51", "85", "44"}),
+]
+OTROS = "Otros gastos"
+
+
+def sin_tildes(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t or "") if unicodedata.category(c) != "Mn").upper().strip()
+
+
+class Api:
+    def __init__(self, base):
+        self.base = base.rstrip("/")
+
+    def _pedir(self, metodo, ruta, cuerpo=None, rol=None):
+        datos = None if cuerpo is None else json.dumps(cuerpo).encode()
+        cab = {"Remote-User": QUIEN, "Content-Type": "application/json"}
+        if rol:
+            cab["X-Rol"] = rol
+        req = urllib.request.Request(self.base + ruta, data=datos, method=metodo, headers=cab)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                texto = r.read().decode()
+                return r.status, json.loads(texto) if texto else None
+        except urllib.error.HTTPError as e:
+            texto = e.read().decode()
+            try:
+                return e.code, json.loads(texto)
+            except ValueError:
+                return e.code, {"error": texto[:200]}
+
+    def get(self, ruta):
+        codigo, cuerpo = self._pedir("GET", ruta)
+        if codigo != 200:
+            sys.exit(f"GET {ruta} respondió {codigo}: {cuerpo}")
+        return cuerpo
+
+    def post(self, ruta, cuerpo, rol):
+        return self._pedir("POST", ruta, cuerpo, rol)
+
+
+def municipios(ruta):
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            filas = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return {(sin_tildes(m), sin_tildes(d)): f"{m}, {d}" for m, d, *_ in filas}
+
+
+def rubro_de(unspsc):
+    segmento = (unspsc or "")[:2]
+    for nombre, segmentos in RUBROS:
+        if segmento in segmentos:
+            return nombre
+    return OTROS
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--api", default="http://api:8080")
+    p.add_argument("--municipios", default="/m/municipios.json")
+    p.add_argument("--simular", action="store_true", help="arma el plan y lo imprime sin escribir nada")
+    p.add_argument("--faltantes", action="store_true", help="reintenta los contratos del plan que no quedaron registrados")
+    a = p.parse_args()
+    api = Api(a.api)
+
+    if api.get("/actores") and not (a.simular or a.faltantes):
+        sys.exit("La base ya tiene actores: el escenario se carga sobre una base vacía.")
+
+    contratos = []
+    for offset in range(0, 5000, 200):
+        pagina = api.get(f"/analisis/sismo?limit=200&offset={offset}")["contratos"]
+        contratos += pagina
+        if len(pagina) < 200:
+            break
+
+    por_entidad = defaultdict(list)
+    for c in contratos:
+        por_entidad[(c["nit_entidad"], c["entidad"])].append(c)
+    con_nit = lambda cs: [c for c in cs if c.get("doc_proveedor") and float(c.get("valor") or 0) >= 1]
+    elegidas = sorted(por_entidad.items(), key=lambda kv: -sum(float(c["valor"] or 0) for c in con_nit(kv[1])))
+    elegidas = [kv for kv in elegidas if "CAMARA DE COMERCIO" not in sin_tildes(kv[0][1])][:ENTIDADES]
+
+    actores = []
+    for (nit, nombre), cs in elegidas:
+        total = sum(float(c["valor"] or 0) for c in cs)
+        actores.append({"nit": nit, "nombre": nombre.strip("* "), "total": int(round(total)), "contratos": con_nit(cs), "n": len(cs)})
+    asignables = [c for x in actores for c in x["contratos"]]
+    total = sum(x["total"] for x in actores)
+
+    por_rubro = defaultdict(int)
+    for c in asignables:
+        por_rubro[rubro_de(c["unspsc"])] += int(float(c["valor"]))
+    rubros = []
+    for nombre in [n for n, _ in RUBROS] + [OTROS]:
+        if por_rubro[nombre]:
+            pb = min(10000, math.ceil(por_rubro[nombre] * 10000 / total / 100) * 100)
+            rubros.append({"nombre": nombre, "pb": pb})
+    while sum(r["pb"] for r in rubros) > 10000:
+        max(rubros, key=lambda r: r["pb"])["pb"] -= 100
+
+    nits = sorted({c["doc_proveedor"] for c in asignables})
+    proveedores = {}
+    for nit in nits:
+        codigo, d = api._pedir("GET", f"/analisis/proveedores/{urllib.parse.quote(nit)}")
+        if codigo == 200 and d.get("proveedor"):
+            proveedores[nit] = d["proveedor"]
+    ciius = defaultdict(set)
+    for c in asignables:
+        pr = proveedores.get(c["doc_proveedor"])
+        if pr and pr.get("ciiu"):
+            ciius[rubro_de(c["unspsc"])].add(pr["ciiu"][:2])
+
+    print(f"Plan: {len(actores)} actores, ${total:,} comprometidos, {len(rubros)} rubros, "
+          f"{len(proveedores)} de {len(nits)} proveedores en el RUES, {len(asignables)} contratos.")
+    for r in rubros:
+        print(f"  rubro {r['nombre']}: {r['pb'] / 100:.0f} % · CIIU {','.join(sorted(ciius[r['nombre']])) or '-'}")
+    if a.simular:
+        return
+
+    mapa = municipios(a.municipios)
+    if a.faltantes:
+        registradas = {x["acto"] for x in api.get("/asignaciones")}
+        ids_actor = {x["nombre"]: x["id"] for x in api.get("/actores")}
+        ids_rubro = {r["nombre"]: r["id"] for r in api.get("/cuadre")["rubros"]}
+        ids_prov = {p["nit"]: p["id"] for p in api.get("/proveedores")}
+        for x in actores:
+            for c in x["contratos"]:
+                acto = f"{c['sistema']} {c['id_contrato']}"
+                if acto in registradas:
+                    continue
+                municipio = mapa.get((sin_tildes(c.get("municipio")), sin_tildes(c.get("departamento"))),
+                                     (c.get("municipio") or "Sin municipio").title())
+                cuerpo = {"actorId": ids_actor[x["nombre"]], "rubroId": ids_rubro[rubro_de(c["unspsc"])],
+                          "proveedorId": ids_prov.get(c["doc_proveedor"]), "municipio": municipio,
+                          "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
+                          "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": acto}
+                codigo, r = api.post("/asignaciones", cuerpo, "actor")
+                print(f"  {acto}: {codigo} {r.get('codigo') if isinstance(r, dict) else ''} {r.get('error', '') if isinstance(r, dict) else ''} {r.get('estado', '') if isinstance(r, dict) else ''}")
+        return
+    hoy = date.today().isoformat()
+    resumen = defaultdict(int)
+
+    def anota(etiqueta, codigo, cuerpo):
+        clave = f"{etiqueta} {codigo}" + (f" {cuerpo.get('codigo')}" if isinstance(cuerpo, dict) and cuerpo.get("codigo") else "")
+        resumen[clave] += 1
+        return cuerpo
+
+    anota("política", *api.post("/proveedores/politica", {"fechaCorte": "2026-12-31", "maximoTardio": 100_000_000}, "coordinador"))
+    for x in actores:
+        codigo, cuerpo = api.post("/actores", {"nombre": x["nombre"], "tipo": "publico"}, "coordinador")
+        x["id"] = anota("actor", codigo, cuerpo)["id"]
+        codigo, cuerpo = api.post("/compromisos", {"actorId": x["id"], "valor": x["total"],
+                                                   "respaldo": f"Contratado en SECOP por el sismo: {x['n']} contratos (datos abiertos)"}, "actor")
+        comp = anota("compromiso", codigo, cuerpo)["id"]
+        anota("verificación", *api.post(f"/compromisos/{comp}/verificar", {}, "coordinador"))
+    for r in rubros:
+        anota("rubro", *api.post("/rubros", {"nombre": r["nombre"], "porcentajePb": r["pb"],
+                                             "ciiu": ",".join(sorted(ciius[r["nombre"]])) or "00"}, "coordinador"))
+    ids_rubro = {r["nombre"]: r["id"] for r in api.get("/cuadre")["rubros"]}
+
+    for nit, pr in proveedores.items():
+        anota("proveedor", *api.post("/proveedores", {
+            "nit": nit, "razonSocial": pr["nombre"], "fechaCreacion": pr.get("fecha_matricula") or "2000-01-01",
+            "ciiu": pr.get("ciiu") or "0000", "direccion": (pr.get("direccion") or "Sin dirección en el RUES")[:200],
+            "contratosPrevios": max(0, int(pr.get("n_contratos") or 1) - 1), "beneficiarios": True, "antecedentes": False}, "actor"))
+    ids_prov = {p["nit"]: p["id"] for p in api.get("/proveedores")}
+
+    for x in actores:
+        for c in sorted(x["contratos"], key=lambda c: c.get("fecha_firma") or ""):
+            prov = ids_prov.get(c["doc_proveedor"])
+            if not prov:
+                resumen["asignación sin proveedor en el RUES"] += 1
+                continue
+            municipio = mapa.get((sin_tildes(c.get("municipio")), sin_tildes(c.get("departamento"))),
+                                 (c.get("municipio") or "Sin municipio").title())
+            anota("asignación", *api.post("/asignaciones", {
+                "actorId": x["id"], "rubroId": ids_rubro[rubro_de(c["unspsc"])], "proveedorId": prov,
+                "municipio": municipio, "item": " ".join((c.get("objeto") or "Contrato del sismo").split())[:180], "unidad": "contrato",
+                "cantidad": 1, "precioUnitario": int(float(c["valor"])), "acto": f"{c['sistema']} {c['id_contrato']}"}, "actor"))
+
+    print("Resultado:")
+    for clave, n in sorted(resumen.items()):
+        print(f"  {clave}: {n}")
+    print("Cadena:", api.get("/ledger/verify"))
+
+
+if __name__ == "__main__":
+    main()

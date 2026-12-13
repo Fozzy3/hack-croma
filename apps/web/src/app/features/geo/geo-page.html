@@ -9,7 +9,7 @@
   <p class="notice bad" role="alert">{{ mensaje }} <button type="button" class="link" (click)="cargar()">Reintentar</button></p>
 }
 
-<section #visor class="visor" aria-label="Mapa de contratos" (fullscreenchange)="completa.set(!!enPantallaCompleta())">
+<section #visor class="visor" data-tour="mapa" aria-label="Mapa de contratos" (fullscreenchange)="completa.set(!!enPantallaCompleta())">
   <div class="barra-visor">
     <label class="buscar">
       <span class="sr-only">Buscar contratos</span>
