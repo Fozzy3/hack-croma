@@ -218,3 +218,14 @@ Estado al 12 de diciembre de 2026, noche.
 - [ ] **Hash del expediente:** cambia cada vez que crece la cadena, porque incluye la verificación completa.
 - [ ] **Reportes ciudadanos:** se cruzan por nombre de municipio. Un nombre con tildes distintas o repetido en dos departamentos puede contar mal.
 - [ ] **Roles:** el rol se declara, no se autentica. Cualquiera que mande `X-Rol: coordinador` puede exportar.
+
+## 19. Rendición de cuentas en audio (`/rendicion/{municipio}`, botón en `/geo`, `/resumen` en Telegram)
+
+- [ ] **DeepInfra:** no se probó en vivo, porque no había llave. No sabemos si el modelo copia las cifras al pie de la letra. Si inventa alguna, el verificador la rechaza y se lee la plantilla.
+- [ ] **ElevenLabs:** no se probó la voz real. Hace falta `RENDICION_ELEVENLABS_VOZ` con una voz que hable español, y una llave con permiso de texto a voz. Sin eso se usa la voz del navegador, que varía según el sistema operativo.
+- [ ] **Navegador:** no se abrieron el botón ni la tarjeta en `/geo`.
+- [ ] **Telegram:** `sendAudio` no se probó contra Telegram real.
+- [ ] **Bodega:** las cifras de SECOP no se probaron con la bodega conectada. La primera llamada puede tardar unos 8 s.
+- [ ] **Caché en memoria:** el guion y el MP3 se guardan en memoria. Después de reiniciar, `/rendicion/audio/{huella}` da 404 hasta que se vuelva a pedir la rendición.
+- [ ] **Bloques en la cadena:** se crea un bloque por cada huella distinta, o sea al menos uno por municipio cada día que alguien lo pida.
+- [ ] **`RENDICION_ELEVENLABS` vacía en el `.env`** rompe el arranque. Dejarla comentada.
