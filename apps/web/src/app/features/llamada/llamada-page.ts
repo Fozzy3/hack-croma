@@ -1,8 +1,10 @@
-import { ActivatedRoute } from '@angular/router';
-import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import type { Conversation } from '@elevenlabs/client';
 
 import { Api, apiError } from '../../core/api';
+import { abrirTour } from '../../core/guia';
+import { yo } from '../../core/sesion';
 import { VozDispositivo } from './voz-dispositivo';
 
 interface Entrante {
@@ -35,6 +37,7 @@ const ESPERA_VOZ = 8000;
 })
 export class LlamadaPage implements OnDestroy {
   private readonly api = inject(Api);
+  private readonly router = inject(Router);
 
   /**
    * Desde el aviso del app («Contestar aquí») se llega con `?contestar=<id>`: el toque ya pasó,
@@ -46,6 +49,7 @@ export class LlamadaPage implements OnDestroy {
   }
 
   readonly respuestas = RESPUESTAS;
+  readonly demo = computed(() => !!yo()?.demo);
   readonly fase = signal<'inicio' | 'esperando' | 'sonando' | 'hablando'>('inicio');
   readonly llamada = signal<Entrante | null>(null);
   readonly voz = signal<'no' | 'conectando' | 'escucha' | 'habla'>('no');
@@ -82,6 +86,12 @@ export class LlamadaPage implements OnDestroy {
     } catch (err) {
       this.aviso.set(`Sin conexión con el sistema: ${apiError(err)}.`);
     }
+  }
+
+  /** Nadie llama solo: lleva a donde se lanza la llamada. En la demo, al paso del tour. */
+  aLlamar(): void {
+    if (this.demo()) abrirTour('llamar');
+    else void this.router.navigate(['/facturas']);
   }
 
   /** El navegador solo deja sonar y usar el micrófono después de un toque. */

@@ -10,7 +10,7 @@
 }
 
 @if (cargado()) {
-  <section class="card" aria-labelledby="t-abiertas">
+  <section class="card" aria-labelledby="t-abiertas" data-tour="alertas">
     <div class="card-head"><h2 id="t-abiertas">Por resolver</h2></div>
     @if (abiertas().length) {
       @if (rol() !== 'revisor') {

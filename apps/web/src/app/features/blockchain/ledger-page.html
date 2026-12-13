@@ -6,7 +6,7 @@
 
 <div class="card">
   <p class="row" style="margin: 0">
-    <button type="button" class="badge" [class.ok]="estado() === 'ok'"
+    <button type="button" class="badge" data-tour="verificar" [class.ok]="estado() === 'ok'"
             [class.bad]="estado() === 'bad'" [class.check]="estado() === 'check'"
             (click)="verificar()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

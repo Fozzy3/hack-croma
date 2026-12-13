@@ -2,11 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Api, ROLES, rol } from './core/api';
+import { abrirAyuda, abrirTour, alEntrar } from './core/guia';
 import { PERFILES } from './core/perfiles';
 import { LOCAL, Yo, rutaDeSalida, yo } from './core/sesion';
 import { AsistentePanel } from './features/asistente/asistente-panel';
 import { Fumo } from './shared/fumo';
+import { PrimerosPasos } from './shared/primeros-pasos';
 import { Timbre } from './shared/timbre';
+import { Tour } from './shared/tour';
 
 /** Portada pública: en local la sirve el sistema de diseño en :4321. */
 const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
@@ -14,7 +17,7 @@ const PORTADA = LOCAL ? 'http://localhost:4321/landing' : '/';
 /** Cascarón: navegación entre módulos y el outlet donde se cargan. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo, AsistentePanel, Timbre],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Fumo, AsistentePanel, Timbre, PrimerosPasos, Tour],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -24,6 +27,8 @@ export class App {
   readonly yo = yo;
 
   readonly perfil = computed(() => PERFILES[rol()]);
+  readonly abrirAyuda = abrirAyuda;
+  readonly abrirTour = abrirTour;
 
   /**
    * Sin sesión el interceptor ya está mandando a /ingresar: no se dibuja nada mientras tanto.
@@ -31,9 +36,15 @@ export class App {
    */
   constructor() {
     inject(Api).get<Yo>('/yo').then(
-      (y) => yo.set(y),
+      (y) => {
+        yo.set(y);
+        alEntrar();
+      },
       (e: { status?: number; error?: { codigo?: string } }) => {
-        if (!(e?.status === 401 && e.error?.codigo === 'sin_sesion')) yo.set({ correo: null, demo: false });
+        if (!(e?.status === 401 && e.error?.codigo === 'sin_sesion')) {
+          yo.set({ correo: null, demo: false });
+          alEntrar();
+        }
       },
     );
   }
