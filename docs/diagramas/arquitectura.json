@@ -3,8 +3,8 @@
   "antetitulo": "Arquitectura",
   "titulo": "KUPO en producción",
   "subtitulo": "Una máquina virtual, dos API separadas y un registro que se puede comprobar.",
-  "alternativo": "Arquitectura de KUPO en producción, de arriba hacia abajo. Las personas entran por el navegador; la extensión de Chrome y los agentes MCP consultan la misma API. Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Ahí, un proxy de entrada termina el TLS y pasa la petición a Caddy, que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google la petición va a la API de datos reales; con «Probar la demo» va a la API de la demo. Las dos son la misma imagen con dos bases de PostgreSQL separadas: la real y la de datos ficticios. El bot de Telegram, si está configurado, usa las mismas API. Cada movimiento queda en el registro verificable, una cadena de huellas SHA-256 dentro de cada base. Cada hora, si hubo cambios, DigiCert sella la huella de esa cadena con un sello de tiempo externo. Las API leen la bodega de datos abiertos y, si están configurados, consultan Croma, DeepInfra y ElevenLabs. El inicio de sesión usa Google y el mapa base viene de OpenStreetMap.",
-  "fuentes": ["despliegue/compose.yml", "despliegue/README.md", "despliegue/desplegar.sh", "apps/web/Caddyfile", "apps/web/Dockerfile", "docker/demo/reiniciar.sh", "docker/real/cargar.py", "docker/postgres/Dockerfile", "apps/api/src/main/resources/application.yml", "shared/Movimientos.java", "blockchain/application/SelloService.java", "blockchain/infrastructure/tsa/TsaHttp.java", "ciudadania/application/CiudadaniaService.java", "shared/croma/ConCroma.java"],
+  "alternativo": "Arquitectura de KUPO en producción, de arriba hacia abajo. Las personas entran por el navegador. El vecino que escanea el QR de una entrega entra sin sesión y solo puede ver y responder esa entrega. La extensión de Chrome y los agentes MCP consultan la misma API. Todo llega por HTTPS a una máquina virtual de Google Cloud con Docker Compose. Ahí, un proxy de entrada termina el TLS y pasa la petición a Caddy, que sirve la web y le pregunta a oauth2-proxy si la sesión de Google vale. Con sesión de Google la petición va a la API de datos reales; con «Probar la demo» va a la API de la demo. Las dos son la misma imagen con dos bases de PostgreSQL separadas: la real y la de datos ficticios. El bot de Telegram, si está configurado, usa las mismas API. Cada movimiento queda en el registro verificable, una cadena de huellas SHA-256 dentro de cada base. Cada hora, si hubo cambios, DigiCert sella la huella de esa cadena con un sello de tiempo externo. Las API leen la bodega de datos abiertos y, si están configurados, consultan Croma, DeepInfra y ElevenLabs, que pone la voz de la llamada, del asistente y de la rendición de cuentas. El inicio de sesión usa Google y el mapa base viene de OpenStreetMap.",
+  "fuentes": ["despliegue/compose.yml", "despliegue/README.md", "despliegue/desplegar.sh", "apps/web/Caddyfile", "apps/web/Dockerfile", "docker/demo/reiniciar.sh", "docker/real/cargar.py", "docker/postgres/Dockerfile", "apps/api/src/main/resources/application.yml", "shared/Movimientos.java", "blockchain/application/SelloService.java", "blockchain/infrastructure/tsa/TsaHttp.java", "ciudadania/application/CiudadaniaService.java", "rendicion/infrastructure/elevenlabs/ElevenLabsVoz.java", "asistente/infrastructure/web/AsistenteConfigController.java", "shared/croma/ConCroma.java"],
   "capas": [
     {"id": "capa-entradas", "nombre": "Quién entra", "descripcion": "Clientes que consultan o usan KUPO."},
     {"id": "capa-vm", "nombre": "Google Cloud · VM con Docker", "icono": "gcp", "color": "#2a62c9", "relleno": 26, "descripcion": "Todo KUPO corre en contenedores dentro de una sola máquina virtual."},
@@ -14,6 +14,7 @@
   ],
   "nodos": [
     {"id": "nodo-personas", "capa": "capa-entradas", "tipo": "persona", "icono": "personas", "rotulo": "Navegador", "nombre": "Entidades y ciudadanía", "texto": "Con cuenta de Google o con «Probar la demo».", "estado": "en producción", "descripcion": "Equipos públicos, veedores y ciudadanos que usan la web. Cada persona ve solo sus ayudas y sus casos."},
+    {"id": "nodo-vecino", "capa": "capa-entradas", "tipo": "persona", "icono": "qr", "rotulo": "Sin sesión", "nombre": "Vecino que escanea el QR", "texto": "Solo ve esa entrega y dice si llegó.", "estado": "en producción", "descripcion": "El QR impreso de una entrega abre una página sin iniciar sesión. Caddy solo le deja pasar esa ruta y la API limita cuántas veces responde."},
     {"id": "nodo-extension", "capa": "capa-entradas", "icono": "chrome", "nombre": "Extensión de Chrome", "texto": "Sobre SECOP II. Solo lee.", "estado": "se instala a mano", "descripcion": "Muestra el análisis de KUPO encima de una página de SECOP II. Usa la sesión abierta en la web."},
     {"id": "nodo-agentes", "capa": "capa-entradas", "icono": "mcp", "nombre": "Agentes de IA", "texto": "Por un servidor MCP. Solo leen.", "estado": "se instala a mano", "descripcion": "Un servidor MCP local, en el equipo de quien lo usa, que consulta rutas de lectura de la API."},
 
@@ -33,12 +34,13 @@
     {"id": "nodo-mapa", "capa": "capa-externos", "icono": "mapa", "nombre": "OpenStreetMap", "texto": "El mapa base. Lo pide el navegador.", "estado": "en producción", "descripcion": "Las imágenes del mapa. El navegador las pide directo, sin pasar por la API."},
     {"id": "nodo-croma", "capa": "capa-condicional", "tipo": "condicional", "icono": "croma", "nombre": "Croma", "texto": "DIAN, RUES y Procuraduría en vivo.", "estado": "si está configurado", "descripcion": "Consulta facturas en la DIAN y antecedentes del proveedor. Sin clave, la DIAN es simulada."},
     {"id": "nodo-deepinfra", "capa": "capa-condicional", "tipo": "condicional", "icono": "deepinfra", "nombre": "DeepInfra", "texto": "Lee facturas y explica alertas. No decide.", "estado": "si está configurado", "descripcion": "Modelos de lenguaje. Antes de enviar, la API tapa correos, teléfonos y cédulas."},
-    {"id": "nodo-elevenlabs", "capa": "capa-condicional", "tipo": "condicional", "icono": "elevenlabs", "nombre": "ElevenLabs", "texto": "La voz de la llamada.", "estado": "si está configurado", "descripcion": "Conversa con la familia desde el navegador. Sin él, habla la voz del celular."},
+    {"id": "nodo-elevenlabs", "capa": "capa-condicional", "tipo": "condicional", "icono": "elevenlabs", "nombre": "ElevenLabs", "texto": "La voz de la llamada, del asistente y de la rendición.", "estado": "si está configurado", "descripcion": "Conversa desde el navegador en la llamada y en el asistente. La API le pide el audio de la rendición de cuentas. Sin él, habla la voz del celular."},
     {"id": "nodo-telegram", "capa": "capa-condicional", "tipo": "condicional", "icono": "telegram", "nombre": "Telegram", "texto": "El chat del bot.", "estado": "si está configurado", "descripcion": "El bot le pregunta a Telegram por mensajes nuevos; no abre puertos."}
   ],
   "cuerpo": [
     {"capa": "capa-entradas", "cuerpo": [
       {"fila": ["nodo-personas"]},
+      {"fila": ["nodo-vecino"], "antes": 24},
       {"fila": ["nodo-extension", "nodo-agentes"], "antes": 24}
     ]},
     {"capa": "capa-vm", "cuerpo": [
@@ -77,6 +79,8 @@
     {"de": "nodo-api-real", "a": "nodo-bodega", "dibujada": false, "descripcion": "Lee precios, contratos y proveedores."},
     {"de": "nodo-api-real", "a": "nodo-croma", "dibujada": false, "descripcion": "Consulta la DIAN, el RUES y la Procuraduría."},
     {"de": "nodo-api-real", "a": "nodo-deepinfra", "dibujada": false, "descripcion": "Pide la lectura de una factura o la explicación de una alerta."},
+    {"de": "nodo-vecino", "a": "nodo-api-real", "dibujada": false, "descripcion": "Pasa sin sesión solo para leer y responder la entrega de su QR."},
+    {"de": "nodo-api-real", "a": "nodo-elevenlabs", "dibujada": false, "descripcion": "Pide el audio de la rendición de cuentas."},
     {"de": "nodo-bot", "a": "nodo-telegram", "dibujada": false, "descripcion": "Pregunta por mensajes nuevos."}
   ],
   "leyenda": [

@@ -35,7 +35,7 @@ Una `alerta` apunta a un proveedor, una asignación o una factura: exactamente a
 
 | Tabla | Qué guarda | Lo que hay que saber |
 |---|---|---|
-| `emergencia` | Nombre, fechas de inicio, declaratoria y corte, y máximo para proveedores tardíos | Tiene una sola fila. Es también **el candado** de todas las escrituras |
+| `emergencia` | Nombre, fechas de inicio, declaratoria y corte, y máximo para proveedores tardíos | Tiene una sola fila. Es también **el candado** de las escrituras de dinero |
 | `actor` | Entidad pública, privada, ONG o cooperante | Nombre único |
 | `compromiso` | Dinero que pone un actor y su documento de respaldo | Solo suma si está `vigente` y `verificado` |
 | `rubro` | Porcentaje del total, en puntos básicos, y divisiones CIIU | El tope no se guarda: se calcula |
