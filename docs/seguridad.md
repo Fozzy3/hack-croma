@@ -48,7 +48,7 @@ KUPO se diseñó para no guardar datos personales en claro.
 | Bodega de datos abiertos | Solo empresas. Las personas naturales salen como «Persona natural», sin documento |
 | Sello externo | Solo recibe un SHA-256, nunca datos |
 
-La política completa y el responsable están en [kupo.lumak.co/privacidad](https://kupo.lumak.co/privacidad). El responsable es el equipo KUPO, lumak.colombia@lumak.co. También hay páginas de términos, cookies, accesibilidad y seguridad, enlazadas desde el pie de la aplicación.
+La política completa y el responsable están en [kupo.lumak.co/privacidad](https://kupo.lumak.co/privacidad). El responsable es el equipo KUPO; el correo de contacto está en esa página. También hay páginas de términos, cookies, accesibilidad y seguridad, enlazadas desde el pie de la aplicación.
 
 ## Qué no cubre
 

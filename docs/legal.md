@@ -60,7 +60,7 @@ Leído en la compilación de la Cancillería el 12 de diciembre de 2026. Quien c
 
 ## Datos personales
 
-- **Política y responsable.** El responsable es el equipo KUPO (lumak.colombia@lumak.co). La política está en `/privacidad` (`apps/design-system/src/pages/privacidad.astro`): qué se recoge, para qué, quién lo recibe, cuánto dura y cómo reclamar. Si cambia lo que se guarda, hay que cambiarla en el mismo commit.
+- **Política y responsable.** El responsable es el equipo KUPO. La política está en `/privacidad` (`apps/design-system/src/pages/privacidad.astro`): qué se recoge, para qué, quién lo recibe, cuánto dura y cómo reclamar. Si cambia lo que se guarda, hay que cambiarla en el mismo commit.
 - **Autorización.** Se avisa antes de recoger: al entrar con Google, al llamar, en el asistente, en el QR y en el bot. Entendemos que seguir después del aviso es una conducta inequívoca (Decreto 1377, art. 7) **(lectura nuestra)**.
 - **Falta:** domicilio, dirección y teléfono del responsable, que pide el art. 13 del Decreto 1377; guardar prueba de cada autorización (Ley 1581, arts. 12 y 17); contratos de transmisión con los proveedores de fuera del país (Decreto 1377, art. 25); y un plazo de borrado automático para las conversaciones del asistente.
 - Cargar solo datos de empresas. Nada de cédulas, cuentas bancarias, teléfonos ni correos.

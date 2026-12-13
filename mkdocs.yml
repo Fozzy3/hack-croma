@@ -13,6 +13,10 @@ exclude_docs: |
   /video/
   /guion-video.md
   /guias/ciudadania.md
+  /diagramas/README.md
+  # notas locales que no están en git
+  /bitacora*.md
+  /monitoreo*.md
 watch:
   - docs/overrides
   - docs/hooks
@@ -89,7 +93,7 @@ extra:
       name: kupo.lumak.co
 
 copyright: >-
-  KUPO · GPL-2.0-or-later · <a href="mailto:lumak.colombia@lumak.co">lumak.colombia@lumak.co</a>
+  KUPO · GPL-2.0-or-later · <a href="https://kupo.lumak.co/privacidad">Datos personales</a>
 
 plugins:
   - search:
@@ -148,6 +152,7 @@ nav:
       - Rendir cuentas: funciones/rendir-cuentas.md
       - Poner a prueba: funciones/poner-a-prueba.md
       - La llamada: llamada.md
+      - Ciudadanía: ciudadania.md
       - Cómo se paga hoy: como-se-paga.md
       - Asistente: asistente.md
       - Rendición en audio: rendicion.md
