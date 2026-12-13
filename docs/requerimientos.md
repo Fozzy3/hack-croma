@@ -85,6 +85,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 - Compara el precio **antes de asignar**. Si hay sobreprecio, queda en revisión y no descuenta cupo hasta que se apruebe. **(propuesto)**
 - Si se bloquea, dice qué regla falló y cuánto falta: P1 (proveedor no aprobado), P2 (supera su máximo), C1 o C2.
 - **Hecho**. La referencia es la mediana de `mart.precios_referencia` para el mismo ítem y unidad, y el formulario sugiere los ítems que la tienen. Si se escribe distinto, usa el ítem más parecido (la mitad de las palabras en común y los mismos números) y la alerta dice con cuál se comparó. Sin precio de referencia, o si la consulta falla, queda en revisión. Falta probarlo con el warehouse conectado.
+- **Hecho**. La banda se ajusta por la geografía del municipio: banda ajustada = mediana × factor, con el factor entre 1,00 y 1,60 según la distancia en línea recta al centro logístico más cercano (Bogotá, Medellín, Cali, Barranquilla, Cartagena, Bucaramanga), la distancia a la capital del departamento y si el departamento es de acceso difícil (Chocó, Amazonas, Vaupés, Guainía, Vichada, Guaviare, San Andrés). Cali queda en 1,00 y Bojayá en 1,34. La alerta muestra el desglose: precio base, factor y por qué, banda ajustada y desviación. La misma banda se usa al facturar. Fórmula en `cupo/domain/Geografia`, parámetros en `app.factor-geografico` y `GET /precios/ajustado?item=&unidad=&municipio=&precio=`. Parámetros propuestos, sin calibrar contra fletes reales.
 
 ### R5. Factura y recibido
 - Cada factura tiene un nivel, con color, ícono y texto: **rojo** si está bloqueada, rechazada o con una alerta abierta; **amarillo** si falta el recibido; **verde** si está lista para pagar o pagada. Lo calcula el back (`nivel`).
@@ -103,7 +104,7 @@ Agua tiene el 30 %, la reserva es del 10 % y ya hay $280 M asignados en agua.
 |---|---|---|
 | Duplicada exacta | Mismo CUFE | Rechaza; no se puede liberar |
 | Posible duplicada | Mismo NIT y número de factura, o mismo proveedor y valor con 7 días o menos de diferencia | Retiene el pago |
-| Sobreprecio | Precio más de 30 % por encima de la mediana de la Tienda Virtual para el mismo ítem y unidad | Asignación a revisión; si aparece en la factura, retiene el pago |
+| Sobreprecio | Precio más de 30 % por encima de la mediana de la Tienda Virtual para el mismo ítem y unidad, ajustada por el factor geográfico del municipio | Asignación a revisión; si aparece en la factura, retiene el pago |
 | Proveedor atípico | Empresa con menos de 6 meses según RUES, sin contratos previos o sin declaración de beneficiarios finales | Proveedor a revisión, antes de asignar |
 | Actividad distinta | El CIIU del proveedor no corresponde al rubro | Asignación a revisión |
 | Sin referencia | No hay precio de referencia para el ítem y la unidad | Asignación a revisión |

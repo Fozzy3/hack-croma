@@ -73,5 +73,6 @@ Las vistas muestran **hechos**, no acusaciones: una señal no afirma que haya fr
 | `GET /analisis/sismo?departamento=&limit=&offset=` | Resumen y lista de contratos del sismo |
 | `GET /analisis/cufe/{cufe}` | Pagos de SECOP II que ya usaron esa factura |
 | `GET /analisis/precios?item=&unidad=` | Precio de referencia y umbral de sobreprecio |
+| `GET /precios/ajustado?item=&unidad=&municipio=&precio=` | Banda ajustada por el factor geográfico del municipio (módulo cupo; sin warehouse acepta `base=`) |
 
 Si el warehouse no está configurado o no responde, responde 503. Un id o NIT mal formado da 400, y uno que no está da 404.

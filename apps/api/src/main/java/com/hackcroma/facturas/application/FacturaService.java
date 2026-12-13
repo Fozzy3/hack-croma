@@ -221,9 +221,12 @@ public class FacturaService {
         if (s.precioUnitario() > c.precio()) {
             lista.add(new String[] {"sobreprecio", "Precio unitario de %s; el contrato lo fijó en %s."
                     .formatted(pesos(s.precioUnitario()), pesos(c.precio()))});
-        } else if (CupoService.haySobreprecio(s.precioUnitario(), c.referencia())) {
-            lista.add(new String[] {"sobreprecio", "Precio unitario de %s; la mediana de referencia es %s."
-                    .formatted(pesos(s.precioUnitario()), pesos(c.referencia()))});
+        } else if (c.referencia() != null) {
+            // Misma banda ajustada por el municipio del contrato que se usó al asignar.
+            var banda = com.hackcroma.cupo.domain.BandaPrecio.de(c.referencia(), c.municipio());
+            if (banda.excede(s.precioUnitario())) {
+                lista.add(new String[] {"sobreprecio", banda.explicar(s.precioUnitario(), c.item())});
+            }
         }
         LocalDate inicio = jdbc.queryForObject("SELECT fecha_inicio FROM emergencia WHERE id = 1", LocalDate.class);
         if (fecha.isBefore(inicio)) {
@@ -242,7 +245,8 @@ public class FacturaService {
                 WHERE asignacion_id = ? AND estado IN ('registrada', 'pagada')""", Long.class, asignacionId);
     }
 
-    private record Contrato(long id, long rubroId, long valor, long precio, Long referencia, String rol, long proveedorId, String nit) {
+    private record Contrato(long id, long rubroId, long valor, long precio, Long referencia, String rol, long proveedorId, String nit,
+                            String municipio, String item) {
     }
 
     private Contrato contrato(long id) {
@@ -250,7 +254,8 @@ public class FacturaService {
                 SELECT a.*, p.nit FROM asignacion a JOIN proveedor p ON p.id = a.proveedor_id
                 WHERE a.id = ? AND a.estado = 'aceptada'
                 """, (rs, n) -> new Contrato(id, rs.getLong("rubro_id"), rs.getLong("valor"), rs.getLong("precio_unitario"),
-                rs.getObject("precio_referencia", Long.class), rs.getString("rol"), rs.getLong("proveedor_id"), rs.getString("nit")), id)
+                rs.getObject("precio_referencia", Long.class), rs.getString("rol"), rs.getLong("proveedor_id"), rs.getString("nit"),
+                rs.getString("municipio"), rs.getString("item")), id)
                 .stream().findFirst().orElseThrow(() -> new IllegalArgumentException("no hay un contrato aceptado con ese id"));
     }
 

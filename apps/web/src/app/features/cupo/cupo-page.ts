@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { Comparacion, Cotizacion } from '../colusion/colusion';
 import { ColusionResultado } from '../colusion/colusion-resultado';
 import { CotizacionesEditor } from '../colusion/cotizaciones-editor';
+import { PrecioGeografico } from './precio-geografico';
 import { PrecioReferencia, Asignacion, Compromiso, Cupo, Rubro } from './cupo.service';
 
 type Dialogo =
@@ -35,7 +36,7 @@ const UNIDADES = ['unidad', 'hora', 'día', 'kg', 'm²', 'm³', 'global'];
 
 @Component({
   selector: 'app-cupo-page',
-  imports: [ColusionResultado, CotizacionesEditor, Paginador, RouterLink],
+  imports: [ColusionResultado, CotizacionesEditor, Paginador, PrecioGeografico, RouterLink],
   templateUrl: './cupo-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

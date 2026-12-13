@@ -70,6 +70,18 @@ app:
 
   cors-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost:5173,http://localhost:3000,http://127.0.0.1:5500}
 
+  # Banda de sobreprecio ajustada por el municipio (cupo/domain/Geografia, fórmula allí). Valores propuestos,
+  # sin calibrar contra fletes reales. El factor queda entre 1,00 y `tope`.
+  factor-geografico:
+    radio-hub-km: 60           # hasta aquí del centro logístico no suma
+    saturacion-hub-km: 540     # el término del hub llega a su peso a 600 km
+    peso-hub: 0.25
+    radio-capital-km: 20
+    saturacion-capital-km: 180
+    peso-capital: 0.10
+    peso-acceso: 0.25          # Chocó, Amazonas, Vaupés, Guainía, Vichada, Guaviare, San Andrés
+    tope: 1.60
+
 # ─── Módulos ────────────────────────────────────────────────────────────────
 # Cada uno se apaga entero (beans y endpoints) sin tocar código. Las migraciones
 # Flyway corren igual: para sacar un módulo de raíz, borrá su paquete y su .sql.

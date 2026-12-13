@@ -122,14 +122,17 @@ class ProveedorTest extends BaseDePrueba {
     @Test
     void elSobreprecioVaARevisionYNoDescuentaCupoHastaLiberarse() {
         when(precios.mediana(anyString(), anyString())).thenReturn(Optional.of(new Referencia("Agua", M)));
-        assertThat(asignar(proveedor, 10, 1_300_000).estado()).as("30 % exacto pasa").isEqualTo("aceptada");
+        // Pereira tiene factor geográfico 1,05: la banda ajustada es $1.050.000 y el umbral, 30 % más.
+        long umbral = com.hackcroma.cupo.domain.BandaPrecio.de(M, "Pereira, Risaralda").umbral();
+        assertThat(umbral).isEqualTo(1_365_000);
+        assertThat(asignar(proveedor, 10, umbral).estado()).as("30 % exacto sobre la banda ajustada pasa").isEqualTo("aceptada");
 
-        Asignacion cara = asignar(proveedor, 10, 1_300_001);
+        Asignacion cara = asignar(proveedor, 10, umbral + 1);
         assertThat(cara.estado()).isEqualTo("revision");
-        assertThat(asignado()).isEqualTo(13 * M);
+        assertThat(asignado()).isEqualTo(10 * umbral);
 
         alertas.resolver(abiertas().getFirst().id(), true, "Incluye transporte", "revisor");
-        assertThat(asignado()).isEqualTo(26 * M + 10);
+        assertThat(asignado()).isEqualTo(20 * umbral + 10);
     }
 
     @Test

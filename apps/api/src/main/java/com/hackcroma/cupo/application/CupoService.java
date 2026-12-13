@@ -189,9 +189,11 @@ public class CupoService {
         } catch (RuntimeException e) {
             senales.put("precio_sin_verificar", "No se pudo consultar el precio de referencia de «%s».".formatted(item));
         }
-        if (referencia != null && haySobreprecio(s.precioUnitario(), referencia.mediana())) {
-            senales.put("sobreprecio", "Precio unitario de %s; la mediana de referencia es %s para «%s»."
-                    .formatted(pesos(s.precioUnitario()), pesos(referencia.mediana()), referencia.item()));
+        // La banda se ajusta por la geografía del municipio (ver Geografia): la vereda remota no paga precio de Cali.
+        com.hackcroma.cupo.domain.BandaPrecio banda = referencia == null ? null
+                : com.hackcroma.cupo.domain.BandaPrecio.de(referencia.mediana(), s.municipio());
+        if (banda != null && banda.excede(s.precioUnitario())) {
+            senales.put("sobreprecio", banda.explicar(s.precioUnitario(), referencia.item()));
         }
         // Las cotizaciones que compitieron: si los datos no sirven, 400 antes de tocar nada.
         Colusion colusion = s.conCotizaciones() ? colusiones.analizar(s.cotizaciones()) : null;
