@@ -222,7 +222,7 @@ Responsable de los datos: equipo KUPO, lumak.colombia@lumak.co.
 Requiere Docker, Node 24 o 26, `curl` y `jq`. En Linux no hace falta Maven.
 
 ```bash
-git clone https://github.com/Fozzy3/hack-croma.git && cd hack-croma
+git clone https://github.com/Fozzy3/hack-govtech-2026-kupo.git && cd hack-govtech-2026-kupo
 make dev    # base de datos y API en http://localhost:8080
 make web    # web en http://localhost:4200 (otra terminal)
 make demo   # carga los datos ficticios (con la API arriba y la base vacía)
