@@ -2,7 +2,10 @@
 
 **Ningún peso de la emergencia avanza si no cumple las reglas.** KUPO reúne el gasto de entidades, ONG y cooperantes, y revisa proveedores, topes y facturas **antes** de asignar y **antes** de pagar.
 
-[Probar la demo](https://kupo.lumak.co/demo?rd=%2Finicio) · [Rutas](#rutas) · [Arquitectura](#arquitectura) · [Diseño](#diseño) · [Publicación](#publicación) · [El reto](https://hack.usecroma.com/retos/gasto-de-la-emergencia) · [Reglas completas](docs/requerimientos.md) · [Marco legal](docs/legal.md) · [Datos personales](https://kupo.lumak.co/privacidad)
+> [!NOTE]
+> **La demo en línea se apagó el 14 de diciembre de 2026**, al terminar el GovTech Hackathon. Los enlaces a `kupo.lumak.co` de este README ya no abren. Para probar KUPO, córrelo en tu equipo: [Correr en local](#correr-en-local) toma unos minutos y no pide claves.
+
+[Correr en local](#correr-en-local) · [Rutas](#rutas) · [Arquitectura](#arquitectura) · [Diseño](#diseño) · [Publicación](#publicación) · [El reto](https://hack.usecroma.com/retos/gasto-de-la-emergencia) · [Reglas completas](docs/requerimientos.md) · [Marco legal](docs/legal.md) · [Datos personales](https://kupo.lumak.co/privacidad)
 
 ## Recorrido del jurado en 2 minutos
 
@@ -219,11 +222,14 @@ Responsable de los datos: equipo KUPO, lumak.colombia@lumak.co.
 Requiere Docker, Node 24 o 26, `curl` y `jq`. En Linux no hace falta Maven.
 
 ```bash
+git clone https://github.com/Fozzy3/hack-croma.git && cd hack-croma
 make dev    # base de datos y API en http://localhost:8080
 make web    # web en http://localhost:4200 (otra terminal)
 make demo   # carga los datos ficticios (con la API arriba y la base vacía)
 make test   # pruebas de la API
 ```
+
+Cuando `curl -s localhost:8080/health` trae `"status":"UP"`, abre <http://localhost:4200>: entra en modo demo, con el **Tour de la demo** en el menú.
 
 Si el puerto 5432 ya está ocupado, mira antes [cómo cambiar los puertos](docs/empezar.md#correrlo-en-local).
 

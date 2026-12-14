@@ -6,6 +6,9 @@ Hay dos formas de probar KUPO. La demo en línea no pide registro. El entorno lo
 
 ## Probar la demo
 
+!!! note "La demo en línea está apagada"
+    `kupo.lumak.co` se apagó el 14 de diciembre de 2026, al terminar el hackathon. Lo que sigue describe cómo era. Para probar KUPO hoy, [córrelo en local](#correrlo-en-local).
+
 1. Abre [kupo.lumak.co/demo](https://kupo.lumak.co/demo). Entra sin cuenta y te lleva a la portada.
 2. Elige el cargo en el menú, bajo **Actúas como**: coordinador, ordenador del gasto, supervisor o tesorero. El botón de cada paso se activa solo para el cargo que lo hace.
 3. Sigue el **Tour de la demo** del menú o abre un contrato desde **Sigue un contrato**.
